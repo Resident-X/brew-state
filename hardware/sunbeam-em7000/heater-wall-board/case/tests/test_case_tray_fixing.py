@@ -26,6 +26,32 @@ DIVISION = os.path.join(BOARD_DIR, "..", "..", "..", "docs", "sunbeam-em7000", "
 SOLUTION = "SOL-HW-HEATER-WALL-BOARD-TRAY-FIXING-SEATS-AND-HOLDS-THE-TRAY-THROUGH-REPEATED-REMOVAL"
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/case/*",
+        "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/case/staircase-logo.svg",
+        "hardware/sunbeam-em7000/heater-wall-board/case/board-model/heater-wall-board.step",
+        "hardware/sunbeam-em7000/heater-wall-board/case/board-model/heater-wall-board.json",
+        "hardware/sunbeam-em7000/heater-wall-board/case-record.md",
+        "hardware/sunbeam-em7000/heater-wall-board/constraints-figures.md",
+        "hardware/sunbeam-em7000/heater-wall-board/fabrication-notes.md",
+        "hardware/sunbeam-em7000/heater-wall-board/open-items.md",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof.md",
+        "hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md",
+        "docs/sunbeam-em7000/controller-board-division.md",
+        "hardware/sunbeam-em7000/heater-wall-board/case/out/*.svg",
+        "hardware/sunbeam-em7000/heater-wall-board/case/tests/",
+        "hardware/tools/board_geometr?.py",
+        "hardware/tools/sexp?.py",
+    ],
+    "tools": ["python", "cad-python"],
+}
+
+
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()

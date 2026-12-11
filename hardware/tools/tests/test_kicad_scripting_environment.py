@@ -26,6 +26,14 @@ from layout_tool_fixtures import TOOLS, Work, board_text, require_kicad_python, 
 TOOL_FILES = ("kicad_scripting.py", "zone_refill.py", "zone_fill_diff.py", "chain_runner.py", "locked_copper.py")
 
 
+UNIT_READS = {
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 class TheInterpreterIsNamedByTheVariableOrAnArgument(Work):
     def setUp(self):
         super().setUp()

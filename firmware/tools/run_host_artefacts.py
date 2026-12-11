@@ -31,8 +31,12 @@ description of a structure runs against that structure's one declaration, since
 what varies between variants is what the machine is, not what its sensors can
 report.
 
+With --environment NAME, once for each, it runs only the artefacts of the
+environments named, the way a build round runs only the host runs it selects; a
+name that is not an environment building a host artefact fails, naming it.
+
 Usage: run_host_artefacts.py --project <dir> --plant-root <dir> --include-dir <dir>
-                             --params-dir <dir>
+                             --params-dir <dir> [--environment NAME ...]
 """
 
 from __future__ import annotations
@@ -41,10 +45,12 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_environments  # noqa: E402
+import unit_observe  # noqa: E402
 from structure_symbols import discover  # noqa: E402
 
 #: What a parameter description file is called.
@@ -163,6 +169,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--params-dir", required=True, help="the directory the parameter descriptions live in"
     )
+    parser.add_argument(
+        "--environment", action="append", default=[],
+        help="run only this environment's artefact (repeatable)",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -179,6 +189,14 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 1
+
+    if args.environment:
+        unknown = sorted(set(args.environment) - {environment.name for environment in environments})
+        if unknown:
+            print(f"run_host_artefacts: no environment {', '.join(unknown)} builds a host artefact, so it "
+                  "cannot be run", file=sys.stderr)
+            return 1
+        environments = [environment for environment in environments if environment.name in args.environment]
 
     structures = [structure.name for structure in discover(args.plant_root, args.include_dir)]
 
@@ -207,7 +225,14 @@ def main(argv: list[str]) -> int:
         print(f"run_host_artefacts: {artefact} {description} {limits}", flush=True)
         # Paths are used as given rather than resolved against the project, so
         # the artefact sees the same paths the caller wrote.
+        started = time.monotonic()
         result = subprocess.run([artefact, description, limits], check=False)
+        # Each environment's executable is a verification unit; its time is the
+        # sum of its runs, recorded when the run is observed.
+        unit_observe.record_duration(
+            f"host-run:{os.path.basename(os.path.dirname(artefact))}", time.monotonic() - started,
+            description=description,
+        )
         if result.returncode != 0:
             print(
                 f"run_host_artefacts: {artefact} exited {result.returncode} on {description}",

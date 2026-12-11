@@ -39,6 +39,16 @@ SHAPE = rs.AnswerShape(
 ITEMS = ("A-1", "A-2")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/fixtures/review_answers/answers.json",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def verdict(item, outcome="pass", rests="read", ):
     return {"Item": item, "Verdict": outcome, "Rests on": rests}
 

@@ -18,13 +18,21 @@ import yaml
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-MACHINE = os.path.join(os.path.dirname(TOOLS), "sunbeam-em7000")
-#: What each need is judged by in the pin table's function text.
-NEED_PATTERNS = {"timer output": r"TIM\d+_CH\d", "plain output": r"^GPIO output", "plain input": r"^GPIO input", "plain GPIO line": r"^GPIO\b",
-                 "converter input": r"ADC", "timer-capture or edge-capable input": r"TIM\d+_CH\d|EXTI",
-                 "serial bus pins": r"USART\d_|I2C\d_|SPI\d_|OTG_FS|SWDIO|SWCLK"}
+from ordering_records_fixtures import MACHINE  # noqa: E402,F401
+from ordering_records_fixtures import NEED_PATTERNS, pin_table, allocation  # noqa: E402,F401
 #: The main board's port pins that carry no channel the firmware drives or reads: the crystals and the serial-wire output.
 NOT_FIRMWARE_CHANNELS = {"hse_in", "hse_out", "lse_in", "lse_out", "swo"}
+
+
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/*",
+        "hardware/sunbeam-em7000/main-board/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def reading(board: str):
@@ -45,21 +53,6 @@ def carries(row, table) -> bool:
     function is the table's text for that pin exactly, and that text matches the need's pattern from its start."""
     channel, pin, listed, need, verdict = row
     return pin in table and table[pin] == listed and re.search(NEED_PATTERNS[need], table[pin]) is not None
-
-
-def pin_table():
-    found = {}
-    with open(os.path.join(MACHINE, "main-board", "controller-pin-table.md"), encoding="utf-8") as handle:
-        for line in handle:
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if len(cells) >= 7 and re.match(r"\d+$", cells[0]):
-                found[cells[1]] = cells[3]
-    return found
-
-
-def allocation(board: str):
-    with open(os.path.join(MACHINE, board, "pin-allocation.yaml"), encoding="utf-8") as handle:
-        return yaml.safe_load(handle)["channels"]
 
 
 class ThePinFunctionReading(unittest.TestCase):

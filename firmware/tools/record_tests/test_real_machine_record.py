@@ -8,8 +8,8 @@ files it reads, and these read what the component document check reads. They
 live in a folder of their own that the firmware tooling's tests (fw:test) do
 not discover, and the component document check (docs:check) runs them with
 firmware/tools/run_tool_tests.py --tests, after its check of the real folder.
-The round selects that check when a path the generator reads, this folder or
-what the cases open besides changes (DOCS_SELECTION in round_gate.py).
+Each test module here is a verification unit of that task and declares what it
+reads, so the round runs it when one of those files changes since it last passed.
 
 The cases that run the generator over a synthetic project stay in
 firmware/tools/tests/test_component_docs.py.
@@ -34,7 +34,7 @@ REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
 sys.path.insert(0, TOOLS)
 
 import generate_component_docs as generator  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 
 SCRIPT = os.path.join(TOOLS, "generate_component_docs.py")
 
@@ -59,6 +59,34 @@ MACHINE = generator.DEFAULT_MACHINE
 REAL_TABLES = f"{MACHINE}/tables"
 REAL_DOCUMENTS = (f"{MACHINE}/controller-io.md", f"{MACHINE}/component-specification.md",
                   f"{MACHINE}/controller-io-bom.csv", f"{MACHINE}/control-board-electrical-requirements.csv")
+
+
+UNIT_READS = {
+    "paths": [
+        "CLAUDE.md",
+        "docs/board-manufacturer-jlcpcb.md",
+        "docs/sunbeam-em7000/",
+        "firmware/README.md",
+        "firmware/boards/genericSTM32H743VIT6.json",
+        "firmware/emulation/",
+        "firmware/include/hw_interface.h",
+        "firmware/params/",
+        "firmware/platformio.ini",
+        "firmware/src/control/control.c",
+        "firmware/src/control/control.h",
+        "firmware/src/control/steam_control.c",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "firmware/src/hw/stm32/hw_stm32_vectors.c",
+        "firmware/tools/run_tool_tests.py",
+        "firmware/tools/tests/test_component_docs.py",
+        "hardware/sunbeam-em7000/",
+        "specs/",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def real_table(name: str) -> dict:
@@ -94,12 +122,14 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         for path in (f"{REAL_TABLES}/channels.yaml", f"{REAL_TABLES}/channel-figures.yaml", f"{REAL_TABLES}/",
                      f"{MACHINE}/controller-board-design-constraints.md"):
             self.assertIn(path, listed)
-        # A table added to the folder is selected by the folder, before any marker names it.
-        self.assertTrue(round_gate.reads(f"{REAL_TABLES}/another.yaml", listed))
-        self.assertFalse(round_gate.reads("docs/unlisted/other.yaml", listed))
-        self.assertTrue(round_gate.reads_listed(f"{REAL_TABLES}/another.yaml", listed))
-        self.assertTrue(round_gate.reads_listed(f"{REAL_TABLES}/channel-figures.yaml", listed))
-        self.assertFalse(round_gate.reads_listed("docs/unlisted/other.yaml", listed))
+        # A table added to the folder is selected by the folder, before any marker names it, as the
+        # component-document check's unit expands its listing (unit_reads.expand).
+        def selected(path):
+            return any(unit_reads.expand(entry, [path]) for entry in listed)
+
+        self.assertTrue(selected(f"{REAL_TABLES}/another.yaml"))
+        self.assertTrue(selected(f"{REAL_TABLES}/channel-figures.yaml"))
+        self.assertFalse(selected("docs/unlisted/other.yaml"))
 
     def test_the_channel_table_holds_every_channel_the_enumeration_lists_with_its_harness_and_status(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
@@ -321,18 +351,18 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
         folders = [path for path in listed if path.startswith(generator.DEFAULT_MACHINE) and path.endswith("/tables/")]
         self.assertEqual([f"{generator.DEFAULT_MACHINE}/tables/"], folders)
         instructions = " ".join(self.text("CLAUDE.md").split())
-        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        gates = instructions[instructions.index("**component documents**"):instructions.index("**Nightly.**")]
         notes = " ".join(self.text("firmware/README.md").split())
-        readme = notes[notes.index("The round also runs the component document check"):]
+        readme = notes[notes.index("The component document check (`task docs:check`)"):]
         for words in (gates, readme[:readme.index("The complete verification")]):
             self.assertIn("`tables/`", words)
-        self.assertIn("tables", gates.split("(`task docs:reads`:")[1].split(")")[0])
+        self.assertIn("tables", gates.split("`task docs:reads` (")[1].split(")")[0])
         # What each says the listing holds is in the listing the real machine gives.
         self.assertIn(f"{generator.DEFAULT_MACHINE}/tables/channels.yaml", listed)
 
     def test_the_task_runner_describes_the_regeneration_as_reading_the_tables(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
-        taskfile = self.text("Taskfile.yml")
+        taskfile = self.text("taskfiles/firmware.yml")
         (block,) = [part for part in taskfile.split("\n\n") if part.lstrip().startswith("docs:regenerate:")]
         description = [line for line in block.split("\n") if line.strip().startswith("desc:")][0]
         self.assertIn("tables of figures under docs/sunbeam-em7000/tables", description)
@@ -405,7 +435,7 @@ class TheCheckTaskPrintsOneJsonDocumentWhileTheRecordTestsRun(unittest.TestCase)
     """The task's commands, run as the task runs them, over the real folder."""
 
     def commands(self) -> list[str]:
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         block = lines[lines.index("  docs:check:") + 1:]
         commands = []
@@ -493,9 +523,9 @@ class TheRealRecordAgreesWithTheNet(unittest.TestCase):
         for name in note_templates:
             self.assertIn(f"{MACHINE}/templates/{name}", listed)
         instructions = " ".join(real_text("CLAUDE.md").split())
-        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        gates = instructions[instructions.index("**component documents**"):instructions.index("**Nightly.**")]
         notes = " ".join(real_text("firmware/README.md").split())
-        readme = notes[notes.index("The round also runs the component document check"):]
+        readme = notes[notes.index("The component document check (`task docs:check`)"):]
         for words in (gates, readme[:readme.index("The complete verification")]):
             self.assertIn("the register of dated records (`tables/dated-records.yaml`)", words)
             self.assertIn("the note templates", words)

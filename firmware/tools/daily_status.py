@@ -26,6 +26,15 @@ The exit status is zero whenever a result was read, red and none included, and
 non-zero only for unknown, so a red result is told from an unreadable one by
 the verdict word and never by the status. Nothing here reports green for a
 history it could not read.
+
+With --durations it reads instead the per-unit durations file that the last
+nightly that ran in full published, the artifact named unit-durations, fetched
+by that run's id, and prints it as one JSON object: the run's id and link and
+each unit's and product's measured seconds. A carried night ran no gate and
+published none, so it is passed over for the full pass before it, as is a night
+whose gates job did not run. A build round reads this to say how much time a
+skipped unit saved. When the file cannot be read it prints why on standard error
+and exits non-zero; it never makes up a duration.
 """
 
 from __future__ import annotations
@@ -33,8 +42,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import subprocess
 import sys
+import tempfile
 
 import nightly_carry
 import task_gate
@@ -147,6 +158,64 @@ def carried(result: dict, runs: list[dict], gh: str, timeout: float) -> dict:
     )
 
 
+#: The name the nightly publishes the per-unit durations file under (unit_reads_check.DURATIONS_ARTIFACT).
+DURATIONS_ARTIFACT = "unit-durations"
+#: The file's name inside the artifact.
+DURATIONS_FILE = "unit-durations.json"
+#: What the gates job concluded on a night that ran its gates, passing or not.
+RAN_GATES = ("success", "failure")
+
+
+def ran_in_full(gh: str, run_id: int, timeout: float) -> bool:
+    """Whether a night ran its gates: its gates job concluded, passing or failing, rather than being skipped."""
+    for job in nightly_carry.read_jobs(gh, run_id, timeout):
+        if job.get("name") == nightly_carry.GATES_JOB:
+            return job.get("conclusion") in RAN_GATES
+    return False
+
+
+def read_durations(gh: str, workflow: str, branch: str, timeout: float = TIMEOUT_SECONDS) -> dict:
+    """The per-unit durations the last nightly that ran in full published, fetched by its run id.
+
+    {"run", "url", "units", "products"}; raises Unreadable, saying why, when they cannot be read.
+    """
+    runs = read_runs(gh, workflow, branch, timeout)
+    completed = sorted((run for run in runs if run.get("status") == "completed"
+                        and run.get("conclusion") not in PASSED_OVER and isinstance(run.get("createdAt"), str)),
+                       key=lambda run: run["createdAt"], reverse=True)
+    for run in completed[:nightly_carry.MAX_LOOKUPS]:
+        identifier = run.get("databaseId")
+        if isinstance(identifier, bool) or not isinstance(identifier, int):
+            raise Unreadable("a completed run carries no usable 'databaseId'")
+        if not ran_in_full(gh, identifier, timeout):
+            continue
+        with tempfile.TemporaryDirectory(prefix="unit-durations-") as folder:
+            command = [gh, "run", "download", str(identifier), "--name", DURATIONS_ARTIFACT, "--dir", folder]
+            try:
+                done = subprocess.run(command, check=False, capture_output=True, text=True, errors="replace",
+                                      timeout=timeout)
+            except (OSError, subprocess.SubprocessError) as error:
+                raise Unreadable(f"'{gh} run download' could not be run ({error.__class__.__name__})") from None
+            if done.returncode != 0:
+                detail = " ".join(done.stderr.split()) or "no message"
+                raise Unreadable(f"the {DURATIONS_ARTIFACT} artifact of run {identifier} could not be fetched "
+                                 f"('{gh} run download' exited {done.returncode}: {detail})")
+            try:
+                with open(os.path.join(folder, DURATIONS_FILE), encoding="utf-8") as handle:
+                    record = json.load(handle)
+            except (OSError, ValueError) as error:
+                raise Unreadable(f"the {DURATIONS_ARTIFACT} artifact of run {identifier} holds no readable "
+                                 f"{DURATIONS_FILE} ({error.__class__.__name__})") from None
+        units, products = (record or {}).get("units"), (record or {}).get("products", {})
+        if not isinstance(units, dict) or not isinstance(products, dict) or not all(
+                isinstance(value, (int, float)) and not isinstance(value, bool)
+                for value in list(units.values()) + list(products.values())):
+            raise Unreadable(f"the {DURATIONS_FILE} of run {identifier} does not give each unit's seconds as a number")
+        return {"run": identifier, "url": run.get("url"), "units": units, "products": products}
+    raise Unreadable(f"none of the latest {min(len(completed), nightly_carry.MAX_LOOKUPS)} completed nightly runs "
+                     "ran its gates in full, so no durations file was published")
+
+
 def report(result: dict, as_json: bool) -> None:
     result = {name: value for name, value in result.items() if name not in ("id", "created")}
     if as_json:
@@ -171,7 +240,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--timeout", type=float, default=TIMEOUT_SECONDS,
                         help=f"seconds to wait for the tool to answer (default: {TIMEOUT_SECONDS})")
     parser.add_argument("--json", action="store_true", help="print one JSON object instead of text")
+    parser.add_argument("--durations", action="store_true",
+                        help="print, as JSON, the per-unit durations the last nightly that ran in full published")
     arguments = parser.parse_args(argv)
+    if arguments.durations:
+        try:
+            durations = read_durations(arguments.gh, arguments.workflow, arguments.branch, arguments.timeout)
+        except Unreadable as reason:
+            sys.stderr.write(f"daily_status: the durations cannot be read: {reason}\n")
+            return 1
+        task_gate.say(json.dumps(durations, sort_keys=True))
+        return 0
     try:
         runs = read_runs(arguments.gh, arguments.workflow, arguments.branch, arguments.timeout)
         result = classify(runs)

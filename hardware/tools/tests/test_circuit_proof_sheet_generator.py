@@ -14,29 +14,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import main_board_fixtures  # noqa: E402
 
-REPO = os.path.dirname(os.path.dirname(TOOLS))
-BOARD = os.path.join(REPO, "hardware", "sunbeam-em7000", "main-board")
-PROOF = os.path.join(BOARD, "circuit-proof")
-SHEETS = os.path.join(BOARD, "sheets")
+from circuit_proof_sheet_fixtures import REPO, BOARD, PROOF, SHEETS  # noqa: E402,F401
 #: The sheet files the generator writes, in the sheets folder.
 WRITTEN = ("50-thermistor-inputs.yaml", "52-flow-pressure-and-spare-analogue-inputs.yaml", "57-current-sensing-inputs.yaml")
 
 
-def read(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
+from circuit_proof_sheet_fixtures import read, scratch_copy  # noqa: E402,F401
 
 
-def scratch_copy():
-    """A scratch copy of the proof folder and the sheets folder, laid out as the generator expects (the sheets beside the proof folder)."""
-    root = tempfile.mkdtemp(prefix="proof-gen-")
-    shutil.copytree(PROOF, os.path.join(root, "circuit-proof"), ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(SHEETS, os.path.join(root, "sheets"), ignore=shutil.ignore_patterns("__pycache__"))
-    return root
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def run(root, script):
-    return subprocess.run([sys.executable, "-I", os.path.join(root, "circuit-proof", script)], capture_output=True, text=True, timeout=120)
+    return subprocess.run([sys.executable, "-s", os.path.join(root, "circuit-proof", script)], capture_output=True, text=True, timeout=120)
 
 
 def committed_references():

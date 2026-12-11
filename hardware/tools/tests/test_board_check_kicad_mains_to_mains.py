@@ -34,6 +34,16 @@ M2M, TERMINAL, AHEAD, REINFORCED = (f"rule '{name}" for name in (
     board_check.MAINS_TO_MAINS_RULE, board_check.TERMINAL_RULE, board_check.AHEAD_OF_FUSE_RULE, board_check.REINFORCED_RULE))
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def seeded(name: str):
     """The edit of the seeded fault of that name, so a test seeds exactly what the proof does."""
     return next(fault[4] for fault in board_prove.FAULTS if fault[0].startswith(name))

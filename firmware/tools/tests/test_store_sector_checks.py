@@ -20,7 +20,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from test_plant_checks import run_check  # noqa: E402
+from plant_check_fixtures import run_check  # noqa: E402
 
 SCRIPT = "check_store_sector.py"
 
@@ -31,6 +31,12 @@ SHN_ABS = 0xFFF1
 
 BANK1 = 0x08000000
 BANK2 = 0x08100000
+
+
+UNIT_READS = {
+    "paths": ["firmware/tools/check_store_sector.py"],
+    "tools": ["python"],
+}
 
 
 def image(sections=None, segments=None, symbols=None):

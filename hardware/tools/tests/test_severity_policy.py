@@ -23,21 +23,23 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_check  # noqa: E402
-from test_workmanship_acceptance import FOLDER, PROJECT, RECORD as ACCEPTANCE_RECORD, TODAY, YAML, Synthetic  # noqa: E402
-from test_workmanship_acceptance import entry as acceptance_entry  # noqa: E402
+from board_workmanship_fixtures import FOLDER, PROJECT, RECORD as ACCEPTANCE_RECORD, TODAY, YAML, Synthetic  # noqa: E402
+from board_workmanship_fixtures import entry as acceptance_entry  # noqa: E402
 
-POLICY = f"{FOLDER}/{board_check.SEVERITY_POLICY_NAME}"
+from board_severity_fixtures import POLICY, entry, Policed  # noqa: E402,F401
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORNER = "Track angle (rule 'Corners' min angle 135.000; actual 90.000)"
 
 
-def entry(cls="track_angle", severity="WARNING", count=None, **changed) -> dict:
-    """A well-formed, signed entry of the policy; an ERROR entry carries no count."""
-    base = {"class": cls, "severity": severity, "reason": "a synthetic ground for the test", "accepted_by": "test-owner",
-            "accepted_on": "2026-11-01"}
-    if severity == "WARNING" or count is not None:
-        base["count"] = 2 if count is None else count
-    return {**base, **changed}
+UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 def without(item: dict, key: str) -> dict:
@@ -55,49 +57,6 @@ def silk(rule="silk_overlap", place="Footprint R1 @ (10, 10) mm") -> board_check
 def other(rule="workmanship_detour", net="/NET_A") -> board_check.Violation:
     return board_check.Violation(PROJECT, rule, f"net {net}: 3 pads, from R1 at (10, 10) mm",
                                  f"{rule} measured 1.50 times, where the figure allows 1.3 times")
-
-
-class Policed(Synthetic):
-    def policy(self, entries, path=POLICY, **top):
-        """The policy as written beside the design, tracked; JSON is YAML."""
-        self.write(path, json.dumps({"severity_policy": entries, "synthetic": True, **top}))
-        if path not in self.tracked:
-            self.tracked.append(path)
-
-    def run_policy(self, lines, entries=None, acceptance=None, **top):
-        """(the violations left, the report lines of warnings and counts, the ACCEPTED lines) of `lines`."""
-        if entries is not None:
-            self.policy(entries, **top)
-        if acceptance is not None:
-            self.record(acceptance)
-        self.write(PROJECT, json.dumps({"text_variables": self.variables}))
-        warnings: list = []
-        accepted: list = []
-        left = board_check.judge_accepted_workmanship(YAML, board_check.Repository(self.root, self.tracked),
-                                                      board_check.Design(PROJECT), TODAY, list(lines), accepted, warnings)
-        return left, warnings, accepted
-
-    def read(self, entries=None, **top):
-        if entries is not None:
-            self.policy(entries, **top)
-        self.write(PROJECT, json.dumps({"text_variables": self.variables}))
-        return board_check.load_severity_policy(YAML, self.root, board_check.Repository(self.root, self.tracked),
-                                                board_check.Design(PROJECT), self.variables.get("NOT_FOR_MANUFACTURE") == "true")
-
-    @staticmethod
-    def failures(left):
-        return [v for v in left if v.rule == "severity_policy"]
-
-    @staticmethod
-    def shown(warnings):
-        return [w for w in warnings if w.startswith("WARNING | ")]
-
-    def assertVoid(self, lines, left, warnings):
-        """No line became a WARNING and every line stands as a violation beside the policy's own failure."""
-        self.assertEqual(warnings, [])
-        for line in lines:
-            self.assertIn(line.line(), [v.line() for v in left])
-        self.assertTrue(self.failures(left), left)
 
 
 class TheRecordForm(Policed):

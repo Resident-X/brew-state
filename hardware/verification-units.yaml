@@ -1,0 +1,120 @@
+# The board tier's verification units, read by firmware/tools/unit_reads.py.
+#
+# Each test file of the board tooling and each test file of the heater wall
+# board's printed case is a unit and declares its own reads in a module-level
+# UNIT_READS. The pre-order check of each board design is a unit, found from the
+# designs git tracks, and so are the layouts and schematics no design names,
+# together; what a design reads is the board check's own read listing for that
+# design. The frozen-pass check is a unit of its own.
+
+suites:
+  - tests: hardware/tools/tests
+    task: hw:test:round
+    search: [hardware/tools/tests, "."]
+  - tests: hardware/sunbeam-em7000/heater-wall-board/case/tests
+    task: hw:case:test
+    modules: "test_case*.py"
+    support: [hardware/sunbeam-em7000/heater-wall-board/case/tests/conftest.py]
+
+discover:
+  - glob: "**/*.kicad_pro"
+    kind: design
+    task: hw:verify
+  # A layout or schematic no project names escapes every design's check, so
+  # finding them is a unit of its own: it reads every KiCad file, and a file
+  # added or deleted changes what it reads.
+  - task: hw:verify
+    kind: orphans
+    pattern: 'board_check\.py'
+    name: orphan-discovery
+  - task: hw:frozen-passes
+    kind: frozen-pass
+    pattern: 'board_history\.py" --frozen'
+    name: frozen-pass-check
+
+# Products: reads several units share, declared once.
+products:
+  # What the pre-order check of every tracked design reads between them, as the board check's own
+  # read listing gives them: each design's folder whole (its sheets, layout, libraries, records and
+  # renders, all of which the check or a copy of the design takes) and the three records every
+  # design is held to. A unit that runs the shipped task over the repository (the check, or the
+  # sheet drawing, which copies each design as the check reads it) reads exactly these.
+  board-designs:
+    paths:
+      - hardware/proof/circuit-review-proof/
+      - hardware/proof/gate-proof/
+      - hardware/proof/method-proof/
+      - hardware/proof/record-keys-proof/
+      - hardware/proof/review-proof/
+      - hardware/sunbeam-em7000/heater-wall-board/
+      - hardware/sunbeam-em7000/main-board/
+      - hardware/proof/manufacturer-limits.yaml
+      - hardware/sunbeam-em7000/controller-part.yaml
+      - hardware/sunbeam-em7000/separation-basis.yaml
+
+units:
+  # Each design reads what the board check's own listing gives for it (its folder,
+  # sheets, libraries and the records it is held to); the reads made inside KiCad
+  # are declared through that listing and are not observed.
+  - id: design:hardware/proof/circuit-review-proof/circuit-review-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/gate-proof/gate-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/method-proof/method-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/record-keys-proof/record-keys-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/review-proof/review-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/sunbeam-em7000/main-board/main-board.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  # Orphan discovery reads every KiCad file the repository holds: which layouts
+  # and schematics a project names is read from the files themselves.
+  - id: orphans:orphan-discovery
+    files: [hardware/tools/board_check.py]
+    paths: ["**/*.kicad_*"]
+    tools: [git, python]
+  # The frozen-pass check reads every layout plan and board file, in the working
+  # tree and in the commits of their history.
+  - id: frozen-pass:frozen-pass-check
+    files: [hardware/tools/board_history.py]
+    paths: ["**/layout-plan.md", "**/*.kicad_pcb"]
+    committed: ["**/layout-plan.md", "**/*.kicad_pcb"]
+    tools: [git, python]
+
+# How each kind of board unit is run one by one. The frozen-pass check is its own
+# task; the board check takes one design at a time; the tooling's test files run
+# through the board tooling stage's task, told which files to run, so the task's
+# own environment (KiCad, the rasteriser and the rest) applies; the printed case's
+# test files run through the case's own task, after the board tooling's.
+runners:
+  - {kind: frozen-pass, task: hw:frozen-passes, run: task}
+  - {kind: design, task: hw:verify, run: command, command: board_check.py, select: ["--design", "{name}"], alone: true}
+  - {kind: orphans, task: hw:verify, run: command, command: board_check.py, select: ["--orphans-only"], alone: true}
+  - {kind: test-module, task: hw:test:round, run: task, select: ["--only", "{module}"]}
+  # The printed case's test files run after the board tooling's, one file at a time
+  # (each starts a pool of up to four processes), in the case's CAD environment, which
+  # the runner reads back against its pins before any file runs. The round leaves the
+  # tests marked heavy out; the nightly's case job runs them.
+  - kind: test-module
+    task: hw:case:test
+    run: task
+    select: ["--only", "{module}"]
+    note: "its tests marked heavy were left out, because the build round never runs them (they rebuild all 64 extremes of the seating range and the like, with which the six test files measured 250 minutes on the hosted runner (14981 s in the passing hosted run 48521928493)) and the nightly's case job runs them"
+

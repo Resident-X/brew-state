@@ -23,6 +23,17 @@ import board_views  # noqa: E402
 from board_views_fixtures import BACKGROUND, NET_TILE_BOXES, NO_SUCH_FONT, SCALE, layout, model_reads, rendered, setUpModule, tearDownModule, tiled_nets  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/tools/tests/box.step",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Views(unittest.TestCase):
     """SOL-BOARD-REVIEW-RENDER-VIEWS.C1: One task-runner command renders every layout review view of a board from its design files."""
 

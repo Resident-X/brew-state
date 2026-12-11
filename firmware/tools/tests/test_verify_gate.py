@@ -28,8 +28,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import build_environments  # noqa: E402
-import round_gate  # noqa: E402
-from test_round_gate import declared_gates, task_commands  # noqa: E402
+import unit_reads  # noqa: E402
+from round_gate_fixtures import declared_gates, task_commands  # noqa: E402
 import workflow_declarations  # noqa: E402
 
 GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
@@ -38,9 +38,34 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 DECLARED = [
     "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate",
     "hw:frozen-passes", "hw:verify",
-    "hw:test:round", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof",
-    "sim:signal-study", "hw:history:all",
+    "hw:test:round", "hw:case:test", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep",
+    "sim:circuit-proof",
+    "sim:signal-study", "hw:history:all", "fw:unit-reads",
 ]
+
+
+UNIT_READS = {
+    "paths": [
+        ".github/workflows/mutation-sweep.yml",
+        ".github/workflows/nightly-verify.yml",
+        "CLAUDE.md",
+        "Taskfile.yml",
+        "firmware/README.md",
+        "firmware/platformio.ini",
+        "firmware/tools/verify_gate.py",
+        "hardware/README.md",
+        "hardware/tools/board_check.py",
+        "hardware/tools/board_views.py",
+        "taskfiles/firmware.yml",
+        "taskfiles/hardware.yml",
+    ],
+    "products": [
+        "unit-declarations",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 class FakeTaskRunner:
@@ -70,6 +95,12 @@ class FakeTaskRunner:
             return handle.read().split()
 
 
+def own_records() -> dict:
+    """The environment a synthetic verification runs in: without the folder an observing verification records into,
+    so the gates it names are never written there as gates that ran."""
+    return {name: value for name, value in os.environ.items() if name != "UNIT_OBSERVE_DIR"}
+
+
 def run_verification(
     statuses: dict[str, int] | None = None,
     leave_out: tuple[str, ...] = (),
@@ -85,7 +116,7 @@ def run_verification(
         arguments.append("--")
         for name in leave_out:
             arguments += ["--leave-out", name]
-        result = subprocess.run(arguments, capture_output=True, text=True, check=False)
+        result = subprocess.run(arguments, capture_output=True, text=True, check=False, env=own_records())
         return result, runner.asked()
 
 
@@ -236,7 +267,7 @@ class OnlyAGateLeftOutMayBePassedOn(unittest.TestCase):
             self.assertEqual("python3", words[0])
             result = subprocess.run(
                 [sys.executable, *words[1:]], cwd=directory,
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, check=False, env=own_records(),
             )
             ran_substitute = os.path.exists(substituted)
             return result, declared.asked(), ran_substitute
@@ -293,7 +324,7 @@ class OnlyAGateLeftOutMayBePassedOn(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, os.path.join(TOOLS, "verify_gate.py"), "--task", runner.path,
                  "--gate", "fw:build", "--gate", "fw:test"],
-                cwd=directory, capture_output=True, text=True, check=False,
+                cwd=directory, capture_output=True, text=True, check=False, env=own_records(),
             )
             self.assertEqual(2, result.returncode)
             self.assertEqual([], runner.asked())
@@ -335,7 +366,7 @@ def budget_meets_floor(nightly_text: str, board_check_source: str) -> bool:
 
 class TheTaskRunnerDeclaresTheCompleteVerification(unittest.TestCase):
     def setUp(self):
-        self.taskfile = read("Taskfile.yml")
+        self.taskfile = "\n".join(read(path) for path in ("Taskfile.yml", "taskfiles/firmware.yml", "taskfiles/hardware.yml"))
 
     def test_the_declaration_is_one_driver_call_over_every_gate_in_order(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C1: The daily verification runs every gate to completion and reports every failure
@@ -380,7 +411,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         # `|| true`, a `; exit 0` or a later command would turn a failed gate
         # into a passed step.
         steps = [
-            script for script in workflow_declarations.scripts(self.nightly)
+            script for script in workflow_declarations.scripts(self.job_text("gates"))
             if any("fw:verify" in line for line in script)
         ]
         self.assertEqual(1, len(steps), steps)
@@ -389,7 +420,8 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         invocation = re.fullmatch(r"task fw:verify --((?: --leave-out [\w:.-]+)+)", script[-1])
         self.assertIsNotNone(invocation, f"the step does not end on the bare invocation: {script[-1]!r}")
         left_out = invocation.group(1).split()[1::2]
-        self.assertEqual(["fw:sweep"], left_out)
+        # The sweep has its own shards, and the printed case's tests their own job.
+        self.assertEqual(["fw:sweep", "hw:case:test"], left_out)
         self.assertIn("fw:sweep", declared_gates(read("Taskfile.yml")))
         self.assertIn(
             "$/.github/workflows/mutation-sweep.yml", list(workflow_declarations.uses(self.nightly))
@@ -417,20 +449,22 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
     def test_the_nightly_leaves_out_no_board_gate_so_the_declaration_runs_them_on_main(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C2: The nightly full verification runs the board check against main
         gates = declared_gates(read("Taskfile.yml"))
-        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:history:all"],
+        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:case:test", "hw:history:all"],
                          [name for name in gates if name.startswith("hw:")])
-        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round"],
+        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:case:test"],
                          [name for name in gates if name.startswith("hw:") and name != "hw:history:all"])
         self.assertNotIn("hw:prove", gates)
         self.assertNotIn("hw:test", gates)
         (script,) = [
             [line for line in script if line.strip()]
-            for script in workflow_declarations.scripts(self.nightly)
+            for script in workflow_declarations.scripts(self.job_text("gates"))
             if any("fw:verify" in line for line in script)
         ]
-        # Only the sweep is left out, so every other declared gate, the board gates among them, runs.
-        self.assertEqual(["fw:sweep"], re.findall(r"--leave-out (\S+)", " ".join(script)))
-        self.assertNotIn("hw:", " ".join(script))
+        # Only the sweep and the printed case's tests, which have jobs of their own, are left out, so every other
+        # declared gate, the board gates among them, runs here.
+        self.assertEqual(["fw:sweep", "hw:case:test"], re.findall(r"--leave-out (\S+)", " ".join(script)))
+        self.assertNotIn("hw:verify", " ".join(script))
+        self.assertNotIn("hw:test:round", " ".join(script))
 
     def test_the_nightly_leaves_out_nothing_that_checks_the_hosts_declared_reads(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
@@ -440,16 +474,19 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertIn("fw:host-closure", declared_gates(read("Taskfile.yml")))
         (script,) = [
             [line for line in script if line.strip()]
-            for script in workflow_declarations.scripts(self.nightly)
+            for script in workflow_declarations.scripts(self.job_text("gates"))
             if any("fw:verify" in line for line in script)
         ]
-        self.assertEqual(["fw:sweep"], re.findall(r"--leave-out (\S+)", " ".join(script)))
+        self.assertEqual(["fw:sweep", "hw:case:test"], re.findall(r"--leave-out (\S+)", " ".join(script)))
         self.assertNotIn("host-closure", " ".join(script))
-        self.assertIn(".github/workflows/", round_gate.HOST_READS)
+        # The host tier's tooling tests read the workflow declarations, this module among them, so a change to one
+        # runs them in a round.
+        inputs = unit_reads.inputs_of(REPOSITORY, "firmware/tools/tests/test_verify_gate.py")
+        self.assertIn(".github/workflows/nightly-verify.yml", inputs)
 
     def test_the_complete_verification_runs_the_history_command_on_every_board_with_a_placement_section_and_the_round_does_not(self):
         # SOL-BOARD-HISTORY-CHECK-PASSES-ON-THE-MAIN-BOARD-AFTER-ITS-FOLDER-RENAME.C5: The complete verification that runs nightly against main runs the placement and critical routing history command in plain and in routed mode on every board whose tracked layout plan holds a placement section heading, today the main board, the heater wall board and the method proof, so a later commit that moves a board or breaks a record the command judges fails that run and is seen, and a board that adds such a plan joins without a further edit. The nightly job's checkout carries the repository's full history, so the command is not refused for a shallow clone there; when a run's clone is shallow the command refuses, naming the shallow clone, and the run does not read it as met. The build round's gate is stated not to run it, because the command refuses a board or plan that differs from the last commit and a working tree in a round may differ, in the places that state when the board check runs. Out of scope: the build round's gate.
-        taskfile = read("Taskfile.yml")
+        taskfile = read("Taskfile.yml") + "\n" + read("taskfiles/hardware.yml")
         self.assertIn("hw:history:all", declared_gates(taskfile))
         (command,) = task_commands(taskfile, "hw:history:all")
         self.assertRegex(command, r'board_history\.py"? --all')
@@ -725,7 +762,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertIn('echo "BLENDER=${blender}" >> "${GITHUB_ENV}"', self.twin_step("Install Blender"))
         self.assertIn('echo "NODE=${node}" >> "${GITHUB_ENV}"', self.twin_step("Install Node.js"))
         # The twin tasks read the program from the variable the step sets.
-        taskfile = read("Taskfile.yml")
+        taskfile = read("taskfiles/hardware.yml")
         self.assertIn('--blender "{{.BLENDER}}"', " ".join(task_commands(taskfile, "twin:build")))
         self.assertIn('--node "{{.NODE}}"', " ".join(task_commands(taskfile, "twin:test:viewer")))
 
@@ -819,24 +856,56 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
             with self.subTest(workflow="sweep", key=key):
                 self.assertNotIn(key, ("continue-on-error", "if"), f"sweep declares {key}: {value}")
         self.assertEqual(
-            ["decide", "carry", "gates", "host-build-macos", "sweep"],
+            ["decide", "carry", "gates", "case", "reads", "host-build-macos", "sweep"],
             workflow_declarations.keys(self.nightly, "jobs"),
         )
         self.assertEqual("true", workflow_declarations.find(self.nightly, "jobs", "decide", "continue-on-error")[0])
         ran_unless_skipped = "${{ !cancelled() && needs.decide.outputs.action != 'skip' }}"
-        for job in ("gates", "host-build-macos", "sweep"):
+        for job in ("gates", "case", "reads", "host-build-macos", "sweep"):
             with self.subTest(job=job):
                 self.assertEqual(ran_unless_skipped, workflow_declarations.find(self.nightly, "jobs", job, "if")[0])
-                self.assertEqual("decide", workflow_declarations.find(self.nightly, "jobs", job, "needs")[0])
+                needs = workflow_declarations.find(self.nightly, "jobs", job, "needs")[0]
+                self.assertEqual("[decide, gates, case]" if job == "reads" else "decide", needs)
         self.assertEqual("${{ needs.decide.outputs.action == 'skip' }}",
                          workflow_declarations.find(self.nightly, "jobs", "carry", "if")[0])
+        # The case job's steps that publish its durations carry one too. Five steps beside them carry a condition, each `not cancelled` so it runs whether
+        # or not a gate failed and is never skipped: publishing the units' durations,
+        # recording and publishing each unit's reads, and recording and publishing the test
+        # identifiers, which a run started by hand against a branch writes and any other run
+        # says it has no base for.
         declared = [(key, value) for _, key, value in workflow_declarations.entries(self.nightly)
                     if key in ("continue-on-error", "if")]
         self.assertEqual(
-            [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}")]
+            [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}"),
+             ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 5
+            + [("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 4
             + [("if", ran_unless_skipped)] * 3,
             declared,
         )
+        gates = self.job_text("gates")
+        conditional = gates[gates.index("if: ${{ !cancelled() }}") - 200:gates.index("if: ${{ !cancelled() }}") + 200]
+        self.assertIn("- name: Publish each unit's measured duration", conditional)
+        self.assertIn("uses: actions/upload-artifact@", conditional)
+        self.assertEqual(5, gates.count("if: ${{ !cancelled() }}"))
+        # Each observing job reads its own units' reads where its build output is and publishes the record; the
+        # job that merges the records publishes the one record, under the name the readers look up.
+        self.assertIn("round_replay.py reads --observations", gates)
+        self.assertIn("name: unit-reads-gates", gates)
+        self.assertNotIn("name: unit-reads\n", gates)
+        case = self.job_text("case")
+        self.assertIn("round_replay.py reads --observations", case)
+        self.assertIn("name: case-reads-${{ matrix.group }}", case)
+        reads = self.job_text("reads")
+        self.assertIn("name: unit-reads-gates", reads)
+        self.assertIn("pattern: case-reads-*", reads)
+        self.assertIn("round_replay.py reads --merge records/gates/unit-reads-gates.json records/case/*/case-reads.json", reads)
+        self.assertNotIn("--observations", reads)
+        self.assertIn("name: unit-reads\n", reads)
+        self.assertEqual(2, reads.count("actions/download-artifact@"))
+        self.assertEqual(1, reads.count("actions/upload-artifact@"))
+        self.assertIn("- name: Record the test identifiers before and after the branch", gates)
+        self.assertIn("suite_identifiers.py record --base", gates)
+        self.assertIn("name: test-identifiers", gates)
 
     def with_gates_budget(self, minutes: int) -> str:
         """The nightly with only the gates job's timeout-minutes changed."""
@@ -924,7 +993,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertEqual(1, sum("fw:build" in line for line in scripts[0]))
         built = {
             name
-            for line in task_commands(read("Taskfile.yml"), "fw:build")
+            for line in task_commands(read("taskfiles/firmware.yml"), "fw:build")
             for name in re.findall(r"run -e (\w+)", line)
         }
         environments = build_environments.load(FIRMWARE)
@@ -1049,8 +1118,8 @@ class TheVerificationNeedsOnlyTheStandardLibrary(unittest.TestCase):
     def test_the_driver_and_its_tests_import_only_the_standard_library(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C1: The daily verification runs every gate to completion and reports every failure
         local = (
-            "__future__", "build_environments", "round_gate", "task_gate", "test_round_gate",
-            "workflow_declarations",
+            "__future__", "build_environments", "unit_reads", "task_gate", "round_gate_fixtures",
+            "workflow_declarations", "unit_observe", "unit_reads_check",
         )
         for path in (
             os.path.join(TOOLS, "verify_gate.py"), os.path.join(TOOLS, "task_gate.py"),

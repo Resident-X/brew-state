@@ -7,6 +7,13 @@ tessellation the checks and renders work on. Plan polygons are lists of (u, v) p
 from __future__ import annotations
 
 import math
+import os
+import pickle
+import signal
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
 from typing import Any, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -17,6 +24,9 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS
 from build123d import Box, Cylinder, Face, Part, Plane, Polygon, Pos, Rot, Shell, Solid, Vector, Wire, extrude
+from build123d import Shape
+from OCP.BinTools import BinTools
+from OCP.TopoDS import TopoDS_Shape
 
 
 def box(u0: float, u1: float, v0: float, v1: float, z0: float, z1: float) -> Part:
@@ -246,3 +256,160 @@ def to_mesh(shape: Any, tolerance: float = 0.02, angular: float = 0.2) -> trimes
     mesh.update_faces(mesh.nondegenerate_faces())
     mesh.remove_unreferenced_vertices()
     return mesh
+
+
+def _write(shape: Any, path: str) -> None:
+    """The shape in OCCT's binary form, which keeps every coordinate exactly and the triangulation cached on its faces, so a face the cut leaves alone arrives meshed as it left."""
+    if not BinTools.Write_s(shape.wrapped, path):
+        raise RuntimeError(f"could not write {path}")
+
+
+def _read(path: str) -> Any:
+    shape = TopoDS_Shape()
+    BinTools.Read_s(shape, path)
+    if shape.IsNull():
+        raise RuntimeError(f"could not read {path}")
+    return Shape.cast(shape)
+
+
+class CutDeadline(TimeoutError):
+    """A bounded cutting stage did not finish within its wall-clock limit; the child that ran it has been ended."""
+
+    def __init__(self, bound_s: float):
+        super().__init__(f"the cutting stage did not finish within {bound_s:g} s")
+        self.bound_s = bound_s
+
+
+def geometry_cutter(shape: Any, z0: float, z1: float) -> Any:
+    """A prism of a shapely geometry (polygons with holes) from z0 to z1, each polygon built as one face with its holes and extruded."""
+    polys = list(shape.geoms) if hasattr(shape, "geoms") else [shape]
+    solids = []
+    for poly in polys:
+        if poly.is_empty or poly.area < 1e-4:
+            continue
+        outer = Wire.make_polygon([Vector(x, y, z0) for x, y in ccw(list(poly.exterior.coords)[:-1])], close=True)
+        inners = [Wire.make_polygon([Vector(x, y, z0) for x, y in ccw(list(ring.coords)[:-1])[::-1]], close=True) for ring in poly.interiors]
+        solid = extrude(Face(outer, inners), z1 - z0)
+        if abs(solid.volume - poly.area * (z1 - z0)) > 1e-3 * poly.area * (z1 - z0) + 1e-6:
+            raise SystemExit(f"a prism of a {poly.area:.2f} mm2 polygon came out with volume {solid.volume:.3f}, not {poly.area * (z1 - z0):.3f}")
+        solids.append(solid)
+    return fuse(solids)
+
+
+@dataclass(frozen=True)
+class GeometryPrism:
+    """A cutting tool the child builds itself: `geometry_cutter` of a shapely geometry between two heights (the reason `Polyhedron` gives)."""
+    geometry: Any
+    z0: float
+    z1: float
+
+    def build(self) -> Any:
+        return geometry_cutter(self.geometry, self.z0, self.z1)
+
+
+@dataclass(frozen=True)
+class Polyhedron:
+    """A cutting tool the child builds itself, from the arguments of `polyhedron_between`.
+
+    A solid built from its rings and one read back from a file do not cut to the same ordering of faces, so a tool that
+    `polyhedron_between` makes crosses the process boundary as its arguments and not as a file.
+    """
+    lo: Tuple[Tuple[float, float], ...]
+    z_lo: float
+    hi: Tuple[Tuple[float, float], ...]
+    z_hi: float
+
+    def build(self) -> Solid:
+        return polyhedron_between(self.lo, self.z_lo, self.hi, self.z_hi)
+
+
+CHILD_GRACE_S = 5
+"""Seconds past the whole-second bound at which the cutting child ends itself, whatever became of its parent."""
+
+
+def _reap(child: Any) -> None:
+    """Kills the child and collects it; the wait is itself limited, so a child that cannot be collected cannot hold the caller."""
+    child.kill()
+    try:
+        child.communicate(timeout=CHILD_GRACE_S)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def cut_bounded(shape: Any, steps: Sequence[Tuple[bool, Sequence[Any]]], bound_s: float) -> Any:
+    """The shape with each step's tools cut from it in turn, the whole run held to `bound_s` seconds of wall-clock time.
+
+    A step is a pair: whether its tools are subtracted with `-` (each tool's top-level shapes taken apart first) or handed whole to
+    `Shape.cut`, as the cut is written in the caller, and the tools, each a shape or a recipe (`Polyhedron`, `GeometryPrism`).
+
+    A native boolean cannot be interrupted from inside the process that runs it, so the cutting runs in a child process, started
+    with subprocess running this module's entry point (a pool worker is daemonic and cannot start multiprocessing children), and
+    the child is killed and reaped when the deadline passes. The shape and the tools that are shapes cross the process boundary as
+    OCCT binary shape files in a temporary folder. The time counted is the child's whole life: its start-up, the reading, the cuts
+    and the writing. Raises CutDeadline when the limit passes. The child also carries its own deadline (an alarm that ends it
+    `CHILD_GRACE_S` seconds past the bound rounded up, and on Linux a parent-death signal), so it ends when its parent is killed
+    too. A bound that is not a finite positive number is refused with OutlineRefused, since it would end the deadline.
+
+    On Linux the parent-death signal fires when the thread that started the child exits, not only when the parent process
+    does, so the cut must be started from a thread that outlives it. The caller here, case.py, starts it from the main thread
+    of its process.
+    """
+    if isinstance(bound_s, bool) or not isinstance(bound_s, (int, float)) or not math.isfinite(bound_s) or bound_s <= 0:
+        from core import OutlineRefused     # core imports this module, so it is read at the call
+        raise OutlineRefused(f"the parameter lid.cut_bound_s must be a finite positive number of seconds, not {bound_s!r}")
+    with tempfile.TemporaryDirectory(prefix="case-cut-") as folder:
+        source = os.path.join(folder, "shape.bin")
+        _write(shape, source)
+        plan = []
+        for k, (minus, tools) in enumerate(steps):
+            entries = []
+            for j, tool in enumerate(tools):
+                if isinstance(tool, (Polyhedron, GeometryPrism)):
+                    entries.append(tool)
+                else:
+                    path = os.path.join(folder, f"tool-{k}-{j}.bin")
+                    _write(tool, path)
+                    entries.append(path)
+            plan.append((minus, entries))
+        result = os.path.join(folder, "result.bin")
+        script = os.path.join(folder, "plan.pickle")
+        with open(script, "wb") as handle:
+            pickle.dump(plan, handle)
+        child = subprocess.Popen([sys.executable, "-m", "solids", source, script, result, repr(float(bound_s))], cwd=os.path.dirname(os.path.abspath(__file__)),
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            _, err = child.communicate(timeout=bound_s)
+        except subprocess.TimeoutExpired:
+            _reap(child)
+            raise CutDeadline(bound_s) from None
+        except BaseException:
+            _reap(child)
+            raise
+        if child.returncode != 0:
+            raise RuntimeError(f"the cutting child failed with status {child.returncode}: {(err.decode(errors='replace').strip().splitlines() or [''])[-1][:300]}")
+        if not os.path.exists(result):
+            raise RuntimeError("the cutting child produced no shape")
+        return _read(result)
+
+
+def _cut_child(source: str, script: str, result: str, bound_s: str) -> None:
+    signal.alarm(math.ceil(float(bound_s)) + CHILD_GRACE_S)     # SIGALRM's default action ends the process even inside a native call
+    if sys.platform.startswith("linux"):
+        try:
+            import ctypes
+            ctypes.CDLL(None, use_errno=True).prctl(1, int(signal.SIGKILL))     # PR_SET_PDEATHSIG, best effort
+        except (OSError, AttributeError):
+            pass
+    shape = _read(source)
+    with open(script, "rb") as handle:
+        plan = pickle.load(handle)
+    for minus, entries in plan:
+        tools = [entry.build() if isinstance(entry, (Polyhedron, GeometryPrism)) else _read(entry) for entry in entries]
+        if tools:
+            shape = shape - tools if minus else shape.cut(*tools)
+    _write(shape, result)
+
+
+if __name__ == "__main__":
+    import solids as _module        # the recipes unpickle as this module's classes, not as __main__'s
+    _module._cut_child(*sys.argv[1:5])

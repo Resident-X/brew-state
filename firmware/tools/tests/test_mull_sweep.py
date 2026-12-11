@@ -38,12 +38,33 @@ import workflow_declarations  # noqa: E402
 import mull_toolchain  # noqa: E402
 from check_support_status import Uninspectable  # noqa: E402
 from structure_symbols import discover  # noqa: E402
-from test_plant_checks import ClaimTree, declare_environments, host_environment  # noqa: E402
-from test_round_gate import GIT_ENVIRONMENT  # noqa: E402
+from plant_check_fixtures import ClaimTree, declare_environments, host_environment  # noqa: E402
+from round_gate_fixtures import GIT_ENVIRONMENT  # noqa: E402
 
 #: The real project, for the cases asserting that what is shipped is scoped the
 #: way it says it is. The tree is the subject there, not a stand-in for one.
 PROJECT = os.path.dirname(TOOLS)
+
+
+UNIT_READS = {
+    "paths": [
+        ".github/workflows/*.yml",
+        "Taskfile.yml",
+        "firmware/include/",
+        "firmware/mull.yml",
+        "firmware/mutation_triage.yaml",
+        "firmware/platformio.ini",
+        "firmware/src/",
+        "firmware/test/",
+        "firmware/tools/pio_mutation.py",
+        "firmware/tools/pio_seam_checks.py",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
+}
 
 
 def fake_tool(path: str, banner: str) -> str:
@@ -673,7 +694,7 @@ class TheClaimIsCheckedInsideEveryBuild(unittest.TestCase):
         with open(os.path.join(TOOLS, "pio_seam_checks.py"), encoding="utf-8") as handle:
             in_build = handle.read()
         with open(
-            os.path.join(os.path.dirname(PROJECT), "Taskfile.yml"), encoding="utf-8"
+            os.path.join(os.path.dirname(PROJECT), "taskfiles", "firmware.yml"), encoding="utf-8"
         ) as handle:
             tasks = handle.read()
         for gate in ("check_machine_claim.py", "check_support_status.py"):
@@ -939,7 +960,7 @@ class TheSweepRunsWhereverTheToolsAre(unittest.TestCase):
     def test_the_task_runner_declares_a_target_that_invokes_the_sweep(self):
         # The tool existing and nothing invoking it is the same as it not
         # existing, for anybody who does not already know it is there.
-        with open(os.path.join(os.path.dirname(PROJECT), "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(os.path.dirname(PROJECT), "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             tasks = handle.read()
         self.assertIn("fw:sweep:", tasks)
         self.assertIn("tools/mull_sweep.py", tasks)
@@ -3438,7 +3459,7 @@ class TheRoundNeverRunsTheFullSweepInPlaceOfTheRestrictedOne(ChangedLinesHarness
 
     def test_the_sweeps_task_forwards_its_arguments_to_the_sweep(self):
         # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
-        with open(os.path.join(os.path.dirname(PROJECT), "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(os.path.dirname(PROJECT), "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index("  fw:sweep:")
         commands = []

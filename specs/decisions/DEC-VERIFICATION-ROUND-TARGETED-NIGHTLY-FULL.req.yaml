@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: Build-round verification runs only the units whose inputs changed, and the full verification runs nightly on main
 status: active
-version: 6
+version: 7
 text: |
   Verification runs at two cadences.
 
@@ -21,7 +21,7 @@ text: |
 
   The complete verification keeps its single declaration listing every gate. The nightly runs exactly that list; the round runs the units this decision selects. The mutation sweep keeps its sharded form on hosted runners, now started by the nightly as well as by hand. The firmware tooling's tests and the board tooling's tests run side by side, one process per unit, and a run that finds no test fails.
 
-  The hand-curated seeded faults stay on demand, run when a check is added or reworked; that holds for the board check's seeded-fault proof as for the firmware's.
+  The hand-curated seeded faults stay on demand, run when a check is added or reworked, where they are a proof of their own: the board check's seeded-fault proof and the firmware's seeded property breaks. A suite whose negative controls live in its own test files, as the printed case's do, runs them whenever the suite's unit runs.
 rationale: |
   Context: The project declared one complete verification, and every build round ran all of it. That took over forty minutes, more than thirty of them in the mutation sweep, and longer whenever two sessions ran it on the same machine at once. A round that changed only documents waited the same forty minutes as one that rewrote the plant model. The sweep had been specified not to run on every change: SOL-PLANT-MUTATION-SWEEP.C3 put it on demand, "not wired into the gate that runs on every push", because what it answers, whether the tests notice the model being wrong, does not move between commits the way test results do. Moving the full sweep to the nightly and selecting the host, emulation and board tiers by changed path followed.
 

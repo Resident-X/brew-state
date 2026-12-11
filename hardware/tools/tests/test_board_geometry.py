@@ -26,6 +26,13 @@ import board_geometry  # noqa: E402
 import sexpr  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def footprint(reference: str, at: str, *pads: str) -> str:
     return (f'(footprint "lib:part" (layer "F.Cu") (at {at}) (property "Reference" "{reference}" (at 0 0 0))\n'
             + "".join(f"\t{pad}\n" for pad in pads) + ")\n")

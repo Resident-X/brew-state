@@ -99,6 +99,7 @@ import check_parameter_origins as origins  # noqa: E402
 import run_closed_loop_check as closed_loop  # noqa: E402
 import run_cross_tier_check as cross_tier  # noqa: E402
 import run_emulation_check as base  # noqa: E402
+import shared_product  # noqa: E402
 
 #: Where the seam's own headers live, which is where the vocabulary an origin
 #: and an assumed error are written in is declared. Read through the build-time
@@ -559,7 +560,7 @@ def steam_judged_window(course, trajectory):
 
 def build_host(pio=base.DEFAULT_PIO):
     """The host artefact both loops are run through."""
-    return cross_tier.build_host(pio)
+    return shared_product.obtain("build:native", cross_tier._build_host, {"pio": pio})
 
 
 def observed_series(findings):
@@ -1427,7 +1428,7 @@ def run_once(**arguments):
     """
     global _FINDINGS
     if _FINDINGS is None:
-        _FINDINGS = run(**arguments)
+        _FINDINGS = shared_product.obtain("simulation:parameter-sweep", run, arguments)
     return _FINDINGS
 
 

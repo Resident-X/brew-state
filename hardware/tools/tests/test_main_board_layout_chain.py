@@ -46,6 +46,27 @@ FOOTPRINT = ('(footprint "test:Part" (layer "F.Cu") (uuid "00000000-0000-4000-80
              '(effects (font (size 1 1) (thickness 0.15)))))')
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/sunbeam-em7000/main-board/layout-chain/*",
+        "hardware/sunbeam-em7000/main-board/layout-chain/build_mains.py",
+        "hardware/sunbeam-em7000/main-board/layout-chain/chain.json",
+        "hardware/sunbeam-em7000/main-board/layout-chain/chamfer_corners.py",
+        "hardware/sunbeam-em7000/main-board/layout-chain/lock_critical.py",
+        "hardware/sunbeam-em7000/main-board/layout-chain/route_lv.py",
+        "hardware/sunbeam-em7000/main-board/layout-chain/strip_copper.py",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_dru",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pro",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def kicad_cli() -> str:
     """The kicad-cli the lock step and the compare tools need, from KICAD_CLI, or stop naming the variable.
 
@@ -569,26 +590,6 @@ class TheTrackedFilesAreTheChainsAndHoldNoMachinePath(unittest.TestCase):
             for corner in corners:
                 self.assertEqual(len(corner), 3, (name, corner))
                 self.assertGreater(corner[2], 0, (name, corner))
-
-
-class TheNotesDescribeTheChain(unittest.TestCase):
-    def section(self):
-        with open(os.path.join(REPO, "hardware", "README.md"), encoding="utf-8") as handle:
-            text = handle.read()
-        start = text.index("## The main board's layout chain")
-        return text[start:text.index("\n## ", start + 5)]
-
-    def test_the_hardware_notes_give_the_command_inputs_outputs_tables_and_prerequisites_and_name_every_tracked_file(self):
-        """The notes read clause by clause: the command, the inputs, the outputs, the board folder tables read and the prerequisites."""
-        # SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C5: The block scripts and coordinate tables that draw the main board's copper are tracked in the main board's folder with paths relative to the repository, and running the chain runner over them from the placed board writes the same mains and low-voltage copper the committed board holds. This does not cover the wall board's scripts, which its own work delivers.
-        section = self.section()
-        for clause in ("**Command**", "**Inputs**", "**Outputs**", "**The tables it reads", "**Prerequisites**", "hardware/tools/chain_runner.py",
-                       "hardware/sunbeam-em7000/main-board/layout-chain/chain.json", "KICAD_PYTHON", "KICAD_CLI", "KICAD_FOOTPRINTS"):
-            self.assertIn(clause, section)
-        for name in sorted(os.listdir(CHAIN)):
-            if os.path.isfile(os.path.join(CHAIN, name)) and not name.endswith(".pyc"):
-                self.assertIn(name, section, name)
-        self.assertNotRegex(section, r"/Users/|real5")
 
 
 if __name__ == "__main__":

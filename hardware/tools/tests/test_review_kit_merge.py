@@ -22,6 +22,13 @@ import review_kit_fixtures as fx  # noqa: E402
 from review_kit import decl, merge, results  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def shape_of(**schema):
     raw = fx.declaration_dict()
     raw["schema"] = copy.deepcopy(raw["schema"])

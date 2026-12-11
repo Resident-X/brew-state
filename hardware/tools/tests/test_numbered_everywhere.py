@@ -19,10 +19,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_check  # noqa: E402
 import production_files  # noqa: E402
-import test_production_files_sets as sets  # noqa: E402
+import production_files_fixtures as sets  # noqa: E402
 
 UNNUMBERED = ["", "   ", "None", "NONE", " none ", "nOnE"]
 ASSEMBLER_NEEDS = "assembler but it has no catalogue number"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 class Numbered(unittest.TestCase):
@@ -93,7 +100,7 @@ class Placement(sets.Synthetic):
             self.assertEqual((status, calls), (0, ["C0001", "C0002", "C0003", "C0004"]), (number, stream.getvalue()))
 
 
-class PartsList(sets.TheParts):
+class PartsList(sets.Parts):
     def test_an_unnumbered_assembler_position_is_refused_naming_it_in_text_and_json(self):
         # SOL-HW-CONTROLLER-BOARDS-ORDERED.C6: Each board's parts list gives one comment for each catalogue number
         for number in ("None", "NONE", " none "):

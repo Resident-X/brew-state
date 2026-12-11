@@ -8,9 +8,12 @@
 # board design, what one reads or the board tooling, and the mutation sweep only
 # over the plant lines a branch changes. This is where everything the round can
 # skip runs anyway -- the emulation tier and the board tier unconditionally, the
-# host tier again in a closed tree holding only the files the round declares it
-# reads (fw:host-closure), and the sweep over its whole population -- so its run
-# history is the record of what main last verified.
+# host tier again in a closed tree holding only the union of the host units'
+# declared inputs (fw:host-closure), and the sweep over its whole population -- so its run
+# history is the record of what main last verified. Its last gate judges every
+# verification unit's declaration of what it reads against what the gates were
+# seen to read, and the measured duration of each unit is published as the
+# run's unit-durations artifact.
 #
 # The gates are not listed here. `task fw:verify` is the single declaration of
 # the complete verification, and this runs that declaration with the sweep left
@@ -474,12 +477,283 @@ jobs:
           fi
           echo "SILKSCREEN_PYTHON=${RUNNER_TEMP}/silkscreen/bin/python" >> "${GITHUB_ENV}"
 
-      - name: Run the complete verification, the sweep left out for its own jobs
+      # Every gate runs with its units' reads observed into this folder, and the
+      # last gate judges them and writes each unit's measured duration there.
+      - name: Run the complete verification, the sweep and the case's tests left out for their own jobs
+        env:
+          UNIT_OBSERVE_DIR: ${{ runner.temp }}/unit-observations
         run: |
           set -euo pipefail
           PIO="$(command -v pio)"
           export PIO
-          task fw:verify -- --leave-out fw:sweep
+          task fw:verify -- --leave-out fw:sweep --leave-out hw:case:test
+
+      # The per-unit durations file, published under a fixed name a reader looks
+      # up by run id, whether or not a gate failed; a run that wrote none says so
+      # by failing this step.
+      - name: Publish each unit's measured duration
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-durations
+          path: ${{ runner.temp }}/unit-observations/unit-durations.json
+          if-no-files-found: error
+
+      # Each unit's reads as this job established them, read where its build
+      # output exists: the files a Python unit was seen to read and each build's
+      # compiler dependency output. A unit that nothing in this job observed is
+      # held to its declared inputs and named so in the record. Published for
+      # the job that merges every job's record (reads, below).
+      - name: Record each unit's reads
+        if: ${{ !cancelled() }}
+        env:
+          OBSERVATIONS: ${{ runner.temp }}/unit-observations
+          READS: ${{ runner.temp }}/unit-reads-gates.json
+        run: python3 firmware/tools/round_replay.py reads --observations "${OBSERVATIONS}" --out "${READS}"
+
+      - name: Publish this job's reads
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-reads-gates
+          path: ${{ runner.temp }}/unit-reads-gates.json
+          if-no-files-found: error
+          retention-days: 3
+
+      # A run started by hand against a branch also records, for the branch's
+      # reviewer, which test identifiers each suite held at the base commit and
+      # on the branch, every difference accounted for by a move
+      # (firmware/tools/suite_identifiers.py). A scheduled night, and a run of
+      # main, has no base to compare with: the step says so and passes, and
+      # the step is never skipped, so it cannot read as a pass it did not earn.
+      - name: Record the test identifiers before and after the branch
+        if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT}" != "workflow_dispatch" ] || [ "${REF}" = "refs/heads/main" ]; then
+            echo "No branch to compare with a base: a scheduled night or a run of main records no test identifiers."
+            exit 0
+          fi
+          PIO="$(command -v pio)"
+          export PIO
+          base="$(git merge-base HEAD origin/main)"
+          nice python3 firmware/tools/suite_identifiers.py record --base "${base}" --head HEAD \
+            --workers 4 --output "${RUNNER_TEMP}/test-identifiers.json"
+
+      - name: Publish the test identifier record
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: test-identifiers
+          path: ${{ runner.temp }}/test-identifiers.json
+          if-no-files-found: ignore
+
+  # The printed case's tests, in a job of their own, one instance for each group
+  # of test files: each case test file starts a pool of up to four processes and
+  # with the heavy tests, the rebuilds of the seating range's extremes, the six
+  # files measured 250 minutes on the hosted runner (14981 s in the passing hosted run 48521928493, one file at a time),
+  # which neither the gates job (3 h 50 min measured against its 340 minutes) nor
+  # one case job can hold. Each instance runs the same declaration, leaving out
+  # every gate but the case's tests and the last gate, which judges what the units
+  # were seen to read and records each unit's duration, in an artifact named
+  # case-unit-durations-<group>; CASE_ONLY names the files the instance runs
+  # through the case runner's --only selection, the files of the other instances
+  # not being judged here; CASE_HEAVY makes the case's gate include the tests
+  # marked heavy, as the build round never does. It provisions the CAD environment
+  # through the hardware task group's `task hw:cad`, which installs the pins of
+  # hardware/cad-environment.txt and fails on a version that differs from one, and
+  # needs no slicer: the tests read the committed slice files. It is gated on the
+  # decision job as the other heavy jobs are: skipped on a carried night, run when
+  # the decision job fails. One instance failing stops no other.
+  #
+  # Each instance's budget follows the rule the gates job states, on its own
+  # group's measured time: a hosted run may take 1.6 times as long, the budget
+  # keeps 30 percent of margin over that and adds 30 minutes for provisioning,
+  # and it stays under the 360 minutes GitHub allows a hosted job; a test holds
+  # the rule. Measured on the hosted runner, in the passing hosted run
+  # 48521928493 (every instance succeeded; the figures are those of its
+  # case-unit-durations artifacts):
+  #   test_case: 6122 s; 243 minutes.
+  #   test_case_plate: 7275 s; 283 minutes.
+  #   test_case_record 519 s, test_case_tray_fixing 468 s, test_case_cut_bound
+  #     523 s and test_case_fit 74 s, 1584 s together; 85 minutes.
+  case:
+    name: The printed case's tests (${{ matrix.group }})
+    needs: decide
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.budget }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: case
+            files: test_case
+            budget: 243
+          - group: plate
+            files: test_case_plate
+            budget: 283
+          - group: others
+            files: test_case_record test_case_tray_fixing test_case_cut_bound test_case_fit
+            budget: 85
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the task runner
+        env:
+          # renovate: datasource=github-releases depName=go-task/task
+          TASK_VERSION: "3.54.0"
+          # The digest the release publishes for this archive. Not an
+          # independent choice: it changes with the version and only with it.
+          TASK_SHA256: "680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb"
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/task.tar.gz \
+            "https://github.com/go-task/task/releases/download/v${TASK_VERSION}/task_linux_amd64.tar.gz"
+          echo "${TASK_SHA256}  /tmp/task.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/task.tar.gz -C /tmp task
+          sudo install -m 0755 /tmp/task /usr/local/bin/task
+
+      # What the case's renders draw with offscreen: the libraries the
+      # visualisation toolkit loads for off-screen drawing and a virtual display
+      # to draw on. A runner that cannot draw fails the render tests, which a
+      # hand-started run shows before the night depends on it.
+      - name: Install the offscreen drawing libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libosmesa6 xvfb
+
+      # uv makes the environment `task hw:cad` creates, at a pinned version.
+      - name: Install uv
+        env:
+          # renovate: datasource=pypi depName=uv
+          UV_VERSION: "0.8.22"
+        run: |
+          set -euo pipefail
+          python3 -m pip install "uv==${UV_VERSION}"
+          installed="$(uv --version | cut -d' ' -f2)"
+          if [ "${installed}" != "${UV_VERSION}" ]; then
+            echo "uv is installed at ${installed:-nothing}, not ${UV_VERSION}" >&2
+            exit 1
+          fi
+
+      # The case's CAD environment, with the Python and packages pinned in
+      # hardware/cad-environment.txt and read back against it: the task fails when
+      # one differs from its pin, so a runner that installs others fails here as
+      # provisioning and not as a case test failing.
+      - name: Provision the case's CAD environment
+        timeout-minutes: 20
+        run: task hw:cad
+
+      # Every gate but the case's tests and the judge of the declarations is left
+      # out by name; the declaration still lists them all, and a test holds this
+      # list equal to the declaration's.
+      - name: Run the printed case's tests, the heavy ones included
+        env:
+          CASE_HEAVY: "1"
+          CASE_ONLY: ${{ matrix.files }}
+          UNIT_OBSERVE_DIR: ${{ runner.temp }}/unit-observations
+        run: |
+          set -euo pipefail
+          xvfb-run -a task fw:verify -- --leave-out fw:build --leave-out fw:check --leave-out fw:test --leave-out fw:run --leave-out fw:host-closure --leave-out docs:check --leave-out fw:emulate --leave-out hw:frozen-passes --leave-out hw:verify --leave-out hw:test:round --leave-out twin:test:model --leave-out twin:test:viewer --leave-out twin:test:bridge --leave-out fw:sweep --leave-out sim:circuit-proof --leave-out sim:signal-study --leave-out hw:history:all
+
+      # The per-unit durations of this instance, the heavy tests' measured time
+      # among them, under a name of its own because an artifact name is used once a run.
+      - name: Publish each case unit's measured duration
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: case-unit-durations-${{ matrix.group }}
+          path: ${{ runner.temp }}/unit-observations/unit-durations.json
+          if-no-files-found: error
+
+      # Each unit's reads as this instance established them, read where the
+      # CAD environment and the case's outputs are, under a name of its own for
+      # the job that merges them with the gates job's.
+      - name: Record each unit's reads
+        if: ${{ !cancelled() }}
+        env:
+          OBSERVATIONS: ${{ runner.temp }}/unit-observations
+          READS: ${{ runner.temp }}/case-reads.json
+        run: python3 firmware/tools/round_replay.py reads --observations "${OBSERVATIONS}" --out "${READS}"
+
+      - name: Publish this instance's reads
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: case-reads-${{ matrix.group }}
+          path: ${{ runner.temp }}/case-reads.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Say how long each case unit took
+        if: ${{ !cancelled() }}
+        env:
+          DURATIONS: ${{ runner.temp }}/unit-observations/unit-durations.json
+        run: |
+          set -euo pipefail
+          python3 - "${DURATIONS}" >> "${GITHUB_STEP_SUMMARY}" <<'PY'
+          import json, sys
+          units = json.load(open(sys.argv[1]))["units"]
+          print("Measured duration of each printed case test file, heavy tests included:")
+          for name, seconds in sorted(units.items()):
+              if "heater-wall-board/case/tests/" in name:
+                  print(f"- {name}: {seconds / 60:.1f} min")
+          PY
+
+  # Each unit's reads as this run established them. The gates job and the three
+  # case instances each read their units' reads where their build output and
+  # observations are, and publish the record; this job merges the records, each
+  # unit taking the job that observed it, and publishes the result once, under
+  # the fixed name a reader looks up by run id, for the replay of merged pull
+  # requests that shows the round's selection by unit loses no coverage
+  # (firmware/tools/round_replay.py). It runs whether or not a gate failed.
+  reads:
+    name: Each unit's reads, merged
+    needs: [decide, gates, case]
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install what reads the declarations
+        env:
+          # renovate: datasource=pypi depName=PyYAML
+          PYYAML_VERSION: "6.0.3"
+        run: python3 -m pip install "pyyaml==${PYYAML_VERSION}"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: records/gates
+          name: unit-reads-gates
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: records/case
+          pattern: case-reads-*
+
+      - name: Merge each job's reads
+        env:
+          READS: ${{ runner.temp }}/unit-reads.json
+        run: |
+          set -euo pipefail
+          python3 firmware/tools/round_replay.py reads --merge records/gates/unit-reads-gates.json records/case/*/case-reads.json --out "${READS}"
+
+      - name: Publish each unit's reads
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-reads
+          path: ${{ runner.temp }}/unit-reads.json
+          if-no-files-found: error
 
   host-build-macos:
     name: The host build under Apple clang

@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: Every verification unit declares what it reads, checked nightly against what it is seen to read
 status: active
-version: 3
+version: 4
 text: |
   Why this exists. The build round selects whole tiers by changed path. A one-sentence edit to a document that a single cheap check reads runs that check's whole tier, up to forty-five minutes. DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL now has the round select individual verification units by what each one reads, so every unit has to declare its reads, narrowly and truthfully. This solution:
   - writes those declarations;
@@ -21,16 +21,19 @@ text: |
   - one test module of the emulation suite;
   - one test file of the board tooling;
   - the pre-order check of one board design;
-  - one test file of the machine twin's model build, the twin viewer's test file, and the twin bridge's test module, once SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM has put them in the round.
+  - one test file of the machine twin's model build, the twin viewer's test file, and the twin bridge's test modules;
+  - the component-document check, and each module under the firmware tooling's record tests;
+  - the frozen-pass check;
+  - one test file of the printed case's test suite for the heater wall board. This solution writes the declarations for these files; the case solution adds none.
 
-  These are not units: the full-sweep shards, the changed-lines sweep, the host tier's closed-tree run and the seeded-fault proof.
+  These are not units: the full-sweep shards, the changed-lines sweep, the host tier's closed-tree run and the seeded-fault proof. The nightly-only checks that a round never selects are not units either: the board placement and critical routing history, the circuit proof and the signal study.
 
   What a declaration holds. Each unit's declaration sits beside the unit and can be read without running it.
-  - Where it lives. In a Python test module, it is a module-level value. For the builds, checks, suites, host runs and design checks, it is one declaration file per tier, beside the task definitions.
+  - Where it lives. In a Python test module, it is a module-level value. For the builds, checks, suites, host runs and design checks, it is one declaration file per tier. A declaration refers to a task by its name, not by the file that defines it, so moving the task definitions between files leaves the declarations unchanged.
   - What it lists:
     - repository paths: a file, a folder taken whole, or a glob;
     - named products;
-    - the tools the unit needs, by name, from a closed list the reader knows how to ask for a version: the C compiler, the build system and its platform, the CAD tool, the rasteriser, the gerber library, the emulator, git and the interpreter, and for the twin's units the modelling tool and the JavaScript runtime.
+    - the tools the unit needs, by name, from a closed list the reader knows how to ask for a version: the C compiler, the build system and its platform, the CAD tool, the rasteriser, the gerber library, the emulator, git and the interpreter, for the twin's units the modelling tool and the JavaScript runtime, and for the printed case's units the case's CAD Python environment. The environment's pins live in one pin file that the hardware task group's CAD setup installs from and reads back, and the closed tool list reads the environment's version from that file, not from a second copy of the pins.
   - Commit-read inputs. An input the unit reads from the last commit rather than from the working tree is marked so. The proof-design tests read their designs this way.
   - Code a unit loads. The repository code a Python unit loads is found from its imports, not declared by hand. That covers module-level, function-level and conditional imports, and modules found through a folder the unit adds to the import path. It is followed transitively through repository modules.
   - Products. A product is a shared, expensive output that several units consume: each host and target build, each simulation run the emulation modules share, and the native build the analysis records regenerate from. A product is declared once, with its own reads and tools. A unit that names a product inherits those, transitively.
@@ -48,7 +51,7 @@ text: |
     - the checks of the hardware notes and the task definitions in the board tooling and review-kit tests;
     - the cutover check that scans the hardware and documentation folders.
   - Simulation runs move to the classes that need them. Six emulation modules run a simulation in their module-level setup even for classes that do not use it: the sweep, protection-margin, stability, identifiability, closed-loop and cross-tier modules. They obtain the run through the product, and only in the classes that need it.
-  - Helpers move out of test modules. Helpers that one test module imports from another move into fixture modules. The cases found are:
+  - Helpers move out of test modules. Helpers that one test module imports from another move into fixture modules. The cases include the following, retaken when the declarations are written:
     - the plant-checks helpers, imported by six tooling test modules: gate coverage, estimator limits, pin assignment, mutation sweep, sensor assignment and target model;
     - the task helpers that the mutation-sweep, daily-status and verify-gate tests import from the round-gate tests;
     - the review-caller modules that the layout, critical-routing, production-files and schematic proof tests import for fixtures;
@@ -57,20 +60,22 @@ text: |
   Nightly check. The nightly runs every unit on every night main has changed, so a declaration that misses a read costs a day after the change merges, not a defect on main. This check makes the miss visible, and it is kept cheap.
   - Observed reads. Each Python unit runs at night with its reads observed: files opened, folders listed, and the repository paths passed to processes it starts. A repository file read outside the unit's inputs fails the nightly, naming the unit and the file. Reads outside the repository, of the interpreter and installed packages, and of temporary folders the unit creates are not judged.
   - Compiled units. The builds, including the builds the emulation suite consumes, are judged against the compiler's own dependency output.
-  - Closed tree. The existing closed-tree run of the host tier takes its path set from the union of the host units' declared inputs, instead of from the round gate's single list.
-  - Reads inside tools. Reads made inside a tool that a board or emulation unit starts, such as the CAD tool following a library table or the emulator loading its scripts, are declared through the products and through the board check's own read listing. They are not proven separately.
+  - Closed tree. The existing closed-tree run of the host tier takes its path set from the union of the host units' declared inputs, instead of from the round gate's single list. The closed-tree task's description, the closed-tree tool's own description and error messages, and the project instructions' nightly paragraph, which say the closed tree comes from that list, are rewritten to name the union of the host units' declared inputs.
+  - Reads inside tools. Reads made inside a tool that a board or emulation unit starts, such as the CAD tool following a library table or the emulator loading its scripts, are declared through the products and through the board check's own read listing. The twin's Node.js and Blender runs and the bridge's compile are such tools too. Reads inside them are not observed; the process arguments the Python launchers pass them are. None of these is proven separately.
   - Undeclared units. A unit without a declaration fails the nightly, naming it.
-  - Durations. The nightly records each unit's duration.
+  - Durations. The nightly records each unit's measured duration and publishes the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id.
+  - Empty subjects. A check that observed nothing does not pass: discovery that finds no unit fails the nightly check, and so does a unit whose observation records no read at all.
+  - Restructuring is held. After the restructuring no unit's import closure contains another test module; the document-check modules and the emulation modules start no simulation run outside the classes that use it; and a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup.
 
   Coverage is kept. Restructuring moves tests but removes none. The set of test identifiers each suite runs is recorded before and after the change, and every difference is a move listed with its old and new name.
 
   Evidence. The demonstration runs through the nightly workflow started by hand against this solution's branch. There is no wait for main. The tests that need the CAD tool run locally with the installed tool, found the way the board tier finds it now.
 
-  Watch for. A catalogue of every unit, taken on 2026-10-23, found reads that the board tier's path selection misses today. Each has to land in a declaration, and the observed-read check must catch any that are left out.
-  - Nineteen board tooling files read the board design method, seventeen of them test files and two of them fixture helpers, and the board-minimums tests read the manufacturer record. Both are under the documentation folder.
+  Watch for. A catalogue of every unit found reads that the board tier's path selection misses. Each shared helper and record below has to land in a declaration, and the observed-read check must catch any that are left out. The catalogue is retaken when the declarations are written, not carried from an earlier count.
+  - The board tooling's test files and fixture helpers read the board design method, and the board-minimums tests read the manufacturer record. Both are under the documentation folder.
   - The production-seed tests read the nightly workflow declaration.
   - The cutover check walks every file under the hardware and documentation folders, and the task definitions.
-  - The board check reads four records by name: derating policy, pin limits, board rules and manufacturer limits. The round gate's list of board file names omits all four.
+  - The board check reads four records by name: derating policy, pin limits, board rules and manufacturer limits.
   - The proof-design tests read designs from the last commit, through a committed copy and design keys taken at HEAD. Their inputs carry the commit-read mark.
 
   Other traps.
@@ -110,3 +115,9 @@ links:
     type: depends-on
   - target: SOL-VERIFY-NIGHTLY-FULL-ON-MAIN
     type: depends-on
+  - target: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
+    type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-869817641f68c03f)
+  fingerprint: f5c1404b936b5769665390ac6a4627ed3dafec5950d43ff962b28f8aae4ba338
+  gating_profile: ""

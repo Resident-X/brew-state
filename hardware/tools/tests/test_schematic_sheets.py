@@ -34,6 +34,24 @@ KICAD_CLI = os.environ.get("KICAD_CLI") or "kicad-cli"
 _SCRATCH = []
 
 
+UNIT_READS = {
+    "paths": [
+        "Taskfile.yml",
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "taskfiles/",
+    ],
+    # The shipped task draws every tracked design, each copied as the pre-order check reads it.
+    "products": [
+        "board-designs",
+    ],
+    "tools": [
+        "git",
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI)
 

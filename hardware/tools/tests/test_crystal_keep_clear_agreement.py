@@ -41,6 +41,20 @@ CLOCK4_FIGURES = (rf"keep {NUMBER} mm from the crystal's courtyard", rf"at least
                   rf"\(min {NUMBER}mm\)", rf"CLOCK-3`'s {NUMBER} mm", rf"below {NUMBER} mm")
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/proof/review-proof/design-rules.md",
+        "hardware/proof/review-proof/review-proof.kicad_dru",
+        "hardware/proof/review-proof/review-proof.kicad_pcb",
+        "hardware/tools/board_check.py",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(*parts: str) -> str:
     with open(os.path.join(*parts), encoding="utf-8") as handle:
         return handle.read()

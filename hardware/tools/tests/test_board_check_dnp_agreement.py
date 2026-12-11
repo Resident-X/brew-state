@@ -21,11 +21,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board_check  # noqa: E402
 import board_fixtures  # noqa: E402
 import sexpr  # noqa: E402
-import test_board_parts as parts  # noqa: E402
-import test_severity_policy as policy_tests  # noqa: E402
-import test_workmanship_acceptance as acceptance_tests  # noqa: E402
+import board_parts_fixtures as parts  # noqa: E402
+import board_severity_fixtures as policy_tests  # noqa: E402
+import board_workmanship_fixtures as acceptance_tests  # noqa: E402
 
 RULE = "dnp_agreement"
+
+
+UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def footprint(reference, dnp=False, x=10):
@@ -233,7 +245,7 @@ class TheHardwareNotesStateTheRule(unittest.TestCase):
         repository = os.path.dirname(os.path.dirname(TOOLS))
         with open(os.path.join(repository, "hardware", "README.md"), encoding="utf-8") as handle:
             notes = handle.read()
-        with open(os.path.join(repository, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(repository, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         verify = taskfile[taskfile.index("  hw:verify:"):]
         verify = verify[: verify.index("\n\n")]
@@ -248,7 +260,7 @@ class TheHardwareNotesStateTheRule(unittest.TestCase):
         for words in ("do-not-populate footprints", "do-not-populate symbols", "whose `fitted` key is `\"no\"`", "no acceptance record waives that"):
             self.assertIn(words, verify)
         import yaml
-        with open(os.path.join(repository, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(repository, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             parsed = yaml.safe_load(handle)
         self.assertIn("whose `fitted` key is", parsed["tasks"]["hw:verify"]["desc"])
 

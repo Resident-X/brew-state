@@ -31,15 +31,27 @@ Every finding is printed on one line of a fixed shape,
 after a verdict line for its design, and the exit status is the verdict: 0 when
 every design passes, 1 when any fails, 2 when the check cannot run at all.
 
-With --list-reads it runs no check and needs no KiCad and no PyYAML: it lists,
-one per line, every file the designs git tracks read, so a build round can tell
-whether a changed path reaches a board design.
+With --design PROJECT it checks only that one design, named by its project
+file's repository path, and gives the verdict and findings the full run gives
+for it; a name that is not the project file of a design git tracks is refused,
+naming it, before KiCad is asked for. Each design is a verification unit of its
+own, so a build round checks only the designs whose reads changed.
+
+With --list-reads it runs no check and needs no KiCad and no PyYAML. It lists
+what each design git tracks reads, one entry a line: first, as `shared | <path>`,
+the reads every design has (the check's own code, and the records found above
+the designs that every design is held to, the manufacturer record among them),
+then, as `<project> | <path>`, each design's other reads, apart from every other
+design's. With --design PROJECT beside it, it lists, one path a line, everything
+that one design reads, the shared reads included, which is how a design's
+verification unit declares its reads.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime
+import io
 import json
 import math
 import os
@@ -48,6 +60,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 import unicodedata
 from fractions import Fraction
@@ -10588,18 +10601,26 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
 # --- The whole check ------------------------------------------------------------
 
 
-def run(root: str, kicad_cli: str, git: str = "git", out=sys.stdout,
-        today: Optional[datetime.date] = None) -> int:
+def run(root: str, kicad_cli: str, git: str = "git", out=None,
+        today: Optional[datetime.date] = None, only: Optional[str] = None, orphans_only: bool = False) -> int:
+    out = out or sys.stdout
     require_python()
-    yaml = require_yaml()
     top = require_git(git, root)
+    if orphans_only:
+        # Judging which tracked layouts and schematics belong to no design needs git alone.
+        return report(top, kicad_cli, git, "", datetime.date.today(), None, out, orphans_only=True)
+    yaml = require_yaml()
+    if only is not None and not tracked_design(top, tracked_files(git, top), only):
+        return 1
+    if only is None:
+        observe_orphan_discovery(top, kicad_cli, git)
     version = require_kicad(kicad_cli)
     today = today or datetime.date.today()
     global KICAD_ENVIRONMENT
     with tempfile.TemporaryDirectory(prefix="board-check-kicad-") as home:
         KICAD_ENVIRONMENT = isolate_kicad(kicad_cli, version, home)
         try:
-            return report(top, kicad_cli, git, version, today, yaml, out)
+            return report(top, kicad_cli, git, version, today, yaml, out, only)
         finally:
             KICAD_ENVIRONMENT = None
 
@@ -10615,7 +10636,7 @@ DESIGN_RECORD_NAMES = (RECORD_NAME, PIN_RECORD_NAME, CONTROLLER_RECORD_NAME, PAR
                        MANUFACTURER_LIMITS_NAME)
 
 
-def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
+def design_reads(top: str, files: List[str], git: str = "git", only: Optional[str] = None) -> List[str]:
     """Every file, and every folder read whole, that a board design the repository tracks reads.
 
     For each design that is its own folder, written with a trailing slash so a
@@ -10629,6 +10650,8 @@ def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
     designs, _, _ = discover(top, files)
     reads: Set[str] = set()
     for design in designs:
+        if only is not None and design.project != only:
+            continue
         reads.add(design.directory + "/" if design.directory else WHOLE_REPOSITORY)
         reads.update(design_files(design, repository)[0])
         for name in DESIGN_RECORD_NAMES:
@@ -10639,21 +10662,123 @@ def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
     return sorted(reads)
 
 
-def list_reads(root: str, git: str = "git", out=None) -> int:
-    """Print what the designs read, one entry per line, to `out` or standard output; the exit status."""
+#: The modules the complete verification loads into every process it observes (firmware/tools/unit_observe.py and its
+#: start-up hook), as repository paths: not the check's code, though a process it observes holds them.
+OBSERVER_CODE = ("firmware/tools/unit_observe.py", "firmware/tools/unit_observe_hook/sitecustomize.py")
+
+
+def tool_code(top: str) -> List[str]:
+    """The check's own code: this module and every module of the repository it has imported, as repository paths."""
+    found = set()
+    prefix = os.path.realpath(top) + os.sep
+    observer = {os.path.realpath(os.path.join(top, path)) for path in OBSERVER_CODE}
+    for module in list(sys.modules.values()):
+        path = getattr(module, "__file__", None)
+        if path and path.endswith(".py") and os.path.realpath(path).startswith(prefix) \
+                and os.path.realpath(path) not in observer:
+            found.add(os.path.relpath(os.path.realpath(path), os.path.realpath(top)).replace(os.sep, "/"))
+    return sorted(found)
+
+
+def reads_by_design(top: str, files: List[str], git: str = "git") -> Tuple[List[str], Dict[str, List[str]]]:
+    """The reads every design shares, and each design's other reads, by its project file.
+
+    Shared are the check's own code and the records every design is held to; a
+    record only some designs are held to is listed under each of them.
+    """
+    designs, _, _ = discover(top, files)
+    own = {design.project: set(design_reads(top, files, git, design.project)) for design in designs}
+    records: Optional[Set[str]] = None
+    for design in designs:
+        found = {path for path in own[design.project]
+                 if os.path.basename(path) in DESIGN_RECORD_NAMES and not path.startswith(design.directory + "/")}
+        records = found if records is None else records & found
+    shared = set(tool_code(top)) | (records or set())
+    return sorted(shared), {project: sorted(reads - shared) for project, reads in sorted(own.items())}
+
+
+def tracked_design(top: str, files: List[str], name: str) -> bool:
+    """Whether a name is the project file of a design git tracks, saying so on standard error when it is not."""
+    if name in {design.project for design in discover(top, files)[0]}:
+        return True
+    print(f"board_check: {name} is not the project file of a design git tracks", file=sys.stderr)
+    return False
+
+
+def list_reads(root: str, git: str = "git", out=None, only: Optional[str] = None) -> int:
+    """Print what the designs read, each design apart and the shared reads marked, or, one path a
+    line, everything the one design `only` names reads; the exit status, 1 when `only` names no
+    design the repository tracks."""
     require_python()
     top = require_git(git, root)
-    for entry in design_reads(top, tracked_files(git, top), git):
-        print(entry, file=out)
+    files = tracked_files(git, top)
+    if only is not None:
+        if not tracked_design(top, files, only):
+            return 1
+        for entry in sorted(set(design_reads(top, files, git, only)) | set(tool_code(top))):
+            print(entry, file=out)
+        return 0
+    shared, apart = reads_by_design(top, files, git)
+    for entry in shared:
+        print(f"shared | {entry}", file=out)
+    for project, entries in apart.items():
+        for entry in entries:
+            print(f"{project} | {entry}", file=out)
     return 0
 
 
-def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.date, yaml, out) -> int:
-    """Check every design under `top` and print the report; the exit status."""
+#: The verification unit the orphans-only run is, as firmware/tools/unit_reads.py names it.
+ORPHAN_UNIT = "orphans:orphan-discovery"
+
+
+def observe_orphan_discovery(top: str, kicad_cli: str, git: str) -> None:
+    """When the complete verification observes this whole run as the script its task starts, run the orphans-only
+    check the build round runs on its own as well, its reads observed as that unit's own (firmware/tools/unit_observe.py), so its
+    declaration is held to what that run reads. Its report is not printed: this run reports the orphans itself."""
+    folder = os.environ.get("UNIT_OBSERVE_DIR")
+    if not folder:
+        return
+    tools = os.path.join(top, "firmware", "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import unit_observe  # noqa: PLC0415
+    if not unit_observe.observed_as_script():
+        return
+    started = time.monotonic()
+    with unit_observe.observe_into(folder, ORPHAN_UNIT):
+        run(top, kicad_cli, git, out=io.StringIO(), orphans_only=True)
+    unit_observe.record_duration(ORPHAN_UNIT, time.monotonic() - started)
+
+
+def record_design_duration(top: str, project: str, seconds: float) -> None:
+    """Record how long one design's check took, as the duration of its verification unit,
+    when the complete verification observes its units (firmware/tools/unit_observe.py)."""
+    if not os.environ.get("UNIT_OBSERVE_DIR"):
+        return
+    tools = os.path.join(top, "firmware", "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import unit_observe  # noqa: PLC0415
+    unit_observe.record_duration(f"design:{project}", seconds)
+
+
+def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.date, yaml, out,
+           only: Optional[str] = None, orphans_only: bool = False) -> int:
+    """Check every design under `top`, or only the one `only` names, or only for layouts and schematics
+    that belong to no design, and print the report; the exit status."""
     files = tracked_files(git, top)
     repository = Repository(top, files, git)
     designs, orphans, problems = discover(top, files)
-    print(f"Checking board designs under {top} with KiCad {version}", file=out)
+    discovered = bool(designs)
+    if only is not None:
+        designs = [design for design in designs if design.project == only]
+        orphans = []
+    if orphans_only:
+        designs = []
+        print(f"Checking the tracked layouts and schematics under {top} for any that belong to no board design", file=out)
+    else:
+        print(f"Checking board designs under {top} with KiCad {version}"
+              + (f", the one design {only}" if only is not None else ""), file=out)
 
     results: List[Tuple[str, List[Violation]]] = []
     figures: Dict[str, List[Tuple[str, str, str]]] = {}
@@ -10665,15 +10790,17 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
         accepted: List[str] = []
         warnings: List[str] = []
         aged: List[str] = []
+        started = time.monotonic()
         results.append((design.project, check_design(design, repository, kicad_cli, yaml, today, problems[design.project],
                                                      read, accepted, warnings, aged)))
+        record_design_duration(top, design.project, time.monotonic() - started)
         old[design.project] = aged
         figures[design.project] = read
         exceptions[design.project] = accepted
         warned[design.project] = warnings
     for orphan in orphans:
         results.append((orphan.design, [orphan]))
-    if not designs:
+    if not designs and not discovered:
         results.append(("(repository)", [Violation(
             "(repository)", "design_discovery", top,
             "no board design was found: no project file (.kicad_pro) is tracked anywhere in the repository, "
@@ -10709,11 +10836,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--git", default="git", help="git (default: git on the search path)")
     parser.add_argument("--list-reads", action="store_true",
                         help="list every file the board designs read, one per line, without running the check or needing KiCad")
+    parser.add_argument("--design", default=None,
+                        help="check, or with --list-reads list what is read by, only this design, named by its project "
+                             "file's repository path")
+    parser.add_argument("--orphans-only", action="store_true",
+                        help="check only that every tracked layout and schematic belongs to a board design, which "
+                             "--design leaves to this mode; needs git and Python, not KiCad")
     args = parser.parse_args(argv)
+    if args.orphans_only and (args.design is not None or args.list_reads):
+        parser.error("--orphans-only cannot be combined with --design or --list-reads")
     try:
         if args.list_reads:
-            return list_reads(args.root, args.git)
-        return run(args.root, args.kicad_cli, args.git)
+            return list_reads(args.root, args.git, only=args.design)
+        return run(args.root, args.kicad_cli, args.git, only=args.design, orphans_only=args.orphans_only)
     except CannotRun as error:
         print(f"CANNOT RUN | {clean(str(error))}", file=sys.stderr)
         return 2

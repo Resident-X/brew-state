@@ -31,6 +31,22 @@ LEG = 0.139 + 0.027
 K_STAINLESS = 15.0
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/sunbeam-em7000/controller-board-division.md",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof.md",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof/W_margins.log",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof/W_margins.py",
+        "hardware/sunbeam-em7000/heater-wall-board/constraints-figures.md",
+        "hardware/sunbeam-em7000/heater-wall-board/open-items.md",
+        "hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(path: str) -> str:
     with open(path, encoding="utf-8") as handle:
         return handle.read()
@@ -117,7 +133,7 @@ def quantity_problems(sec: str, sign_off: str) -> List[str]:
 
 
 def script_output(path: str = SCRIPT) -> Tuple[int, str]:
-    done = subprocess.run([sys.executable, "-I", path], capture_output=True, text=True, cwd=os.path.dirname(path), check=False)
+    done = subprocess.run([sys.executable, "-s", path], capture_output=True, text=True, cwd=os.path.dirname(path), check=False)
     return done.returncode, done.stdout
 
 

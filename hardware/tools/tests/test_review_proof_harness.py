@@ -22,6 +22,13 @@ KEY = proof.BaselineKey("a" * 8, "design", "model", proof.SINGLE, "p" * 8)
 OTHER = proof.BaselineKey("b" * 8, "design", "model", proof.SINGLE, "p" * 8)
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def run(run_id="one"):
     return proof.RunOutcome(run_id, proof.SINGLE, "tool", "seeded", ("S1",), (), {}, {"S1": ("single",)}, {"S1": ("single",)},
                             (proof.SessionRecord("single", 1.0, 1.0, 1, 1, 1),), 1.0, 1.0, ("first_call_read",))

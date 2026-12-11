@@ -33,6 +33,21 @@ SENSING_RULES = ("sensing_clearance", "sensing_override", "ground_return", "boar
 
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class SensingAndGroundReturnProof(Proved):
     def test_each_sensing_and_ground_return_fault_is_caught_on_a_copy_of_the_proof_design_and_the_committed_design_stays_passing(self):
         # SOL-PRE-ORDER-CHECK-SENSING-CLEARANCE-AND-GROUND-RETURNS.C5: The on-demand seeded-fault proof introduces into a copy of a throwaway design, outside the tracked tree, a sensing item closer than the declared clearance to a noisy net outside the Mains class and to one inside it (the latter at a declared clearance above the signed one), a pad clearance override below the declared sensing clearance, a board rules record that is silent on sensing, a board rules record with a misspelt key, a connector whose signal pins exceed the declared signal pins per return, a connector with signal pins and no ground-return pin, a connector pin on a class declared neither ground nor signal and a connector of two signal classes over the smaller signal pins per return, and requires the check to fail each
@@ -379,6 +394,7 @@ class EveryTrackedDesignPassesTheSensingAndGroundReturnRules(unittest.TestCase):
         result = subprocess.run([sys.executable, os.path.join(TOOLS, "board_check.py"), "--root", board_prove.REPO, "--list-reads"],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        reads = result.stdout.splitlines()
+        # Each line is "<project> | <path>", or "shared | <path>" for a read every design has.
+        reads = [line.split(" | ")[-1] for line in result.stdout.splitlines()]
         for design in ("gate-proof", "record-keys-proof", "review-proof", "method-proof", "circuit-review-proof"):
             self.assertIn(f"hardware/proof/{design}/board-rules.yaml", reads)

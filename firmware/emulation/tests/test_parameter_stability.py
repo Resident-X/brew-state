@@ -100,9 +100,26 @@ REPLACEMENT_VALUE = "1200.0"
 FIGURE_TOLERANCE = 0.01
 
 
-def setUpModule():
-    global FINDINGS
-    FINDINGS = stability.run_once()
+UNIT_READS = {
+    "products": ["simulation:parameter-stability"],
+    "paths": [
+        "docs/parameter-stability.md",
+        "docs/parameter-dominance.md",
+        "docs/parameter-identifiability.md",
+    ],
+    "tools": ["python"],
+}
+
+
+class _RunsTheAnalysis:
+    """What a class that reads the run starts from: the run, obtained as the
+    product the products step builds, in the classes that read it and never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        global FINDINGS
+        FINDINGS = stability.run_once()
 
 
 def _committed_record():
@@ -207,7 +224,7 @@ def _series(early, late, length):
     return [early] * at + [late] * (length - at)
 
 
-class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(unittest.TestCase):
+class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C1: Every parameter
     carrying a declared error is run to its corners and checked for a response
     that settles within the delivery's own tolerance band, not only a bounded
@@ -658,7 +675,7 @@ class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(unittest.TestCase
         self.assertIn(stability.STEAM_BLOCK_CEILING_MACRO, str(unreadable.exception))
 
 
-class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
+class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C2: A corner that fails
     to settle is reported as an instability finding distinct from the existing
     deviation measure.
@@ -993,7 +1010,7 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
             "account is not taken off the verdicts")
 
 
-class TheCornersTheHorizonAndTheVerdictsAreCommitted(unittest.TestCase):
+class TheCornersTheHorizonAndTheVerdictsAreCommitted(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C3: The corners run, the
     horizon used, and the verdict at each corner are committed in a form
     repeatable against a replacement model.
@@ -1144,7 +1161,7 @@ class TheCornersTheHorizonAndTheVerdictsAreCommitted(unittest.TestCase):
         self.assertIn(FINDINGS["robustness_class"], record)
 
 
-class TheOneDependenceTheDescriptionStatesIsRunAsAJointCorner(unittest.TestCase):
+class TheOneDependenceTheDescriptionStatesIsRunAsAJointCorner(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C4: The one dependence
     the reference description's own construction implies — brew and steam element
     ratings sagging together under a shared mains supply — is run as a joint
@@ -1528,7 +1545,7 @@ class TheOneDependenceTheDescriptionStatesIsRunAsAJointCorner(unittest.TestCase)
                     "side it could not compare")
                 self.assertNotIn("does not reproduce that side's own element corner", section)
 
-class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
+class TheRecordStatesTheSupplyItWasRunAgainst(_RunsTheAnalysis, unittest.TestCase):
     """SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN.C2: The simulation's
     description of the supply it was run against states the declared span.
     """
@@ -1612,7 +1629,7 @@ class TheRecordsAccountOfItsFloorsFollowsTheFigures(unittest.TestCase):
                       "differed, so that movement is not the beat", said)
 
 
-class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
+class TheCommittedRecordIsWhatTheToolWrites(_RunsTheAnalysis, unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every
     supported host, and a record that differs from them in any digit is stale."""
@@ -1632,7 +1649,7 @@ class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
                          now[at] if at < len(now) else "(ends)"))
 
 
-class OneUnitInTheLastPlaceIsMeasuredAgainstEveryFigure(unittest.TestCase):
+class OneUnitInTheLastPlaceIsMeasuredAgainstEveryFigure(_RunsTheAnalysis, unittest.TestCase):
     """The record says how far one unit in the last place moves the figures it reports."""
 
     # SOL-HOST-ARITHMETIC-REPRODUCIBLE-ACROSS-HOSTS.C3: No committed record figure turns on a sub-rounding difference in the arithmetic

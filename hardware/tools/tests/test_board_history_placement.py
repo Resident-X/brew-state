@@ -18,6 +18,16 @@ import board_history  # noqa: E402
 from board_history_fixtures import Base, CRITICAL_ROWS, HAND, LOCKED, MEASURES, METHOD, PLACEMENT_ROWS, PLACES, PLAN, ROUTED, Repo, board, candidate, critical, critical_pass, placement, track  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Passes(Base):
     def test_a_compliant_placement_before_any_track_passes_judged_at_head(self):
         # SOL-BOARD-LAYOUT-PLACEMENT-CHECKPOINTS.C6: a pass on a history that keeps the order

@@ -114,9 +114,21 @@ MINIMUM_BREW_RISE_C = 2.0
 MINIMUM_BREW_PRESSURE_BAR = 1.0
 
 
-def setUpModule():
-    global FINDINGS
-    FINDINGS = runner.run_once()
+UNIT_READS = {
+    "products": ["simulation:cross-tier"],
+    "tools": ["python"],
+}
+
+
+class _RunsTheComparison:
+    """What a class that reads the run starts from: the run, obtained as the
+    product the products step builds, in the classes that read it and never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        global FINDINGS
+        FINDINGS = runner.run_once()
 
 
 def _declared_band_milli_c():
@@ -211,7 +223,7 @@ def _host_draw_at(scale, name):
         FINDINGS["emulation"]["target_brew_c"], FINDINGS["course"], scale, name=name)
 
 
-class TheTwoLoopsReportTheSamePlantTrajectory(unittest.TestCase):
+class TheTwoLoopsReportTheSamePlantTrajectory(_RunsTheComparison, unittest.TestCase):
     """SOL-PLANT-MODEL-AGREES-ACROSS-TIERS.C1: The host tier's closed loop and
     the emulation tier's closed loop report the same plant trajectory for an
     identical commanded draw.
@@ -454,7 +466,7 @@ class TheTwoLoopsReportTheSamePlantTrajectory(unittest.TestCase):
             "was not driven by the same actuation")
 
 
-class ADeliberateDivergenceFailsTheComparison(unittest.TestCase):
+class ADeliberateDivergenceFailsTheComparison(_RunsTheComparison, unittest.TestCase):
     """SOL-PLANT-MODEL-AGREES-ACROSS-TIERS.C2: A deliberate divergence between
     the two closed loops fails the comparison.
     """
@@ -673,7 +685,7 @@ class ADeliberateDivergenceFailsTheComparison(unittest.TestCase):
             "though it had not")
 
 
-class ADrawTakesOneDescriptionForTheMachineAndAnotherForTheControlPath(unittest.TestCase):
+class ADrawTakesOneDescriptionForTheMachineAndAnotherForTheControlPath(_RunsTheComparison, unittest.TestCase):
     """SOL-ESTIMATOR-IDENTIFIABILITY-UNDER-DRIFT.C1: A draw takes one
     description for the machine and another for the control path.
 

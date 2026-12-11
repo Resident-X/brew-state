@@ -82,9 +82,40 @@ ADC_FULL_SCALE_COUNTS = 65535
 SENSOR_FULL_SCALE_MILLI = 200000
 
 
-def setUpModule():
-    global FINDINGS
-    FINDINGS = runner.run()
+UNIT_READS = {
+    "products": [
+        "build:stm32",
+    ],
+    "paths": [
+        "firmware/emulation/scripts/",
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/platform/",
+        "firmware/emulation/tools/pins.json",
+        "firmware/params/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+    ],
+    "tools": [
+        "python",
+        "emulator",
+    ],
+}
+
+
+class _RunsTheCheck:
+    """What a class that reads the run starts from: the run, made once for the
+    process by the first such class to start and shared by the rest, never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        global FINDINGS
+        if FINDINGS is None:
+            FINDINGS = runner.run()
 
 
 def observed(channel, level):
@@ -111,7 +142,7 @@ def labelled(label):
     raise AssertionError("the run reported no compare state labelled %r" % label)
 
 
-class TargetBinaryIdentity(unittest.TestCase):
+class TargetBinaryIdentity(_RunsTheCheck, unittest.TestCase):
     """SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: The emulation harness
     loads the same compiled image the target environment produces for the
     microcontroller, rather than compiling the control logic, the hardware-seam
@@ -239,7 +270,7 @@ class TargetBinaryIdentity(unittest.TestCase):
             "no instruction of the artefact was executed before the entry point was reached")
 
 
-class SensorChannelsAreModelled(unittest.TestCase):
+class SensorChannelsAreModelled(_RunsTheCheck, unittest.TestCase):
     """SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C2: For each sensor channel
     the hardware interface enumerates, the emulation harness backs the
     corresponding peripheral with a model that can be driven into every reading
@@ -407,7 +438,7 @@ class SensorChannelsAreModelled(unittest.TestCase):
             % SENSOR_CHANNELS[channel])
 
 
-class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
+class TheCalibrationStateStandsApartFromTheStatus(_RunsTheCheck, unittest.TestCase):
 
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
     def test_every_channel_but_the_mains_channels_reports_not_applicable_in_each_status(self):
@@ -436,7 +467,7 @@ class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
                          FINDINGS["sensor"][max(SENSOR_CHANNELS) + 1]["calibration"])
 
 
-class OutputChannelsAreSeparatelyAddressable(unittest.TestCase):
+class OutputChannelsAreSeparatelyAddressable(_RunsTheCheck, unittest.TestCase):
     """SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C3: For each output channel
     the hardware interface enumerates, the emulation harness backs the
     corresponding peripheral with a model that records only the level last
@@ -559,7 +590,7 @@ class OutputChannelsAreSeparatelyAddressable(unittest.TestCase):
             "so a command reached nothing")
 
 
-class ModelledRegistersAreThePartsOwn(unittest.TestCase):
+class ModelledRegistersAreThePartsOwn(_RunsTheCheck, unittest.TestCase):
     """SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C2, .C3: the harness backs
     each peripheral "with a model" -- of the part, which a model answering the
     wrong offsets is not, and no run against one can be evidence about the part.
@@ -571,6 +602,7 @@ class ModelledRegistersAreThePartsOwn(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.svd = FINDINGS["svd"]
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C2: For each sensor channel
@@ -645,11 +677,12 @@ class ModelledRegistersAreThePartsOwn(unittest.TestCase):
                     "the harness window at %s covers a register the part really has" % hex(offset))
 
 
-class ThePortModelIsThePartsPort(unittest.TestCase):
+class ThePortModelIsThePartsPort(_RunsTheCheck, unittest.TestCase):
     """The plain outputs' port model, held to the part's own GPIOD registers."""
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.svd = FINDINGS["svd"]
 
     # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: A test under emulation commands a plain-output channel at 0, 1 permille and full scale and asserts the modelled GPIOD pin reads off, on and on.
@@ -672,7 +705,7 @@ class ThePortModelIsThePartsPort(unittest.TestCase):
                                  "the harness window at %s covers a register the part really has" % hex(offset))
 
 
-class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
+class EveryModelledAccessIsOneThePartDeclares(_RunsTheCheck, unittest.TestCase):
     """What the artefact touched on the selected machine, held to the offsets the
     part's register description declares.
     """
@@ -718,7 +751,7 @@ class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
         self.assertEqual(stray["undeclared_accesses"], [("adc1", 0x48)])
 
 
-class FindingsAreReadHonestly(unittest.TestCase):
+class FindingsAreReadHonestly(_RunsTheCheck, unittest.TestCase):
     """The suite's own reading of the run, checked against a run it makes up.
 
     Every assertion above is only as good as the parsing between the emulator's
@@ -995,7 +1028,7 @@ class ChannelSetsAreTheSeamsOwn(unittest.TestCase):
                 "no_such_type_t", seam_channels.OUTPUT_COUNT)
 
 
-class SysTickAdvancesTheTickCounter(unittest.TestCase):
+class SysTickAdvancesTheTickCounter(_RunsTheCheck, unittest.TestCase):
     """SOL-STM32-INTERRUPT-VECTORS-DEFINED.C1: The SysTick interrupt runs a
     real handler that advances the tick counter.
 
@@ -1020,7 +1053,7 @@ class SysTickAdvancesTheTickCounter(unittest.TestCase):
             % tick["steps_taken"])
 
 
-class UnhandledVectorTrapsToADefinedFaultState(unittest.TestCase):
+class UnhandledVectorTrapsToADefinedFaultState(_RunsTheCheck, unittest.TestCase):
     """SOL-STM32-INTERRUPT-VECTORS-DEFINED.C2: An interrupt reaching any other
     unhandled vector traps to a defined fault state, not a silent lockup.
     """

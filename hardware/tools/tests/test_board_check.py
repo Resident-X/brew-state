@@ -76,6 +76,23 @@ WORKMANSHIP = """\
 """
 
 
+UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+        "hardware/tools/tests/",
+        "Taskfile.yml",
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/**/*.kicad_sch",
+        "hardware/**/fp-lib-table",
+        "hardware/**/sym-lib-table",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def none_project(**more) -> str:
     """A project file declaring no mains, carrying every workmanship figure."""
     return json.dumps({"text_variables": {"MAINS": "none", **FIGURES, **more}})
@@ -90,12 +107,7 @@ MAINS_RULE = """\
 """
 
 
-def write(root: str, path: str, text: str) -> str:
-    full = os.path.join(root, path)
-    os.makedirs(os.path.dirname(full) or root, exist_ok=True)
-    with open(full, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    return path
+from board_check_test_fixtures import write, Tree, PinRecordTree, netlist_text  # noqa: E402,F401
 
 
 def schematic(*sheets: str) -> str:
@@ -110,28 +122,6 @@ def fake_tool(path: str, script: str, interpreter: str = "/bin/sh") -> str:
         handle.write(f"#!{interpreter}\n" + script + "\n")
     os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
     return path
-
-
-class Tree(unittest.TestCase):
-    """A synthetic repository in a temporary directory."""
-
-    def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory()
-        self.addCleanup(self.scratch.cleanup)
-        self.root = self.scratch.name
-
-    def write(self, path: str, text: str = "") -> str:
-        return write(self.root, path, text)
-
-    def everything(self) -> board_check.Repository:
-        """The tree as a repository tracking every file in it."""
-        files = [os.path.relpath(os.path.join(d, n), self.root).replace(os.sep, "/")
-                 for d, _, names in os.walk(self.root) for n in names]
-        return board_check.Repository(self.root, files)
-
-    def git(self, *args: str) -> None:
-        subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
-                       check=True, capture_output=True)
 
 
 # --- The S-expression reader ---------------------------------------------------
@@ -1620,7 +1610,6 @@ class MainsMembershipIsReadWhereverItIsDeclared(unittest.TestCase):
         self.assertEqual(board_check.probed_nets(probe[1:], set()), {"/AC"})
 
 
-
 class TheThreeStatementsOfMainsMustAgree(unittest.TestCase):
     """SOL-HW-BOARD-RULE-CHECK-GATE.C3: The separation basis is a written rule the layout check enforces at no less than the signed figure, and a mains-carrying design without it fails.
 
@@ -2006,7 +1995,7 @@ class AMissingToolStopsTheCheck(Tree):
     def test_the_tools_and_their_minimums_are_named_where_the_check_is_documented(self):
         with open(os.path.join(REPO, "hardware", "README.md"), encoding="utf-8") as handle:
             readme = handle.read()
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         verify = taskfile[taskfile.index("  hw:verify:"):]
         verify = verify[: verify.index("\n\n")]
@@ -4717,6 +4706,11 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
             status = board_check.main(["--root", self.root, "--list-reads", *arguments])
         return status, out.getvalue().splitlines(), error.getvalue()
 
+    @staticmethod
+    def paths(lines):
+        """The paths of a listing of every design, each line "<project> | <path>" or "shared | <path>"."""
+        return sorted({line.split(" | ")[-1] for line in lines})
+
     def design(self, folder: str, *sheets: str):
         self.write(f"{folder}/board.kicad_pro")
         self.write(f"{folder}/board.kicad_pcb")
@@ -4737,7 +4731,7 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.commit()
         status, lines, error = self.listing()
         self.assertEqual((status, error), (0, ""))
-        self.assertEqual(lines, [
+        self.assertEqual(self.paths(lines), [
             "hw/m/board/", "hw/m/board/board.kicad_pcb", "hw/m/board/board.kicad_pro", "hw/m/board/board.kicad_sch",
             "hw/m/board/fp-lib-table", "hw/m/board/notes.txt", "hw/m/board/sym-lib-table", "hw/m/power.kicad_sch",
             "hw/m/separation-basis.yaml", "hw/m/shared.kicad_sym", "hw/m/shared.pretty/R.kicad_mod"])
@@ -4749,8 +4743,8 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.commit()
         self.write("hw/m/separation-basis.yaml", SIGNED_RECORD)
         _, lines, _ = self.listing()
-        self.assertIn("hw/m/separation-basis.yaml", lines)
-        self.assertNotIn("hw/separation-basis.yaml", lines)
+        self.assertIn("hw/m/separation-basis.yaml", self.paths(lines))
+        self.assertNotIn("hw/separation-basis.yaml", self.paths(lines))
 
     def test_a_design_in_the_top_folder_reads_the_whole_repository(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
@@ -4758,8 +4752,8 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.write("docs/unrelated.md")
         self.commit()
         _, lines, _ = self.listing()
-        self.assertIn(board_check.WHOLE_REPOSITORY, lines)
-        self.assertIn("docs/unrelated.md", lines)
+        self.assertIn(board_check.WHOLE_REPOSITORY, self.paths(lines))
+        self.assertIn("docs/unrelated.md", self.paths(lines))
 
     def test_a_repository_with_no_design_lists_nothing_and_succeeds(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
@@ -4773,8 +4767,30 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.commit()
         self.design("hw/loose")
         _, lines, _ = self.listing()
-        self.assertIn("hw/tracked/", lines)
-        self.assertFalse([line for line in lines if line.startswith("hw/loose")], lines)
+        self.assertIn("hw/tracked/", self.paths(lines))
+        self.assertFalse([line for line in lines if "hw/loose" in line], lines)
+
+    def test_one_design_named_lists_only_what_that_design_reads(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: A reader of declarations lists every unit of every kind the solution names. For each unit it gives the unit's inputs and tools: - its own file or files; - the repository modules it imports, followed transitively. This includes function-level and conditional imports, and modules found through a folder the unit adds to the import path. - its declared paths, expanded against the working tree: a file, a folder taken whole, or a glob; - the inputs and tools of every product it names, followed transitively through products that consume products; - the tools it names, each with a version the reader obtains by a query for that tool on the closed list. The printed case's CAD environment takes its version from the single pin file, and a tool that is absent gives a stated result of absent, not an error. A declared input may be marked as read from the last commit rather than the working tree, and the listing carries that mark. The reader refuses, naming the unit and the entry: - a declaration that names a path matching no file; - an unknown product; - an unknown tool; - a cycle among products. It lists a discovered unit with no declaration as undeclared, rather than giving it empty inputs, and refuses a discovery that finds no unit. Tests over a synthetic repository drive each of these cases, and each test fails if the listed inputs, tools, marks or refusal are wrong: - a module importing a helper that imports another; - an import inside a function; - a module found through an added import path; - an import of a module outside the repository; - a declared folder; - a glob; - a product consuming a product; - an input marked as read from the last commit; - a missing path; - an unknown product; - an unknown tool; - a product cycle; - a build or check declared in a tier's declaration file; - a test module with no declaration; - a version query for each tool on the closed list, the CAD environment's version read from the pin file, and an absent tool; - a tier's declaration naming a task, resolved whichever task file defines it; - discovery that finds no unit, which is refused. Out of scope: deciding which units a round runs, and the nightly's judgement of the declarations.
+        self.design("hw/m/one")
+        self.design("hw/m/two")
+        self.write("hw/m/separation-basis.yaml", SIGNED_RECORD)
+        self.commit()
+        status, lines, error = self.listing("--design", "hw/m/one/board.kicad_pro")
+        self.assertEqual((status, error), (0, ""))
+        self.assertIn("hw/m/one/", lines)
+        self.assertIn("hw/m/separation-basis.yaml", lines)
+        self.assertFalse([line for line in lines if line.startswith("hw/m/two")], lines)
+        _, both, _ = self.listing()
+        self.assertTrue([path for path in self.paths(both) if path.startswith("hw/m/two")], both)
+
+    def test_naming_a_design_the_repository_does_not_track_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: A reader of declarations lists every unit of every kind the solution names. For each unit it gives the unit's inputs and tools: - its own file or files; - the repository modules it imports, followed transitively. This includes function-level and conditional imports, and modules found through a folder the unit adds to the import path. - its declared paths, expanded against the working tree: a file, a folder taken whole, or a glob; - the inputs and tools of every product it names, followed transitively through products that consume products; - the tools it names, each with a version the reader obtains by a query for that tool on the closed list. The printed case's CAD environment takes its version from the single pin file, and a tool that is absent gives a stated result of absent, not an error. A declared input may be marked as read from the last commit rather than the working tree, and the listing carries that mark. The reader refuses, naming the unit and the entry: - a declaration that names a path matching no file; - an unknown product; - an unknown tool; - a cycle among products. It lists a discovered unit with no declaration as undeclared, rather than giving it empty inputs, and refuses a discovery that finds no unit. Tests over a synthetic repository drive each of these cases, and each test fails if the listed inputs, tools, marks or refusal are wrong: - a module importing a helper that imports another; - an import inside a function; - a module found through an added import path; - an import of a module outside the repository; - a declared folder; - a glob; - a product consuming a product; - an input marked as read from the last commit; - a missing path; - an unknown product; - an unknown tool; - a product cycle; - a build or check declared in a tier's declaration file; - a test module with no declaration; - a version query for each tool on the closed list, the CAD environment's version read from the pin file, and an absent tool; - a tier's declaration naming a task, resolved whichever task file defines it; - discovery that finds no unit, which is refused. Out of scope: deciding which units a round runs, and the nightly's judgement of the declarations.
+        self.design("hw/m/one")
+        self.commit()
+        status, lines, error = self.listing("--design", "hw/m/gone/board.kicad_pro")
+        self.assertEqual((status, lines), (1, []))
+        self.assertIn("hw/m/gone/board.kicad_pro is not the project file of a design git tracks", error)
 
     def test_a_folder_that_is_not_a_git_work_tree_cannot_be_listed(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
@@ -4826,23 +4842,6 @@ channels:
     net: LED
     controller_pin: PB3
 """
-
-
-class PinRecordTree(Tree):
-    """A pin allocation record beside a design two folders down, read as the check reads it."""
-
-    design = board_check.Design("hardware/m/board/board.kicad_pro")
-
-    def record(self, text: str, not_for_manufacture: bool = False):
-        self.write("hardware/m/pin-allocation.yaml", text)
-        found = board_check.find_record(self.root, self.design.directory, name=board_check.PIN_RECORD_NAME)
-        return board_check.read_pin_record(board_check.require_yaml(), self.root, self.design, found, not_for_manufacture)
-
-    def assertFails(self, text: str, location_end: str, words: str, not_for_manufacture: bool = False):
-        channels, problems = self.record(text, not_for_manufacture)
-        self.assertIsNone(channels)
-        self.assertTrue(any(v.rule == "pin_allocation" and v.location.endswith(location_end) and words in v.message
-                            for v in problems), [(v.location, v.message) for v in problems])
 
 
 class ThePinAllocationRecordMustBeUsable(PinRecordTree):
@@ -4946,16 +4945,6 @@ class ThePinAllocationRecordMustBeUsable(PinRecordTree):
     def test_a_synthetic_mark_that_is_not_true_or_false_fails(self):
         # SOL-HW-CONNECTIVITY-CHECK.C3: A design with no usable pin allocation record fails, and a synthetic record passes only a design not for manufacture
         self.assertFails("synthetic: 'yes'\n" + PIN_RECORD, "synthetic", "synthetic is 'yes'", not_for_manufacture=True)
-
-
-def netlist_text(nets: dict) -> str:
-    """KiCad's netlist of the given nets, each name -> its (reference, pin number, pin name or None) nodes."""
-    parts = []
-    for code, (name, nodes) in enumerate(nets.items(), 1):
-        body = "".join(f'(node (ref "{ref}") (pin "{pin}")' + (f' (pinfunction "{function}")' if function else "") + ' (pintype "passive"))'
-                       for ref, pin, function in nodes)
-        parts.append(f'(net (code "{code}") (name "{name}") (class "Default") {body})')
-    return "(export (version \"E\") (nets " + " ".join(parts) + "))"
 
 
 #: A design that satisfies PIN_RECORD: the controller U1 names its pins as KiCad's netlist writes them, with the pin number appended.
@@ -6027,7 +6016,7 @@ class TheRoundRunsTheToolingTestsWithoutTheSeededFaultProof(unittest.TestCase):
         self.assertEqual(found, {"test_asks": True, "test_runs": True, "test_proves": True, "test_does_not": False})
 
     def task_block(self, name: str) -> str:
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index(f"  {name}:")
         block = []

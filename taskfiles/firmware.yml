@@ -1,0 +1,283 @@
+version: "3"
+
+# The firmware task group: the host tier, the emulation tier, the mutation
+# tests and the machine's component documents.
+#
+# Included by the root Taskfile.yml, flattened, so every task keeps its own
+# name and reads the root's variables; a task's dir is resolved from the
+# repository root.
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # Firmware. The seams' properties are asserted by the build itself, so these
+  # tasks are the same commands the checks run under PlatformIO -- nothing here
+  # is a second implementation of a check.
+  # ---------------------------------------------------------------------------
+
+  fw:build:
+    desc: Build the host executable behind each plant structure, and the target build behind the STM32 hardware seam
+    dir: "{{.FW_DIR}}"
+    cmds:
+      - "{{.PIO}} run -e native"
+      - "{{.PIO}} run -e native_fixture"
+      - "{{.PIO}} run -e native_flow_fixture"
+      - "{{.PIO}} run -e native_boiler"
+      - "{{.PIO}} run -e native_outlet_only_fixture"
+      - "{{.PIO}} run -e native_correction_read_only_fixture"
+      - "{{.PIO}} run -e native_write_discarding_fixture"
+      - "{{.PIO}} run -e stm32"
+
+  fw:test:
+    desc: Run the control-logic and plant-model tests on the host, and the tests covering the build-time checks
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      # Which environments carry tests is discovered, so a structure's tests run
+      # because they exist rather than because a line here names them. The suite
+      # covering the check tools is named because it is one fixed thing rather
+      # than a set that grows with the tree.
+      - cd {{.FW_DIR}} && python3 tools/run_host_tests.py --project . --pio {{.PIO}} --plant-root src/plant --include-dir include
+      # Each test module runs in a process of its own, side by side; the runner
+      # fails when it finds no module or runs no test. Arguments after -- reach
+      # it, so `task fw:test -- --workers 1` sets the worker count.
+      - python3 {{.FW_DIR}}/tools/run_tool_tests.py {{.CLI_ARGS}}
+
+  fw:check:
+    desc: Run every build-time check the seams' criteria are verified by
+    dir: "{{.FW_DIR}}"
+    cmds:
+      # The hardware seam. The artefacts the seam's calls are inspected in are
+      # discovered from the build, so an environment added later is covered
+      # without a line here naming it.
+      - python3 tools/check_header_neutral.py include/hw_interface.h
+      - python3 tools/check_encapsulation.py src/control src/estimator include/estimator.h
+      - python3 tools/check_direct_calls.py --project . --header include/hw_interface.h --objects-in src/control
+      # Two environments are named here because comparing that pair is what the
+      # check is, not because it carries a list.
+      - python3 tools/check_control_identical.py --project . --env native --env stm32
+      # The plant-model seam.
+      - python3 tools/check_plant_header.py include/plant_model.h --plant-root src/plant --include-dir include
+      - python3 tools/check_plant_header.py include/estimator.h --plant-root src/plant --include-dir include
+      # Wherever the control logic is compiled, the estimator it drives from is
+      # compiled beside it. The environments are discovered from the build file.
+      - python3 tools/check_estimator_compiled.py --project .
+      # The estimator pairs each quantity with the state that observes it, or
+      # refuses it outright. Which quantities are paired must be exactly which
+      # ones a channel measures: a refused quantity a channel reaches is never
+      # corrected against and reports that identically to a channel nobody
+      # reads, and a paired quantity nothing measures is a claim no test can
+      # reach until an instrument is fitted and makes it wrong.
+      - python3 tools/check_estimator_pairing.py --estimator src/estimator/estimator.c --include-dir include
+      - python3 tools/check_plant_header.py include/plant_types.h --plant-root src/plant --include-dir include --vocabulary-only
+      - python3 tools/check_plant_header.py include/plant_support.h --plant-root src/plant --include-dir include --vocabulary-only
+      # The vocabulary a value's origin is recorded in, and every description
+      # that claims a machine accounting for the values it carries. The
+      # structures and their descriptions are discovered, so a description added
+      # later is inspected without a line here naming it.
+      - python3 tools/check_plant_header.py include/plant_origin.h --plant-root src/plant --include-dir include --vocabulary-only
+      - python3 tools/check_parameter_origins.py --project . --plant-root src/plant --include-dir include --params-dir params
+      # The vocabulary the error the design assumes for a value is recorded in,
+      # and every description that claims a machine stating how far out each of
+      # its values may be. Separate from the origins check because the two
+      # answer different questions about the same number -- where it came from,
+      # and how wrong it may be -- and a description can carry either without
+      # the other.
+      - python3 tools/check_plant_header.py include/plant_budget.h --plant-root src/plant --include-dir include --vocabulary-only
+      - python3 tools/check_assumed_error.py --plant-root src/plant --include-dir include --params-dir params
+      # The vocabulary the design classifies its own behaviours in against a
+      # wrong model, and the declaration itself. An unclassified behaviour is
+      # the failure this exists to prevent: it reads as covered to everybody who
+      # looks at it, because nobody notices the absence of a sentence.
+      - python3 tools/check_plant_header.py include/plant_robustness.h --plant-root src/plant --include-dir include --vocabulary-only
+      - python3 tools/check_robustness_declaration.py --include-dir include --declaration params/robustness.declaration
+      - python3 tools/check_estimator_limits.py --include-dir include --plant-root src/plant --params-dir params
+      - python3 tools/check_cadence_declaration.py --include-dir include --source-dir src --declaration params/cadence.declaration
+      # The figures the control law itself rests on, and the band a delivery is
+      # held to. Separate from the cadence check because the two answer
+      # different questions about the loop -- the rate it runs at, and what it
+      # does at that rate -- and because the band is the one figure here that
+      # lives as data rather than as a definition, so it is checked from the
+      # opposite direction: present in the declaration, absent from the source.
+      # Both delivery headers are named explicitly because the include
+      # directory as a whole is not scanned -- the rest of what it holds
+      # answers for a machine or for another loader under its own check -- and
+      # naming them here is what keeps a bound either declares answerable
+      # whichever directory its source sits in: delivery_profile.h's source is
+      # under src/control now that the evaluator it declares is control logic
+      # reached by control_step on every step, and delivery_tolerance.h's
+      # stays under src/delivery beside the loader it declares.
+      # The steam declaration's figures are re-derived from the flash-generator
+      # relations: each carries an origin, and none names a relation the steam
+      # side has retired.
+      - python3 tools/check_steam_declaration_origins.py --include-dir include --declaration params/steam_control.declaration
+      - python3 tools/check_control_declaration.py --include-dir include --source-dir src/control --source-dir src/delivery --source-header include/delivery_tolerance.h --source-header include/delivery_profile.h --source-header include/steam_control_declaration.h --source-header include/pump_trim_declaration.h --declaration params/control.declaration --tolerance params/tolerance.declaration --tree-dir src --tree-dir include
+      # The vocabulary both seams draw the machine's actuation channels from,
+      # and every structure's statement of which of them it answers.
+      - python3 tools/check_plant_header.py include/machine_actuation.h --plant-root src/plant --include-dir include --vocabulary-only
+      - python3 tools/check_actuation_declaration.py --plant-root src/plant --include-dir include
+      - python3 tools/check_plant_encapsulation.py src test --plant-root src/plant --include-dir include
+      - python3 tools/check_support_status.py --plant-root src/plant --include-dir include --documentation README.md
+      # The vocabulary a structure says whether its equations describe a machine
+      # from, and every structure's claim. This is what the mutation sweep draws
+      # its population from, so a structure arriving without a claim fails here
+      # rather than silently joining or missing that population.
+      - python3 tools/check_plant_header.py include/plant_machine_claim.h --plant-root src/plant --include-dir include --vocabulary-only
+      - python3 tools/check_machine_claim.py --plant-root src/plant --include-dir include
+      # And every build that would be energised selecting a structure whose
+      # equations claim to describe a machine, rather than merely selecting one.
+      # The environments are discovered from the platform each names, so a
+      # second board is covered without a line here naming it.
+      - python3 tools/check_machine_structure_selected.py --project . --plant-root src/plant --include-dir include
+      # And that it compiles the model under the settings it applies to the
+      # control logic already there. The gate that asks this of the host builds
+      # covers only those, so without this the one artefact that gets energised
+      # is the one nothing asks it of.
+      - python3 tools/check_machine_build_settings.py --project . --plant-root src/plant
+      # The description each of those builds would carry compiled in, compared
+      # against the one the host verification tier is pinned to. It runs inside
+      # the target build as well, before anything is compiled; here it asks the
+      # same question of the artefact that was actually built, which is the run
+      # that would notice a build directory carrying something else.
+      - python3 tools/check_embedded_description.py --project .
+      # And the artefact itself, because none of the above survives the linker
+      # on its own: it discards what nothing reaches, and nothing on the machine
+      # drives the model yet. An artefact the equations were dropped from passes
+      # every check before this one.
+      - python3 tools/check_target_carries_model.py --project . --include-dir include --params-dir params
+      - python3 tools/check_direct_calls.py --project . --header include/plant_model.h --objects-in src/app/native
+      # Every structure in the tree, and the artefact carrying it, are
+      # discovered: forgetting to add a line cannot leave one unchecked.
+      - python3 tools/check_structure_exclusive.py --project . --plant-root src/plant --include-dir include
+      # Two descriptions are named here because the check needs a pair differing
+      # in a single coefficient before it can conclude anything.
+      - python3 tools/check_parameters_are_data.py .pio/build/native/program --params params/thermoblock.params --params params/thermoblock-variant.params --limits params/thermoblock.limits
+      - python3 tools/check_parameters_are_data.py .pio/build/native_boiler/program --params params/boiler.params --params params/boiler-variant.params --limits params/boiler.limits
+      # The misconfigured configurations are named because a forgotten name here
+      # fails loudly rather than quietly.
+      - python3 tools/check_selection_refused.py --project . --env native_no_structure --env native_two_structures --env native_boiler_two_structures --env stm32_no_structure --env stm32_two_structures --env stm32_actuation_map_incomplete --env stm32_indication_table_refused --pio {{.PIO}}
+      # The analysis the host tier runs everything of ours under, over every
+      # environment the build declares for the host.
+      - python3 tools/check_sanitizers.py --project .
+      # What the plant's objects really carry: the flags of the compile commands the
+      # build runs, the symbols left undefined, and any fused multiply-add.
+      - python3 tools/check_plant_arithmetic.py --project .
+      # The target image as linked: its store sector in a flash bank no part of
+      # the image is in, and the calibration write function the builder calls
+      # over the debug probe still in it.
+      - python3 tools/check_store_sector.py --elf .pio/build/stm32/firmware.elf
+      # The seam implementation's output and sensor pin tables against the main
+      # board's own records, so the firmware follows the board that is built.
+      - python3 tools/check_pin_assignment.py --firmware src/hw/stm32/hw_stm32.c --include-dir include --record ../hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+      - python3 tools/check_sensor_assignment.py --firmware src/hw/stm32/hw_stm32.c --include-dir include --record ../hardware/sunbeam-em7000/main-board/pin-allocation.yaml --map ../hardware/sunbeam-em7000/main-board/controller-input-map.yaml
+
+  fw:run:
+    desc: Run every host executable the build declares through its control-logic and plant-model entry paths under the sanitizers
+    dir: "{{.FW_DIR}}"
+    cmds:
+      # The artefacts and the descriptions they are run against are discovered,
+      # because an artefact built under the sanitizers and never run has been
+      # analysed for nothing.
+      - python3 tools/run_host_artefacts.py --project . --plant-root src/plant --include-dir include --params-dir params
+
+  fw:host-closure:
+    desc: Run the host tier (fw:build, fw:check, fw:test, fw:run) in a git repository holding only the files git tracks among the union of the host units' declared inputs (each unit those tasks run, read from its declaration by firmware/tools/unit_reads.py with its imports and the products it names), so a host unit that reads anything else fails here rather than slipping past the round's selection; fails when those inputs select no tracked file or a host unit's declaration is missing or refused. Part of the complete verification, never of the build round
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      # The tasks are handed over, as the round and fw:verify hand them over,
+      # and the paths are not: they are the union of the inputs the units of
+      # those tasks declare, so they are declared once, beside each unit.
+      - python3 {{.FW_DIR}}/tools/host_closure.py --task "{{.TASK_EXE}}" --host fw:build --host fw:check --host fw:test --host fw:run
+
+  fw:emulate:provision:
+    desc: Fetch the emulator and the register description the emulation tier runs against, pinned by digest, into .tooling (ignored by git), sharing the fetch across worktrees via a machine-global cache
+    cmds:
+      # Neither is committed: one is a platform-specific build far larger than
+      # this repository, the other is the vendor's and carries terms this
+      # repository does not hold. What makes the fetch reproducible is the
+      # digest each is pinned to, not where it is kept — so .tooling (which
+      # provision.py always resolves relative to the repo root, regardless of
+      # cwd) can be a symlink into a cache shared by every worktree, the same
+      # pattern sc:embed uses for the query embedder, instead of a per-worktree
+      # copy.
+      - |
+        set -euo pipefail
+        cache="${FW_TOOLING_CACHE:-$HOME/.cache/brew-state/firmware-tooling}"
+        mkdir -p "$cache"
+        # Re-point unconditionally when .tooling is already a symlink (so a
+        # changed FW_TOOLING_CACHE takes effect, matching sc:embed's ln -sfn),
+        # but never touch a pre-existing real directory.
+        if [ -L .tooling ] || [ ! -e .tooling ]; then
+          ln -sfn "$cache" .tooling
+        fi
+      - |
+        cd "{{.FW_DIR}}" && python3 emulation/tools/provision.py
+
+  fw:emulate:
+    desc: Run the target build's own artefact under emulation and require every hardware-seam channel to have a peripheral model behind it that only its own commands reach
+    dir: "{{.FW_DIR}}"
+    cmds:
+      # The build is run by the check itself rather than named as a dependency
+      # here, because what the check has to establish is that the artefact it
+      # emulated is the one that build just wrote -- and a build run separately
+      # leaves that a matter of the order two lines happen to be in.
+      #
+      # Each test module is a unit and runs in a process of its own, one at a
+      # time, as the serial discover run from this folder did; the builds and
+      # simulation runs several modules share are products, built once each
+      # first (--products), so a module reads a run rather than making it.
+      # Arguments after -- reach the runner.
+      - python3 tools/run_tool_tests.py --tests emulation/tests --cwd . --workers 1 --products {{.CLI_ARGS}}
+
+  sim:run:
+    desc: Run the machine simulated on this computer, with none of its hardware — build the target environment and run the artefact that build wrote, unmodified, in the emulation tier's emulator, free-running at real-time pace with the plant model coupled and the mains measurement chip's model sampling, and drive its panel by text commands on standard input (press KEY, release KEY, report, stop; the end of the input stops it). State is written to standard output as JSON lines, or as text with task sim:run -- --format text. The commands and line fields are described in firmware/emulation/README.md. Exits non-zero when the build, the board records, the emulator or a peripheral model fails. Needs the emulator and register description of fw:emulate:provision, PlatformIO, a C compiler, and Python 3.9 or newer with PyYAML
+    dir: "{{.FW_DIR}}"
+    interactive: true
+    silent: true
+    cmds:
+      - python3 emulation/tools/run_simulated_machine.py {{.CLI_ARGS}}
+
+  fw:mutate:
+    desc: Break each guarded property on purpose and require its check to notice — on demand, part of neither the build round's gate nor the nightly complete verification
+    dir: "{{.FW_DIR}}"
+    cmds:
+      - python3 tools/mutate.py {{.CLI_ARGS}}
+
+  fw:sweep:
+    desc: Alter every comparison and operator in the plant model's arithmetic and require a test to notice — in full, part of the complete verification that runs nightly against main and runnable alone; a build round's gate runs it only restricted to the lines the branch changes in the population (--changed-lines), never in full. Needs LLVM 19 and the matching Mull package
+    dir: "{{.FW_DIR}}"
+    cmds:
+      # The structures the mutants are drawn from are discovered, so a structure
+      # added later joins the population without a line here naming it.
+      - python3 tools/mull_sweep.py --project . --plant-root src/plant --include-dir include --pio {{.PIO}} {{.CLI_ARGS}}
+
+  fw:unit-reads:
+    desc: Judge every verification unit's declaration of what it reads (firmware/tools/unit_reads.py) against what the complete verification saw it read — the files each Python unit opened, the folders it listed and the repository paths it passed to the processes it started, and each build's compiler dependency output — failing, naming the unit and the file, on a repository file read outside the unit's inputs, and failing, naming the unit, on a unit with no declaration or a declaration the reader refuses; discovery that finds no unit, a unit whose task ran with nothing observed and a build that left no dependency output fail too. Writes each unit's and product's measured duration to unit-durations.json in the observation folder, which the nightly publishes as the unit-durations artifact of its run. Reads the observation folder fw:verify names in UNIT_OBSERVE_DIR, so it is the complete verification's last gate and fails when run alone. Report as JSON with task fw:unit-reads -- --format json. Needs Python 3.9 or newer with PyYAML, and git
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 {{.FW_DIR}}/tools/unit_reads_check.py --root . {{.CLI_ARGS}}
+
+  # ---------------------------------------------------------------------------
+  # The machine's component documents, generated from their templates and the
+  # sources the templates draw on.
+  # ---------------------------------------------------------------------------
+
+  docs:regenerate:
+    desc: Regenerate the component specification, the controller I/O enumeration, the purchase list and the control-board electrical requirements sheet from their templates under docs/sunbeam-em7000/templates and the tables of figures under docs/sunbeam-em7000/tables (one YAML file per kind of fact, each document substituting the cells it states), the requirement graph, the parameter descriptions and declarations, the cited firmware files, the declared configuration and the controller part record. Writes the prose notes made templates too, before the record documents. Writes nothing when a source fails or a figure a table row holds is restated, naming it. With task docs:regenerate -- --report, writes nothing and prints the report docs:check -- --report prints. Another machine record folder, with its own templates, is given with task docs:regenerate -- --machine FOLDER. Report as JSON with task docs:regenerate -- --format json. Needs Python 3.9 or newer and PyYAML; no requirement engine
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 {{.FW_DIR}}/tools/generate_component_docs.py regenerate --root . {{.CLI_ARGS}}
+
+  docs:check:
+    desc: Fail when a committed component document or templated note differs from regenerated output, naming the document, the source each difference was drawn from and the command that regenerates it, and fail naming the source when one is missing, unreadable, malformed or empty, a table row lacks a unique id, a declared column or one honest provenance (the table, row and column are named), a cited node id is unresolved or not active, a cited declaration name, firmware symbol, device, heading or path is gone, a count is read from a prose cell instead of a table row's count, a pinned figure's source differs or an anchored sentence no longer stands exactly once with its figure, or a figure a table row holds is restated, anchored or declared authored in a template or a note outside the register of dated records (tables/dated-records.yaml). Then, when the check passes, run the tests over the real machine record (firmware/tools/record_tests, through firmware/tools/run_tool_tests.py), which are not host-tier tests and which fw:test does not run; their output goes to standard error, so the report as JSON with task docs:check -- --format json is still the one document on standard output. With task docs:check -- --report, compare nothing and list the figures each templated note, dated record and generated note leaves outside a marker, and every dated reading, for a reviewer. In a build round the check and each of the record's test files is a verification unit of its own, run when what it reads (for the check, every file the generator lists as read) changed since it last passed; the nightly runs them unconditionally. Needs Python 3.9 or newer and PyYAML
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 {{.FW_DIR}}/tools/generate_component_docs.py check --root . {{.CLI_ARGS}}
+      # The tests over the real machine record, after the check of the real folder. Only
+      # the check above takes the task's arguments and prints the report on standard
+      # output; the runner's output goes to standard error beside it.
+      - python3 {{.FW_DIR}}/tools/run_tool_tests.py --tests {{.FW_DIR}}/tools/record_tests 1>&2
+
+  docs:reads:
+    desc: List every file the component document generator reads, one per line, a folder read whole ending in a slash; fails, listing nothing, when a source fails. The component-document check's verification unit declares what it reads through this listing. Needs Python 3.9 or newer and PyYAML
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 {{.FW_DIR}}/tools/generate_component_docs.py reads --root . {{.CLI_ARGS}}

@@ -26,9 +26,9 @@ sys.path.insert(0, TOOLS)
 
 import board_check  # noqa: E402
 import sexpr  # noqa: E402
-from test_board_spacing_exceptions import RECORD, DESIGN, TODAY, basis, read, read_text  # noqa: E402
+from board_spacing_fixtures import RECORD, DESIGN, TODAY, basis, read, read_text  # noqa: E402
 
-MAINS_L, MAINS_N, MAINS_M, LV_A = "/MAINS_L", "/MAINS_N", "/MAINS_M", "/LV_A"
+from board_net_pair_fixtures import MAINS_L, MAINS_N, MAINS_M, LV_A  # noqa: E402,F401
 #: The layout's nets: three of the Mains class and one low-voltage net.
 LAYOUT = sexpr.parse_one(
     '(kicad_pcb'
@@ -43,28 +43,18 @@ VIA = "Via [{}] on F.Cu - B.Cu @ (12.5, 10.95) mm"
 ZONE = "Zone [{}] on F.Cu, priority 0 @ (11, 10.5) mm"
 
 
-def band(volts, creepage, clearance, **inputs) -> dict:
-    """One functional band row of a record at pollution degree 2 and material group IIIb, `inputs` set over its inputs."""
-    held = {"working_voltage_v": volts, "insulation": "functional", "location": "conductor", "pollution_degree": 2,
-            "material_group": "IIIb"}
-    held.update(inputs)
-    figure = {"creepage_mm": creepage, "clearance_mm": clearance}
-    return {"citation": {"document": "synthetic", "edition": "none", "locator": f"row at {volts} V"},
-            "inputs": {key: value for key, value in held.items() if value is not None},
-            "figure": {key: value for key, value in figure.items() if value is not None}}
+from board_net_pair_fixtures import band, BANDS, net_entry, net_basis  # noqa: E402,F401
 
 
-#: At 125 V the creepage band is 0.5 mm and the clearance band 0.4 mm.
-BANDS = [band(50, 0.3, 0.2), band(125, 0.5, 0.4), band(250, 1.0, 0.8)]
-
-
-def net_entry(**changes) -> dict:
-    """A well-formed net-pair entry, with `changes` set over it and a key set to None left out."""
-    held = {"pair": "mains_to_mains", "constraint": "clearance", "nets_a": [MAINS_L], "nets_b": [MAINS_N],
-            "working_voltage_v": 125, "accepted_mm": 0.8, "reason": "a synthetic divider chain",
-            "bounded_by": "a synthetic independent element", "accepted_by": "maintainer", "accepted_on": "2026-10-01"}
-    held.update(changes)
-    return {key: value for key, value in held.items() if value is not None}
+UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def between_entry(**changes) -> dict:
@@ -73,10 +63,6 @@ def between_entry(**changes) -> dict:
             "accepted_on": "2026-10-01"}
     held.update(changes)
     return {key: value for key, value in held.items() if value is not None}
-
-
-def net_basis(*entries, rows=None, **changes) -> dict:
-    return basis(*entries, table_rows=BANDS if rows is None else rows, **changes)
 
 
 def reported(kind: str, figure: float, actual, first: str, second: str, rule: str = board_check.MAINS_TO_MAINS_RULE) -> dict:

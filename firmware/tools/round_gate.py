@@ -1,150 +1,138 @@
 #!/usr/bin/env python3
-"""The build round's gate: each tier only for a change that can move it, and the mutants
-on the plant lines the branch changes.
+"""The build round's gate: each verification unit whose inputs changed since it last
+passed, and the mutants on the plant lines the branch changes.
 
 A build round runs one gate, and it is the only verification a change gets
-before it merges. The complete verification takes far longer than most changes
-deserve, and most of that time is spent asking questions a given change cannot
-have moved. So the round runs the host tier -- every build, every build-time
-check, every host test and every host executable under the sanitizers, the only
-tier that catches memory and undefined-behaviour defects -- in full, but only
-when the branch touches something the host tier reads, and runs the emulation
-tier only when the branch touches something the emulation reads. A branch that
-changes only documents, the requirement graph or a board design runs neither.
+before it merges; there is no separate pull-request gate. A build round's gate
+worker finds it as the task the project declares for a build round
+(check:round).
 
-The board tier runs the pre-order board check and the tests of the board tooling
-without the tests that run the seeded-fault proof, which stays on demand. It
-runs only when the branch changes a board design, anything a board design
-reads, the board tooling, the shared tool test runner its tests run through,
-the round gate's own code or the task runner's definition file, and a branch that changes none of those does not need KiCad,
-the rasteriser or the font the tooling tests draw with. It is judged on the
-changed paths alone: it runs when those cannot be told, or when the files the
-designs read cannot be listed, and not on unknown changed lines, which only
-emulation also runs on. A KiCad design file in the working tree that git does
-not track counts as a change to a board design, and fails the round naming it,
-since the check finds only the designs git tracks and must not pass one it
-cannot see. A missing or too-old tool stops the round naming the tool, rather
-than skipping the tier. The tier runs after the host and emulation tiers and
-before the sweep.
+What it runs is chosen unit by unit. A verification unit is the smallest piece
+of verification that runs in a process of its own and gives its own verdict: a
+test file, a build, a build-time check, a firmware unit-test suite, a host
+executable's run, the pre-order check of one board design, the frozen-pass
+check, the component-document check and the like. Every unit declares what it
+reads (unit_reads), and the round runs each unit whose inputs changed since it
+last passed on this machine (unit_passes): it keys each unit on the content of
+everything it reads, whether git tracks each of those files, the list of them,
+its declaration, this selection code and the versions of the tools it names,
+and skips it only when a pass younger than seven days is recorded for that key.
+The passes are kept in one store under git's common directory
+(.git/verification-passes in the main checkout), shared by every worktree of the
+clone and by no other machine; a pass is recorded only after the unit passes in
+a round, and records older than seven days are dropped. `task check:round --
+--fresh` disregards the store and runs every unit. A machine with no recorded
+pass, a fresh clone, runs every unit in its first round, so a branch touching
+one tier needs none of another tier's tools only once a pass is recorded.
 
-First in the board tier runs the frozen-pass check, a unit of its own with its
-own reads (FROZEN_READS, the history command's tests and every tracked layout
-plan): it refuses a change to a critical routing pass its router has run after,
-needs git and Python and no KiCad, so a missing KiCad cannot hide its verdict,
-and is judged on the changed paths alone, running when they cannot be told. The
-task runner hands it over among the board tasks, and the gate knows it by name
-(FROZEN_PASS_TASK).
+The round fails closed. When the store cannot be read every unit runs; a unit
+whose declaration cannot be read, names a path that does not exist or a product
+that is unknown, or that declares nothing, runs in every round and is named
+with the reason; a unit whose content cannot be read runs. None of these fails
+the round. When a tier's declaration file itself cannot be read, so that its
+units cannot even be found, the round runs every tier's tasks whole and says
+why. The gate keeps no list of paths of its own: what it selects comes from the
+declarations alone.
 
-The twin tier runs after the board tier and before the sweep, as three units
-each selected on the changed paths alone by what it reads: the tests of the
-machine twin's model build (TWIN_MODEL_READS, with every KiCad file and every
-file a board design reads, since the build exports the board designs), the
-tests of its viewer (TWIN_VIEWER_READS) and the tests of its host bridge
-(TWIN_BRIDGE_READS, the firmware tree among them, since the bridge is built from
-the firmware's host sources). A branch that selects none of them needs no
-Blender, KiCad or JavaScript runtime for them. Each runs when the changed paths
-cannot be told, and a selected unit whose tool is missing or too old stops the
-round naming the tool, as the board tier does.
+The units are run tier by tier, in order, and a tier with no selected unit is
+not started: the host tier (the builds, the build-time checks, the firmware's
+unit-test suites and tooling tests, and the host executables under the
+sanitizers, the only tier that catches memory and undefined-behaviour defects),
+the component-document group (the check that the generated component documents
+match what regeneration gives, and the tests over the real machine record), the
+emulation tier, the board tier (the frozen-pass check first, which needs git and
+Python only, so it reports even when KiCad is missing; then the pre-order check
+of each selected design, one design at a time; then the board tooling's test
+files, without those that run the seeded-fault proof, which stays on demand; then
+the printed case's test files, one at a time because each starts a pool of
+processes of its own, in the case's CAD environment, without the tests marked
+heavy, which only the nightly's case job runs, and the closing lines say so) and
+the twin tier (one unit per test file, and the viewer's tests). Each tier's units
+are run by the runner each unit's kind declares in its tier's declaration file,
+told exactly which units to run, so a new kind of unit brings its runner and
+this gate does not change. A product a selected unit consumes, such as a build
+whose output a check reads, is built first, even when its own build unit is
+skipped. A failing unit stops the round at the end of its run, and the later
+units, tiers and the sweep are reported as not reached. A KiCad design file in
+the working tree that git does not track fails the round in the board tier,
+naming it, since the board check finds only the designs git tracks. A selected
+unit that needs a tool the machine lacks, or has too old, stops the round naming
+the tool; a round that selects no unit needing a tool runs without it. The board
+tooling's tests the round can run need KiCad, the rasteriser and a monospaced
+font, and a selected case test file needs the case's CAD environment at its pins,
+which its runner reads back before any file runs.
 
-After those, the round runs the mutation sweep restricted to the mutants on the
-lines the branch changes in the sweep's population, so new plant arithmetic
-meets mutation testing before it merges rather than at the next nightly run. It
-never runs the full sweep: that runs nightly against main, with the rest of the
-complete verification. Which files are in the population is the sweep's own
-derivation from the tree, so this script hands it every changed line and the
-sweep keeps the ones it draws mutants from. A branch that changes no line there
-runs no sweep and does not need the mutation toolchain. A branch that does, on
-a host without the toolchain, fails the round. The sweep is not reached when an
-earlier tier fails.
+After the tiers, the round runs the mutation sweep restricted to the mutants on
+the lines the branch changes in the sweep's population, so new plant
+arithmetic meets mutation testing before it merges rather than at the next
+nightly run. It never runs the full sweep: that runs nightly against main, with
+the rest of the complete verification, which runs every unit and checks every
+declaration against what each unit is seen to read, against each build's
+dependency output and by the host tier's closed-tree run. Which files are in the
+sweep's population is the sweep's own derivation from the tree, so this script
+hands it every changed line and the sweep keeps the ones it draws mutants from. A
+branch that changes no line there runs no sweep and does not need the mutation
+toolchain. A branch that does, on a host without the toolchain, fails the round.
 
-What the round runs is named by the task runner, which hands the tasks to this
-script, so the commands behind each tier exist in one place and the round and
-the complete verification cannot drift apart. What decides whether emulation
-runs is declared here, once: EMULATION_READS. So is what decides whether the
-host tier runs: HOST_READS, the firmware tree, the task definition file, the
-workflow declarations and the few other files its tests open, which the complete
-verification holds to being the whole of what the tier reads by running the tier
-in a tree holding only those paths. So is what decides whether the board tier runs on a path alone: BOARD_READS, the kinds of KiCad file and the
-files a board design is listed as reading, which the board tooling lists
-through a task of its own.
+The changed lines are measured from the branch's merge-base with the
+remote-tracking main, against the working tree, so uncommitted edits and new
+files not yet committed count as much as commits do. Measuring from main's tip
+instead would charge the branch with everything main gained since it branched.
+The remote-tracking main is taken as the repository holds it, not fetched. The
+base is named by its full reference, which a local branch cannot shadow. A
+changed line is a line on the new side of a zero-context diff from that
+merge-base to the working tree, and every line of a new file not yet committed.
+A file counts as changed when it has any hunk at all, one that only deletes
+lines and a file deleted outright included. The diff options and environment
+that shape a hunk are pinned; a content filter a repository declares in its
+gitattributes is the repository's own and is applied, and this repository
+declares none for the sweep's sources. When the changed lines cannot be told,
+the sweep step fails the round after the tiers, saying why and what to do: it
+cannot clear the change as touching no plant line, and the round never runs the
+full sweep in place of the restricted one. A path whose own lines alone cannot
+be read is handed to the sweep as such, and fails the round only when it is in
+the sweep's population.
 
-What changed is measured from the branch's merge-base with the remote-tracking
-main, against the working tree, so uncommitted edits and new files not yet
-committed count as much as commits do. Measuring from main's tip instead would
-charge the branch with everything main gained since it branched. The
-remote-tracking main is taken as the repository holds it, not fetched. A copy
-left behind by the remote can mis-measure a branch, so it is kept rare by
-branching from a freshly fetched main rather than checked for here. The base is named by its full reference, which a local
-branch cannot shadow. When the base cannot be resolved, or the changed paths or
-the changed lines cannot be read, or the lines of a changed C source or header
-cannot, the gate cannot tell what changed, and it runs the emulation tier rather
-than guessing that nothing did. The host tier is judged on the changed paths alone
-and, when those cannot be told, it runs as well.
+The selection is a cost measure, not a trust boundary. It does not defend
+against whoever rewrites the declarations, hooks or references of the tree it
+runs in. A change that escapes it meets the reviews before it merges and the
+nightly complete verification after.
 
-The changed lines come from the same measurement: a changed line is a line on
-the new side of a zero-context diff from that merge-base to the working tree,
-and every line of a new file not yet committed. A file counts as changed when it
-has any hunk at all, one that only deletes lines and a file deleted outright
-included, because the sweep's judgements about a file are tied to its lines and
-a deletion moves or removes them. The diff options and environment that shape
-a hunk are pinned; a content filter a repository declares in its gitattributes
-is the repository's own and is applied, and this repository declares none for
-the sweep's sources. When those
-lines cannot be told, the emulation tier still runs as it does for any change the
-gate cannot measure, the host tier is judged by the paths, which are still known,
-and the sweep step then fails the round, saying
-why and what to do: it cannot clear the change as touching no plant line, and
-the round never runs the full sweep in place of the restricted one. A path whose
-own lines alone cannot be read is handed to the sweep as such, and fails the
-round only when it is in the sweep's population; a document no sweep draws from
-going unread does not.
+The closing lines come after the sweep and state the whole verdict, each a plain
+statement that can be read on its own: for each tier, every unit that ran and
+whether it passed, every unit skipped with the time of the pass it relied on and
+the time it saved (from the per-unit durations file the last nightly that ran in
+full published, fetched by run id, or why that time is unknown), and every unit
+not reached; a unit that reads a file from the last commit and not the working
+tree is said to have verified the committed version of a file the working tree
+changes; and whether the sweep ran, was skipped, was not reached or could not
+run. The exit status is the verdict.
 
-The selection is a cost measure, not a trust boundary. It guards its
-measurement against git state that is unusually configured; it does not
-defend against whoever rewrites the hooks, configuration or references of
-the tree it runs in, who controls the gate itself. A change that escapes the
-selection meets the reviews before it merges and the nightly complete
-verification after.
-
-Beside the tiers the round has one unit of the host group that is not a host
-tier task: the check that the machine's generated component documents match
-what regeneration gives, and, as the task's second command, the tests over the
-real machine record (firmware/tools/record_tests), which fw:test does not run.
-It runs after the host tier, only when a changed path is one the generator lists
-as read, through a task of its own, or is one DOCS_SELECTION adds (the round
-gate's selection code, the task definition file, the tests' folder, the test
-runner, CLAUDE.md and firmware/README.md, which those tests open), and runs
-when what changed or that listing cannot be told.
-
-Everything it decides is printed as a plain statement -- which tiers ran, which
-was skipped and why, the paths it judged by, whether the sweep ran, was skipped,
-was not reached or could not run, and when it ran how many changed lines it
-covered and whether it found a problem or could not look -- so whoever reads the
-output can report the gate's verdict without knowing how the tasks are laid out.
-The closing lines come after the sweep, so they state the whole round's verdict.
-The exit status is the verdict.
-
-Usage: round_gate.py --task <executable> --host <task> [--host <task> ...]
-                     --emulation <task> [--emulation <task> ...]
-                     --board <task> [--board <task> ...] --board-reads <task>
-                     --sweep <task> [--docs <task> --docs-reads <task>]
-                     [--twin-model <task> --twin-viewer <task> --twin-bridge <task>]
-                     [--repo <dir>]
+Usage: round_gate.py --task <executable> --host <task> ... --docs <task> ...
+                     --emulation <task> ... --board <task> ... --twin <task> ...
+                     --sweep <task> [--fresh] [--repo <dir>]
+                     [--gh <gh>] [--workflow <name>] [--branch <branch>]
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
-from typing import Callable
 
-import task_gate
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import daily_status  # noqa: E402
+import task_gate  # noqa: E402
+import unit_passes  # noqa: E402
+import unit_reads  # noqa: E402
 
 
 #: The remote whose main a round is measured against, and the branch on it that
@@ -156,292 +144,31 @@ MAIN = "main"
 #: the gate says.
 BASE_REF = f"{REMOTE}/{MAIN}"
 
-#: Every path the emulation tier reads, from the repository root. An entry
-#: ending in "/" covers everything beneath it. The firmware tree is taken whole
-#: -- sources, headers, parameter descriptions and declarations, the build
-#: configuration, the tooling the build and the suite load, and the suite -- so
-#: a change that reaches emulated behaviour without touching a source still
-#: meets the tier. The records under docs/ are here because the emulation suite
-#: fails when one goes stale against the inputs it pins, and the Taskfile
-#: because it is what runs the suite. The controller boards' figures record is
-#: here beside the casting-peak record it quotes, because the suite fails when
-#: the peaks it quotes differ from that record's. The converter resolution and
-#: settling record is here because the suite holds the converter settings the
-#: artefact applies to it. The main board's pin allocation record is here
-#: because the run puts the mains measurement chip on the pins it names. The
-#: simulated machine takes every pin and converter channel it models from that
-#: record, the main board's converter-input record and the heater wall board's
-#: pin allocation record, and holds its key names to the panel pin map of the
-#: machine's connector pinout record.
-EMULATION_READS = (
-    "firmware/",
-    "docs/casting-peak.md",
-    "docs/sunbeam-em7000/controller-board-design-constraints.md",
-    "docs/sunbeam-em7000/converter-resolution-and-settling.json",
-    "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
-    "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
-    "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
-    "docs/sunbeam-em7000/connector-pinouts.md",
-    "docs/protection-margin.md",
-    "docs/parameter-dominance.md",
-    "docs/parameter-identifiability.md",
-    "docs/parameter-stability.md",
-    "Taskfile.yml",
+#: The tiers, in the order the round runs them, each with the option that hands
+#: it its tasks and how the closing lines name it.
+TIERS = (
+    ("host", "--host", "host tier"),
+    ("docs", "--docs", "component-document group"),
+    ("emulation", "--emulation", "emulation tier"),
+    ("board", "--board", "board tier"),
+    ("twin", "--twin", "twin tier"),
 )
 
-
-#: Every path the host tier reads, from the repository root. An entry ending in
-#: "/" covers everything beneath it. The firmware tree is taken whole: the
-#: sources, headers and parameter descriptions the host builds and runs, the
-#: build configuration, the tooling and the tests of that tooling the tier
-#: discovers and runs. The Taskfile is what names and runs every host task, and
-#: the workflow declarations are read by the firmware tooling's own tests, which
-#: check that the nightly runs the complete verification and that the hosted jobs
-#: agree with the Taskfile, so a change to either can fail the tier. The few
-#: other files are each one the tooling's tests open, named singly so that a
-#: board design change does not pay for the host tier: the project instructions
-#: and the hardware notes, whose text the tests check against the gate's
-#: behaviour; the board check and the rasteriser's code and the board tooling
-#: test they read the minimum tool versions and class names from; and
-#: .gitattributes, which a test asks git about for the sweep's sources; and the
-#: converter resolution and settling record with the board files it is computed
-#: from, which its staleness test regenerates it from. The
-#: complete verification holds this to being the whole of what the tier reads,
-#: by running the tier in a git repository of the tracked files under these paths
-#: and nothing else.
-HOST_READS = (
-    "firmware/",
-    "Taskfile.yml",
-    ".github/workflows/",
-    "CLAUDE.md",
-    ".gitattributes",
-    "hardware/README.md",
-    "hardware/tools/board_check.py",
-    "hardware/tools/board_views.py",
-    "hardware/tools/tests/board_kicad_fixtures.py",
-    "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
-    "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
-    "hardware/sunbeam-em7000/main-board/parts-specification.yaml",
-    "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
-    "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
-    "docs/sunbeam-em7000/converter-resolution-and-settling.md",
-    "docs/sunbeam-em7000/converter-resolution-and-settling.json",
-)
-
-#: Every path the board tier reads that is not a KiCad file wherever it sits: the
-#: hardware tree, which holds the designs and the tooling that checks them, the
-#: shared test runner the tooling's tests run through, the round gate's own code, and the task runner's definition file, taken whole as
-#: the emulation tier takes it. The board tooling's own files are under the
-#: hardware tree, so they need no entry of their own.
-BOARD_READS = (
-    "hardware/",
-    "firmware/tools/run_tool_tests.py",
-    "firmware/tools/round_gate.py",
-    "firmware/tools/task_gate.py",
-    "Taskfile.yml",
-)
-
-#: The board task that is the frozen-pass check: it is selected by its own reads,
-#: not the board tier's, and runs before the other board tasks.
-FROZEN_PASS_TASK = "hw:frozen-passes"
-
-#: How the round names that check.
-FROZEN_UNIT = "frozen-pass check"
-
-#: Every path the frozen-pass check reads on its name, beside every tracked
-#: layout plan and the history command's test files (FROZEN_TESTS): the history
-#: command, the tooling modules it imports, directly or through one it imports,
-#: its tests' fixtures, the round gate's selection code and the task runner's
-#: definition file.
-FROZEN_READS = (
-    "hardware/tools/board_history.py",
-    "hardware/tools/board_check.py",
-    "hardware/tools/board_geometry.py",
-    "hardware/tools/board_placement.py",
-    "hardware/tools/board_views.py",
-    "hardware/tools/kicad_cache.py",
-    "hardware/tools/locked_copper.py",
-    "hardware/tools/sexpr.py",
-    "hardware/tools/tests/board_history_fixtures.py",
-    "hardware/tools/tests/board_fixtures.py",
-    "firmware/tools/round_gate.py",
-    "firmware/tools/task_gate.py",
-    "Taskfile.yml",
-)
-
-#: The history command's test files.
-FROZEN_TESTS = re.compile(r"hardware/tools/tests/test_board_history_[^/]*\.py")
-
-#: The name of a board's layout plan, wherever it sits.
-LAYOUT_PLAN = "layout-plan.md"
-
-#: The files every twin unit's selection reads beside its own: the round gate's
-#: selection code and the task runner's definition file, which names and runs the
-#: unit, as the board tier takes them.
-TWIN_GATE_FILES = (
-    "firmware/tools/round_gate.py",
-    "firmware/tools/task_gate.py",
-    "Taskfile.yml",
-)
-
-#: Each unit's reads are the repository files its tests open, taken from the
-#: tests and what they import: nothing the tests do not open, nothing they open
-#: left out.
-#:
-#: Every path the twin's model unit (the tests of the model build) reads on its
-#: name: the model's scripts and the shared tool-version checks; the machine's
-#: hardware folder, which holds the board designs the build exports, the heater
-#: wall board's printed case meshes it imports and the logo artwork the outside
-#: module embosses; the board tooling it locates and version-checks KiCad with
-#: and reads each outline through, the board fixtures and the project file its
-#: synthetic designs are built from; the twin's ignore file, which a test holds
-#: to keeping the generated model untracked; the twin's readme, which a test holds to the code, and the test runner it runs
-#: through. Every
-#: KiCad file wherever it sits, and every file the board designs are listed as
-#: reading, count too (TwinUnit.boards), as they do for the board tier.
-TWIN_MODEL_READS = (
-    "twin/model/",
-    "twin/tools.py",
-    "twin/.gitignore",
-    "twin/README.md",
-    "hardware/sunbeam-em7000/",
-    "hardware/tools/board_check.py",
-    "hardware/tools/board_geometry.py",
-    "hardware/tools/kicad_cache.py",
-    "hardware/tools/sexpr.py",
-    "hardware/tools/tests/board_fixtures.py",
-    "hardware/proof/gate-proof/gate-proof.kicad_pro",
-    "firmware/tools/run_tool_tests.py",
-) + TWIN_GATE_FILES
-
-#: Every path the twin's viewer unit reads: the viewer, its tests and their
-#: runner, the model's shared conventions, whose manifest contract the viewer is
-#: tested against, and the shared tool-version checks.
-TWIN_VIEWER_READS = (
-    "twin/web/",
-    "twin/model/common.py",
-    "twin/tools.py",
-) + TWIN_GATE_FILES
-
-#: Every path the twin's bridge unit reads: the bridge and its tests; the
-#: model's shared conventions, whose manifest contract the bridge's tests hold
-#: its input names to; and the firmware tree taken whole, since the bridge is
-#: built from the firmware's host compilation database, which reaches the
-#: sources, headers, parameter declarations, build configuration and the build
-#: scripts under the firmware's tooling, and the tests run through the firmware
-#: tooling's runner. A firmware-only branch so selects this unit, which needs
-#: PlatformIO as the host tier does, and no other twin unit. The bridge finds
-#: PlatformIO itself and imports nothing from the twin's tool-version checks.
-TWIN_BRIDGE_READS = (
-    "twin/bridge/",
-    "twin/model/common.py",
-    "firmware/",
-) + TWIN_GATE_FILES
-
-
-@dataclass(frozen=True)
-class TwinUnit:
-    """One unit of the twin tier: its key, how the round names it, what it reads,
-    and whether every KiCad file and every file a board design reads count as read."""
-
-    key: str
-    title: str
-    reads: tuple[str, ...]
-    boards: bool = False
-
-
-#: The twin tier's units, in the order the round runs them.
-TWIN_UNITS = (
-    TwinUnit("model", "twin model unit", TWIN_MODEL_READS, True),
-    TwinUnit("viewer", "twin viewer unit", TWIN_VIEWER_READS),
-    TwinUnit("bridge", "twin bridge unit", TWIN_BRIDGE_READS),
-)
-
-#: The paths that run the component document check by name, beside the paths the
-#: generator lists as read: the round gate's selection code and the task
-#: definition file, and what the check's second command, the tests over the real
-#: machine record, opens or runs besides what the generator reads: their folder,
-#: the test runner that starts them, and the project instructions and the
-#: firmware notes the tests read. They are what the tests read rather than what
-#: the generator reads, and they are held here, not in HOST_READS, which the
-#: tests do not make grow.
-DOCS_SELECTION = (
-    "firmware/tools/round_gate.py",
-    "firmware/tools/task_gate.py",
-    "Taskfile.yml",
-    "firmware/tools/record_tests/",
-    "firmware/tools/run_tool_tests.py",
-    "CLAUDE.md",
-    "firmware/README.md",
-)
-
-#: A file KiCad writes, wherever it sits: a project, a schematic, a layout, a
-#: rules file, a symbol library, a footprint file and the like. A deleted one is
-#: caught by its name as much as an added one.
-KICAD_FILE = re.compile(r"\.kicad_[a-z]+$")
-
-#: The files beside a design that are not KiCad's by name but that a design is
-#: held to or reads its libraries from.
-BOARD_FILE_NAMES = ("sym-lib-table", "fp-lib-table", "separation-basis.yaml", "pin-allocation.yaml",
-                    "controller-part.yaml", "parts-specification.yaml", "catalogue-extract.yaml")
+#: The nightly workflow whose durations file says how long each unit takes.
+WORKFLOW = "Nightly verification"
 
 #: The three files that make a board design. One of these in the working tree
 #: that git does not track is a design the check would not see.
 DESIGN_SUFFIXES = (".kicad_pro", ".kicad_sch", ".kicad_pcb")
 
-#: What the board tooling prints for a folder it lists as read whole, written
-#: at the top of the repository.
-WHOLE_REPOSITORY = "./"
+#: What every tool writes, first on a line of its standard error, when a tool it
+#: needs is missing or too old, followed by the tool and where to get it.
+MISSING_TOOL = "CANNOT RUN |"
 
+#: The line the shared test runner writes for each module that passed.
+MODULE_PASSED = re.compile(r"^ok\s+(\S+): ")
 
-def reads(path: str, triggers: tuple[str, ...] = EMULATION_READS) -> bool:
-    """Whether a tier reads the path, a repository-relative one: the emulation tier unless told which."""
-    return any(
-        path.startswith(entry) if entry.endswith("/") else path == entry
-        for entry in triggers
-    )
-
-
-def reads_board(path: str) -> bool:
-    """Whether the board tier reads the path on its name alone, a repository-relative one."""
-    name = path.rsplit("/", 1)[-1]
-    return (
-        reads(path, BOARD_READS)
-        or KICAD_FILE.search(name) is not None
-        or name in BOARD_FILE_NAMES
-    )
-
-
-def reads_frozen(path: str, untracked: list[str]) -> bool:
-    """Whether the frozen-pass check reads the path, a repository-relative one. A layout plan git does not track holds
-    no pass the check could judge."""
-    return (
-        reads(path, FROZEN_READS)
-        or FROZEN_TESTS.fullmatch(path) is not None
-        or (path.rsplit("/", 1)[-1] == LAYOUT_PLAN and path not in untracked)
-    )
-
-
-def reads_twin(path: str, unit: TwinUnit) -> bool:
-    """Whether a twin unit reads the path on its name alone, a repository-relative one."""
-    name = path.rsplit("/", 1)[-1]
-    return reads(path, unit.reads) or (
-        unit.boards and (KICAD_FILE.search(name) is not None or name in BOARD_FILE_NAMES)
-    )
-
-
-def reads_listed(path: str, listed: list[str]) -> bool:
-    """Whether a path is one the board tooling lists a board design as reading.
-
-    An entry ending in "/" is a folder read whole, the repository's top level
-    written as WHOLE_REPOSITORY; any other entry is one file.
-    """
-    return any(
-        True if entry == WHOLE_REPOSITORY
-        else path.startswith(entry) if entry.endswith("/")
-        else path == entry
-        for entry in listed
-    )
+LABEL = "round gate"
 
 
 @dataclass
@@ -456,8 +183,7 @@ class Change:
     lines it changes, an empty list for a path whose hunks only delete. It is
     None when the changed lines could not be told at all, and `lines_problem`
     then says why; the paths can be known while the lines are not, and the
-    change then counts as one the gate cannot tell, which runs the emulation
-    tier whatever the paths are. `unreadable` maps each changed path whose own
+    sweep step then fails the round. `unreadable` maps each changed path whose own
     lines alone could not be read to why: whether that leaves a line of the
     sweep's population untold is the sweep's to say, since the population is
     its derivation. `root` is the repository's top level the paths are relative
@@ -482,35 +208,6 @@ class Change:
             return self.problem
         return self.lines_problem if self.lines is None else ""
 
-
-@dataclass
-class Scope:
-    """Whether the emulation tier runs, and the statement of why."""
-
-    run_emulation: bool
-    reason: str
-    judged: list[str] = field(default_factory=list)
-
-
-@dataclass
-class BoardScope:
-    """Whether the board tier runs, and the statement of why.
-
-    `untracked` is the KiCad design files git does not track, which fail the
-    round instead of the tier running.
-    """
-
-    run: bool
-    reason: str
-    judged: list[str] = field(default_factory=list)
-    untracked: list[str] = field(default_factory=list)
-
-    @property
-    def would(self) -> str:
-        """What the tier would have done had the round reached it, as a verb phrase."""
-        if self.untracked:
-            return "failed the round"
-        return "run" if self.run else "been skipped"
 
 
 #: What every diff the change is measured by asks git for, so the paths come out
@@ -716,422 +413,6 @@ def unread_sources(change: Change) -> list[str]:
     return sorted(path for path in change.unreadable if could_be_swept(path))
 
 
-def scope(change: Change, base_ref: str = BASE_REF) -> Scope:
-    """Whether the emulation tier runs for the change, and why."""
-    at = f"HEAD {change.head}" if change.head else "HEAD"
-    unknown = change.lines_unknown_because
-    if unknown:
-        return Scope(
-            True,
-            f"could not tell what changed at {at}: {unknown}. "
-            "Running the emulation tier rather than skipping it.",
-        )
-    untold = unread_sources(change)
-    if untold:
-        return Scope(
-            True,
-            f"could not tell which lines {len(untold)} changed source(s) change at {at}, so "
-            "whether the branch changes a line in the sweep's population cannot be told yet. "
-            "Running the emulation tier rather than skipping it:",
-            [f"{path}: {change.unreadable[path]}" for path in untold],
-        )
-    against = (
-        f"measured from merge-base {change.base} with {base_ref} "
-        f"to {at} and the working tree"
-    )
-    read = [path for path in change.paths if reads(path)]
-    if read:
-        return Scope(
-            True,
-            f"the branch changes {len(read)} path(s) the emulation tier reads, {against}:",
-            read,
-        )
-    if not change.paths:
-        return Scope(False, f"the branch changes nothing, {against}.")
-    return Scope(
-        False,
-        f"none of the {len(change.paths)} changed path(s) is one the emulation tier reads, "
-        f"{against}. Changed paths judged:",
-        list(change.paths),
-    )
-
-
-@dataclass
-class HostScope:
-    """Whether the host tier runs, and the statement of why."""
-
-    run: bool
-    reason: str
-    judged: list[str] = field(default_factory=list)
-
-    @property
-    def would(self) -> str:
-        """What the tier would have done had the round reached it, as a verb phrase."""
-        return "run" if self.run else "been skipped"
-
-
-def host_scope(change: Change, base_ref: str = BASE_REF) -> HostScope:
-    """Whether the host tier runs for the change, and why.
-
-    The tier is judged on the changed paths alone, as the board tier is, so
-    changed lines that cannot be told do not make it run; changed paths that
-    cannot be told do, rather than the tier being skipped on a guess.
-    """
-    at = f"HEAD {change.head}" if change.head else "HEAD"
-    if change.paths is None:
-        return HostScope(
-            True,
-            f"could not tell what changed at {at}: {change.problem}. "
-            "Running the host tier rather than skipping it.",
-        )
-    against = (
-        f"measured from merge-base {change.base} with {base_ref} "
-        f"to {at} and the working tree"
-    )
-    read = [path for path in change.paths if reads(path, HOST_READS)]
-    if read:
-        return HostScope(
-            True, f"the branch changes {len(read)} path(s) the host tier reads, {against}:", read
-        )
-    if not change.paths:
-        return HostScope(False, f"the branch changes nothing, {against}.")
-    return HostScope(
-        False,
-        f"none of the {len(change.paths)} changed path(s) is one the host tier reads, "
-        f"{against}. Changed paths judged:",
-        list(change.paths),
-    )
-
-
-def board_scope(
-    change: Change,
-    listing: Callable[[], tuple[list[str] | None, str]],
-    base_ref: str = BASE_REF,
-) -> BoardScope:
-    """Whether the board tier runs for the change, and why.
-
-    The tier is judged on the changed paths alone, so unknown changed lines do
-    not make it run; unknown changed paths do. The files the designs read are
-    listed only when no changed path is already one the tier reads by its name,
-    and when that listing fails the tier runs rather than being skipped on a
-    guess. `listing` returns the entries and "" or None and why it failed.
-    """
-    at = f"HEAD {change.head}" if change.head else "HEAD"
-    untracked = [path for path in change.untracked if path.endswith(DESIGN_SUFFIXES)]
-    if untracked:
-        measured = (
-            f"measured from merge-base {change.base} with {base_ref} to {at} and the working tree"
-            if change.paths is not None
-            else f"whether or not what changed can be told ({change.problem})"
-        )
-        return BoardScope(
-            True,
-            f"the working tree holds {len(untracked)} KiCad design file(s) that git does not "
-            f"track, {measured}. The board check finds only the designs git tracks, so it would "
-            "pass without seeing them:",
-            untracked,
-            untracked,
-        )
-    if change.paths is None:
-        return BoardScope(
-            True,
-            f"could not tell what changed at {at}: {change.problem}. "
-            "Running the board tier rather than skipping it.",
-        )
-    against = (
-        f"measured from merge-base {change.base} with {base_ref} "
-        f"to {at} and the working tree"
-    )
-    read = [path for path in change.paths if reads_board(path)]
-    if read:
-        return BoardScope(
-            True, f"the branch changes {len(read)} path(s) the board tier reads, {against}:", read
-        )
-    if not change.paths:
-        return BoardScope(False, f"the branch changes nothing, {against}.")
-    listed, problem = listing()
-    if listed is None:
-        return BoardScope(
-            True,
-            f"could not list the files the board designs read at {at} ({problem}), so whether a "
-            "changed path is one of them cannot be told. Running the board tier rather than "
-            "skipping it.",
-        )
-    read = [path for path in change.paths if reads_listed(path, listed)]
-    if read:
-        return BoardScope(
-            True,
-            f"the branch changes {len(read)} path(s) a board design reads, {against}:",
-            read,
-        )
-    return BoardScope(
-        False,
-        f"none of the {len(change.paths)} changed path(s) is one the board tier reads, "
-        f"{against}. Changed paths judged:",
-        list(change.paths),
-    )
-
-
-@dataclass
-class FrozenScope:
-    """Whether the frozen-pass check runs, and the statement of why."""
-
-    run: bool
-    reason: str
-    judged: list[str] = field(default_factory=list)
-
-    @property
-    def would(self) -> str:
-        """What the check would have done had the round reached it, as a verb phrase."""
-        return "run" if self.run else "been skipped"
-
-
-def frozen_scope(change: Change, base_ref: str = BASE_REF) -> FrozenScope:
-    """Whether the frozen-pass check runs for the change, and why: judged on the changed paths alone, and run when
-    they cannot be told."""
-    at = f"HEAD {change.head}" if change.head else "HEAD"
-    if change.paths is None:
-        return FrozenScope(
-            True,
-            f"could not tell what changed at {at}: {change.problem}. "
-            f"Running the {FROZEN_UNIT} rather than skipping it.",
-        )
-    against = (
-        f"measured from merge-base {change.base} with {base_ref} "
-        f"to {at} and the working tree"
-    )
-    read = [path for path in change.paths if reads_frozen(path, change.untracked)]
-    if read:
-        return FrozenScope(
-            True, f"the branch changes {len(read)} path(s) the {FROZEN_UNIT} reads, {against}:", read
-        )
-    if not change.paths:
-        return FrozenScope(False, f"the branch changes nothing, {against}.")
-    return FrozenScope(
-        False,
-        f"none of the {len(change.paths)} changed path(s) is one the {FROZEN_UNIT} reads, "
-        f"{against}. Changed paths judged:",
-        list(change.paths),
-    )
-
-
-@dataclass
-class DocsScope:
-    """Whether the component document check runs, and the statement of why."""
-
-    run: bool
-    reason: str
-    judged: list[str] = field(default_factory=list)
-
-    @property
-    def would(self) -> str:
-        """What the check would have done had the round reached it, as a verb phrase."""
-        return "run" if self.run else "been skipped"
-
-
-def docs_scope(
-    change: Change,
-    listing: Callable[[], tuple[list[str] | None, str]],
-    base_ref: str = BASE_REF,
-) -> DocsScope:
-    """Whether the component document check runs for the change, and why.
-
-    It is judged on the changed paths alone, as the board tier is. The files the
-    generator reads are listed only when no changed path is one that runs the
-    check by name, and when that listing fails or names no file the
-    check runs.
-    """
-    at = f"HEAD {change.head}" if change.head else "HEAD"
-    if change.paths is None:
-        return DocsScope(
-            True,
-            f"could not tell what changed at {at}: {change.problem}. "
-            "Running the check rather than skipping it.",
-        )
-    against = (
-        f"measured from merge-base {change.base} with {base_ref} "
-        f"to {at} and the working tree"
-    )
-    read = [path for path in change.paths if reads(path, DOCS_SELECTION)]
-    if read:
-        return DocsScope(
-            True, f"the branch changes {len(read)} path(s) that select the check, {against}:", read
-        )
-    if not change.paths:
-        return DocsScope(False, f"the branch changes nothing, {against}.")
-    listed, problem = listing()
-    if listed is not None and not listed:
-        listed, problem = None, "the listing succeeded and named no file"
-    if listed is None:
-        return DocsScope(
-            True,
-            f"could not list the files the document generator reads at {at} ({problem}), so "
-            "whether a changed path is one of them cannot be told. Running the check rather than "
-            "skipping it.",
-        )
-    read = [path for path in change.paths if reads_listed(path, listed)]
-    if read:
-        return DocsScope(
-            True,
-            f"the branch changes {len(read)} path(s) the document generator reads, {against}:",
-            read,
-        )
-    return DocsScope(
-        False,
-        f"none of the {len(change.paths)} changed path(s) is one the document generator reads, "
-        f"{against}. Changed paths judged:",
-        list(change.paths),
-    )
-
-
-@dataclass
-class TwinScope:
-    """Whether one twin unit runs, and the statement of why."""
-
-    run: bool
-    reason: str
-    judged: list[str] = field(default_factory=list)
-
-    @property
-    def would(self) -> str:
-        """What the unit would have done had the round reached it, as a verb phrase."""
-        return "run" if self.run else "been skipped"
-
-
-def twin_scope(
-    change: Change,
-    unit: TwinUnit,
-    listing: Callable[[], tuple[list[str] | None, str]],
-    base_ref: str = BASE_REF,
-) -> TwinScope:
-    """Whether a twin unit runs for the change, and why.
-
-    It is judged on the changed paths alone, as the board tier is: unknown
-    changed paths run it and unknown changed lines do not. For the model unit,
-    which exports the board designs, the files the designs read are listed, as
-    the board tier lists them, only when no changed path is already one it reads
-    by name, and when that listing fails it runs rather than being skipped on a
-    guess.
-    """
-    at = f"HEAD {change.head}" if change.head else "HEAD"
-    if change.paths is None:
-        return TwinScope(
-            True,
-            f"could not tell what changed at {at}: {change.problem}. "
-            f"Running the {unit.title} rather than skipping it.",
-        )
-    against = (
-        f"measured from merge-base {change.base} with {base_ref} "
-        f"to {at} and the working tree"
-    )
-    read = [path for path in change.paths if reads_twin(path, unit)]
-    if read:
-        return TwinScope(
-            True, f"the branch changes {len(read)} path(s) the {unit.title} reads, {against}:", read
-        )
-    if not change.paths:
-        return TwinScope(False, f"the branch changes nothing, {against}.")
-    if unit.boards:
-        listed, problem = listing()
-        if listed is None:
-            return TwinScope(
-                True,
-                f"could not list the files the board designs read at {at} ({problem}), so whether "
-                f"a changed path is one of them cannot be told. Running the {unit.title} rather "
-                "than skipping it.",
-            )
-        read = [path for path in change.paths if reads_listed(path, listed)]
-        if read:
-            return TwinScope(
-                True,
-                f"the branch changes {len(read)} path(s) a board design reads, which the "
-                f"{unit.title} exports, {against}:",
-                read,
-            )
-    return TwinScope(
-        False,
-        f"none of the {len(change.paths)} changed path(s) is one the {unit.title} reads, "
-        f"{against}. Changed paths judged:",
-        list(change.paths),
-    )
-
-
-#: How the closing lines name the check.
-DOCS_UNIT = "component document check, a unit of the host group,"
-
-
-def _docs_passed(chosen: DocsScope | None, name: str | None) -> None:
-    """The closing statement of a check the round got past: it ran and passed, or was skipped."""
-    if chosen is None:
-        return
-    if chosen.run:
-        _statement(f"The {DOCS_UNIT} ran and passed ({name}), because", chosen)
-    else:
-        _statement(f"The {DOCS_UNIT} was correctly SKIPPED, because", chosen)
-
-
-LABEL = "round gate"
-
-
-def _say(line: str = "") -> None:
-    task_gate.say(line)
-
-
-def _statement(heading: str, chosen: Scope) -> None:
-    _say(f"{heading} {chosen.reason}")
-    for path in chosen.judged:
-        _say(f"    {path}")
-
-
-def _run(task: str, name: str, tier: str, repo: str) -> int:
-    return task_gate.run(task, name, repo, LABEL, f"{tier} tier")
-
-
-#: What every board tool writes, first on a line of its standard error, when a
-#: tool it needs is missing or too old, followed by the tool and where to get it.
-MISSING_TOOL = "CANNOT RUN |"
-
-
-def list_reads(task: str, name: str, repo: str) -> tuple[list[str] | None, str]:
-    """The files the board designs read, as the board tooling lists them, or why it could not.
-
-    The listing is one entry per line of the task's standard output. A task that
-    fails, or cannot be started, leaves the files unlisted.
-    """
-    status, output = task_gate.capture(task, name, repo, LABEL)
-    if status != 0:
-        return None, f"{name} exited with status {status}"
-    return [line.strip() for line in output.splitlines() if line.strip()], ""
-
-
-def _tiers(host: list[str], ran_host: bool, emulation: list[str], ran_emulation: bool,
-           board: list[str], ran_board: bool, twin: list[str] | None = None) -> str:
-    """The clause saying which tiers ran and passed, and the tasks each ran.
-
-    `twin` is the twin tier's tasks that ran and passed, or None when the round
-    was given no twin tier.
-    """
-    parts = []
-    if ran_host:
-        parts.append(("host", host))
-    if ran_emulation:
-        parts.append(("emulation", emulation))
-    if ran_board:
-        parts.append(("board", board))
-    if twin:
-        parts.append(("twin", twin))
-    if not parts:
-        if twin is not None:
-            return "no tier ran, the host, emulation, board and twin tiers each having been skipped"
-        return "no tier ran, the host, emulation and board tiers each having been skipped"
-    if len(parts) == 1:
-        kind, tasks = parts[0]
-        return f"the {kind} tier ran and passed ({', '.join(tasks)})"
-    named = [f"the {kind} tier ({', '.join(tasks)})" for kind, tasks in parts]
-    if len(named) == 2:
-        return f"{named[0]} and {named[1]} both ran and passed"
-    return f"{', '.join(named[:-1])} and {named[-1]} all ran and passed"
-
 
 #: What the sweep's restricted mode writes back for the round to read: the
 #: outcome it reached, settled by the sweep from its own exit status. The exit
@@ -1307,458 +588,474 @@ def sweep_step(task: str, name: str, repo: str, change: Change) -> Sweep:
         status = task_gate.invoke(
             task, name, repo, LABEL,
             ("--", "--changed-lines", changed_lines, "--changed-lines-result", account_path),
-            env={**os.environ, ROUND_ACCOUNT_VARIABLE: account_path},
+            env={**round_environment(), ROUND_ACCOUNT_VARIABLE: account_path},
         )
         account = read_account(account_path)
     _say(f"round gate: {name} exited with status {status}")
     return concluded(status, account)
 
 
-def gate(
-    task: str, host: list[str], emulation: list[str], board: list[str], board_reads: str,
-    sweep: str, repo: str, docs: str | None = None, docs_reads: str | None = None,
-    twin: dict[str, str] | None = None,
-) -> int:
-    """Run the round, print what it did and why, and return its exit status.
+# --- Running the units --------------------------------------------------------------
 
-    `twin` maps each twin unit's key to its task; None gives the round no twin tier.
-    """
+#: Settings of the environment that widen a task past what a build round runs. The
+#: nightly's case job sets the heavy switch and its own selection of case files;
+#: the round does neither, so both are removed from every environment a task of
+#: the round starts in.
+ROUND_NEVER_PASSES = ("CASE_HEAVY", "CASE_ONLY")
+
+#: Seconds a process may take to end once it has closed its output.
+ENDING_SECONDS = 120
+
+
+def round_environment(environment: dict | None = None) -> dict:
+    """The environment a task of the round starts in: the caller's, without what the round never passes on."""
+    source = os.environ if environment is None else environment
+    return {name: value for name, value in source.items() if name not in ROUND_NEVER_PASSES}
+
+
+def _say(line: str = "") -> None:
+    task_gate.say(line)
+
+
+RunnerProblem = unit_passes.RunnerProblem
+Compiler = unit_passes.Compiler
+
+
+@dataclass
+class Run:
+    status: int
+    passed: set[str]
+    missing: list[str]
+    seconds: float
+
+
+def start(arguments: list[str], folder: str | None, repo: str, units: list[unit_reads.Unit],
+          module_names: dict[str, str]) -> Run:
+    """Start one run of one or more units, passing its output on as it arrives; what came of it."""
+    started = time.monotonic()
+    try:
+        process = subprocess.Popen(arguments, cwd=folder or repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   text=True, errors="replace", env=round_environment())
+    except OSError as error:
+        _say(f"{LABEL}: could not start {' '.join(arguments[:3])} ({error})")
+        return Run(127, set(), [], time.monotonic() - started)
+    missing: list[str] = []
+    reported: set[str] = set()
+    import threading  # noqa: PLC0415
+
+    def errors() -> None:
+        for line in process.stderr:
+            sys.stderr.write(line)
+            sys.stderr.flush()
+            plain = task_gate.ESCAPE.sub("", line)
+            if plain.startswith(MISSING_TOOL):
+                missing.append(plain.strip())
+
+    reader = threading.Thread(target=errors)
+    reader.start()
+    for line in process.stdout:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        found = MODULE_PASSED.match(task_gate.ESCAPE.sub("", line))
+        if found and found.group(1) in module_names:
+            reported.add(module_names[found.group(1)])
+    try:
+        status = process.wait(timeout=ENDING_SECONDS)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        _say(f"{LABEL}: {' '.join(arguments[:3])} closed its output and did not end within {ENDING_SECONDS} s; stopped")
+        status = 1
+    reader.join(timeout=ENDING_SECONDS)
+    passed = {unit.id for unit in units} if status == 0 else reported
+    return Run(status, passed, missing, time.monotonic() - started)
+
+
+# --- The round's record of each unit ------------------------------------------------
+
+
+@dataclass
+class Outcome:
+    """What the round did with one unit."""
+
+    choice: unit_passes.Choice
+    tier: str
+    state: str = "selected"  # selected, passed, failed, could-not-run, skipped
+    status: int | None = None
+    detail: str = ""
+    unrecorded: str = ""  # why a passed unit's pass was not recorded
+
+
+def _tier_name(tier: str) -> str:
+    return next(name for key, _, name in TIERS if key == tier)
+
+
+@dataclass
+class Durations:
+    """The per-unit durations the last full nightly published, read once and only when a unit is skipped."""
+
+    gh: str
+    workflow: str
+    branch: str
+    _answer: dict | None = None
+    _problem: str = ""
+    _read: bool = False
+
+    def read(self) -> None:
+        if not self._read:
+            self._read = True
+            try:
+                self._answer = daily_status.read_durations(self.gh, self.workflow, self.branch)
+            except daily_status.Unreadable as reason:
+                self._problem = str(reason)
+
+    def saved(self, unit: str, case: bool = False) -> str:
+        self.read()
+        if self._answer is None:
+            return f"the time this saved is unknown, because the nightly's durations could not be read ({self._problem})"
+        seconds = self._answer["units"].get(unit)
+        run = f"run {self._answer['run']}"
+        if seconds is None and case:
+            return "the time this saved is not given: the nightly's unit-durations hold no entry for the printed " \
+                   "case's tests, whose durations it publishes for each instance as case-unit-durations-<group>, " \
+                   "heavy tests included, which do not measure what the round saves"
+        if seconds is None:
+            return f"the time this saved is unknown, because the last nightly that ran in full ({run}) recorded no " \
+                   "duration for this unit"
+        return f"this saved about {seconds:.1f} s, the time the last nightly that ran in full ({run}) measured for it"
+
+    def total(self, units: list[str]) -> str:
+        if self._answer is None:
+            return ""
+        known = [self._answer["units"][unit] for unit in units if unit in self._answer["units"]]
+        return f", about {sum(known):.0f} s saved by the {len(known)} whose time the nightly measured" if known else ""
+
+
+def statement(outcome: Outcome, durations: Durations) -> list[str]:
+    """The closing lines of one unit, each readable on its own."""
+    unit, choice = outcome.choice.unit.id, outcome.choice
+    where = f"in the {_tier_name(outcome.tier)}"
+    lines = []
+    if outcome.state == "passed":
+        lines.append(f"{unit} ({where}) RAN and PASSED; it ran because {choice.reason}.")
+    elif outcome.state == "failed":
+        lines.append(f"{unit} ({where}) RAN and FAILED (exit status {outcome.status}); it ran because "
+                     f"{choice.reason}. Its output above says what failed.")
+    elif outcome.state == "could-not-run":
+        lines.append(f"{unit} ({where}) COULD NOT RUN, so it neither passed nor failed: {outcome.detail} It was "
+                     f"selected to run because {choice.reason}.")
+    elif outcome.state == "skipped":
+        case = any(tool.get("name") == "cad-python" for tool in choice.tools)
+        lines.append(f"{unit} ({where}) was SKIPPED, because {choice.reason}; {durations.saved(unit, case)}.")
+    else:
+        lines.append(f"{unit} ({where}) was NOT REACHED, so it neither passed nor failed; it was selected to run "
+                     f"because {choice.reason}.")
+    if outcome.unrecorded:
+        lines.append(f"{unit} {outcome.unrecorded}.")
+    for path in choice.committed_changes:
+        lines.append(f"{unit} reads {path} from the last commit, so it verified the committed version of {path}, "
+                     "not the uncommitted change the working tree holds.")
+    return lines
+
+
+# --- The round ------------------------------------------------------------------------
+
+
+def untracked_designs(change: "Change") -> list[str]:
+    return sorted(path for path in change.untracked if path.endswith(DESIGN_SUFFIXES))
+
+
+def _unit_tiers(tiers: dict[str, list[str]]) -> dict[str, str]:
+    return {task: tier for tier, tasks in tiers.items() for task in tasks}
+
+
+def gate(task: str, tiers: dict[str, list[str]], sweep: str, repo: str, fresh: bool = False,
+         gh: str = "gh", workflow: str = WORKFLOW, branch: str = MAIN) -> int:
+    """Run the round, print what it did and why, and return its exit status."""
+    repo = os.path.abspath(repo)
     change = changed(repo)
-    chosen = scope(change)
-    chosen_host = host_scope(change)
-    # The files the board designs read are listed at most once, for the board
-    # tier and the twin's model unit alike.
-    listed: list[tuple[list[str] | None, str]] = []
+    top = change.root or repo
+    catalogue = unit_reads.discover(top)
+    durations = Durations(gh, workflow, branch)
+    by_task = _unit_tiers(tiers)
+    unattached = unit_passes.unattached_refusals(catalogue)
+    if unattached:
+        return whole_round(task, tiers, sweep, top, change, unattached)
+    try:
+        store = unit_passes.Store(unit_passes.store_folder(top))
+        store_place = store.folder
+    except unit_passes.Unreadable as error:
+        store, store_place = None, f"nowhere ({error})"
+    # One compilation of each task serves both the keys and the runs.
+    compiler = Compiler(task, top, catalogue)
+    selection = unit_passes.select(catalogue, by_task, store, fresh, compiler=compiler)
+    outcomes = [Outcome(choice, by_task[choice.unit.task]) for choice in selection.choices]
+    for outcome in outcomes:
+        if not outcome.choice.run:
+            outcome.state = "skipped"
+    selected = [outcome for outcome in outcomes if outcome.choice.run]
+    _say(f"{LABEL}: each verification unit runs only when no pass is recorded for the content it reads; passes are "
+         f"kept for seven days in {store_place}, shared by every worktree of this clone "
+         "(task check:round -- --fresh disregards them).")
+    if selection.store_problem:
+        _say(f"{LABEL}: {selection.store_problem}, so every unit runs.")
+    if selection.dropped:
+        _say(f"{LABEL}: {selection.dropped} recorded pass(es) older than seven days were dropped from the store.")
+    for tier, _, name in TIERS:
+        mine = [outcome for outcome in outcomes if outcome.tier == tier]
+        chosen = [outcome for outcome in mine if outcome.choice.run]
+        _say(f"{LABEL}: the {name} runs {len(chosen)} of its {len(mine)} unit(s)"
+             + ("." if chosen or not mine else ", so it will not be started."))
 
-    def board_listing() -> tuple[list[str] | None, str]:
-        if not listed:
-            listed.append(list_reads(task, board_reads, repo))
-        return listed[0]
-
-    chosen_board = board_scope(change, board_listing)
-    frozen = FROZEN_PASS_TASK if FROZEN_PASS_TASK in board else None
-    kicad = [name for name in board if name != FROZEN_PASS_TASK]
-    chosen_frozen = frozen_scope(change) if frozen else None
-    frozen_runs = chosen_frozen is not None and chosen_frozen.run
-    # What the board tier runs when all of it passes.
-    ran_board = ([frozen] if frozen_runs else []) + (kicad if chosen_board.run else [])
-    board_skipped = (
-        "The board tier's other units were correctly SKIPPED, because" if frozen_runs
-        else "The board tier was correctly SKIPPED, because"
-    )
-
-    def frozen_not_reached(after: str) -> None:
-        """The frozen-pass check, stated as not reached and what it would have done had `after` passed."""
-        if chosen_frozen is not None:
-            _statement(
-                f"The {FROZEN_UNIT} ({frozen}) was NOT REACHED, so it neither passed nor failed. Had "
-                f"{after} passed, it would have {chosen_frozen.would}, because",
-                chosen_frozen,
-            )
-
-    def frozen_passed() -> None:
-        """The closing statement of a check the round got past: it ran and passed, or was skipped."""
-        if frozen_runs:
-            _statement(f"The {FROZEN_UNIT} ran and passed ({frozen}), because", chosen_frozen)
-        elif chosen_frozen is not None:
-            _statement(f"The {FROZEN_UNIT} was correctly SKIPPED, because", chosen_frozen)
-
-    chosen_twin = [
-        (unit, twin[unit.key], twin_scope(change, unit, board_listing)) for unit in TWIN_UNITS
-    ] if twin else []
-
-    def twin_not_reached(after: str) -> None:
-        """Each twin unit, stated as not reached and what it would have done had `after` passed."""
-        for unit, name, chosen_unit in chosen_twin:
-            _statement(
-                f"The {unit.title} ({name}) was NOT REACHED, so it neither passed nor failed. Had "
-                f"{after} passed, it would have {chosen_unit.would}, because",
-                chosen_unit,
-            )
-
-    chosen_docs = (
-        docs_scope(change, lambda: list_reads(task, docs_reads, repo)) if docs else None
-    )
-    _say(
-        "round gate: the host tier runs only for a change to something it reads, the firmware "
-        "tree, the task definition file, the workflow declarations or the few other files its "
-        "tests open; the emulation tier runs "
-        "only for a change it reads; the board tier runs only for a change to a board design, "
-        "anything one reads, the board check or the round gate itself; then the mutation sweep "
-        "runs over the mutants on the plant lines the branch changes, and never over the full "
-        "population. Each of them runs anyway when the round cannot tell what changed."
-    )
-    _statement(
-        "round gate: host tier WILL RUN, because" if chosen_host.run
-        else "round gate: host tier WILL BE SKIPPED, because",
-        chosen_host,
-    )
-    _statement(
-        "round gate: emulation tier WILL RUN, because" if chosen.run_emulation
-        else "round gate: emulation tier WILL BE SKIPPED, because",
-        chosen,
-    )
-    _statement(
-        "round gate: board tier WILL FAIL THE ROUND, because" if chosen_board.untracked
-        else "round gate: board tier WILL RUN, because" if chosen_board.run
-        else "round gate: board tier WILL BE SKIPPED, because",
-        chosen_board,
-    )
-    if chosen_frozen is not None:
-        _statement(
-            f"round gate: {FROZEN_UNIT} ({frozen}), first in the board tier and needing no KiCad, "
-            + ("WILL RUN, because" if chosen_frozen.run else "WILL BE SKIPPED, because"),
-            chosen_frozen,
-        )
-    if chosen_twin:
-        _say(
-            "round gate: after the board tier, the twin tier's three units, the tests of the model "
-            "build, of the viewer and of the bridge, each run only for a change to a path that unit "
-            "reads, and anyway when the round cannot tell what changed."
-        )
-    for unit, name, chosen_unit in chosen_twin:
-        _statement(
-            f"round gate: {unit.title} ({name}) WILL RUN, because" if chosen_unit.run
-            else f"round gate: {unit.title} ({name}) WILL BE SKIPPED, because",
-            chosen_unit,
-        )
-    if chosen_docs is not None:
-        _statement(
-            f"round gate: {DOCS_UNIT} WILL RUN, because" if chosen_docs.run
-            else f"round gate: {DOCS_UNIT} WILL BE SKIPPED, because",
-            chosen_docs,
-        )
-    if change.lines_unknown_because:
-        _say(
-            "round gate: the round cannot tell which plant lines the branch changes "
-            f"({change.lines_unknown_because}). The emulation tier still runs, and the "
-            "sweep step will then FAIL the round."
-        )
-    elif unread_sources(change):
-        _say(
-            "round gate: the lines of a changed source could not be read. The emulation "
-            "tier still runs, and the sweep then FAILS the round if that source is in its "
-            "population."
-        )
-
-    for name in host if chosen_host.run else []:
-        status = _run(task, name, "host", repo)
-        if status != 0:
-            _say()
-            _say(f"ROUND GATE FAILED: the host tier failed at {name} (exit status {status}).")
-            _statement(
-                "The gate stopped there. The emulation tier was NOT REACHED, so it neither passed "
-                "nor failed. Had the host tier passed, it would have "
-                + ("run, because" if chosen.run_emulation else "been skipped, because"),
-                chosen,
-            )
-            _statement(
-                "The board tier was NOT REACHED, so it neither passed nor failed. Had the host "
-                f"tier passed, it would have {chosen_board.would}, because",
-                chosen_board,
-            )
-            frozen_not_reached("the host tier")
-            if chosen_docs is not None:
-                _statement(
-                    f"The {DOCS_UNIT} was NOT REACHED, so it neither passed nor failed. Had the "
-                    f"host tier passed, it would have {chosen_docs.would}, because",
-                    chosen_docs,
-                )
-            twin_not_reached("the host tier")
-            _say(NOT_REACHED)
-            return 1
-
-    if chosen_docs is not None and chosen_docs.run:
-        status, missing = task_gate.run_noting(
-            task, docs, repo, LABEL, "host group", MISSING_TOOL
-        )
-        if status != 0:
-            _say()
-            if missing:
-                _say(
-                    f"ROUND GATE FAILED: the {DOCS_UNIT} COULD NOT RUN at {docs} (exit status "
-                    f"{status}), because a tool it needs is missing or too old. The round does "
-                    "not skip it for that, and it neither passed nor found a problem. The tool, "
-                    "as the task named it:"
-                )
-                for line in missing:
-                    _say(f"    {line}")
-                _say("Install the tool named above, then run the round again.")
-            else:
-                _say(
-                    f"ROUND GATE FAILED: the {DOCS_UNIT} failed at {docs} (exit status {status}). "
-                    "The task's output above names each document, source and the command that "
-                    "regenerates it; a failing test over the real machine record instead shows as "
-                    "a test failure on standard error."
-                )
-            if chosen_host.run:
-                _say(f"The host tier ran and passed ({', '.join(host)}).")
-            else:
-                _statement("The host tier was correctly SKIPPED, because", chosen_host)
-            _statement(f"The {DOCS_UNIT} ran because", chosen_docs)
-            _statement(
-                "The emulation tier was NOT REACHED, so it neither passed nor failed. Had the "
-                "check passed, it would have "
-                + ("run, because" if chosen.run_emulation else "been skipped, because"),
-                chosen,
-            )
-            _statement(
-                "The board tier was NOT REACHED, so it neither passed nor failed. Had the "
-                f"check passed, it would have {chosen_board.would}, because",
-                chosen_board,
-            )
-            frozen_not_reached("the check")
-            twin_not_reached("the check")
-            _say(NOT_REACHED)
-            return 1
-
-    if chosen.run_emulation:
-        for name in emulation:
-            status = _run(task, name, "emulation", repo)
-            if status != 0:
-                _say()
-                _say(
-                    f"ROUND GATE FAILED: the emulation tier failed at {name} (exit status {status})."
-                )
-                if chosen_host.run:
-                    _say(f"The host tier ran and passed ({', '.join(host)}).")
-                else:
-                    _statement("The host tier was correctly SKIPPED, because", chosen_host)
-                _statement(
-                    "The board tier was NOT REACHED, so it neither passed nor failed. Had the "
-                    f"emulation tier passed, it would have {chosen_board.would}, because",
-                    chosen_board,
-                )
-                frozen_not_reached("the emulation tier")
-                twin_not_reached("the emulation tier")
-                _docs_passed(chosen_docs, docs)
-                _say(NOT_REACHED)
-                return 1
-
-    if frozen_runs:
-        status, missing = task_gate.run_noting(
-            task, frozen, repo, LABEL, "board tier", MISSING_TOOL
-        )
-        if status != 0:
-            _say()
-            if missing:
-                _say(
-                    f"ROUND GATE FAILED: the board tier COULD NOT RUN at {frozen} (exit status "
-                    f"{status}), because a tool it needs is missing or too old. The round does "
-                    "not skip the tier for that, and the tier neither passed nor found a "
-                    "problem. The tool, as the task named it:"
-                )
-                for line in missing:
-                    _say(f"    {line}")
-                _say("Install the tool named above, then run the round again.")
-            else:
-                _say(
-                    f"ROUND GATE FAILED: the board tier failed at {frozen} (exit status {status}). "
-                    "The task's output above names each routed pass changed, or why the passes "
-                    "could not be judged."
-                )
-            if chosen_host.run or chosen.run_emulation:
-                before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, False)
-                _say(before[0].upper() + before[1:] + ".")
-            if not chosen_host.run:
-                _statement("The host tier was correctly SKIPPED, because", chosen_host)
-            if not chosen.run_emulation:
-                _statement("The emulation tier was correctly SKIPPED, because", chosen)
-            _statement(f"The {FROZEN_UNIT} ran because", chosen_frozen)
-            _statement(
-                f"The board tier's other units ({', '.join(kicad)}) were NOT REACHED, so they "
-                f"neither passed nor failed. Had the {FROZEN_UNIT} passed, they would have "
-                f"{chosen_board.would}, because",
-                chosen_board,
-            )
-            twin_not_reached("the board tier")
-            _docs_passed(chosen_docs, docs)
-            _say(NOT_REACHED)
-            return 1
-
-    if chosen_board.untracked:
-        before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, False)
-        _say()
-        _say(
-            f"ROUND GATE FAILED: the board tier did not run the board check, because the working "
-            f"tree holds {len(chosen_board.untracked)} KiCad design file(s) that git does not track."
-        )
-        _say(
-            "The board check finds only the designs git tracks, so it would have passed without "
-            "seeing them. Track each file named below with git add, then run the round again:"
-        )
-        for path in chosen_board.untracked:
-            _say(f"    {path}")
-        _say(before[0].upper() + before[1:] + ".")
-        if not chosen_host.run:
-            _statement("The host tier was correctly SKIPPED, because", chosen_host)
-        if not chosen.run_emulation:
-            _statement("The emulation tier was correctly SKIPPED, because", chosen)
-        frozen_passed()
-        twin_not_reached("the board tier")
-        _docs_passed(chosen_docs, docs)
-        _say(NOT_REACHED)
-        return 1
-
-    if chosen_board.run:
-        for name in kicad:
-            status, missing = task_gate.run_noting(
-                task, name, repo, LABEL, "board tier", MISSING_TOOL
-            )
-            if status != 0:
-                before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, False)
-                _say()
-                if missing:
-                    _say(
-                        f"ROUND GATE FAILED: the board tier COULD NOT RUN at {name} (exit status "
-                        f"{status}), because a tool it needs is missing or too old. The round does "
-                        "not skip the tier for that, and the tier neither passed nor found a "
-                        "problem. The tool, as the task named it:"
-                    )
-                    for line in missing:
-                        _say(f"    {line}")
-                    _say("Install the tool named above, then run the round again.")
-                else:
-                    _say(
-                        f"ROUND GATE FAILED: the board tier failed at {name} (exit status "
-                        f"{status}). This is a finding, not a failure to look: the task's output "
-                        "above names each violation or failing test."
-                    )
-                _say(before[0].upper() + before[1:] + ".")
-                if not chosen_host.run:
-                    _statement("The host tier was correctly SKIPPED, because", chosen_host)
-                if not chosen.run_emulation:
-                    _statement("The emulation tier was correctly SKIPPED, because", chosen)
-                _statement("The board tier ran because", chosen_board)
-                frozen_passed()
-                twin_not_reached("the board tier")
-                _docs_passed(chosen_docs, docs)
-                _say(NOT_REACHED)
-                return 1
-
-    ran_twin: list[str] | None = [] if chosen_twin else None
-    for index, (unit, name, chosen_unit) in enumerate(chosen_twin):
-        if not chosen_unit.run:
+    built: set[str] = set()
+    failure = ""
+    designs = untracked_designs(change)
+    for tier, _, name in TIERS:
+        mine = [outcome for outcome in outcomes if outcome.tier == tier and outcome.choice.run]
+        untracked = designs if tier == "board" else []
+        if not mine and not untracked:
             continue
-        status, missing = task_gate.run_noting(
-            task, name, repo, LABEL, "twin tier", MISSING_TOOL
-        )
-        if status != 0:
-            before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, ran_board,
-                            bool(ran_board), ran_twin)
-            _say()
-            if missing:
-                _say(
-                    f"ROUND GATE FAILED: the twin tier COULD NOT RUN at {name} (exit status "
-                    f"{status}), because a tool the {unit.title} needs is missing or too old. The "
-                    "round does not skip the unit for that, and the unit neither passed nor found "
-                    "a problem. The tool, as the task named it:"
-                )
-                for line in missing:
-                    _say(f"    {line}")
-                _say("Install the tool named above, then run the round again.")
+        _say(f"{LABEL}: running the {name}: {len(mine)} unit(s)")
+        failure = run_units(mine, compiler, store, top, built, outcomes, untracked, tiers.get(tier, []))
+        if failure:
+            break
+
+    if failure:
+        outcome_sweep = None
+    else:
+        outcome_sweep = sweep_step(task, sweep, top, change)
+    return close(outcomes, failure, outcome_sweep, durations, catalogue, selection, built)
+
+
+def run_units(mine: list[Outcome], compiler: Compiler, store, top: str, built: set[str],
+              outcomes: list[Outcome], designs: list[str] = (), tasks: list[str] = ()) -> str:
+    """Run a tier's selected units in the order its tasks were handed over, each runner's units together,
+    the products each group consumes built first; "" or why the round stops.
+
+    `designs` are KiCad design files git does not track: they stop the round before the first unit that
+    needs KiCad, and at the end of the tier when none does, so a unit needing only git and Python, such as
+    the frozen-pass check, still reports first.
+    """
+    every = {outcome.choice.unit.id: outcome.choice.unit for outcome in outcomes}
+    order = {name: index for index, name in enumerate(dict.fromkeys(list(tasks) + [o.choice.unit.task for o in mine]))}
+    groups: list[tuple[unit_reads.Runner | None, list[Outcome]]] = []
+    for outcome in sorted(mine, key=lambda o: order[o.choice.unit.task]):
+        runner = compiler.catalogue.runner(outcome.choice.unit)
+        if runner is not None and not runner.alone and groups and groups[-1][0] is runner:
+            groups[-1][1].append(outcome)
+        else:
+            groups.append((runner, [outcome]))
+    for runner, members in groups:
+        units = [member.choice.unit for member in members]
+        if designs and any(tool.get("name") == "kicad" for member in members for tool in member.choice.tools):
+            return untracked_failure(designs)
+        absent = {tool["name"]: tool.get("why", "absent") for member in members for tool in member.choice.tools
+                  if tool.get("state") != "present"}
+        if absent:
+            for member in members:
+                member.state = "could-not-run"
+                member.detail = ("a tool it needs is missing: " + "; ".join(f"{name} ({why})" for name, why in
+                                                                            sorted(absent.items()))
+                                 + ". The round does not skip it for that. Install the tool named, then run the "
+                                 "round again.")
+            return (f"{', '.join(unit.id for unit in units)} need(s) a tool this machine lacks: "
+                    + ", ".join(sorted(absent)))
+        if runner is None:
+            for member in members:
+                member.state, member.detail = "could-not-run", (
+                    f"no runner is declared for {member.choice.unit.kind} units of {member.choice.unit.task} in "
+                    "any tier's declaration file, so the round cannot run it alone.")
+            return f"no runner is declared for {units[0].kind} units of {units[0].task}"
+        problem = build_products(members, compiler, top, built, every)
+        if problem:
+            return problem
+        try:
+            arguments, folder = compiler.plan(runner, units)
+        except RunnerProblem as error:
+            for member in members:
+                member.state, member.detail = "could-not-run", f"its runner could not be put together: {error}."
+            return f"the runner of {units[0].id} could not be put together: {error}"
+        _say(f"{LABEL}: running {', '.join(unit.id for unit in units)}")
+        modules = {os.path.splitext(os.path.basename(unit.files[0]))[0]: unit.id for unit in units if unit.files}
+        run = start(arguments, folder, top, units, modules)
+        for member in members:
+            unit = member.choice.unit
+            if unit.id in run.passed:
+                member.state = "passed"
+                if unit.kind == "build":
+                    built.add(unit.id)
+                if store is not None and member.choice.keyed is not None:
+                    after = unit_passes.current_key(member.choice, compiler.catalogue, compiler)
+                    if after != member.choice.key:
+                        member.unrecorded = ("what it reads changed while the round ran, or could not be read "
+                                             "again afterwards, so no pass is recorded for it: it passed against "
+                                             "content that is no longer the content it would key on, and it runs "
+                                             "again next round")
+                        _say(f"{LABEL}: {unit.id} {member.unrecorded}")
+                        continue
+                    try:
+                        store.record(unit.id, member.choice.key, run.seconds, member.choice.keyed.content,
+                                     member.choice.keyed.tools)
+                    except OSError as error:
+                        _say(f"{LABEL}: the pass of {unit.id} could not be recorded ({error}); it runs again "
+                             "next round")
+            elif run.missing:
+                member.state, member.status = "could-not-run", run.status
+                member.detail = ("a tool it needs is missing or too old, as its runner said: " + " ".join(run.missing)
+                                 + " The round does not skip it for that. Install the tool named, then run the "
+                                 "round again.")
             else:
-                _say(
-                    f"ROUND GATE FAILED: the twin tier failed at {name} (exit status {status}). "
-                    "This is a finding, not a failure to look: the task's output above names each "
-                    "failing test."
-                )
-            _say(before[0].upper() + before[1:] + ".")
-            if not chosen_host.run:
-                _statement("The host tier was correctly SKIPPED, because", chosen_host)
-            if not chosen.run_emulation:
-                _statement("The emulation tier was correctly SKIPPED, because", chosen)
-            if not chosen_board.run:
-                _statement(board_skipped, chosen_board)
-            frozen_passed()
-            for earlier_unit, _, earlier in chosen_twin[:index]:
-                if not earlier.run:
-                    _statement(f"The {earlier_unit.title} was correctly SKIPPED, because", earlier)
-            _statement(f"The {unit.title} ran because", chosen_unit)
-            for later_unit, later_name, later in chosen_twin[index + 1:]:
-                _statement(
-                    f"The {later_unit.title} ({later_name}) was NOT REACHED, so it neither passed "
-                    f"nor failed. Had the {unit.title} passed, it would have {later.would}, because",
-                    later,
-                )
-            _docs_passed(chosen_docs, docs)
+                member.state, member.status = "failed", run.status
+        if run.status != 0:
+            if run.missing:
+                return "a tool a selected unit needs is missing or too old: " + " ".join(run.missing)
+            failed = [member.choice.unit.id for member in members if member.state == "failed"]
+            return f"{', '.join(failed) or units[0].id} failed (exit status {run.status})"
+    if designs:
+        return untracked_failure(designs)
+    return ""
+
+
+def untracked_failure(designs: list[str]) -> str:
+    return (f"the working tree holds {len(designs)} KiCad design file(s) git does not track: "
+            + ", ".join(designs) + ". The board check finds only the designs git tracks, so it would pass without "
+            "seeing them; track each with git add, then run the round again")
+
+
+def build_products(members: list[Outcome], compiler: Compiler, top: str, built: set[str],
+                   every: dict[str, unit_reads.Unit]) -> str:
+    """Build the builds the units consume that this round has not built, even when their own unit was skipped."""
+    own = {member.choice.unit.id for member in members}
+    wanted: list[str] = []
+    for member in members:
+        for product in (member.choice.inputs.products if member.choice.inputs else []):
+            if (product in every and every[product].kind == "build" and product not in built
+                    and product not in own and product not in wanted):
+                wanted.append(product)
+    for product in wanted:
+        unit = every[product]
+        runner = compiler.catalogue.runner(unit)
+        consumers = [m.choice.unit.id for m in members if m.choice.inputs and product in m.choice.inputs.products]
+        _say(f"{LABEL}: building the product {product}, which {', '.join(consumers[:3])}"
+             + (f" and {len(consumers) - 3} more" if len(consumers) > 3 else "") + " consume(s)")
+        try:
+            if runner is None:
+                raise RunnerProblem(f"no runner is declared for {unit.kind} units of {unit.task}")
+            arguments, folder = compiler.plan(runner, [unit])
+        except RunnerProblem as problem:
+            return f"the product {product} could not be built: {problem}"
+        run = start(arguments, folder, top, [unit], {})
+        if run.status != 0:
+            return f"the product {product} could not be built (exit status {run.status})"
+        built.add(product)
+    return ""
+
+
+def close(outcomes: list[Outcome], failure: str, sweep: "Sweep | None", durations: Durations,
+          catalogue: unit_reads.Catalogue, selection: unit_passes.Selection, built: set[str]) -> int:
+    """The closing lines, after the sweep: the verdict, each tier's units and the sweep; the exit status."""
+    failed = bool(failure) or (sweep is not None and sweep.failed)
+    ran = [o for o in outcomes if o.state == "passed"]
+    skipped = [o for o in outcomes if o.state == "skipped"]
+    unreached = [o for o in outcomes if o.state == "selected"]
+    if skipped:
+        durations.read()
+    _say()
+    counts = (f"{len(ran)} unit(s) ran and passed, {len(skipped)} were skipped"
+              + (durations.total([o.choice.unit.id for o in skipped]) if skipped else "")
+              + (f", {len(unreached)} were not reached" if unreached else ""))
+    if failure:
+        _say(f"ROUND GATE FAILED: {failure}. {counts}.")
+    elif sweep is not None and sweep.failed:
+        _say(f"ROUND GATE FAILED: {sweep.verdict}. {counts}.")
+    else:
+        _say(f"ROUND GATE PASSED: {counts}, and {sweep.verdict}.")
+    for tier, _, name in TIERS:
+        mine = [o for o in outcomes if o.tier == tier]
+        if not mine:
+            continue
+        if not any(o.choice.run for o in mine):
+            _say(f"The {name} was not started: none of its {len(mine)} unit(s) was selected.")
+        for outcome in mine:
+            for line in statement(outcome, durations):
+                _say(line)
+            runner = catalogue.runner(outcome.choice.unit)
+            if runner is not None and runner.note and outcome.state in ("passed", "failed"):
+                _say(f"{outcome.choice.unit.id} ran, but {runner.note}.")
+    for product in sorted(built - {o.choice.unit.id for o in ran}):
+        _say(f"{product} was built as a product a selected unit consumes, though its own build unit was skipped.")
+    for refusal in selection.unreadable_declarations:
+        _say(f"The declaration {refusal['unit']} ({refusal['entry']}) cannot be read: {refusal['reason']}.")
+    if sweep is None:
+        _say(NOT_REACHED)
+    else:
+        _say(sweep.detail)
+    return 1 if failed else 0
+
+
+def whole_round(task: str, tiers: dict[str, list[str]], sweep: str, top: str, change: "Change",
+                unattached: list[dict]) -> int:
+    """A round whose units cannot all be found: every tier's tasks run whole, in order, saying why."""
+    _say(f"{LABEL}: a declaration cannot be read, so the units it declares cannot be found and the round runs every "
+         "tier's tasks whole rather than skipping any:")
+    for refusal in unattached:
+        _say(f"    {refusal['unit']} ({refusal['entry']}): {refusal['reason']}")
+    done: list[str] = []
+    designs = untracked_designs(change)
+    for tier, _, name in TIERS:
+        if tier == "board" and designs:
+            _say()
+            _say(f"ROUND GATE FAILED: {untracked_failure(designs)}. It ran whole because a declaration cannot be read.")
+            if done:
+                _say(f"These tasks ran whole and passed first: {', '.join(done)}.")
             _say(NOT_REACHED)
             return 1
-        ran_twin.append(name)
-
-    outcome = sweep_step(task, sweep, repo, change)
-
+        for name_of_task in tiers.get(tier, []):
+            status, missing = task_gate.run_noting(task, name_of_task, top, LABEL, name, MISSING_TOOL)
+            if status != 0:
+                _say()
+                _say(f"ROUND GATE FAILED: {name_of_task} of the {name} "
+                     + ("COULD NOT RUN, because a tool it needs is missing or too old: " + " ".join(missing)
+                        if missing else f"failed (exit status {status})")
+                     + ". It ran whole because a declaration cannot be read.")
+                if done:
+                    _say(f"These tasks ran whole and passed first: {', '.join(done)}.")
+                _say(NOT_REACHED)
+                return 1
+            done.append(name_of_task)
+    outcome = sweep_step(task, sweep, top, change)
     _say()
-    tiers = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, ran_board, bool(ran_board),
-                   ran_twin)
     if outcome.failed:
-        _say(f"ROUND GATE FAILED: {outcome.verdict}.")
-        _say(tiers[0].upper() + tiers[1:] + ".")
+        _say(f"ROUND GATE FAILED: {outcome.verdict}. Every tier's tasks ran whole and passed: {', '.join(done)}.")
     else:
-        _say(f"ROUND GATE PASSED: {tiers}, and {outcome.verdict}.")
-    if chosen_host.run:
-        _statement("The host tier ran because", chosen_host)
-    else:
-        _statement("The host tier was correctly SKIPPED, because", chosen_host)
-    if chosen.run_emulation:
-        _statement("The emulation tier ran because", chosen)
-    else:
-        _statement("The emulation tier was correctly SKIPPED, because", chosen)
-    if chosen_board.run:
-        _statement("The board tier ran because", chosen_board)
-    else:
-        _statement(board_skipped, chosen_board)
-    frozen_passed()
-    for unit, name, chosen_unit in chosen_twin:
-        if chosen_unit.run:
-            _statement(f"The {unit.title} ran and passed ({name}), because", chosen_unit)
-        else:
-            _statement(f"The {unit.title} was correctly SKIPPED, because", chosen_unit)
-    _docs_passed(chosen_docs, docs)
+        _say(f"ROUND GATE PASSED: every tier's tasks ran whole and passed ({', '.join(done)}), because a "
+             f"declaration cannot be read, and {outcome.verdict}.")
     _say(outcome.detail)
     return 1 if outcome.failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    for name in ROUND_NEVER_PASSES:
+        # A task the round starts through the shared task runner inherits this process's environment.
+        os.environ.pop(name, None)
     parser.add_argument("--task", required=True, help="the task runner executable")
-    parser.add_argument("--host", action="append", required=True, help="a host-tier task, in order")
-    parser.add_argument("--emulation", action="append", required=True, help="an emulation-tier task, in order")
-    parser.add_argument(
-        "--board", action="append", required=True,
-        help="a board-tier task, in order: the frozen-pass check, the board check, then the tests of the board tooling",
-    )
-    parser.add_argument(
-        "--board-reads", required=True,
-        help="the task that lists, one per line, the files the board designs read",
-    )
-    parser.add_argument(
-        "--sweep", required=True,
-        help="the mutation sweep's task, run restricted to the lines the branch changes",
-    )
+    for key, option, name in TIERS:
+        parser.add_argument(option, dest=key, action="append", default=[],
+                            help=f"a task whose units the {name} runs, in order (repeatable)")
+    parser.add_argument("--sweep", required=True,
+                        help="the mutation sweep's task, run restricted to the lines the branch changes")
     parser.add_argument("--repo", default=os.getcwd(), help="the repository root (default: here)")
-    parser.add_argument("--docs", help="the task that checks the generated component documents")
-    parser.add_argument(
-        "--docs-reads", help="the task that lists, one per line, the files the document generator reads"
-    )
-    for unit in TWIN_UNITS:
-        parser.add_argument(
-            f"--twin-{unit.key}", dest=f"twin_{unit.key}",
-            help=f"the task the {unit.title} runs (the three twin options are given together)",
-        )
+    parser.add_argument("--fresh", action="store_true", help="disregard the recorded passes and run every unit")
+    parser.add_argument("--gh", default="gh", help="the GitHub command-line tool the nightly's durations are read with")
+    parser.add_argument("--workflow", default=WORKFLOW, help="the nightly workflow whose durations are read")
+    parser.add_argument("--branch", default=MAIN, help="the branch whose nightly durations are read")
     arguments = parser.parse_args(argv)
-    if (arguments.docs is None) != (arguments.docs_reads is None):
-        parser.error("--docs and --docs-reads are given together or not at all")
-    twin = {unit.key: getattr(arguments, f"twin_{unit.key}") for unit in TWIN_UNITS}
-    given = [key for key, name in twin.items() if name is not None]
-    if given and len(given) != len(TWIN_UNITS):
-        parser.error(", ".join(f"--twin-{unit.key}" for unit in TWIN_UNITS)
-                     + " are given together or not at all")
-    return gate(
-        arguments.task, arguments.host, arguments.emulation, arguments.board,
-        arguments.board_reads, arguments.sweep, arguments.repo,
-        arguments.docs, arguments.docs_reads, twin if given else None,
-    )
+    tiers = {key: getattr(arguments, key) for key, _, _ in TIERS}
+    if not any(tiers.values()):
+        parser.error("no tier was handed a task")
+    return gate(arguments.task, tiers, arguments.sweep, arguments.repo, arguments.fresh,
+                arguments.gh, arguments.workflow, arguments.branch)
 
 
 if __name__ == "__main__":

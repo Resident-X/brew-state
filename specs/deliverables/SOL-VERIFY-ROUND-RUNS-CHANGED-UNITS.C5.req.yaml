@@ -2,7 +2,7 @@ id: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C5
 type: criterion
 title: Every account of the gate describes selection by unit
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
@@ -20,6 +20,8 @@ text: |
   - the rasteriser and the monospaced font are needed by board tooling tests the round can run.
 
   None of these accounts, nor the mutation sweep's task description, still states that a tier is selected as a whole by changed path, or that the sweep runs in every gate. The document checks that compare these accounts with the gate's behaviour pass against the new wording.
+
+  None of them promises that a branch touching one tier needs none of another tier's tools without qualification: a machine with no recorded pass selects every unit, so the promise holds only once a pass is recorded.
 
   Out of scope: any cadence the verification-cadence decision does not set, and the operator skills installed from upstream.
 links:

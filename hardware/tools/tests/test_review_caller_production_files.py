@@ -37,164 +37,44 @@ from review_kit import results as kit_results  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(TOOLS))
-MATCHES, DIFFERS, CANNOT = "matches", "differs", "cannot judge"
+from review_caller_production_files_fixtures import (  # noqa: E402,F401
+    MATCHES,
+    DIFFERS,
+    CANNOT,
+    STUB,
+    LAYER_SET,
+    LAYER_COLUMNS_,
+    row,
+    finding,
+    good_rows,
+    prepared,
+    results,
+    slurp,
+    merge_checks_only,
+    merged,
+    rendered,
+    Folder)
 GRANT = "Read,Glob,Grep"
 MID = "claude-sonnet-5-5"
 SMALL = "claude-haiku-5-5"
 PART_UNIT, TWO_UNIT, NODRAW_UNIT, BARE_UNIT = "fp2-lib-c-0603", "fp1-lib-r-0603-2", "nodrawing4-lib-odd-1", "nodrawing5-no-drawing"
 
-STUB = '''#!PYTHON
-import json, os, re, sys, uuid
-sys.path.insert(0, TOOLS)
-from review_kit import executor as ex
-args = sys.argv[1:]
-with open(os.environ["STUB_SCENARIO"], encoding="utf-8") as handle:
-    scenario = json.load(handle)
-if args[:2] == ["auth", "status"]:
-    print(json.dumps({"loggedIn": True}))
-    sys.exit(0)
-if args == ["--version"]:
-    print("9.9.9 (stub)")
-    sys.exit(0)
-stdin = sys.stdin.read()
 
-
-def flag(name):
-    return args[args.index(name) + 1] if name in args else None
-
-
-tools = flag("--tools").split(",") + (["StructuredOutput"] if "--json-schema" in args else [])
-model = flag("--model") or "stub-model"
-resume = flag("--resume")
-session_id = "stub-" + uuid.uuid4().hex[:8]
-text = " ".join(block.get("text", "") for block in json.loads(stdin)["message"]["content"] if block.get("type") == "text")
-units = re.findall(r"Your unit: (\\S+)", text)
-with open(os.environ["STUB_LOG"], "a", encoding="utf-8") as handle:
-    handle.write(json.dumps({"args": args, "tools": flag("--tools"), "cwd": os.getcwd(), "session": session_id, "resume": resume,
-                             "fork": "--fork-session" in args, "units": units, "prompt": text}) + "\\n")
-if resume is None:
-    sys.stdout.write(ex.stream_text(session_id, text="ACK", cost=0.01, api_ms=100, turns=1, read=0, write=1000, generated=2,
-                                    tools=tools, model=model, cwd=os.getcwd()))
-    sys.exit(0)
-report = {}
-if scenario.get("fork_tools") is not None:
-    report["tools"] = scenario["fork_tools"]
-if scenario.get("fork_mcp"):
-    report["mcp_servers"] = [{"name": "extra", "status": "connected"}]
-if scenario.get("fork_cwd"):
-    report["cwd"] = scenario["fork_cwd"]
-tables = {"Verdicts": [], "Findings": []}
-layers = scenario["layers"]
-found = 0
-for unit, body in re.findall(r"Your unit: (\\S+)\\n(.*?)(?=Your unit: |\\Z)", text, re.S):
-    for item in re.findall(r"^- (\\S+)$", body, re.M):
-        verdict = scenario.get("model_verdicts", {}).get(model, {}).get(item) or scenario.get("verdicts", {}).get(item)
-        verdict = verdict or ("cannot judge" if unit.startswith("nodrawing") else "matches")
-        why = scenario.get("why", {}).get(item, "Agrees with the preview.")
-        if verdict == "differs":
-            found += 1
-            why = scenario.get("why", {}).get(item, "finding %d" % found)
-            tables["Findings"].append({"Finding": found, "Item": item, "What and where": "off its place at (%d, %d)" % (found, found)})
-        if verdict == "cannot judge" and item not in scenario.get("why", {}):
-            why = "needs a drawing of the footprint"
-        part = item not in layers
-        tables["Verdicts"].append({"Item": item, "Position (file / preview)": "same" if part else "\\u2014",
-                                   "Rotation (file / preview)": "same" if part else "\\u2014",
-                                   "Polarity or first pin (file / preview)": "none" if part else "\\u2014",
-                                   "Catalogue part (record / parts list)": "same" if part else "\\u2014",
-                                   "File": "\\u2014" if part else item + ".gbr", "Compared with": "\\u2014" if part else "its view",
-                                   "Verdict": verdict, "Why": why})
-sys.stdout.write(ex.stream_text(session_id, text="done", structured={"tables": tables}, cost=0.03, api_ms=300, turns=1,
-                                read=1000, write=200, generated=50, tools=report.get("tools", tools), model=model,
-                                cwd=report.get("cwd", os.getcwd()), mcp_servers=report.get("mcp_servers", ())))
-'''
-
-LAYER_SET = set(pf.LAYERS)
-LAYER_COLUMNS_ = caller.LAYER_COLUMNS
-
-
-def row(item, verdict=MATCHES, why="Agrees with the preview.", **cells):
-    """A verdict row of the kind the item is: a part's four comparisons or a layer's file and what it was compared with."""
-    if item in LAYER_SET:
-        base = {**{column: "—" for column in caller.PART_COLUMNS}, "File": f"{item}.gbr", "Compared with": "its view"}
-    else:
-        base = {**{column: "same" for column in caller.PART_COLUMNS}, "File": "—", "Compared with": "—"}
-    return {"Item": item, **base, **cells, "Verdict": verdict, "Why": why}
-
-
-def finding(number, item, what="off its place at (3, 4)"):
-    return {"Finding": number, "Item": item, "What and where": what}
-
-
-def good_rows(unit, items):
-    """Every item of a unit judged as a sound reviewer judges it: matches, and cannot judge for a part with no drawing."""
-    if unit.startswith("nodrawing"):
-        return [row(item, CANNOT, "needs a drawing of the footprint") for item in items]
-    return [row(item) for item in items]
-
-
-def prepared(folder):
-    return kit_caller.load("production_files", TOOLS).prepare(folder)
-
-
-def results(package):
-    return {unit: {"Verdicts": good_rows(unit, held.items), "Findings": []} for unit, held in package.declaration.units.items()}
-
-
-def slurp(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
-
-
-def merge_checks_only(package, order, units):
-    """The merge with the caller's own checks and without the coverage of the checklist, which the command adds through
-    `holds`: these tests judge what the caller's checks refuse."""
-    return merge.merge(package.declaration.shape, package.rules, order, units, package.check)
-
-
-def merged(package, given, replicas=None):
-    return merge_checks_only(package, list(given), {unit: replicas.get(unit, {"r1": tables}) if replicas else {"r1": tables}
-                                       for unit, tables in given.items()})
-
-
-def rendered(package, given, replicas=None):
-    return package.render(merge.plain_tables(merged(package, given, replicas)))[caller.RENDERED_NAME]
-
-
-class Folder(unittest.TestCase):
-    """A review folder the folder command wrote from a synthetic repository, in a temporary folder."""
-
-    def setUp(self):
-        self.root = os.path.realpath(tempfile.mkdtemp(prefix="production-files-caller-test-"))
-        self.addCleanup(shutil.rmtree, self.root, True)
-        self.inputs = pf.make_inputs(self.root)
-        self.folder = pf.write_folder(self.root, self.inputs)
-        shutil.copytree(self.folder, self.root + "/pristine")
-
-    def refused(self, call, *words):
-        with self.assertRaises(merge.Refused) as caught:
-            call()
-        text = "; ".join(caught.exception.causes)
-        for word in words:
-            self.assertIn(word, text)
-        return text
-
-    def path(self, *names):
-        return os.path.join(self.folder, *names)
-
-    def pristine(self):
-        """The folder as the folder command wrote it, put back after a case that damaged it."""
-        if not os.path.isdir(self.root + "/pristine"):
-            shutil.copytree(self.folder, self.root + "/pristine")
-        shutil.rmtree(self.folder)
-        shutil.copytree(self.root + "/pristine", self.folder)
-
-    def edit(self, name, change):
-        text = slurp(self.path(name))
-        pf.fx.write(self.path(name), change(text))
-
-    def units(self):
-        return {unit: list(held.items) for unit, held in prepared(self.folder).declaration.units.items()}
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "taskfiles/hardware.yml",
+        "Taskfile.yml",
+    ],
+    "committed": [
+        "docs/board-manufacturer-jlcpcb.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 class TheUnits(Folder):
@@ -1289,7 +1169,7 @@ class Documentation(unittest.TestCase):
 
     def test_the_task_runner_names_the_folder_command_and_the_new_tests_in_both_test_descriptions_and_the_notes_list_them(self):
         # SOL-HW-REVIEW-FAN-OUT-PRODUCTION-FILES.C3: Over a synthetic repository with a committed design and exported production files, a command writes a review folder outside the repository holding the placement file, the parts list, the Gerber and drill files, the image of every layer and the drill file, the footprint drawings with their index and rotation rule, the design's rendered views, the assembler's preview as supplied, the parts specification record, the manufacturer's record, the method and the hardware notes, and holds no check record and no file the commit does not hold. It takes the commit as an input and records it, and refuses, reporting every cause at once, a symbolic link in any supplied folder, a check record already in any supplied folder under any case of its name production-files-check.md, a work folder whose gerbers hold a Gerber or drill file (any file but the job file) that no entry of the layer-images index names as its source, compared without case, an output folder inside the documents repository or inside any input folder, a folder that is not new or empty, a missing preview, a work folder lacking placement.csv, parts-list.csv, or gerbers, layers or footprints files (layers and footprints each holding index.txt and index.json), an unreadable placement file, a views or placement-view folder lacking index.txt, a commit holding no board at the design (one project, one layout) or no parts specification record at the design, a documents repository or commit lacking any of the method, the hardware notes or the manufacturer's record, a tools line, command or preview note that is blank, spans lines or holds a code fence, a check with no command, round-file keys beyond tool, fields, commit, tools, commands and preview, and production field names mixed with another review's; the layout folder command refuses round-file fields naming tools, commands or preview; a failure while writing removes the folder. The command is `task hw:production-review-folder`; it assembles the folder through the assembly the production-files seeding script already holds, whose behaviour and tests are unchanged, and its round file is written through the layout folder command's round-file machinery with the fields commit, tools, commands and preview. Out of scope: exporting and rendering, and obtaining the preview.
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         folder = self.flat(taskfile[taskfile.index("  hw:production-review-folder:"):].splitlines()[1])
         for words in ("production_review_folder.py", "the commit the production files were exported from", "gerbers/, layers/ and footprints/",
                       "through the assembly the production-files seeding command writes its own folder with", "holds no check record",

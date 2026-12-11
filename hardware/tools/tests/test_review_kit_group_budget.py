@@ -18,8 +18,15 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import review_kit_fixtures as fx  # noqa: E402
-import test_review_kit_command as base  # noqa: E402
+import review_kit_command_fixtures as base  # noqa: E402
 from review_kit import catalogue, costmodel as cm, decl, messages, planner  # noqa: E402
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def declaration_with_budget(budget):

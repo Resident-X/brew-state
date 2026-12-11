@@ -15,6 +15,14 @@ import zone_refill  # noqa: E402
 from layout_tool_fixtures import Work, board_text, require_kicad_python, square, track, zone  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     require_kicad_python()
 

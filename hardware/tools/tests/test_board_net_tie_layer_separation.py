@@ -12,9 +12,16 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_check  # noqa: E402
-import test_board_layer_separation as base  # noqa: E402
+import board_layer_fixtures as base  # noqa: E402
 
 MAINS_A, MAINS_B, LOW_A, LOW_B = "/M", "/M2", "/LV", "/LV2"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def tie(first: str, second: str, groups: str = '(net_tie_pad_groups "1, 2")', layer: str = "F.Cu") -> str:

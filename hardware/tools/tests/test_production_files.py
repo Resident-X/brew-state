@@ -48,6 +48,26 @@ IMAGES = ["F.Cu", "F.Mask", "F.SilkS", "F.Paste", "B.Cu", "B.Mask", "B.SilkS", "
 _STATE = {}
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/proof/review-proof/review-proof.pretty/QFN-20-1EP_4x4mm_P0.5mm_EP2.6x2.6mm.kicad_mod",
+        "hardware/tools/*",
+    ],
+    "committed": [
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/proof/review-proof/",
+    ],
+    "tools": [
+        "gerbonara",
+        "git",
+        "kicad",
+        "python",
+        "resvg",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI, RESVG)
     board_fixtures.require_gerbonara(GERBONARA_PYTHON)

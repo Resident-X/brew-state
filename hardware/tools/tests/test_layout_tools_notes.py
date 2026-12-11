@@ -23,6 +23,18 @@ TOOLS_DESCRIBED = {
 }
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/tools/*",
+        "hardware/tools/tests/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def section() -> str:
     """The README's layout tools section."""
     with open(os.path.join(HARDWARE, "README.md"), encoding="utf-8") as handle:

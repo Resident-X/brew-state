@@ -17,12 +17,23 @@ import unittest
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TESTS)
 
-from test_ordering_records import NEED_PATTERNS, allocation, pin_table  # noqa: E402
+from ordering_records_fixtures import NEED_PATTERNS, allocation, pin_table  # noqa: E402
 
 #: How the record writes a plain output's drive form.
 PLAIN_OUTPUT = "output"
 #: The function text a plain output's pin must open with.
 PLAIN_FUNCTION = "GPIO output"
+
+
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/controller-pin-table.md",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def drive_disagreements(entries, table):

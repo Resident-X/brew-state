@@ -40,6 +40,7 @@ import build_environments  # noqa: E402
 import run_closed_loop_check as closed_loop  # noqa: E402
 import run_emulation_check as base  # noqa: E402
 import seam_channels  # noqa: E402
+import shared_product  # noqa: E402
 
 #: The host environment whose executable closes the loop against the plant model
 #: through the simulated implementation of the hardware seam. Held here rather
@@ -340,7 +341,12 @@ def course_of(emulation):
 
 
 def build_host(pio=base.DEFAULT_PIO):
-    """Build the host environment and return the executable it wrote."""
+    """Build the host environment and return the executable it wrote, or, when the
+    products step has built it, the executable it wrote there."""
+    return shared_product.obtain("build:native", _build_host, {"pio": pio})
+
+
+def _build_host(pio=base.DEFAULT_PIO):
     completed = base.subprocess.run(
         [pio, "run", "-e", HOST_ENVIRONMENT],
         cwd=FIRMWARE_DIR, capture_output=True, text=True)
@@ -681,7 +687,7 @@ def run_once(**arguments):
     """The findings of one side-by-side run, shared by everything that asks."""
     global _FINDINGS
     if _FINDINGS is None:
-        _FINDINGS = run(**arguments)
+        _FINDINGS = shared_product.obtain("simulation:cross-tier", run, arguments)
     return _FINDINGS
 
 

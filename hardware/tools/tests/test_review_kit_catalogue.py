@@ -22,6 +22,13 @@ import review_kit_fixtures as fx  # noqa: E402
 from review_kit import catalogue, decl  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def declared(**changes):
     return decl.parse(json.dumps(fx.declaration_dict(**changes)), "caller.json")
 

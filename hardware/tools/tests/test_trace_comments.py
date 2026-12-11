@@ -22,6 +22,17 @@ import trace_comments  # noqa: E402
 CURRENT = "Over a synthetic input, the tool refuses a stale input and names it.\n\nOut of scope: nothing."
 
 
+UNIT_READS = {
+    "paths": [
+        "specs/",
+        "hardware/tools/tests/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:

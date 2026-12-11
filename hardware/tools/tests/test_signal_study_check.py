@@ -78,6 +78,19 @@ PROJECT = "(setup)\n"
 CONDITIONS = "run: run_study.py\ntolerance: 0.001\nabsolute: 0.0001\ntolerances: []\ninputs:\n  - mode\n"
 
 
+UNIT_READS = {
+    "paths": [
+        ".github/workflows/nightly-verify.yml",
+        "Taskfile.yml",
+        "taskfiles/hardware.yml",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -521,8 +534,10 @@ class DeclarationTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
-            cls.taskfile = handle.read()
+        cls.taskfile = ""
+        for path in ("Taskfile.yml", os.path.join("taskfiles", "hardware.yml")):
+            with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
+                cls.taskfile += handle.read() + "\n"
 
     def task_block(self, name):
         start = self.taskfile.index(f"\n  {name}:\n") + 1

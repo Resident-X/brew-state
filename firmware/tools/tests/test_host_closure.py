@@ -18,7 +18,19 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-import round_gate  # noqa: E402
+
+UNIT_READS = {
+    "paths": [
+        "CLAUDE.md",
+        "Taskfile.yml",
+        "firmware/tools/host_closure.py",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
+}
 
 GIT_ENVIRONMENT = {
     **os.environ,
@@ -149,7 +161,7 @@ class TheHostTierRunsInATreeOfTheDeclaredPathsOnly(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("HOST CLOSURE FAILED: t:one failed (exit status 4)", result.stdout)
         self.assertIn("cannot read ./outside/c.txt", result.stderr)
-        self.assertIn("HOST_READS", result.stdout)
+        self.assertIn("reads something outside the paths given", result.stdout)
         # The tree held the declared files and nothing else.
         self.assertEqual(["./declared/a.txt", "./declared/deep/b.txt"], self.setting.logged("files"))
         self.assertNotIn("HOST CLOSURE PASSED", result.stdout)
@@ -282,8 +294,8 @@ class TheHostTierRunsInATreeOfTheDeclaredPathsOnly(unittest.TestCase):
             self.setting.logged("files"),
         )
         self.assertIn("copied 3 tracked or untracked file(s)", result.stdout)
-        self.assertIn("3 tracked or untracked file(s) under", result.stdout.split("HOST CLOSURE PASSED")[1])
-        self.assertNotIn("tracked file(s) under", result.stdout.replace("tracked or untracked file(s)", ""))
+        self.assertIn("3 tracked or untracked file(s) among", result.stdout.split("HOST CLOSURE PASSED")[1])
+        self.assertNotIn("tracked file(s) among", result.stdout.replace("tracked or untracked file(s)", ""))
 
     def test_the_number_of_files_copied_is_printed(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
@@ -355,71 +367,172 @@ class TheHostTierRunsInATreeOfTheDeclaredPathsOnly(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
-class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
-    def test_without_paths_given_the_tree_holds_exactly_what_the_round_gate_declares(self):
-        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS.
-        # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
-        files = {
-            "firmware/src/a.c": "a\n",
-            "Taskfile.yml": "version: '3'\n",
-            ".github/workflows/w.yml": "name: w\n",
-            "docs/d.md": "d\n",
-            "specs/s.yaml": "s\n",
-            "hardware/h.txt": "h\n",
-            "hardware/m/board/b.kicad_pcb": "pcb\n",
-            "hardware/README.md": "notes\n",
-            "hardware/tools/board_check.py": "check\n",
-            "hardware/tools/board_other.py": "other\n",
-            "hardware/tools/board_views.py": "views\n",
-            "hardware/tools/tests/board_kicad_fixtures.py": "test\n",
-            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "channels: []\n",
-            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "inputs: []\n",
-            "hardware/sunbeam-em7000/main-board/other.yaml": "other\n",
-            "CLAUDE.md": "instructions\n",
-            ".gitattributes": "* text=auto\n",
-            "Taskfile.yml.orig": "o\n",
-            "CLAUDE.md.orig": "o\n",
-            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "pins\n",
-            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "map\n",
-            "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "record\n",
-            "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "parts\n",
-            "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "constants\n",
-            "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_ends.py": "arithmetic\n",
-            "docs/sunbeam-em7000/converter-resolution-and-settling.md": "record\n",
-            "docs/sunbeam-em7000/converter-resolution-and-settling.json": "data\n",
-            "docs/sunbeam-em7000/controller-io.md": "io\n",
-        }
+#: A task file whose host tasks run a build-time check and a suite of test modules.
+UNION_TASKFILE = """\
+version: "3"
+tasks:
+  t:one:
+    cmds: ["python3 tools/check_one.py"]
+  t:two:
+    cmds: ["python3 run.py"]
+  t:other:
+    cmds: ["python3 tools/check_other.py"]
+"""
+
+#: The tier's declarations: the check reads a folder, the test module a file and a
+#: product, and a unit of a task that is not the host tier's reads something else.
+UNION_TIER = """\
+suites:
+  - tests: tests
+    task: t:two
+discover:
+  - task: t:one
+    kind: check
+    pattern: '^python3 tools/(.+)$'
+  - task: t:other
+    kind: check
+    pattern: '^python3 tools/(.+)$'
+products:
+  made:
+    paths: [made/]
+units:
+  - id: check:check_one.py
+    files: [tools/check_one.py]
+    paths: [declared/]
+  - id: check:check_other.py
+    files: [tools/check_other.py]
+    paths: [outside/]
+"""
+
+UNION_FILES = {
+    **FILES,
+    "Taskfile.yml": UNION_TASKFILE,
+    "verification-units.yaml": UNION_TIER,
+    "tools/check_one.py": "import shared\n",
+    "tools/shared.py": "",
+    "tools/check_other.py": "",
+    "tests/test_one.py": "import helper\nUNIT_READS = {'paths': ['top.txt'], 'products': ['made']}\n",
+    "tests/helper.py": "",
+    "made/m.txt": "m\n",
+}
+
+#: What the union of the host units' declared inputs holds in that repository.
+UNION = [
+    "./declared/a.txt", "./declared/deep/b.txt", "./made/m.txt", "./tests/helper.py", "./tests/test_one.py",
+    "./tools/check_one.py", "./tools/shared.py", "./top.txt",
+]
+
+
+class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
+    def setting(self, files: dict[str, str] = UNION_FILES) -> Setting:
         setting = Setting(files)
         self.addCleanup(setting.directory.cleanup)
+        return setting
+
+    def test_without_paths_given_the_tree_holds_exactly_the_union_of_the_host_units_inputs(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        setting = self.setting()
+        setting.reads("declared/a.txt", "top.txt", "made/m.txt")
         result = setting.run(None)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertEqual(
-            sorted([
-                "./.github/workflows/w.yml", "./Taskfile.yml", "./firmware/src/a.c", "./CLAUDE.md",
-                "./.gitattributes", "./hardware/README.md", "./hardware/tools/board_check.py",
-                "./hardware/tools/board_views.py", "./hardware/tools/tests/board_kicad_fixtures.py",
-                "./hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
-                "./hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
-                "./hardware/sunbeam-em7000/main-board/parts-specification.yaml",
-                "./hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
-                "./hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
-                "./docs/sunbeam-em7000/converter-resolution-and-settling.md",
-                "./docs/sunbeam-em7000/converter-resolution-and-settling.json",
-            ]),
-            sorted(setting.logged("files")),
-        )
-        self.assertEqual(
-            sorted(f"./{path}" for path in files if round_gate.reads(path, round_gate.HOST_READS)),
-            sorted(setting.logged("files")),
-        )
+        self.assertEqual(TASKS, setting.logged("asked"))
+        self.assertEqual(UNION, sorted(setting.logged("files")))
+        self.assertIn("HOST CLOSURE PASSED", result.stdout)
+        self.assertIn("the union of the host units' declared inputs (8 file(s))", result.stdout)
 
-    def test_a_repository_holding_none_of_the_round_gates_paths_fails(self):
-        # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
-        setting = Setting({"docs/d.md": "d\n"})
-        self.addCleanup(setting.directory.cleanup)
+    def test_a_host_unit_made_to_read_a_file_outside_the_union_through_a_process_it_starts_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        # The stand-in task runner is the process the host task starts; it reads what it is told to.
+        setting = self.setting()
+        for outside in ("outside/c.txt", "top.txt.orig", "tools/check_other.py"):
+            with self.subTest(outside=outside):
+                setting.reads("declared/a.txt", outside)
+                result = setting.run(None)
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertIn("HOST CLOSURE FAILED: t:one failed (exit status 4)", result.stdout)
+                self.assertIn(f"cannot read ./{outside}", result.stderr)
+                self.assertIn("add the path to the declaration of the unit that reads it", result.stdout)
+                self.assertNotIn("PASSED", result.stdout)
+
+    def test_the_same_read_passes_once_the_unit_that_reads_it_declares_it(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        setting = self.setting({**UNION_FILES, "tests/test_one.py":
+                                "UNIT_READS = {'paths': ['top.txt', 'outside/c.txt'], 'products': ['made']}\n"})
+        setting.reads("declared/a.txt", "outside/c.txt")
         result = setting.run(None)
-        self.assertEqual(1, result.returncode)
-        self.assertIn("select no file git tracks", result.stdout)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("./outside/c.txt", setting.logged("files"))
+
+    def test_a_union_that_selects_no_tracked_file_fails_and_runs_nothing(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        files = {"Taskfile.yml": UNION_TASKFILE, "verification-units.yaml": "suites:\n  - tests: tests\n    task: t:two\n",
+                 "tests/test_one.py": "UNIT_READS = {}\n"}
+        setting = self.setting(files)
+        # The one unit's only input is a file git does not track.
+        setting.git("rm", "-q", "--cached", "tests/test_one.py")
+        setting.git("commit", "-q", "-m", "untrack")
+        result = setting.run(None)
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("declared inputs (1 file(s)) selects no file git tracks", result.stdout)
+        self.assertIn("A set that selects nothing fails the run rather than passing it", result.stdout)
+        self.assertEqual([], setting.logged("asked"))
+
+    def test_a_host_unit_with_no_declaration_or_a_refused_one_fails_naming_it(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        for name, content, entry in (
+            ("tests/test_bare.py", "import unittest\n", "UNIT_READS"),
+            ("tests/test_bad.py", "UNIT_READS = {'paths': ['gone.txt']}\n", "gone.txt"),
+        ):
+            with self.subTest(unit=name):
+                setting = self.setting({**UNION_FILES, name: content})
+                result = setting.run(None)
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertIn("HOST CLOSURE FAILED: the union of the host units' declared inputs cannot be read",
+                              result.stdout)
+                self.assertIn(f"    {name}: {entry}:", result.stdout)
+                self.assertEqual([], setting.logged("asked"))
+
+    def test_the_runs_in_the_tree_are_not_observed(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        setting = self.setting()
+        with open(os.path.join(setting.log, "env-runner"), "w", encoding="utf-8") as handle:
+            handle.write(TASK_RUNNER.replace("exit 0\n", 'env > "$CLOSURE_LOG/environment"\nexit 0\n'))
+        os.chmod(os.path.join(setting.log, "env-runner"), 0o755)
+        setting.runner = os.path.join(setting.log, "env-runner")
+        observed = os.path.join(setting.log, "observations")
+        arguments = [sys.executable, os.path.join(TOOLS, "host_closure.py"), "--task", setting.runner,
+                     "--host", "t:one", "--repo", setting.repo]
+        environment = {**GIT_ENVIRONMENT, "CLOSURE_LOG": setting.log, "CLOSURE_READS": "", "CLOSURE_FAIL": "",
+                       "UNIT_OBSERVE_DIR": observed, "UNIT_OBSERVE_INNER": "1"}
+        result = subprocess.run(arguments, cwd=setting.log, capture_output=True, text=True, env=environment)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        with open(os.path.join(setting.log, "environment"), encoding="utf-8") as handle:
+            seen = handle.read()
+        self.assertNotIn("UNIT_OBSERVE", seen)
+
+
+def project_file(*path: str) -> str:
+    with open(os.path.join(os.path.dirname(os.path.dirname(TOOLS)), *path), encoding="utf-8") as handle:
+        return handle.read()
+
+
+class TheClosedTreesAccountsNameTheUnion(unittest.TestCase):
+    def test_the_task_the_tool_and_the_project_instructions_name_the_union_not_the_round_gates_list(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
+        lines = project_file("taskfiles", "firmware.yml").splitlines()
+        start = lines.index("  fw:host-closure:")
+        description = next(line for line in lines[start + 1:] if line.strip().startswith("desc:"))
+        commands = "\n".join(lines[start:lines.index("  fw:emulate:provision:")])
+        self.assertIn("union of the host units' declared inputs", description)
+        self.assertNotIn("HOST_READS", commands)
+        tool = project_file("firmware", "tools", "host_closure.py")
+        self.assertIn("union of the host units' declared inputs", tool.split('"""')[1])
+        self.assertNotIn("HOST_READS", tool)
+        instructions = project_file("CLAUDE.md")
+        nightly = next(line for line in instructions.splitlines() if line.lstrip().startswith("- **Nightly.**"))
+        closure = nightly[nightly.index("`fw:host-closure`"):]
+        self.assertIn("union of the host units' declared inputs", closure[:300])
+        self.assertNotIn("HOST_READS", nightly)
 
 
 class TheClosureCheckNeedsOnlyTheStandardLibrary(unittest.TestCase):
@@ -440,7 +553,7 @@ class TheClosureCheckNeedsOnlyTheStandardLibrary(unittest.TestCase):
             foreign = sorted(
                 name for name in imported
                 if name not in sys.stdlib_module_names
-                and name not in ("__future__", "round_gate", "task_gate")
+                and name not in ("__future__", "round_gate", "task_gate", "unit_observe", "unit_reads")
             )
             with self.subTest(path=os.path.basename(path)):
                 self.assertIn("subprocess", imported)

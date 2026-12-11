@@ -31,6 +31,25 @@ REPO = os.path.dirname(os.path.dirname(TOOLS))
 
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/proof/gate-proof/separation-basis.yaml",
+    ],
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
+    # The task it runs, hw:verify, checks every tracked design over the repository.
+    "products": [
+        "board-designs",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheSignedFigurePrevails(Copy):
     """SOL-HW-BOARD-RULE-CHECK-GATE.C3: The separation basis is a written rule the layout check enforces at no less than the signed figure, and a mains-carrying design without it fails."""
 

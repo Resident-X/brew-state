@@ -28,6 +28,13 @@ from review_kit import smoke  # noqa: E402
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "review_streams")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def session(read, write, session_id="s", **kwargs):
     return ex.parse_stream(ex.stream_text(session_id, read=read, write=write, **kwargs))
 

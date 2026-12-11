@@ -22,6 +22,19 @@ sys.path.insert(0, TOOLS)
 
 import run_tool_tests  # noqa: E402
 
+UNIT_READS = {
+    "paths": [
+        ".github/workflows/*.yml",
+        "Taskfile.yml",
+        "firmware/tools/unit_observe_hook/sitecustomize.py",
+        "taskfiles/",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
+}
+
 PASSING = """
 import unittest
 class Passes(unittest.TestCase):
@@ -63,6 +76,27 @@ class TheRunnerRunsEveryModuleAndFailsOnNothingToRun(unittest.TestCase):
             [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", tests or self.directory.name, *extra],
             capture_output=True, text=True, check=False,
         )
+
+    def test_only_the_modules_named_run_and_a_name_it_does_not_hold_fails_naming_it(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        self.module("test_alpha", PASSING)
+        self.module("test_beta", FAILING)
+        self.module("test_gamma", PASSING)
+        outcome = self.run_runner("--only", "test_alpha", "--only", "test_gamma")
+        self.assertEqual(0, outcome.returncode, outcome.stdout + outcome.stderr)
+        self.assertIn("2 modules, 4 tests, 0 failed", outcome.stdout)
+        self.assertNotIn("test_beta", outcome.stdout)
+        outcome = self.run_runner("--only", "test_beta")
+        self.assertEqual(1, outcome.returncode)
+        self.assertIn("FAILED: 1 modules", outcome.stdout)
+        outcome = self.run_runner("--only", "test_alpha", "--only", "test_missing")
+        self.assertEqual(1, outcome.returncode)
+        self.assertIn("no test module test_missing", outcome.stderr)
+        self.assertNotIn("test_alpha", outcome.stdout)
+        # A run that is started still fails when the module it runs holds no test.
+        self.module("test_empty", NO_TEST)
+        outcome = self.run_runner("--only", "test_empty")
+        self.assertEqual(1, outcome.returncode)
 
     def test_passing_modules_pass_and_their_tests_are_counted_across_modules(self):
         """Two passing modules exit 0 and the closing line totals the tests of both."""
@@ -211,7 +245,7 @@ class TheRunnerRunsEveryModuleAndFailsOnNothingToRun(unittest.TestCase):
     def test_the_task_passes_the_callers_arguments_to_the_runner(self):
         """The Taskfile's test task hands its command-line arguments to the runner, so the worker count is settable through it."""
         # SOL-TOOL-TESTS-RUN-SIDE-BY-SIDE.C1: The task running the firmware tooling's tests runs each test module in a process of its own, side by side
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index("  fw:test:")
         commands = []
@@ -607,9 +641,10 @@ class OnlyTheBoardToolingsTestTasksEnableTheCache(unittest.TestCase):
         workflows = [os.path.join(folder, name) for name in sorted(os.listdir(folder))]
         self.assertIn(os.path.join(folder, "nightly-verify.yml"), workflows)
         taskfile = os.path.join(REPOSITORY, "Taskfile.yml")
-        self.assertEqual([("Taskfile.yml", "hw:test"), ("Taskfile.yml", "hw:test:round")], cache_users(taskfile, workflows))
+        self.assertEqual([("hardware.yml", "hw:test"), ("hardware.yml", "hw:test:round")], cache_users(taskfile, workflows))
+        group = os.path.join(REPOSITORY, "taskfiles", "hardware.yml")
         for task in ("hw:test", "hw:test:round"):
-            lines = [line for owner, line in declarations(taskfile, "tasks") if owner == task and names_the_cache(line)]
+            lines = [line for owner, line in declarations(group, "tasks") if owner == task and names_the_cache(line)]
             self.assertEqual(1, len(lines), lines)
             self.assertRegex(lines[0], r"^      - python3 \S+/tools/run_tool_tests\.py --tests \{\{\.HW_DIR\}\}/tools/tests .*\{\{\.CLI_ARGS\}\} --kicad-cache$")
 
@@ -647,6 +682,174 @@ class OnlyTheBoardToolingsTestTasksEnableTheCache(unittest.TestCase):
             self.assertEqual([("Taskfile.yml", "(top level)"), ("Taskfile.yml", "hw:verify"), ("Taskfile.yml", "named"),
                               ("a.yml", "hidden"), ("c.yml", "deep"), ("night.yml", "gates")], cache_users(taskfile, [workflow]))
 
+
+
+class EachModuleIsObservedAsAUnitWhenTheRunIsObserved(unittest.TestCase):
+    def test_each_module_gets_its_own_log_and_its_measured_duration(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        import json  # noqa: PLC0415
+        import unit_observe  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as folder:
+            tests, observations = os.path.join(folder, "tests"), os.path.join(folder, "observations")
+            os.makedirs(tests)
+            reading = os.path.join(folder, "read-me.txt")
+            with open(reading, "w", encoding="utf-8") as handle:
+                handle.write("x")
+            for name, body in (("test_a", f"open({reading!r}).read()"), ("test_b", "pass")):
+                with open(os.path.join(tests, name + ".py"), "w", encoding="utf-8") as handle:
+                    handle.write(f"import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        {body}\n")
+            environment = unit_observe.observed_environment(os.environ, observations)
+            done = subprocess.run([sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", tests],
+                                  capture_output=True, text=True, check=False, env=environment)
+            self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+            logs = {}
+            for path in os.listdir(os.path.join(observations, "units")):
+                with open(os.path.join(observations, "units", path), encoding="utf-8") as handle:
+                    lines = [json.loads(line) for line in handle]
+                logs[os.path.basename(lines[0]["unit"])] = lines
+            self.assertEqual({"test_a.py", "test_b.py"}, set(logs))
+            self.assertIn({"open": os.path.realpath(reading)},
+                          [{"open": os.path.realpath(line["open"])} for line in logs["test_a.py"] if "open" in line])
+            self.assertNotIn(os.path.realpath(reading),
+                             [os.path.realpath(line["open"]) for line in logs["test_b.py"] if "open" in line])
+            with open(os.path.join(observations, "durations.jsonl"), encoding="utf-8") as handle:
+                durations = [json.loads(line) for line in handle]
+            self.assertEqual({"test_a.py", "test_b.py"}, {os.path.basename(item["unit"]) for item in durations})
+            self.assertTrue(all(item["seconds"] > 0 for item in durations))
+
+    def test_an_unobserved_run_writes_no_observation(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "test_a.py"), "w", encoding="utf-8") as handle:
+                handle.write(textwrap.dedent(PASSING))
+            # No observation of the runner's own: only this unit's log stays, so the runner is observed into it.
+            environment = {key: value for key, value in os.environ.items()
+                           if key == "UNIT_OBSERVE_INNER" or not key.startswith("UNIT_OBSERVE")}
+            done = subprocess.run([sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", folder],
+                                  capture_output=True, text=True, check=False, env=environment)
+            self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+            self.assertEqual(["test_a.py"], [name for name in os.listdir(folder) if name != "__pycache__"])
+
+
+PRODUCT_TIER = """\
+suites:
+  - tests: tests
+    task: t:test
+products:
+  thing:
+    build: {module: tools/make.py, call: build}
+    files: [tools/make.py]
+"""
+
+#: A module that reads the product and fails if it has to build it itself.
+CONSUMER = """\
+import os, sys, unittest
+sys.path.insert(0, %(tools)r)
+import unit_products
+UNIT_READS = {"products": ["thing"]}
+class Reads(unittest.TestCase):
+    def test_reads_the_product(self):
+        def build():
+            with open(os.environ["MARKER"], "a") as handle:
+                handle.write("built by %(name)s\\n")
+            return {"value": 41}
+        self.assertEqual(%(value)s, unit_products.obtain("thing", build)["value"])
+"""
+
+MAKE = """\
+import os, time
+def build():
+    time.sleep(0.3)
+    with open(os.environ["MARKER"], "a") as handle:
+        handle.write("built as the product\\n")
+    if os.environ.get("BREAK"):
+        raise RuntimeError("the product could not be made")
+    return {"value": 42}
+"""
+
+
+class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
+    def setting(self, value: int = 42):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = os.path.realpath(folder.name)
+        files = {
+            "Taskfile.yml": "version: '3'\ntasks:\n  t:test:\n    cmds: [python3 run.py]\n",
+            "verification-units.yaml": PRODUCT_TIER,
+            "tools/make.py": MAKE,
+            "tests/test_one.py": CONSUMER % {"tools": TOOLS, "name": "one", "value": value},
+            "tests/test_two.py": CONSUMER % {"tools": TOOLS, "name": "two", "value": value},
+        }
+        for path, content in files.items():
+            os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+            with open(os.path.join(root, path), "w", encoding="utf-8") as handle:
+                handle.write(content)
+        return root
+
+    def run_runner(self, root: str, *extra: str, **environment: str) -> subprocess.CompletedProcess:
+        import unit_observe  # noqa: PLC0415
+
+        # This unit's own log is kept: the observation made here hands it on, so the runner stays observed.
+        base = {key: value for key, value in os.environ.items()
+                if (key == unit_observe.OBSERVE_INNER or not key.startswith("UNIT_OBSERVE")) and key != "UNIT_PRODUCTS_DIR"}
+        observed = unit_observe.observed_environment(base, os.path.join(root, "observations"))
+        return subprocess.run(
+            [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", os.path.join(root, "tests"), *extra],
+            capture_output=True, text=True, check=False,
+            env={**observed, "MARKER": os.path.join(root, "marker"), **environment})
+
+    def built(self, root: str) -> list[str]:
+        path = os.path.join(root, "marker")
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding="utf-8") as handle:
+            return handle.read().splitlines()
+
+    def test_the_product_is_built_once_first_and_timed_as_the_products_not_a_modules(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
+        import json  # noqa: PLC0415
+
+        root = self.setting()
+        done = self.run_runner(root, "--products")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(["built as the product"], self.built(root))
+        self.assertIn("unit_products: built thing in", done.stdout)
+        with open(os.path.join(root, "observations", "durations.jsonl"), encoding="utf-8") as handle:
+            durations = [json.loads(line) for line in handle]
+        (product,) = [item for item in durations if item["unit"] == "product:thing"]
+        self.assertGreaterEqual(product["seconds"], 0.3)
+        modules = [item for item in durations if item["unit"].endswith(".py")]
+        self.assertEqual(2, len(modules))
+        self.assertTrue(all(item["seconds"] < product["seconds"] + 5 for item in modules))
+
+    def test_a_product_that_cannot_be_built_fails_the_run_before_any_module_runs(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
+        root = self.setting()
+        done = self.run_runner(root, "--products", BREAK="1")
+        self.assertEqual(1, done.returncode)
+        self.assertIn("thing could not be built", done.stdout)
+        self.assertNotIn("test_one", done.stdout)
+
+    def test_without_the_products_step_each_module_builds_what_it_consumes_itself(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
+        root = self.setting(value=41)
+        done = self.run_runner(root)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(["built by one", "built by two"], sorted(self.built(root)))
+
+    def test_a_run_of_named_modules_builds_their_products_and_runs_only_them(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        import json  # noqa: PLC0415
+
+        root = self.setting()
+        done = self.run_runner(root, "--products", "--only", "test_two")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(["built as the product"], self.built(root))
+        self.assertIn("1 modules", done.stdout)
+        with open(os.path.join(root, "observations", "durations.jsonl"), encoding="utf-8") as handle:
+            ran = sorted(json.loads(line)["unit"] for line in handle)
+        self.assertEqual(sorted(["product:thing", os.path.join(root, "tests", "test_two.py")]), ran)
 
 if __name__ == "__main__":
     unittest.main()

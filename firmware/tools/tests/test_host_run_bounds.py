@@ -26,6 +26,12 @@ BOUND_FINDING = "steam-casting-ceiling"
 MARGIN_FINDING = "margin-corner"
 
 
+UNIT_READS = {
+    "paths": ["firmware/platformio.ini", "firmware/src/", "firmware/include/", "firmware/params/", "firmware/test/", "firmware/README.md", "firmware/boards/", "firmware/tools/pio_*.py", "firmware/tools/check_*.py"],
+    "tools": ["cc", "platformio", "platformio-native", "python"],
+}
+
+
 def pio() -> str:
     """The PlatformIO command, as the Taskfile finds it: the variable, the default install, the path."""
     for candidate in (

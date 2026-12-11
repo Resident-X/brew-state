@@ -23,6 +23,13 @@ from review_kit import catalogue, decl, messages, streams  # noqa: E402
 BIG_GUIDE = "A line of guidance that the sessions share. " * 500
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def build(folder, raw=None):
     declaration = decl.parse(json.dumps(raw or fx.declaration_dict()), "caller.json")
     return declaration, messages.shared_context(catalogue.admit(declaration, folder))

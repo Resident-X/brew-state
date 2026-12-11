@@ -36,6 +36,23 @@ SIDES = (sweep.BREW_SIDE, sweep.STEAM_SIDE)
 OPTION = "--control-description"
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/casting-peak.md",
+        "docs/parameter-dominance.md",
+        "docs/parameter-identifiability.md",
+        "docs/parameter-stability.md",
+        "docs/protection-margin.md",
+    ],
+    "products": [
+        "build:native",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def setUpModule():
     global EXECUTABLE, DESCRIPTION, LIMITS
     EXECUTABLE = sweep.build_host()

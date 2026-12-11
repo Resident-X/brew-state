@@ -1,0 +1,19 @@
+id: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
+type: deliverable
+category: solution
+title: The emulation tier runs within the nightly's hosted runner's memory
+status: active
+version: 1
+text: |
+  The nightly's emulation tier no longer runs to completion on the hosted runner it uses (4 processors, 16 GB of memory). Since main gained the switch-on thread's table and pace tests, the tier's largest module, firmware/emulation/tests/test_switch_on_thread.py, which runs first, exhausts the runner: in probe run 48641085742 (the tier alone, no read observation) one process grew by about 1 GB a minute until the kernel ended it, then many emulators at once drove the load average to 40 and the available memory to 148 MB, and the runner was shut down. Nightly runs 48500340158 and 48521928493 (both attempts) failed the same way (runner shutdown, an emulator crash, the runner losing contact). On the builder's laptop, with more memory, the same module passes, so the round does not see it; the nightly, the record of what main last verified, cannot complete its emulation tier.
+
+  The correction keeps the emulation tier's tests and their verdicts, and makes them run within the hosted runner's memory: the process whose memory grows without bound is found and bounded, and tests that start several emulators at once start no more at a time than the runner's memory and processors hold, the limit derived from a measured figure stated with its source.
+
+  Out of scope: the pace criteria's 2 % bound and the switch-on behaviour the tests verify, which are unchanged.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C7
+    type: targets
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by

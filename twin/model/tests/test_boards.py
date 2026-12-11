@@ -22,6 +22,12 @@ import export_boards  # noqa: E402
 TASK = "task twin:boards"
 
 
+UNIT_READS = {
+    "paths": ["hardware/proof/gate-proof/gate-proof.kicad_pro", "twin/model/build.py", "twin/model/export_boards.py", "twin/model/common.py"],
+    "tools": ["python", "git", "kicad", "blender"],
+}
+
+
 def setUpModule():
     fx.require_blender()
     fx.require_kicad()

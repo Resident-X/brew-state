@@ -24,6 +24,17 @@ from board_kicad_fixtures import Copy, Proved, outcomes  # noqa: E402
 
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheWorkmanshipRules(Proved):
     # SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C2: The pre-order check measures every rule-kind workmanship item and fails a board that breaks one
     """Each rule, KiCad's and measured alike, fails on a fault seeded for it in a

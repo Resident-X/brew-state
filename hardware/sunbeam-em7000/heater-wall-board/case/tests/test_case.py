@@ -26,6 +26,27 @@ import trimesh  # noqa: E402
 T = "SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON"
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/case/staircase-logo.sv?",
+        "hardware/sunbeam-em7000/heater-wall-board/case/board-model/heater-wall-board.step",
+        "hardware/sunbeam-em7000/heater-wall-board/case/board-model/heater-wall-board.json",
+        "hardware/sunbeam-em7000/heater-wall-board/case/out/*",
+        "hardware/sunbeam-em7000/heater-wall-board/case/slice/*.json",
+        "hardware/sunbeam-em7000/heater-wall-board/case/printer-220-asa.ini",
+        "hardware/sunbeam-em7000/heater-wall-board/case/support-auto.ini",
+        "hardware/sunbeam-em7000/heater-wall-board/case/tests/",
+        "hardware/tools/board_geometr?.py",
+        "hardware/tools/sexp?.py",
+    ],
+    "tools": ["python", "cad-python"],
+}
+
+
 def named(results, name):
     return next(r for r in results if r["name"] == name)
 
@@ -406,7 +427,7 @@ def test_c13_the_far_end_block_is_omitted_with_a_reason_where_it_would_crowd_the
         return m, m.info["far_end_block"]
     nominal, reason = built({})
     assert reason is None and len([g for g in nominal.info["grooves"] if g.square]) == 8
-    # an edge land just wider than the distance the nominal block keeps to the chamfer crowds it, whatever that distance is at the lid's width (a land 0.5 mm wider sends the skin's streamline fit into a build that does not finish in ten minutes)
+    # an edge land just wider than the distance the nominal block keeps to the chamfer crowds it, whatever that distance is at the lid's width (a land 0.5 mm wider makes the lid's native lid-screw cut run on past eleven minutes, which the cutting bound now refuses)
     crowding_land = nominal.skin.block(nominal.core)["to_chamfer_mm"] + 0.1
     assert crowding_land > nominal.P.S("lines.edge_land_mm")
     for overrides, word in (({"skins.flow.lines.edge_land_mm": crowding_land}, "chamfer"), ({"skins.flow.block.clear_mm": 2.5}, "collar")):

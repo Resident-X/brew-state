@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS-C8-TEST-6
+type: evidence
+title: test evidence for SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T02:52:44.273743Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_one_design.py::test_a_tracked_layout_beside_no_project_fails_the_orphans_only_mode_naming_it
+  artifact_version: 20fcf7b0bf6defc3b39e6244cf08607ce0c1a483
+attested_by: crun-070e8a5df085904f
+links:
+  - target: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8
+    type: satisfies

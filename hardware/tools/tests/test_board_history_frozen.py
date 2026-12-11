@@ -28,6 +28,19 @@ RELOCKED = track((5, 9), (20, 9), "A", True)
 REROUTED = track((5, 11), (20, 11), "GND", False)
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/",
+    ],
+    "products": [
+        "unit-declarations",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Frozen(Base):
     def routed_once(self, folder=None):
         """A placed board with pass 1 recorded and the router run; the Board judged commit."""
@@ -461,15 +474,20 @@ class ARenamedBoardFolder(Frozen):
 class TheRoundsDeclaredReadsCoverTheCommand(unittest.TestCase):
     def test_every_module_the_command_and_its_tests_import_from_the_tooling_is_declared_as_read(self):
         # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        # The frozen-pass check is a unit of its own: every module the history command imports is among its
+        # inputs, and each of the command's test files is a unit of its own beside it.
         firmware = os.path.join(os.path.dirname(os.path.dirname(TOOLS)), "firmware", "tools")
         sys.path.insert(0, firmware)
-        import round_gate
+        import unit_reads
+
+        repository = os.path.dirname(os.path.dirname(TOOLS))
+        inputs = unit_reads.inputs_of(repository, "frozen-pass:frozen-pass-check")
 
         tests = os.path.dirname(os.path.abspath(__file__))
         names = sorted(name for name in os.listdir(tests)
                        if name.startswith("test_board_history_") and name.endswith(".py"))
         self.assertGreaterEqual(len(names), 4)
-        waiting = [os.path.join(TOOLS, "board_history.py")] + [os.path.join(tests, name) for name in names]
+        waiting = [os.path.join(TOOLS, "board_history.py")]
         seen = set()
         while waiting:
             path = waiting.pop()
@@ -485,11 +503,14 @@ class TheRoundsDeclaredReadsCoverTheCommand(unittest.TestCase):
                         found = os.path.join(folder, f"{module}.py")
                         if os.path.isfile(found):
                             waiting.append(found)
-        repository = os.path.dirname(os.path.dirname(TOOLS))
         for path in sorted(seen):
             relative = os.path.relpath(path, repository).replace(os.sep, "/")
             with self.subTest(path=relative):
-                self.assertTrue(round_gate.reads_frozen(relative, []), relative)
+                self.assertIn(relative, inputs)
+        for name in names:
+            with self.subTest(test=name):
+                unit = f"hardware/tools/tests/{name}"
+                self.assertIn(unit, unit_reads.inputs_of(repository, unit))
 
 
 class WhatCannotBeJudged(Frozen):

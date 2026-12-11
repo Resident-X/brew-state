@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT.C2
+type: criterion
+title: A dispatched nightly's full sweep judges the whole combined population
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  In a nightly run dispatched on a commit whose combined population needs more shards than the hosted runner's limit, the shard jobs run, and the judging job is not skipped, runs to the end and reports a verdict on a population equal in size to the one the combining step listed. Out of scope: the verdict itself and the survivors it reports, which the sweep's own triage route judges.
+links:
+  - target: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT
+    type: criterion-of

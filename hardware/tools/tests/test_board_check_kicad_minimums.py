@@ -34,6 +34,22 @@ MINIMUMS_RULES = ("board_minimums", "board_rules_record", "minimum_below_recomme
 
 
 
+UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+        "hardware/",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class BoardMinimumsAndLifecycleProof(Proved):
     def test_each_minimums_and_lifecycle_fault_is_caught_on_a_copy_of_the_proof_design_and_the_committed_design_stays_passing(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C8: The on-demand seeded-fault proof introduces into a copy of a throwaway design, outside the tracked tree, a track-width minimum looser than its process's limit, a design whose process the record does not list, a design whose board rules record declares no outer copper weight, a part whose lifecycle status is end of life and a part whose catalogue entry lacks its lifecycle mapping, and requires the check to fail each, the record of each seeded run naming the fault and the rule that caught it; the committed proof design stays passing. A record older than its own max_age_days is not among the seeded faults, since the check does not fail it. A missing record or declaration the rule needs fails; a design with no part for the lifecycle rule to inspect is not failed for that; an explicit none is accepted. The proof is the existing on-demand seeded-fault proof, extended, and runs in neither gate. Out of scope: the existing seeded-fault proofs and the rules owned by other leaves of this task. Choosing real figures for a real board.
@@ -174,7 +190,8 @@ class EveryTrackedDesignPassesTheMinimumsAndLifecycleRules(unittest.TestCase):
         result = subprocess.run([sys.executable, os.path.join(TOOLS, "board_check.py"), "--root", board_prove.REPO, "--list-reads"],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        reads = result.stdout.splitlines()
+        # Each line is "<project> | <path>", or "shared | <path>" for a read every design has.
+        reads = [line.split(" | ")[-1] for line in result.stdout.splitlines()]
         self.assertIn("hardware/proof/manufacturer-limits.yaml", reads)
         for design in ("gate-proof", "record-keys-proof", "review-proof", "method-proof", "circuit-review-proof"):
             self.assertIn(f"hardware/proof/{design}/catalogue-extract.yaml", reads)
@@ -182,7 +199,7 @@ class EveryTrackedDesignPassesTheMinimumsAndLifecycleRules(unittest.TestCase):
 
     def test_the_reads_listings_description_names_the_manufacturer_limits_record(self):
         # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C6: The board-reads listing's description names every record a design is held to, including the manufacturer limits record this leaf adds
-        with open(os.path.join(board_prove.REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(board_prove.REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index("  hw:reads:")
         description = next(line for line in lines[start:] if line.strip().startswith("desc:"))

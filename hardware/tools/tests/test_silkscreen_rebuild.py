@@ -18,6 +18,20 @@ import silkscreen_fixtures as fx  # noqa: E402
 PYTHON = None
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/*",
+        "hardware/tools/silkscreen.py",
+        "hardware/tools/silkscreen_patch.py",
+        "hardware/tools/silkscreen_table.py",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     global PYTHON
     PYTHON = fx.require_tools()

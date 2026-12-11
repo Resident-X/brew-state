@@ -35,6 +35,29 @@ REPOSITORY = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 SEAM_SOURCE = os.path.join(REPOSITORY, "firmware", "src", "hw", "stm32", "hw_stm32.c")
 
 
+UNIT_READS = {
+    "products": [
+        "build:stm32",
+    ],
+    "paths": [
+        "firmware/emulation/scripts/",
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/platform/",
+        "firmware/emulation/tools/pins.json",
+        "firmware/params/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+    ],
+    "tools": [
+        "python",
+        "emulator",
+    ],
+}
+
+
 def firmware_constant(path, name):
     with open(path, encoding="utf-8") as handle:
         stated = re.findall(r"^#define %s (\d+)u$" % name, handle.read(), re.MULTILINE)
@@ -43,8 +66,16 @@ def firmware_constant(path, name):
     return int(stated[0])
 
 
-def setUpModule():
-    FINDINGS.update(runner.run())
+class _RunsTheCheck:
+    """What a class that reads the run starts from: the run, made once for the
+    process by the first such class to start and shared by the rest, never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if not FINDINGS:
+            FINDINGS.update(runner.run())
 
 
 def shipped():
@@ -64,7 +95,7 @@ def speed_bits(pin, speed):
     return 0x3 << (2 * pin[1]), speed << (2 * pin[1])
 
 
-class TheShippedConfigurationPasses(unittest.TestCase):
+class TheShippedConfigurationPasses(_RunsTheCheck, unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
     # DEL-HW-MAIN-BOARD-DESIGNED.C30: The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
     def test_the_port_as_the_artefact_leaves_it_has_no_finding(self):
@@ -105,7 +136,7 @@ class TheShippedConfigurationPasses(unittest.TestCase):
         self.assertTrue(all(line.startswith("edge: ") for line in found))
 
 
-class TheCheckFailsAFastEdge(unittest.TestCase):
+class TheCheckFailsAFastEdge(_RunsTheCheck, unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
     # DEL-HW-MAIN-BOARD-DESIGNED.C30: The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
     def test_a_faster_speed_setting_on_the_clock_or_data_output_fails(self):
@@ -137,7 +168,7 @@ class TheCheckFailsAFastEdge(unittest.TestCase):
         self.assertEqual(1, settings.report(seeded, crystal())[1])
 
 
-class TheCheckFailsAFastClock(unittest.TestCase):
+class TheCheckFailsAFastClock(_RunsTheCheck, unittest.TestCase):
     MBR = settings.CFG1_MBR_MASK << settings.CFG1_MBR_SHIFT
 
     def prescaler(self, observation, division_exponent):
@@ -198,7 +229,7 @@ class TheCheckFailsAFastClock(unittest.TestCase):
         self.assertEqual(["clock: the target build declares no single crystal frequency"], found)
 
 
-class ThePortIsAModeOneMasterWithItsSelectsDeselected(unittest.TestCase):
+class ThePortIsAModeOneMasterWithItsSelectsDeselected(_RunsTheCheck, unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C2: Under the emulation tier, once the target image's start-up completes, SPI3 is enabled as master in SPI mode 1 (clock idle low, data captured on the second edge) with 8-bit frames, and each of its three chip selects (the two temperature converters' and the mains measurement chip's) is an output driven high, deselected, from before the port is enabled; a seeded failure of a step of the port's setup leaves the hardware seam reporting its peripherals not ready, as a timer or converter setup failure does. A test fails a start-up that leaves the port disabled, in slave mode, in another SPI mode or another frame size, a chip select low or not an output when the port is enabled, or the seam ready after a failed setup step.
     def test_once_start_up_completes_the_port_is_an_enabled_mode_1_master_with_8_bit_frames(self):
         observation = shipped()
@@ -274,7 +305,7 @@ class ThePortIsAModeOneMasterWithItsSelectsDeselected(unittest.TestCase):
         self.assertEqual([SECOND_CONVERTER_CONTROL], FINDINGS["unanswered_reads"])
 
 
-class AFailedSetupLeavesTheSeamNotReady(unittest.TestCase):
+class AFailedSetupLeavesTheSeamNotReady(_RunsTheCheck, unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C2: Under the emulation tier, once the target image's start-up completes, SPI3 is enabled as master in SPI mode 1 (clock idle low, data captured on the second edge) with 8-bit frames, and each of its three chip selects (the two temperature converters' and the mains measurement chip's) is an output driven high, deselected, from before the port is enabled; a seeded failure of a step of the port's setup leaves the hardware seam reporting its peripherals not ready, as a timer or converter setup failure does. A test fails a start-up that leaves the port disabled, in slave mode, in another SPI mode or another frame size, a chip select low or not an output when the port is enabled, or the seam ready after a failed setup step.
     def test_a_failed_step_of_the_ports_setup_leaves_the_seam_not_ready(self):
         runs = FINDINGS["runs"]
@@ -326,7 +357,7 @@ class AFailedSetupLeavesTheSeamNotReady(unittest.TestCase):
                 self.assertEqual(1, settings.report(seeded, crystal())[1])
 
 
-class TheClockTheDocumentsAreHeldToIsTheAppliedClock(unittest.TestCase):
+class TheClockTheDocumentsAreHeldToIsTheAppliedClock(_RunsTheCheck, unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
     def test_the_clock_constant_the_documents_pin_is_the_clock_the_artefact_applies(self):
         stated = firmware_constant(SEAM_SOURCE, "SERIAL_BUS_CLOCK_MHZ")
@@ -334,7 +365,7 @@ class TheClockTheDocumentsAreHeldToIsTheAppliedClock(unittest.TestCase):
                          settings.clock_hz(shipped()["registers"], crystal()))
 
 
-class TheRunReadsThePartsRegisters(unittest.TestCase):
+class TheRunReadsThePartsRegisters(_RunsTheCheck, unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
     def test_every_register_read_back_is_at_the_parts_address(self):
         registers = runner.registers(FINDINGS["svd"])

@@ -17,6 +17,19 @@ import review_seed  # noqa: E402
 from review_proof_fixtures import ReviewProofCopy, setUpModule  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/proof/review-proof/",
+    ],
+    "tools": [
+        "git",
+        "kicad",
+        "python",
+    ],
+}
+
+
 class TheGroundPadReliefs(ReviewProofCopy):
     def test_a_relief_the_zones_cannot_form_fails_as_starved(self):
         # SOL-BOARD-REVIEW-PROOF-BASELINE-CLEAN.C3: Each rule the proof design's review adds fails on a fault seeded for it and passes the clean design

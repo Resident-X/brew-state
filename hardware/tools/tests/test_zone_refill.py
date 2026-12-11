@@ -18,6 +18,14 @@ PREFIX = "SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-N
 PROPERTIES = (("MAINS", "present"), ("BOARD_REV", "B 2"), ("NOTE", "a | b"))
 
 
+UNIT_READS = {
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     require_kicad_python()
 

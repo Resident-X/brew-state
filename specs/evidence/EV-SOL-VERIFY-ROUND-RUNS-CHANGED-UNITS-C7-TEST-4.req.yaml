@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS-C7-TEST-4
+type: evidence
+title: test evidence for SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T02:52:47.380545Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_task_listing.py::test_a_changed_called_task_or_dependency_or_its_variables_is_a_change_and_is_listed
+  artifact_version: 20fcf7b0bf6defc3b39e6244cf08607ce0c1a483
+attested_by: crun-070e8a5df085904f
+links:
+  - target: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7
+    type: satisfies

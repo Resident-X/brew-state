@@ -25,6 +25,18 @@ with open(os.path.join(FIXTURES, "manifest.json"), encoding="utf-8") as handle:
 VALIDATION = MANIFEST["validation"]
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/fixtures/review_streams/manifest.json",
+        "hardware/tools/tests/fixtures/review_streams/probes/*",
+        "hardware/tools/tests/fixtures/review_streams/validation/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def recorded(name):
     return streams.read_stream_file(os.path.join(FIXTURES, name))
 

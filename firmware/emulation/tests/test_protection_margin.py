@@ -52,9 +52,22 @@ REPLACEMENT_VALUE = "1200.0"
 FIGURE_TOLERANCE = 0.01
 
 
-def setUpModule():
-    global FINDINGS
-    FINDINGS = margin.run_once()
+UNIT_READS = {
+    "products": ["simulation:protection-margin"],
+    "paths": ["docs/protection-margin.md"],
+    "tools": ["python"],
+}
+
+
+class _RunsTheAnalysis:
+    """What a class that reads the run starts from: the run, obtained as the
+    product the products step builds, in the classes that read it and never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        global FINDINGS
+        FINDINGS = margin.run_once()
 
 
 def _converter_count():
@@ -80,7 +93,7 @@ def _floor():
     return FIGURE_TOLERANCE * FINDINGS["band_c"]
 
 
-class TheMarginIsTheWorstSingleCornerOfTheDeclaredError(unittest.TestCase):
+class TheMarginIsTheWorstSingleCornerOfTheDeclaredError(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-MODEL-ERROR.C1: The commanded
     margin against the protection trip point widens with each declared
     coefficient's model error, combined by worst-corner enumeration.
@@ -164,7 +177,7 @@ class TheMarginIsTheWorstSingleCornerOfTheDeclaredError(unittest.TestCase):
                          "the enumeration does not carry both ends of every coefficient")
 
 
-class ADeliveryLandsWithinToleranceAtEveryDeclaredErrorCorner(unittest.TestCase):
+class ADeliveryLandsWithinToleranceAtEveryDeclaredErrorCorner(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-MODEL-ERROR.C2: A delivery lands
     within tolerance at the widened margin, at every independent and joint
     declared-error corner.
@@ -258,7 +271,7 @@ class ADeliveryLandsWithinToleranceAtEveryDeclaredErrorCorner(unittest.TestCase)
                     "machine was never perturbed")
 
 
-class WhereACommandedTargetActuallyStopsIsAFinding(unittest.TestCase):
+class WhereACommandedTargetActuallyStopsIsAFinding(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-MODEL-ERROR.C2: the delivery is
     commanded at the widened margin rather than at a nominal target — which is a
     claim about which of the admission path's ceilings actually stops a command
@@ -315,7 +328,7 @@ class WhereACommandedTargetActuallyStopsIsAFinding(unittest.TestCase):
         self.assertIn(margin.FIGURE_FORMAT % widening["widened_to"], _committed_record())
 
 
-class TheMappingAndTheCornerVerdictsAreCommitted(unittest.TestCase):
+class TheMappingAndTheCornerVerdictsAreCommitted(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-MODEL-ERROR.C3: The error-to-margin
     mapping and its corner verdicts are committed in a repeatable form.
     """
@@ -390,6 +403,7 @@ class TheMappingAndTheCornerVerdictsAreCommitted(unittest.TestCase):
     # produce that description's mapping with nothing here edited, or the record
     # is a scratch calculation about one machine wearing a method's name.
     def test_the_same_method_run_against_a_replacement_model_needs_no_edit_to_it(self):
+        os.makedirs(FINDINGS["workspace"], exist_ok=True)
         replacement = cross_tier.description_with(
             REPLACEMENT_COEFFICIENT, REPLACEMENT_VALUE,
             os.path.join(FINDINGS["workspace"], "margin-replacement.params"),
@@ -478,7 +492,7 @@ class TheMappingAndTheCornerVerdictsAreCommitted(unittest.TestCase):
                 self.assertIn(why, record)
 
 
-class TheDeclaredSensingErrorAddsToTheCommandedMargin(unittest.TestCase):
+class TheDeclaredSensingErrorAddsToTheCommandedMargin(_RunsTheAnalysis, unittest.TestCase):
     """SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-SENSING-ERROR.C1-C3: the declared
     sensing error on each loop's guarded channel is added on top of the
     model-error margin, and the sensing-error mapping and corner verdicts are
@@ -524,7 +538,7 @@ class TheDeclaredSensingErrorAddsToTheCommandedMargin(unittest.TestCase):
         self.assertIn("declared sensing error", record)
 
 
-class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
+class TheRecordStatesTheSupplyItWasRunAgainst(_RunsTheAnalysis, unittest.TestCase):
     """SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN.C2: The simulation's
     description of the supply it was run against states the declared span.
     """
@@ -544,7 +558,7 @@ class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
                       "declares. Re-run its tool" % margin.REPORT_PATH)
 
 
-class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
+class TheCommittedRecordIsWhatTheToolWrites(_RunsTheAnalysis, unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every
     supported host, and a record that differs from them in any digit is stale."""
@@ -564,7 +578,7 @@ class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
                          now[at] if at < len(now) else "(ends)"))
 
 
-class OneUnitInTheLastPlaceIsMeasuredAgainstEveryFigure(unittest.TestCase):
+class OneUnitInTheLastPlaceIsMeasuredAgainstEveryFigure(_RunsTheAnalysis, unittest.TestCase):
     """The record says how far one unit in the last place moves the figures it reports."""
 
     # SOL-HOST-ARITHMETIC-REPRODUCIBLE-ACROSS-HOSTS.C3: No committed record figure turns on a sub-rounding difference in the arithmetic

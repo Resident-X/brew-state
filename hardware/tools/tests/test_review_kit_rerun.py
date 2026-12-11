@@ -23,6 +23,13 @@ from review_kit import executor as ex  # noqa: E402
 NO_OBJECT = ex.Reply(text="Nothing I could put in a table.")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def declared():
     return decl.parse(json.dumps(fx.declaration_dict()), "caller.json")
 

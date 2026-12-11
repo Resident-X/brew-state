@@ -1,0 +1,19 @@
+id: SOL-INDICATION-REFUSAL-CHECK-HOLDS-WHEREVER-THE-STOP-LANDS
+type: deliverable
+category: solution
+title: The refused indication table's emulation check holds wherever the stop lands
+status: active
+version: 1
+text: |
+  The emulation test that shows the target does not enter its control path with a refused indication table judges where the stopped target is by its program counter at the moment the run is stopped, and requires that to be `main`. The target waits in `main` with its timer interrupt still running, so a stop that lands inside that interrupt reads `SysTick_Handler` and the test fails although the target never entered its control path. It failed this way in the nightly verification run 48440747591 on the hosted runner and once in ten local runs, so the evidence for a refused table depends on timing rather than on what the target did.
+
+  The correction judges the refusal by what the target did rather than by the one sampled location: the run with a refused table never reaches the control path's entry, and the stop finds it in `main` or in an interrupt taken from `main`, never in the control path or a fault handler. The shipped-table case keeps its own check that the control path is reached.
+
+  Out of scope: the indication table's parsing and refusal rules, which the delivered solution's tests hold unchanged.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-MACHINE-INTERFACE-001.C21
+    type: targets
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by

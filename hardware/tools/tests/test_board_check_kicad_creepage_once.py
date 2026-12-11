@@ -42,6 +42,17 @@ HOLE_AT = (30.0, 19.0)
 HOLE_AND_SENSING = ("mounting_hole", "sensing_clearance")
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/review-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def seeded(seed) -> None:
     """The design with a creepage shortfall, a mounting hole and a sensing item all inside the signed distance of Mains."""
     seed.layout(lambda tree: (tree.insert(len(tree) - 1, board_prove.segment("/AMP_OUT", SENSING_X, 19, SENSING_X, 25, SENSING_UUID)),

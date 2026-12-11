@@ -32,6 +32,12 @@ NOW = datetime.datetime(2026, 11, 29, 3, 0, tzinfo=datetime.timezone.utc)
 HEAD = "head0001"
 
 
+UNIT_READS = {
+    "paths": [".github/workflows/nightly-verify.yml"],
+    "tools": ["python"],
+}
+
+
 def at(days: float, seconds: int = 0) -> str:
     """A time the given days and seconds before NOW, as the code host writes it."""
     moment = NOW - datetime.timedelta(days=days, seconds=seconds)

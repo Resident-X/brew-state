@@ -1,0 +1,17 @@
+id: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5
+type: criterion
+title: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold:
+  - no unit's import closure contains another test module;
+  - the document-check modules and the emulation modules start no simulation run outside the classes that use it;
+  - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup.
+
+  Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
+links:
+  - target: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN
+    type: criterion-of

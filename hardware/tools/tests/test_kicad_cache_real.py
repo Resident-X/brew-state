@@ -34,6 +34,20 @@ KICAD_CLI = os.environ.get("KICAD_CLI") or "kicad-cli"
 RESVG = os.environ.get("RESVG") or "resvg"
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/",
+    ],
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI)
 

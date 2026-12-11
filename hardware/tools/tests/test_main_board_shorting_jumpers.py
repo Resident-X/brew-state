@@ -22,6 +22,16 @@ REVIEW_RECORDS = {"layout-review.md", "schematic-review.md"}
 OWNER_FITS = re.compile(r"hand[- ]fitted|fitted by hand|(supplied|fitted|supplies|fits)( and (fitted|fits))? by the owner|owner (supplies|fits)", re.IGNORECASE)
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def contradicting_statements(line):
     """The statements of a line that name a shorting jumper and say the owner or hand fits it, rather than the assembler."""
     return [match.group(0) for match in OWNER_FITS.finditer(line)] if JUMPER_WORDS.search(line) else []

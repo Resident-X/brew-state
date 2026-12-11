@@ -1,0 +1,22 @@
+id: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT
+type: deliverable
+category: solution
+title: The nightly's full mutation sweep is judged every full night, whatever its shard count
+status: active
+version: 1
+text: |
+  The nightly's full mutation sweep has run no mutant since 7 December 2026. Its combining step divides the combined population into one shard per suite and directory, and the hosted runner refuses to start more shard jobs in one run than its matrix limit of 256. On 5 December the population needed 240 shards and the sweep judged it; once main grew the test suites, from main at 31685b39 on 7 December, it needed more (333 on 10 December), the hosted runner created no shard job, the judging job was skipped, and the night reported no failure for it. The nights still read red only because other gates failed; a night on which every other gate passed would have read as the complete verification passing with no mutant judged.
+
+  Two corrections, both in the sweep workflow the nightly calls and the nightly's own result:
+
+  - The sweep's shards are grouped so the number of shard jobs stays within the hosted runner's limit at any population size, every mutant of the combined population still run by exactly one job and judged once, and the grouping fails the sweep, naming the counts, rather than dropping a shard when the population cannot be fitted.
+  - The nightly's result fails whenever the sweep's judging job did not run to a verdict (skipped, cancelled or failed), naming the sweep and why, so an unjudged sweep can never read as a pass. A carried night, which runs no gate by design, is unaffected.
+
+  Out of scope: the verdict the judging job reaches, which the sweep's own triage route owns; the macOS host build's runner availability.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C2
+    type: targets
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by

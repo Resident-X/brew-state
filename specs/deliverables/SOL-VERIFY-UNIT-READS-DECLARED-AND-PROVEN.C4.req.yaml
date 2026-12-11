@@ -2,12 +2,12 @@ id: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4
 type: criterion
 title: Every unit in the repository passes the nightly declaration check
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: demonstration
 text: |
   A run of the nightly workflow, started by hand against this solution's branch, passes with no undeclared unit, no read outside a unit's inputs, no build dependency outside its declaration, and no closed-tree failure. Its record lists the following.
-  - Reads the catalogue found missing. For each read the 2026-10-23 catalogue found the board tier's selection missing, the record names the unit that now declares it. Those reads are:
+  - Reads the catalogue found missing. For each read the catalogue found the board tier's selection missing, the record names the unit that now declares it. Those reads are:
     - the board design method;
     - the manufacturer record;
     - the nightly workflow declaration;

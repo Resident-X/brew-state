@@ -22,6 +22,13 @@ SPEC = sess.SessionSpec(("Read", "Glob"), "/work/review", model="claude-sonnet-5
 MESSAGE = sess.user_message([sess.text_block("hold this")])
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def without_continuation(arguments):
     """The arguments less the resume and fork arguments, the only ones that may differ between sessions of a review."""
     found, skip = [], False

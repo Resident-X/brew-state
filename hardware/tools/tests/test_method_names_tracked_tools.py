@@ -31,6 +31,18 @@ NAMED = {
 }
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/tools/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(*parts: str) -> str:
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as handle:
         return handle.read()

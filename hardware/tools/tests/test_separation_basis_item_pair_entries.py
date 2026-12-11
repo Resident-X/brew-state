@@ -52,6 +52,21 @@ for side, base, r1, r2, u, t, out in ((C, "HEAT_C", "R911", "R912", "U911", "T91
     WALL_PAIRS[("/RET", side + out)] = (1.6534,)
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pro",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read_all(board_folder: str, record: str, project: str):
     """The committed layout, record and Mains nets of one design, as the check reads them."""
     import yaml

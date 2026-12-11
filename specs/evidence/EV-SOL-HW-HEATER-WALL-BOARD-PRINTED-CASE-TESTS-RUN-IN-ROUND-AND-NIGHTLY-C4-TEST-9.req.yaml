@@ -1,0 +1,16 @@
+id: EV-SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY-C4-TEST-9
+type: evidence
+title: test evidence for SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T01:34:19.219258Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_case_units.py::test_the_runner_takes_no_pytest_option_from_the_callers_environment
+  artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
+attested_by: crun-34331725e1dc8e44
+links:
+  - target: SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4
+    type: satisfies

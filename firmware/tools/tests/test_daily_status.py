@@ -24,12 +24,18 @@ REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from test_round_gate import task_commands  # noqa: E402
+from round_gate_fixtures import task_commands  # noqa: E402
 import nightly_carry  # noqa: E402
 import workflow_declarations  # noqa: E402
 
 READER = os.path.join(TOOLS, "daily_status.py")
 WORKFLOW = "Nightly verification"
+
+
+UNIT_READS = {
+    "paths": ["Taskfile.yml", ".github/workflows/nightly-verify.yml", "firmware/tools/daily_status.py"],
+    "tools": ["python"],
+}
 
 
 def run(sha: str, conclusion: str | None, status: str, created: str) -> dict:
@@ -397,6 +403,93 @@ class TheReaderReadsACarriedNightAsThePassItCarried(unittest.TestCase):
             declared = handle.read()
         for job, name in (("gates", nightly_carry.GATES_JOB), ("carry", nightly_carry.CARRY_JOB)):
             self.assertEqual(workflow_declarations.find(declared, "jobs", job, "name")[0], name)
+
+
+class TheDurationsOfTheLastFullNightAreFetchedByItsRunId(unittest.TestCase):
+    """The reader fetches the per-unit durations file the last nightly that ran in full published."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.directory = scratch.name
+        self.log = os.path.join(self.directory, "argv.log")
+
+    def gh(self, history: list[dict], views: dict[int, str], artifacts: dict[int, str]) -> str:
+        """A stand-in answering the history, each run's jobs and, for a run id given, the durations artifact."""
+        path = os.path.join(self.directory, "gh")
+        view_cases = "".join(f"    {run_id}) printf '%s' {shlex.quote(body)};;\n" for run_id, body in views.items())
+        download_cases = "".join(
+            f"    {run_id}) printf '%s' {shlex.quote(body)} > \"$dir/unit-durations.json\";;\n"
+            for run_id, body in artifacts.items())
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(
+                "#!/bin/sh\n"
+                f'echo "$@" >> {shlex.quote(self.log)}\n'
+                'if [ "$2" = view ]; then\n'
+                f'  case "$3" in\n{view_cases}    *) printf \'%s\' {shlex.quote(FULL_PASS)};;\n  esac\n  exit 0\n'
+                "fi\n"
+                'if [ "$2" = download ]; then\n'
+                '  [ "$5" = unit-durations ] || { echo "no artifact $5" >&2; exit 1; }\n'
+                '  dir="$7"\n'
+                f'  case "$3" in\n{download_cases}    *) echo "no valid artifacts found to download" >&2; exit 1;;\n  esac\n  exit 0\n'
+                "fi\n"
+                f"printf '%s' {shlex.quote(json.dumps(history))}\n"
+            )
+        os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
+        return path
+
+    def read(self, gh: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, READER, "--workflow", WORKFLOW, "--branch", "main", "--gh", gh,
+                               "--durations"], capture_output=True, text=True, check=False)
+
+    def downloads(self) -> list[str]:
+        with open(self.log, encoding="utf-8") as handle:
+            return [line.split()[2] for line in handle if line.startswith("run download")]
+
+    DURATIONS = json.dumps({"artifact": "unit-durations", "units": {"suite:test_a": 12.5}, "products": {"build:x": 40.0}})
+
+    def test_the_latest_night_that_ran_its_gates_gives_its_durations_by_its_run_id(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        older, newer = done("old", "success", "2026-11-26T02:00:00Z"), done("new", "failure", "2026-11-27T02:00:00Z")
+        gh = self.gh([older, newer], {newer["databaseId"]: jobs((nightly_carry.GATES_JOB, "failure"))},
+                     {newer["databaseId"]: self.DURATIONS, older["databaseId"]: json.dumps({"units": {}})})
+        outcome = self.read(gh)
+        self.assertEqual(0, outcome.returncode, outcome.stderr)
+        answer = json.loads(outcome.stdout)
+        self.assertEqual({"run": newer["databaseId"], "url": newer["url"], "units": {"suite:test_a": 12.5},
+                          "products": {"build:x": 40.0}}, answer)
+        self.assertEqual([str(newer["databaseId"])], self.downloads())
+
+    def test_a_carried_night_is_passed_over_for_the_full_pass_before_it(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        full, carried = done("full", "success", "2026-11-26T02:00:00Z"), done("carried", "success", "2026-11-27T02:00:00Z")
+        gh = self.gh([carried, full], {carried["databaseId"]: CARRIED_NIGHT, full["databaseId"]: FULL_PASS},
+                     {full["databaseId"]: self.DURATIONS})
+        outcome = self.read(gh)
+        self.assertEqual(0, outcome.returncode, outcome.stderr)
+        self.assertEqual(full["databaseId"], json.loads(outcome.stdout)["run"])
+        self.assertEqual([str(full["databaseId"])], self.downloads())
+
+    def test_durations_that_cannot_be_fetched_or_read_are_unknown_with_why_and_never_made_up(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        night = done("night", "success", "2026-11-27T02:00:00Z")
+        for label, artifacts, mention in (
+            ("no artifact", {}, "could not be fetched"),
+            ("not JSON", {night["databaseId"]: "not json"}, "no readable unit-durations.json"),
+            ("not numbers", {night["databaseId"]: json.dumps({"units": {"a": "fast"}})}, "as a number"),
+        ):
+            with self.subTest(label):
+                outcome = self.read(self.gh([night], {}, artifacts))
+                self.assertEqual(1, outcome.returncode)
+                self.assertEqual("", outcome.stdout)
+                self.assertIn(mention, outcome.stderr)
+        outcome = self.read(os.path.join(self.directory, "no-such-gh"))
+        self.assertEqual(1, outcome.returncode)
+        self.assertIn("not installed", outcome.stderr)
+        skipped = done("skipped", "success", "2026-11-27T02:00:00Z")
+        outcome = self.read(self.gh([skipped], {skipped["databaseId"]: CARRIED_NIGHT}, {}))
+        self.assertEqual(1, outcome.returncode)
+        self.assertIn("ran its gates in full", outcome.stderr)
 
 
 class TheTaskAsksForTheWorkflowTheNightlyDeclares(unittest.TestCase):

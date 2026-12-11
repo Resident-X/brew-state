@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT.C1
+type: criterion
+title: The sweep's shard jobs stay within the hosted runner's limit at any population size
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Given a combined population whose one-shard-per-suite-and-directory division exceeds the hosted runner's limit on jobs in one run, the combining step's output lists no more shard jobs than that limit, every shard of the population appears in exactly one job, and a population that cannot be fitted fails the step naming the shard count and the limit instead of producing a list the runner would refuse. Out of scope: how long each grouped job takes, which the sweep's per-shard timing reports.
+links:
+  - target: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT
+    type: criterion-of

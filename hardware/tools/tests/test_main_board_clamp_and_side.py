@@ -66,6 +66,32 @@ THERMAL_VOLTAGE_V = 0.025852
 # --- Reading the board and the records --------------------------------------------------------
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/controller-part.yaml",
+        "hardware/sunbeam-em7000/main-board/*",
+        "hardware/sunbeam-em7000/main-board/bring-up/*",
+        "hardware/sunbeam-em7000/main-board/circuit-proof/*",
+        "hardware/sunbeam-em7000/main-board/circuit-proof/rejected-single-inverter/*",
+        "hardware/sunbeam-em7000/main-board/layout-chain/*",
+        "hardware/sunbeam-em7000/main-board/main-board.pretty/*",
+        "hardware/sunbeam-em7000/main-board/sheets/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/decks/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/fd/cap2d.c",
+        "hardware/sunbeam-em7000/main-board/spec-tools/*",
+    ],
+    "committed": [
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
+    "tools": [
+        "git",
+        "kicad",
+        "python",
+    ],
+}
+
+
 def read_tree(path=LAYOUT):
     with open(path, encoding="utf-8") as handle:
         return sexpr.parse_one(handle.read())

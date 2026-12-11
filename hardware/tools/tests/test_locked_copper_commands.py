@@ -21,6 +21,19 @@ import locked_copper  # noqa: E402
 from locked_copper_fixtures import AC_TRACK, BASE_PROJECT, Board, ITEMS, KICAD_CLI, REPO, RULES, UNLOCKED_ITEMS, layout, project, setUpModule  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "paths": [
+        "Taskfile.yml",
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "taskfiles/",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 class WhatTheCommandsRefuse(Board):
     """SOL-BOARD-RULES-AND-LOCKED-CRITICAL-ROUTING.C3: A tested check records critical-class copper before the routing round trip and fails the board after it on any missing, unlocked, changed or added item.
 

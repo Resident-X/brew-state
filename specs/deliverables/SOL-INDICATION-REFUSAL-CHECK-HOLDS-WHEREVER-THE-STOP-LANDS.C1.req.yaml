@@ -1,0 +1,12 @@
+id: SOL-INDICATION-REFUSAL-CHECK-HOLDS-WHEREVER-THE-STOP-LANDS.C1
+type: criterion
+title: The refused-table run is judged by never reaching the control path, not by one sampled location
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The emulation check of a target started with a refused indication table passes when the run never reaches the control path's entry and the stop finds the target in its start-up function or in an interrupt taken from it, and fails when the run reaches the control path, stops in a fault handler, or stops anywhere else, each shown by a test. Repeated runs give the same verdict whatever the moment the stop lands. Out of scope: the table's parsing and refusal rules.
+links:
+  - target: SOL-INDICATION-REFUSAL-CHECK-HOLDS-WHEREVER-THE-STOP-LANDS
+    type: criterion-of

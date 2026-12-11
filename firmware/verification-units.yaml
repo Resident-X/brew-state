@@ -1,0 +1,487 @@
+# The host tier's verification units and products, read by firmware/tools/unit_reads.py.
+#
+# A unit is the smallest piece of verification that runs in a process of its own
+# and gives its own verdict. The firmware tooling's test modules and the record
+# tests declare their own reads, in a module-level UNIT_READS; this file names the
+# folders they are found in, finds the host tier's other units from the commands
+# of the tasks that run them or from the files that exist, and declares what each
+# of those reads. Tasks are named by name, never by the file defining them.
+#
+# Each declaration lists, under these keys only: paths (a file, a folder taken
+# whole ending in "/", or a glob), committed (the same, read from the last
+# commit), products (named products, declared once below or in another tier's
+# file, whose reads and tools are inherited) and tools (from the reader's closed
+# list). A unit's own files and the repository modules they import are its inputs
+# without being listed.
+
+suites:
+  - tests: firmware/tools/tests
+    task: fw:test
+  - tests: firmware/tools/record_tests
+    task: docs:check
+
+discover:
+  # One host build environment's build: each environment fw:build builds.
+  - task: fw:build
+    kind: build
+    pattern: 'run -e (\S+)$'
+    dependencies: firmware/.pio/build/{name}/
+  # One build-time check command: each command fw:check runs.
+  - task: fw:check
+    kind: check
+    pattern: '^python3 tools/(.+)$'
+  # One firmware unit-test suite: each folder of the firmware's unit tests.
+  - glob: firmware/test/*/
+    kind: suite
+    name: basename
+    task: fw:test
+  # One host executable run under the sanitizers: each host environment fw:build builds
+  # (found among the builds, run by fw:run)
+  - task: fw:build
+    kind: host-run
+    pattern: 'run -e (native\S*)$'
+    unit_task: fw:run
+  # The component-document check, run by docs:check beside the record tests.
+  - task: docs:check
+    kind: document-check
+    pattern: 'generate_component_docs\.py check'
+    name: component-documents
+
+# Every build compiles the project's own sources against its headers, and its
+# build-system scripts run the build-time checks before it compiles
+# (tools/pio_seam_checks.py and the description embedding), so a build reads what
+# those checks read too: the parameter descriptions and declarations, the unit
+# tests' folder, the firmware notes and the scripts themselves.
+build-reads: &build-reads
+  - firmware/platformio.ini
+  - firmware/src/
+  - firmware/include/
+  - firmware/params/
+  - firmware/test/
+  - firmware/README.md
+  - firmware/boards/
+build-scripts: &build-scripts
+  - firmware/tools/pio_seam_checks.py
+  - firmware/tools/pio_dependencies.py
+  - firmware/tools/pio_link_maths.py
+  - firmware/tools/pio_sanitize.py
+  - firmware/tools/pio_embed_description.py
+  - firmware/tools/pio_retain_plant_model.py
+  - firmware/tools/pio_retain_closed_loop_entry.py
+  - firmware/tools/check_actuation_declaration.py
+  - firmware/tools/check_encapsulation.py
+  - firmware/tools/check_estimator_compiled.py
+  - firmware/tools/check_header_neutral.py
+  - firmware/tools/check_machine_build_settings.py
+  - firmware/tools/check_machine_claim.py
+  - firmware/tools/check_machine_structure_selected.py
+  - firmware/tools/check_parameter_origins.py
+  - firmware/tools/check_plant_encapsulation.py
+  - firmware/tools/check_plant_header.py
+  - firmware/tools/check_structure_selection.py
+  - firmware/tools/check_support_status.py
+  - firmware/tools/check_embedded_description.py
+  - firmware/tools/check_indication_table.py
+
+products:
+  # What reading the unit catalogue opens besides the test modules: the task definitions and every tier's
+  # declaration file. A test that asks unit_reads about a unit consumes it, so an edit to either selects it.
+  unit-declarations:
+    paths: [Taskfile.yml, taskfiles/, "**/verification-units.yaml"]
+  # The whole catalogue: a test that asks about every unit opens every test module for its declaration.
+  unit-catalogue:
+    products: [unit-declarations]
+    paths:
+      - firmware/tools/tests/test*.py
+      - firmware/tools/record_tests/test*.py
+      - firmware/emulation/tests/test*.py
+      - hardware/tools/tests/test*.py
+      - hardware/sunbeam-em7000/heater-wall-board/case/tests/test*.py
+      - twin/model/tests/test*.py
+      - twin/bridge/test*.py
+  # What a build of any environment reads: the project, its sources, its parameters and the checks the
+  # build runs as it goes. A unit that drives builds itself (the refused environments each stop in one
+  # of those checks) reads exactly this, since each build reads the sources and runs the scripts.
+  build-sources:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [python]
+  build:native:
+    build: {module: firmware/emulation/tools/run_cross_tier_check.py, call: _build_host}
+    files: *build-scripts
+    # The shared build reads, and the module this build is driven through with what it imports.
+    paths:
+      - firmware/platformio.ini
+      - firmware/src/
+      - firmware/include/
+      - firmware/params/
+      - firmware/test/
+      - firmware/README.md
+      - firmware/boards/
+      - firmware/emulation/tools/run_cross_tier_check.py
+    tools: [cc, platformio, platformio-native, python]
+  build:native_fixture:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-native, python]
+  build:native_flow_fixture:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-native, python]
+  build:native_boiler:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-native, python]
+  build:native_outlet_only_fixture:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-native, python]
+  build:native_correction_read_only_fixture:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-native, python]
+  build:native_write_discarding_fixture:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-native, python]
+  build:stm32:
+    build: {module: firmware/emulation/tools/run_emulation_check.py, call: build_target}
+    files: *build-scripts
+    paths: *build-reads
+    tools: [cc, platformio, platformio-ststm32, python]
+
+units:
+  # Each build is a unit as well as a product: it reads what the product reads.
+  - id: build:native
+    products: [build:native]
+  - id: build:native_fixture
+    products: [build:native_fixture]
+  - id: build:native_flow_fixture
+    products: [build:native_flow_fixture]
+  - id: build:native_boiler
+    products: [build:native_boiler]
+  - id: build:native_outlet_only_fixture
+    products: [build:native_outlet_only_fixture]
+  - id: build:native_correction_read_only_fixture
+    products: [build:native_correction_read_only_fixture]
+  - id: build:native_write_discarding_fixture
+    products: [build:native_write_discarding_fixture]
+  - id: build:stm32
+    products: [build:stm32]
+  # Each host executable is run against the parameter descriptions and limits its
+  # structure ships, found from the structures in the source tree.
+  - id: host-run:native
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native]
+    tools: [python]
+  - id: host-run:native_fixture
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native_fixture]
+    tools: [python]
+  - id: host-run:native_flow_fixture
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native_flow_fixture]
+    tools: [python]
+  - id: host-run:native_boiler
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native_boiler]
+    tools: [python]
+  - id: host-run:native_outlet_only_fixture
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native_outlet_only_fixture]
+    tools: [python]
+  - id: host-run:native_correction_read_only_fixture
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native_correction_read_only_fixture]
+    tools: [python]
+  - id: host-run:native_write_discarding_fixture
+    files: [firmware/tools/run_host_artefacts.py]
+    paths: [firmware/platformio.ini, firmware/params/, firmware/src/plant/, firmware/include/]
+    products: [build:native_write_discarding_fixture]
+    tools: [python]
+  # Each unit-test suite is compiled with the project's sources into the test
+  # environments that take it in, and run by the build system.
+  - id: suite:test_control
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_control_flow_fixture
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_control_narrow
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_converter_scaling
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_estimator
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_estimator_correction_read_only_fixture
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_estimator_outlet_only_fixture
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_estimator_write_discarding_fixture
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_host_report
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_indication
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_mains_calibration
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_plant
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_plant_boiler
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_plant_narrow
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_steam_control
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  - id: suite:test_switch_on
+    files: [firmware/tools/run_host_tests.py]
+    paths: *build-reads
+    products: [build-sources]
+    tools: [cc, platformio, platformio-native, python]
+  # The component-document check reads what its generator lists as read, and
+  # finds each node it cites by searching the graph's node files.
+  - id: document-check:component-documents
+    files: [firmware/tools/generate_component_docs.py]
+    paths: ["specs/**/*.req.yaml"]
+    listing: python3 firmware/tools/generate_component_docs.py reads --root .
+    tools: [python]
+  # Each build-time check reads what its arguments name, and those that judge a
+  # build's output consume that build.
+  - id: "check:check_header_neutral.py include/hw_interface.h"
+    files: [firmware/tools/check_header_neutral.py]
+    paths: [firmware/include/]
+    tools: [python]
+  - id: "check:check_encapsulation.py src/control src/estimator include/estimator.h"
+    files: [firmware/tools/check_encapsulation.py]
+    paths: [firmware/include/estimator.h, firmware/src/control/, firmware/src/estimator/]
+    tools: [python]
+  - id: "check:check_direct_calls.py --project . --header include/hw_interface.h --objects-in src/control"
+    files: [firmware/tools/check_direct_calls.py]
+    paths: [firmware/include/hw_interface.h, firmware/platformio.ini, firmware/src/control/]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_control_identical.py --project . --env native --env stm32"
+    files: [firmware/tools/check_control_identical.py]
+    paths: [firmware/platformio.ini]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_model.h --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_model.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_plant_header.py include/estimator.h --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/estimator.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_estimator_compiled.py --project ."
+    files: [firmware/tools/check_estimator_compiled.py]
+    paths: [firmware/platformio.ini]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_estimator_pairing.py --estimator src/estimator/estimator.c --include-dir include"
+    files: [firmware/tools/check_estimator_pairing.py]
+    paths: [firmware/include/, firmware/src/estimator/estimator.c]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_types.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_types.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_support.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_support.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_origin.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_origin.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_parameter_origins.py --project . --plant-root src/plant --include-dir include --params-dir params"
+    files: [firmware/tools/check_parameter_origins.py]
+    paths: [firmware/include/, firmware/params/, firmware/platformio.ini, firmware/src/plant/]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_budget.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_budget.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_assumed_error.py --plant-root src/plant --include-dir include --params-dir params"
+    files: [firmware/tools/check_assumed_error.py]
+    paths: [firmware/include/, firmware/params/, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_robustness.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_robustness.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_robustness_declaration.py --include-dir include --declaration params/robustness.declaration"
+    files: [firmware/tools/check_robustness_declaration.py]
+    paths: [firmware/include/, firmware/params/robustness.declaration]
+    tools: [python]
+  - id: "check:check_estimator_limits.py --include-dir include --plant-root src/plant --params-dir params"
+    files: [firmware/tools/check_estimator_limits.py]
+    paths: [firmware/include/, firmware/params/, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_cadence_declaration.py --include-dir include --source-dir src --declaration params/cadence.declaration"
+    files: [firmware/tools/check_cadence_declaration.py]
+    paths: [firmware/include/, firmware/params/cadence.declaration, firmware/src/]
+    tools: [python]
+  - id: "check:check_steam_declaration_origins.py --include-dir include --declaration params/steam_control.declaration"
+    files: [firmware/tools/check_steam_declaration_origins.py]
+    paths: [firmware/include/, firmware/params/steam_control.declaration]
+    tools: [python]
+  - id: "check:check_control_declaration.py --include-dir include --source-dir src/control --source-dir src/delivery --source-header include/delivery_tolerance.h --source-header include/delivery_profile.h --source-header include/steam_control_declaration.h --source-header include/pump_trim_declaration.h --declaration params/control.declaration --tolerance params/tolerance.declaration --tree-dir src --tree-dir include"
+    files: [firmware/tools/check_control_declaration.py]
+    paths: [firmware/include/, firmware/include/delivery_profile.h, firmware/include/delivery_tolerance.h, firmware/include/pump_trim_declaration.h, firmware/include/steam_control_declaration.h, firmware/params/control.declaration, firmware/params/tolerance.declaration, firmware/src/, firmware/src/control/, firmware/src/delivery/]
+    tools: [python]
+  - id: "check:check_plant_header.py include/machine_actuation.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/machine_actuation.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_actuation_declaration.py --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_actuation_declaration.py]
+    paths: [firmware/include/, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_plant_encapsulation.py src test --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_plant_encapsulation.py]
+    paths: [firmware/include/, firmware/src/, firmware/src/plant/, firmware/test/]
+    tools: [python]
+  - id: "check:check_support_status.py --plant-root src/plant --include-dir include --documentation README.md"
+    files: [firmware/tools/check_support_status.py]
+    paths: [firmware/README.md, firmware/include/, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_plant_header.py include/plant_machine_claim.h --plant-root src/plant --include-dir include --vocabulary-only"
+    files: [firmware/tools/check_plant_header.py]
+    paths: [firmware/include/, firmware/include/plant_machine_claim.h, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_machine_claim.py --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_machine_claim.py]
+    paths: [firmware/include/, firmware/src/plant/]
+    tools: [python]
+  - id: "check:check_machine_structure_selected.py --project . --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_machine_structure_selected.py]
+    paths: [firmware/include/, firmware/platformio.ini, firmware/src/plant/]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_machine_build_settings.py --project . --plant-root src/plant"
+    files: [firmware/tools/check_machine_build_settings.py]
+    paths: [firmware/platformio.ini, firmware/src/plant/]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_embedded_description.py --project ."
+    files: [firmware/tools/check_embedded_description.py]
+    paths: [firmware/platformio.ini]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_target_carries_model.py --project . --include-dir include --params-dir params"
+    files: [firmware/tools/check_target_carries_model.py]
+    paths: [firmware/include/, firmware/params/, firmware/platformio.ini]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_direct_calls.py --project . --header include/plant_model.h --objects-in src/app/native"
+    files: [firmware/tools/check_direct_calls.py]
+    paths: [firmware/include/plant_model.h, firmware/platformio.ini, firmware/src/app/native/]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_structure_exclusive.py --project . --plant-root src/plant --include-dir include"
+    files: [firmware/tools/check_structure_exclusive.py]
+    paths: [firmware/include/, firmware/platformio.ini, firmware/src/plant/]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_parameters_are_data.py .pio/build/native/program --params params/thermoblock.params --params params/thermoblock-variant.params --limits params/thermoblock.limits"
+    files: [firmware/tools/check_parameters_are_data.py]
+    paths: [firmware/params/thermoblock-variant.params, firmware/params/thermoblock.limits, firmware/params/thermoblock.params]
+    products: [build:native]
+    tools: [python]
+  - id: "check:check_parameters_are_data.py .pio/build/native_boiler/program --params params/boiler.params --params params/boiler-variant.params --limits params/boiler.limits"
+    files: [firmware/tools/check_parameters_are_data.py]
+    paths: [firmware/params/boiler-variant.params, firmware/params/boiler.limits, firmware/params/boiler.params]
+    products: [build:native_boiler]
+    tools: [python]
+  - id: "check:check_selection_refused.py --project . --env native_no_structure --env native_two_structures --env native_boiler_two_structures --env stm32_no_structure --env stm32_two_structures --env stm32_actuation_map_incomplete --env stm32_indication_table_refused --pio {{.PIO}}"
+    files: [firmware/tools/check_selection_refused.py]
+    # The seeded declaration is the one the stm32_indication_table_refused environment names.
+    paths: [firmware/platformio.ini, firmware/tools/seeded/indication_entries_alike.declaration]
+    products: [build-sources]
+    tools: [python]
+  - id: "check:check_sanitizers.py --project ."
+    files: [firmware/tools/check_sanitizers.py]
+    paths: [firmware/platformio.ini]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_plant_arithmetic.py --project ."
+    files: [firmware/tools/check_plant_arithmetic.py]
+    paths: [firmware/platformio.ini]
+    products: [build:native, build:native_boiler, build:native_correction_read_only_fixture, build:native_fixture, build:native_flow_fixture, build:native_outlet_only_fixture, build:native_write_discarding_fixture, build:stm32]
+    tools: [python]
+  - id: "check:check_store_sector.py --elf .pio/build/stm32/firmware.elf"
+    files: [firmware/tools/check_store_sector.py]
+    products: [build:stm32]
+    tools: [python]
+  - id: "check:check_pin_assignment.py --firmware src/hw/stm32/hw_stm32.c --include-dir include --record ../hardware/sunbeam-em7000/main-board/pin-allocation.yaml"
+    files: [firmware/tools/check_pin_assignment.py]
+    paths: [firmware/include/, firmware/src/hw/stm32/hw_stm32.c, hardware/sunbeam-em7000/main-board/pin-allocation.yaml]
+    tools: [python]
+  - id: "check:check_sensor_assignment.py --firmware src/hw/stm32/hw_stm32.c --include-dir include --record ../hardware/sunbeam-em7000/main-board/pin-allocation.yaml --map ../hardware/sunbeam-em7000/main-board/controller-input-map.yaml"
+    files: [firmware/tools/check_sensor_assignment.py]
+    paths: [firmware/include/, firmware/src/hw/stm32/hw_stm32.c, hardware/sunbeam-em7000/main-board/controller-input-map.yaml, hardware/sunbeam-em7000/main-board/pin-allocation.yaml]
+    tools: [python]
+
+# How each kind of unit is run one by one, so a build round runs exactly the units
+# it selects (unit_reads.py describes the keys). A build and a build-time check
+# each run their own command from the task; the other kinds run through the
+# runner the task starts, told which units to run.
+runners:
+  - {kind: build, task: fw:build, run: own-command}
+  - {kind: check, task: fw:check, run: own-command}
+  - {kind: suite, task: fw:test, run: command, command: run_host_tests.py, select: ["--suite", "{name}"]}
+  - {kind: test-module, task: fw:test, run: command, command: run_tool_tests.py, select: ["--only", "{module}"]}
+  - {kind: host-run, task: fw:run, run: command, command: run_host_artefacts.py, select: ["--environment", "{name}"]}
+  - {kind: document-check, task: docs:check, run: command, command: generate_component_docs.py check}
+  - {kind: test-module, task: docs:check, run: command, command: record_tests, select: ["--only", "{module}"]}

@@ -32,6 +32,23 @@ Q = sexpr.Quoted
 BANDS = board_prove.NET_PAIR_BANDS
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/separation-basis.yaml",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/controller-part.yaml",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/sunbeam-em7000/main-board/",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def via_beside_mains_l(seed) -> None:
     """A via on /MAINS_N 0.3 mm from the edge of the /MAINS_L track, which leaves a clearance and a creepage shortfall."""
     via = ["via", ["at", "12.5", "10.95"], ["size", "0.8"], ["drill", "0.4"], ["layers", Q("F.Cu"), Q("B.Cu")],

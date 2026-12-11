@@ -26,6 +26,18 @@ from review_proof_fixtures import ReviewProofCopy  # noqa: E402
 entry = board_prove.acceptance_entry
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/review-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Accepting(Copy):
     def seed_with(self, *edits):
         for edit in edits:

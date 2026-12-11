@@ -24,6 +24,20 @@ METHOD = os.path.join(REPO, "docs", "board-design-method.md")
 TESTS = os.path.join(TOOLS, "tests")
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/tools/tests/test_silkscreen_environment.py",
+        "hardware/tools/tests/test_silkscreen_rebuild.py",
+        "hardware/tools/tests/test_silkscreen_refusal.py",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()

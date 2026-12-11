@@ -32,8 +32,8 @@ import check_pin_assignment  # noqa: E402
 from check_actuation_declaration import VOCABULARY_HEADER, vocabulary  # noqa: E402
 from check_estimator_limits import CHANNEL_COUNT, CHANNEL_HEADER, CHANNEL_TYPE  # noqa: E402
 from check_parameter_origins import enumerators  # noqa: E402
-from test_plant_checks import run_check  # noqa: E402
-from test_round_gate import task_commands  # noqa: E402
+from plant_check_fixtures import run_check  # noqa: E402
+from round_gate_fixtures import task_commands  # noqa: E402
 from vendor_symbols import strip_comments_and_strings  # noqa: E402
 
 MAIN_BOARD = os.path.join(REPOSITORY, "hardware", "sunbeam-em7000", "main-board")
@@ -43,6 +43,23 @@ SEAM = os.path.join(FIRMWARE, "src", "hw", "stm32", "hw_stm32.c")
 INCLUDE = os.path.join(FIRMWARE, "include")
 
 NO_INPUT = "SENSOR_INPUT_NONE"
+
+
+UNIT_READS = {
+    "paths": [
+        "firmware/include/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "firmware/tools/*.py",
+        "firmware/tools/record_tests/",
+        "firmware/tools/seeded/",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def read(path):
@@ -213,7 +230,7 @@ class BothChecksPassOnTheRealBoard(unittest.TestCase):
 
 def check_target_pin_commands():
     """The two pin check commands exactly as the firmware check target states them."""
-    commands = task_commands(read(os.path.join(REPOSITORY, "Taskfile.yml")), "fw:check")
+    commands = task_commands(read(os.path.join(REPOSITORY, "taskfiles", "firmware.yml")), "fw:check")
     return [
         command for command in commands
         if "check_pin_assignment.py" in command or "check_sensor_assignment.py" in command
@@ -233,7 +250,7 @@ def run_as_stated(command, root):
 
 def copy_what_the_commands_read(root):
     """A copy of the tools, headers, seam source and board records, laid out as the repository is."""
-    ignore = shutil.ignore_patterns("tests", "__pycache__")
+    ignore = shutil.ignore_patterns("tests", "__pycache__", "unit_observe_hook", "*.txt")
     for folder in (os.path.join("firmware", "tools"), os.path.join("firmware", "include")):
         shutil.copytree(os.path.join(REPOSITORY, folder), os.path.join(root, folder), ignore=ignore)
     for path in (SEAM, RECORD, INPUT_MAP):

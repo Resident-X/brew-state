@@ -83,9 +83,22 @@ FIGURE_TOLERANCE = 0.01
 FULL_HEATER_SCALE = 1000
 
 
-def setUpModule():
-    global FINDINGS
-    FINDINGS = sweep.run_once()
+UNIT_READS = {
+    "products": ["simulation:parameter-sweep"],
+    "paths": ["docs/parameter-dominance.md"],
+    "tools": ["python"],
+}
+
+
+class _RunsTheSweep:
+    """What a class that reads the run starts from: the run, obtained as the
+    product the products step builds, in the classes that read it and never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        global FINDINGS
+        FINDINGS = sweep.run_once()
 
 
 def _committed_record():
@@ -117,7 +130,7 @@ def _entry(coefficient):
     raise AssertionError("the sweep did not perturb %s" % coefficient)
 
 
-class TheSweepPerturbsEveryDeclaredErrorAndRunsBothDeliveries(unittest.TestCase):
+class TheSweepPerturbsEveryDeclaredErrorAndRunsBothDeliveries(_RunsTheSweep, unittest.TestCase):
     """SOL-DELIVERY-PARAMETER-DOMINANCE-RANKING.C1: The sweep perturbs every
     parameter carrying a declared error and re-runs the closed loop for both
     deliveries.
@@ -330,7 +343,7 @@ class TheSweepPerturbsEveryDeclaredErrorAndRunsBothDeliveries(unittest.TestCase)
         self.assertIn("no real machine", str(refused.exception))
 
 
-class ParametersAreRankedByWhatTheirOwnUncertaintySpends(unittest.TestCase):
+class ParametersAreRankedByWhatTheirOwnUncertaintySpends(_RunsTheSweep, unittest.TestCase):
     """SOL-DELIVERY-PARAMETER-DOMINANCE-RANKING.C2: Parameters are ranked by how
     much of the machine's declared margin their own uncertainty already spends.
     """
@@ -491,7 +504,7 @@ class ParametersAreRankedByWhatTheirOwnUncertaintySpends(unittest.TestCase):
                                   FINDINGS["bands"][sweep.STEAM_SIDE], places=9)
 
 
-class TheSweepAndItsRankingAreCommittedAndRepeatable(unittest.TestCase):
+class TheSweepAndItsRankingAreCommittedAndRepeatable(_RunsTheSweep, unittest.TestCase):
     """SOL-DELIVERY-PARAMETER-DOMINANCE-RANKING.C3: The sweep and the ranking it
     produced are committed in a form repeatable against a replacement model.
     """
@@ -622,7 +635,7 @@ class TheSweepAndItsRankingAreCommittedAndRepeatable(unittest.TestCase):
         self.assertIn("docs/protection-margin.md", record)
 
 
-class ACoefficientTheSweepCannotWeighIsNamedRatherThanRanked(unittest.TestCase):
+class ACoefficientTheSweepCannotWeighIsNamedRatherThanRanked(_RunsTheSweep, unittest.TestCase):
     """SOL-DELIVERY-PARAMETER-DOMINANCE-RANKING.C4: A parameter the sweep cannot
     weigh is named separately rather than given a place in the ranking.
     """
@@ -747,7 +760,7 @@ class ACoefficientTheSweepCannotWeighIsNamedRatherThanRanked(unittest.TestCase):
                 self.assertTrue(why.strip(), "%s is excluded with no reason given" % name)
 
 
-class TheTwoDrawsReportUnderTheNamesEverythingLooksThemUpBy(unittest.TestCase):
+class TheTwoDrawsReportUnderTheNamesEverythingLooksThemUpBy(_RunsTheSweep, unittest.TestCase):
     """SOL-DELIVERY-PARAMETER-DOMINANCE-RANKING.C1: the harness the sweep runs
     the steam side through, asserted on its own account rather than through the
     ranking that consumes it.
@@ -833,7 +846,7 @@ def _quantity_keys(path):
     return tuple(re.findall(r'"([^"]+)"', found.group(1)))
 
 
-class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
+class TheRecordStatesTheSupplyItWasRunAgainst(_RunsTheSweep, unittest.TestCase):
     """SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN.C2: The simulation's
     description of the supply it was run against states the declared span.
     """
@@ -923,7 +936,7 @@ def _supply_statement_of(text, at):
         return sweep.supply_span_statement(path)
 
 
-class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
+class TheCommittedRecordIsWhatTheToolWrites(_RunsTheSweep, unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every
     supported host, and a record that differs from them in any digit is stale."""

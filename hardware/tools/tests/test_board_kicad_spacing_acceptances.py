@@ -27,6 +27,25 @@ SPACING = "ACCEPTED | synthetic | spacing_exception | TST-ENTRY | a synthetic sh
 WORKMANSHIP = "ACCEPTED | synthetic | workmanship_acceptance | TST-ENTRY | accepts no spacing_exception"
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/circuit-review-proof/",
+        "hardware/proof/gate-proof/",
+        "hardware/proof/method-proof/",
+        "hardware/proof/record-keys-proof/",
+        "hardware/proof/review-proof/",
+        "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/sunbeam-em7000/main-board/",
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/sunbeam-em7000/controller-part.yaml",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheTrackedDesignTestsRefuseOnlySpacingAcceptances(unittest.TestCase):
     def run_over(self, lines):
         """Each tracked-design test run alone, without its module's tool check, over a check that passes printing `lines`."""

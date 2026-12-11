@@ -34,6 +34,13 @@ TERMINAL = board_check.TERMINAL_RULE
 MAINS = {"/MAINS_L", "/MAINS_N", "/MAINS_X"}
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def entry(between, accepted_mm, constraint="clearance", **changes) -> dict:
     held = {"pair": "mains_to_mains", "constraint": constraint, "between": list(between), "accepted_mm": accepted_mm,
             "reason": "a synthetic ground", "bounded_by": "a synthetic independent element",

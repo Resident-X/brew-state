@@ -93,6 +93,7 @@ sys.path.insert(0, os.path.join(FIRMWARE_DIR, "tools"))
 
 import run_cross_tier_check as cross_tier  # noqa: E402
 import run_emulation_check as base  # noqa: E402
+import shared_product  # noqa: E402
 import run_parameter_sweep as sweep  # noqa: E402
 import run_protection_margin as margin  # noqa: E402
 
@@ -702,7 +703,7 @@ def run_once(**arguments):
     key = tuple(sorted((name, value) for name, value in arguments.items()
                        if isinstance(value, str)))
     if key not in _FINDINGS:
-        _FINDINGS[key] = run(**arguments)
+        _FINDINGS[key] = shared_product.obtain("simulation:casting-peak", run, arguments)
     return _FINDINGS[key]
 
 

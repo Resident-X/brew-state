@@ -34,6 +34,21 @@ DESIGN = review_seed.DESIGN
 BASELINES = os.path.join(TOOLS, "tests", "fixtures", "review_baselines")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/fixtures/review_baselines/layout_single_runs.json",
+        "hardware/tools/tests/fixtures/review_baselines/production_files_single_runs.json",
+    ],
+    "committed": [
+        "hardware/proof/review-proof/",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 class Repository(unittest.TestCase):
     """A throwaway git repository holding the committed proof design's files, which a test edits and commits again."""
 

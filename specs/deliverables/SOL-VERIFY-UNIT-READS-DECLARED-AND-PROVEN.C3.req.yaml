@@ -2,11 +2,11 @@ id: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3
 type: criterion
 title: The nightly runs the host tier in a tree holding only the host units' declared inputs
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set.
+  The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list.
 
   Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it.
 

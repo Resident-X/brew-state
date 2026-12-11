@@ -49,6 +49,21 @@ C606_REMOVED, R105_STALE_REMOVED, R606_REMOVED = 1, 2, 1
 OWNER = "David Baker"
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "docs/sunbeam-em7000/controller-board-design-constraints.md",
+        "docs/sunbeam-em7000/controller-board-division.md",
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def committed():
     import yaml
     with open(os.path.join(ROOT, RECORD), encoding="utf-8") as handle:

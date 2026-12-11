@@ -17,6 +17,16 @@ import sexpr  # noqa: E402
 DESIGN = board_check.Design("a/a.kicad_pro")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def tree_of(*items: str) -> list:
     return sexpr.parse_one("(kicad_pcb (version 20260206) " + " ".join(items) + ")")
 

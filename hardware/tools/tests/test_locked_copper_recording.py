@@ -19,6 +19,17 @@ import board_check  # noqa: E402
 from locked_copper_fixtures import Board, ITEMS, layout, project, setUpModule  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 class RecordingAndComparing(Board):
     """SOL-BOARD-RULES-AND-LOCKED-CRITICAL-ROUTING.C3: A tested check records critical-class copper before the routing round trip and fails the board after it on any missing, unlocked, changed or added item.
 

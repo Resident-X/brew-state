@@ -22,13 +22,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_check  # noqa: E402
 import sexpr  # noqa: E402
-import test_board_parts as parts  # noqa: E402
+import board_parts_fixtures as parts  # noqa: E402
 
 TODAY = datetime.date(2026, 10, 12)
 TRIAC = "Triac, SCR Output Optoisolators"
 PHOTO = "Transistor, Photovoltaic Output Optoisolators"
 REGULATOR = "Linear Voltage Regulators"
 GATE_DRIVE = "Gate Drive Optocouplers"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def extract(category: str = "", synthetic: bool = False, number: str = "C9000001") -> str:

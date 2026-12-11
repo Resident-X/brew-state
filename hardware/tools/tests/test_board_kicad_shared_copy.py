@@ -22,6 +22,13 @@ PREPARED = []
 CHECKED = []
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def run(case) -> unittest.TestResult:
     """Run the tests of `case` alone, as a loader does, and return what happened."""
     result = unittest.TestResult()

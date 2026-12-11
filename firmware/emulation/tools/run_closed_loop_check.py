@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 
 import build_plant_library  # noqa: E402
 import run_emulation_check as base  # noqa: E402
+import shared_product  # noqa: E402
 
 SCRIPT_TEMPLATE = os.path.join(EMULATION_DIR, "scripts", "closed_loop.resc.in")
 EXERCISE = os.path.join(EMULATION_DIR, "scripts", "closed_loop.py")
@@ -180,13 +181,18 @@ def parse_findings(output):
     return findings
 
 
+def build_plant_library_here():
+    """The plant model's shared library, built where the closed-loop run loads it from."""
+    return build_plant_library.build(PLANT_LIBRARY_BUILD_DIR)
+
+
 def run(pio=base.DEFAULT_PIO, build=True):
     tooling = base.provision.ensure(quiet=True)
     artefact = base.build_target(pio) if build else {
         "path": base.TARGET_ARTEFACT, "sha256": base.digest_of(base.TARGET_ARTEFACT),
         "rebuilt": False}
 
-    plant_library = build_plant_library.build(PLANT_LIBRARY_BUILD_DIR)
+    plant_library = shared_product.obtain("build:plant-library", build_plant_library_here, {})
 
     platform_file = base.render(
         base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "brew_state_stm32h743.repl"),
@@ -257,7 +263,7 @@ def run_once(**arguments):
     """
     global _FINDINGS
     if _FINDINGS is None:
-        _FINDINGS = run(**arguments)
+        _FINDINGS = shared_product.obtain("simulation:closed-loop", run, arguments)
     return _FINDINGS
 
 

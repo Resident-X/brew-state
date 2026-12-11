@@ -29,7 +29,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from test_plant_checks import (  # noqa: E402
+from plant_check_fixtures import (  # noqa: E402
     ORIGIN_VOCABULARY,
     TOOLS,
     SyntheticTree,
@@ -89,6 +89,12 @@ BOUNDED = (
     "excursion-bound-milli-c = 15000 @estimated the error at which the control law would "
     "respond differently\n"
 )
+
+
+UNIT_READS = {
+    "paths": ["firmware/README.md", "firmware/mull.yml", "firmware/platformio.ini", "firmware/include/", "firmware/params/", "firmware/src/", "firmware/tools/check_cadence_declaration.py", "firmware/tools/check_estimator_limits.py"],
+    "tools": ["python"],
+}
 
 
 class LimitsTree(SyntheticTree):

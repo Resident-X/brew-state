@@ -35,6 +35,16 @@ SENSING = "| analog sensing | none: the schematic carries no sensing front end |
 BOUNDED = PLAN.replace(SENSING, "| analog sensing | (40, 0)–(60, 40) | nothing | none |")
 
 
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class PlanAndCopperFails(Base):
     """The orderings a final review found the command passing."""
 

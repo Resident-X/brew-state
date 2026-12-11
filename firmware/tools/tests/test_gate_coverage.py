@@ -28,12 +28,18 @@ sys.path.insert(0, TOOLS)
 import build_environments  # noqa: E402
 import check_sanitizers  # noqa: E402
 import run_host_artefacts  # noqa: E402
-from test_plant_checks import (  # noqa: E402
+from plant_check_fixtures import (  # noqa: E402
     SyntheticTree,
     declare_environments,
     host_environment,
     run_check,
 )
+
+
+UNIT_READS = {
+    "paths": ["firmware/tools/check_direct_calls.py", "firmware/tools/check_estimator_compiled.py", "firmware/tools/check_structure_exclusive.py", "firmware/tools/run_host_tests.py"],
+    "tools": ["python"],
+}
 
 
 def executable_script(path: str, body: str) -> str:
@@ -708,7 +714,7 @@ class EveryHostArtefactIsExecuted(unittest.TestCase):
         with open(self.log, "r", encoding="utf-8") as handle:
             return [line.strip() for line in handle if line.strip()]
 
-    def run_artefacts(self):
+    def run_artefacts(self, *extra: str):
         return run_check(
             "run_host_artefacts.py",
             "--project",
@@ -719,7 +725,26 @@ class EveryHostArtefactIsExecuted(unittest.TestCase):
             self.tree.include,
             "--params-dir",
             self.params,
+            *extra,
         )
+
+    def test_only_the_environments_named_are_run_and_an_unknown_name_fails_naming_it(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        self.tree.declare([("host_alpha", host_environment("alpha")), ("host_beta", host_environment("beta"))])
+        self.artefact("host_alpha")
+        self.artefact("host_beta")
+        alpha = self.description("alpha.params")
+        beta = self.description("beta.params")
+        alpha_limits = self.limits("alpha.limits")
+        self.limits("beta.limits")
+        result = self.run_artefacts("--environment", "host_alpha")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual([f"host_alpha {alpha} {alpha_limits}"], self.ran())
+        result = self.run_artefacts("--environment", "host_gamma")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("no environment host_gamma builds a host artefact", result.stderr)
+        self.assertEqual([f"host_alpha {alpha} {alpha_limits}"], self.ran())
+        self.assertTrue(beta)
 
     def test_every_artefact_runs_against_every_description_its_structure_ships(self):
         self.tree.declare(
@@ -910,7 +935,7 @@ class TheTestTaskDiscoversItsEnvironments(unittest.TestCase):
     def read_names(content: str) -> list[str]:
         return [line.strip() for line in content.splitlines() if line.strip()]
 
-    def run_tests(self, pio: str | None = None):
+    def run_tests(self, pio: str | None = None, *extra: str):
         return run_check(
             "run_host_tests.py",
             "--project",
@@ -921,7 +946,45 @@ class TheTestTaskDiscoversItsEnvironments(unittest.TestCase):
             self.tree.plant,
             "--include-dir",
             self.tree.include,
+            *extra,
         )
+
+    def test_named_suites_run_alone_and_the_every_suite_is_claimed_check_fails_only_the_full_run(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        # The subset mode the round uses runs only the suites named, each in every
+        # environment that claims it; the check that every suite is claimed is a
+        # check of the whole tree and fails the full run only.
+        self.tree.suite("test_alpha_edges")
+        self.tree.suite("test_forgotten")
+        self.pio = executable_script(os.path.join(self.project.name, "pio"), f'echo "$@" >> "{self.log}"\n')
+        declare_environments(
+            self.project.name,
+            [
+                ("host_test", host_environment("alpha", entry_point=False, test_build_src="yes",
+                                               test_filter="test_alpha*")),
+                ("host_edges", host_environment("alpha", entry_point=False, test_build_src="yes",
+                                                test_filter="test_alpha_edges")),
+            ],
+        )
+        full = self.run_tests()
+        self.assertEqual(1, full.returncode)
+        self.assertIn("test_forgotten", full.stderr)
+        self.assertIn("runs nowhere", full.stderr)
+        self.assertEqual([], self.ran())
+        subset = self.run_tests(None, "--suite", "test_alpha_edges")
+        self.assertEqual(0, subset.returncode, subset.stderr)
+        self.assertEqual(["test -e host_test -f test_alpha_edges", "test -e host_edges -f test_alpha_edges"], self.ran())
+        os.remove(self.log)
+        subset = self.run_tests(None, "--suite", "test_alpha")
+        self.assertEqual(0, subset.returncode, subset.stderr)
+        self.assertEqual(["test -e host_test -f test_alpha"], self.ran())
+        for name, mention in (("test_forgotten", "runs nowhere"), ("test_missing", "no suite test_missing")):
+            with self.subTest(suite=name):
+                os.remove(self.log) if os.path.exists(self.log) else None
+                named = self.run_tests(None, "--suite", name)
+                self.assertEqual(1, named.returncode)
+                self.assertIn(mention, named.stderr)
+                self.assertEqual([], self.ran())
 
     def test_the_environment_carrying_tests_is_run(self):
         declare_environments(

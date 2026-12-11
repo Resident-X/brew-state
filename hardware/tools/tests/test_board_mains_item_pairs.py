@@ -23,14 +23,21 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import board_check  # noqa: E402
-from test_board_layer_separation import board, outline, slot, smd, track, via, zone, part, header, pad  # noqa: E402
-from test_board_net_pair_exceptions import net_basis, net_entry  # noqa: E402
-from test_board_spacing_exceptions import DESIGN, RECORD, TODAY, read  # noqa: E402
+from board_layer_fixtures import board, outline, slot, smd, track, via, zone, part, header, pad  # noqa: E402
+from board_net_pair_fixtures import net_basis, net_entry  # noqa: E402
+from board_spacing_fixtures import DESIGN, RECORD, TODAY, read  # noqa: E402
 
 A, B, NC, T = "/A", "/B", "/NC", "/T"
 MAINS = {A, B, NC, T}
 TERMINAL = board_check.TERMINAL_RULE
 MAINS_RULE = board_check.MAINS_TO_MAINS_RULE
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def entry(between, accepted_mm, constraint="creepage", **changes) -> dict:

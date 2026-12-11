@@ -22,6 +22,13 @@ from review_kit import decl, messages, results  # noqa: E402
 FILE = "caller.json"
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def refused(raw):
     try:
         decl.parse(json.dumps(raw), FILE)

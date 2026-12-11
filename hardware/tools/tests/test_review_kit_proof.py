@@ -25,7 +25,7 @@ from review_kit import catalogue, merge, messages, planner, proof, scheduler, te
 from review_kit import executor as ex  # noqa: E402
 
 BASELINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "review_baselines", "layout_single_runs.json")
-SEEDS = [{"id": f"S{n}", "item": f"item-{n}", "note": f"synthetic seed {n}"} for n in range(1, 8)]
+from review_kit_proof_fixtures import SEEDS, run, singles, figures  # noqa: E402,F401
 ALL21 = [f"S{n}" for n in range(1, 22)]
 KEY = proof.BaselineKey(proof.seed_list_hash(SEEDS), "design-1", "model-1", proof.SINGLE, "prompt-1")
 #: The seeds hash of the twenty-one-seed group of the layout baselines, the five runs these tests read; a group recorded later
@@ -33,25 +33,20 @@ KEY = proof.BaselineKey(proof.seed_list_hash(SEEDS), "design-1", "model-1", proo
 LAYOUT_21_SEEDS = "59e51fa8ca177df3b3f933505df203ee665a4bd4e4d700b7108c0e9d12556d06"
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/fixtures/review_baselines/layout_single_runs.json",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def layout_21_key(loaded):
     """The key of the twenty-one-seed group of the layout baselines, picked by its seeds hash."""
     (key,) = [key for key in loaded.keys.values() if key.seeds == LAYOUT_21_SEEDS]
     return key
-
-
-def run(run_id, form=proof.SINGLE, found=7, wall=100.0, cost=1.0, verdicts=None, raised=None, judged=None, unmatched=()):
-    """A synthetic run that found the first `found` seeds (or those named), with the given wall time and cost."""
-    ids = list(found) if isinstance(found, (list, tuple)) else [s["id"] for s in SEEDS[:found]]
-    who = {seed: tuple(raised[seed]) if raised else (proof.SINGLE_LABEL,) for seed in ids}
-    return proof.RunOutcome(run_id, form, "tool-" + run_id, "seeded-" + run_id, tuple(ids), tuple(unmatched),
-                            dict(verdicts or {}), who,
-                            dict(judged) if judged else {s["id"]: (proof.SINGLE_LABEL,) for s in SEEDS},
-                            (proof.SessionRecord("s-" + run_id, wall, cost, 10, 20, 30),), wall, cost)
-
-
-def singles():
-    """Three single runs: 5, 6 and 7 seeds found, mean wall 100 s, mean cost 2.0."""
-    return [run("a", found=5, wall=80, cost=1.5), run("b", found=6, wall=100, cost=2.0), run("c", found=7, wall=120, cost=2.5)]
 
 
 def fan(run_id, **kw):
@@ -180,9 +175,7 @@ class RunsRecordedInOneShape(unittest.TestCase):
         runner = scheduler.Scheduler(executor, self.h.clock, scheduler.SerialConcurrency(), 1)
         return proof.run_form(runner, formed, self.h.spec)
 
-    def figures(self, session, wall, cost, parent=None):
-        return telemetry.SessionFigures(session, parent, cost, 1000, wall, 1, 1,
-                                        {"cache_read": 100, "cache_write": 50, "fresh": 1, "generated": 7}, 40)
+    figures = figures
 
     def formed(self, form, **kw):
         return proof.form_plan(form, self.h.declaration, self.catalogue, self.h.spec, bound=4, cli_version="9.9.9",
@@ -771,7 +764,6 @@ class VerdictsPerCombination(unittest.TestCase):
         outcome = self.outcome({"i1": [self.row("i1", "x", "pass"), self.row("i1", "y", "fail")]})
         again = proof.RunOutcome.from_dict(json.loads(json.dumps(outcome.as_dict())))
         self.assertEqual(outcome.verdicts, again.verdicts)
-
 
 
 class NamedFailVerdictOutcome(unittest.TestCase):

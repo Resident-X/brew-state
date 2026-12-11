@@ -27,6 +27,13 @@ from review_kit import catalogue, decl, planner, results, scheduler, store  # no
 NO_OBJECT = ex.Reply(text="I looked at the views and found them mostly fine.")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def with_ten_groups():
     raw = fx.declaration_dict()
     raw["units"] = {f"n{index}": {"items": [f"n{index}-item"], "template": "t", "needs": ["guide.md"],

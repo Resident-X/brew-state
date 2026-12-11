@@ -33,6 +33,10 @@ import shlex
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import check_sanitizers  # noqa: E402
+
 TOKEN = re.compile(
     r"""
       "(?:\\.|[^"\\])*"            # string literal
@@ -72,12 +76,13 @@ def compilation_database(project: str, environment: str, pio: str) -> list[dict]
         )
 
     with open(database_path, "r", encoding="utf-8") as handle:
-        return json.load(handle)
+        return check_sanitizers.database_entries(json.load(handle))
 
 
 def preprocess(entry: dict, project: str) -> str:
     """Preprocessed output for one translation unit, with line markers kept."""
-    arguments = entry.get("arguments") or shlex.split(entry["command"])
+    arguments = check_sanitizers.without_dependency_output(
+        list(entry.get("arguments") or shlex.split(entry["command"])))
 
     filtered: list[str] = []
     skip_next = False

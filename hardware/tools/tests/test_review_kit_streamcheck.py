@@ -26,6 +26,19 @@ with open(os.path.join(FIXTURES, "manifest.json"), encoding="utf-8") as handle:
     MANIFEST = json.load(handle)
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/fixtures/review_streams/*",
+        "hardware/tools/tests/fixtures/review_streams/layout_run/*",
+        "hardware/tools/tests/fixtures/review_streams/probes/*",
+        "hardware/tools/tests/fixtures/review_streams/validation/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def recorded(name):
     return streams.read_stream_file(os.path.join(FIXTURES, name))
 

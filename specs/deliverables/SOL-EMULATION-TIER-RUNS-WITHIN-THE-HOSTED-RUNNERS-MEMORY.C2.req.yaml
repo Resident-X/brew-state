@@ -1,0 +1,12 @@
+id: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY.C2
+type: criterion
+title: Tests that start several emulators at once start no more at a time than the runner holds
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A test that runs several emulators concurrently starts no more at a time than the limit derived from the runner's processors and memory and a measured memory figure per emulator, stated with its source; a test shows the limit applied on a synthetic runner with fewer processors or less memory, and that no single test process's memory grows without bound over a run. Out of scope: the emulator's own memory use per instance.
+links:
+  - target: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
+    type: criterion-of

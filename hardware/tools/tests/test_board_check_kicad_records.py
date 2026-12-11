@@ -25,6 +25,22 @@ from board_kicad_fixtures import Copy, KICAD_CLI, Proved, outcomes  # noqa: E402
 
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/proof/record-keys-proof/derating-policy.yaml",
+    ],
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/record-keys-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Separation(Proved):
     def test_every_separation_failure_fails(self):
         """SOL-HW-BOARD-RULE-CHECK-GATE.C3: The separation basis is a written rule the layout check enforces at no less than the signed figure, and a mains-carrying design without it fails."""

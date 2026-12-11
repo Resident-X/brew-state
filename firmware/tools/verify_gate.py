@@ -23,15 +23,27 @@ out says so in its closing lines, so it never reads as the complete
 verification passing.
 
 Every gate is run afresh: nothing here reads an earlier run's verdict.
+
+Every gate runs with its verification units observed (unit_observe): the folder
+named in UNIT_OBSERVE_DIR when the run is started with one, as the hosted nightly
+starts it so the durations file can be published from it, and otherwise a
+temporary folder removed at the end. The gates that ran are listed there, with
+their exit status, as each finishes, so the gate that judges the declarations
+(unit_reads_check, declared last) knows which units' tasks ran.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import shutil
 import sys
+import tempfile
 
 import task_gate
+import unit_observe
+import unit_reads_check
 
 LABEL = "verification"
 
@@ -56,10 +68,27 @@ def verify(task: str, gates: list[str], left_out: list[str], repo: str) -> int:
     if omitted:
         task_gate.say(f"{LABEL}: LEAVING OUT, as asked: {', '.join(omitted)}")
 
+    folder = os.environ.get(unit_observe.OBSERVE_DIR)
+    temporary = not folder
+    if temporary:
+        folder = tempfile.mkdtemp(prefix="unit-observations-")
+    os.makedirs(folder, exist_ok=True)
+    task_gate.say(f"{LABEL}: observing every unit's reads into {folder}")
+    environment = unit_observe.observed_environment(os.environ, folder)
     results = []
-    for position, name in enumerate(running, start=1):
-        what = f"gate {position} of {len(running)}"
-        results.append((name, task_gate.run(task, name, repo, LABEL, what)))
+    with open(os.path.join(folder, unit_reads_check.GATES_FILE), "a", encoding="utf-8") as handle:
+        for name in omitted:
+            handle.write(json.dumps({"gate": name, "left_out": True}) + "\n")
+    try:
+        for position, name in enumerate(running, start=1):
+            what = f"gate {position} of {len(running)}"
+            status = task_gate.run(task, name, repo, LABEL, what, env=environment)
+            results.append((name, status))
+            with open(os.path.join(folder, unit_reads_check.GATES_FILE), "a", encoding="utf-8") as handle:
+                handle.write(json.dumps({"gate": name, "status": status}) + "\n")
+    finally:
+        if temporary:
+            shutil.rmtree(folder, ignore_errors=True)
 
     failed = [(name, status) for name, status in results if status != 0]
     task_gate.say()

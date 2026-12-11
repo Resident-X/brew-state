@@ -27,6 +27,17 @@ RECORDS_NAMING_THE_TEXT = (
 SILK_TEXT = re.compile(r'\((?:gr_text|fp_text \w+) "([^"]*)"\s*\(at [^)]*\)\s*(?:\(unlocked \w+\)\s*)?\(layer "([FB]\.SilkS)"')
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/",
+        "docs/",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def silk_texts(board_path):
     """Every text the board draws on a silkscreen layer, free or in a footprint."""
     with open(board_path, encoding="utf-8") as handle:

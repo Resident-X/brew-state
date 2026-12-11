@@ -39,112 +39,37 @@ from review_kit import results as kit_results  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(TOOLS))
-PLAN_ENTRY = review_caller_layout.PLAN_ENTRY
-ITEMS = {"area-FLOOR": ["FLOOR-1", "FLOOR-2"], "area-GROUND": ["GROUND-1"], "area-CLOCK": ["CLOCK-1"]}
-
-#: The model the review runs on, whose declared window the budget is a fraction of.
-REVIEW_MODEL = "claude-sonnet-5-5"
-
-STUB = '''#!PYTHON
-import json, os, re, sys, uuid
-sys.path.insert(0, TOOLS)
-from review_kit import executor as ex
-args = sys.argv[1:]
-with open(os.environ["STUB_SCENARIO"], encoding="utf-8") as handle:
-    scenario = json.load(handle)
-if args[:2] == ["auth", "status"]:
-    print(json.dumps({"loggedIn": True}))
-    sys.exit(0)
-if args == ["--version"]:
-    print("9.9.9 (stub)")
-    sys.exit(0)
-stdin = sys.stdin.read()
+from review_caller_layout_fixtures import (  # noqa: E402,F401
+    PLAN_ENTRY,
+    ITEMS,
+    REVIEW_MODEL,
+    STUB,
+    verdict,
+    finding,
+    note,
+    results,
+    SYNTHETIC_COUPLED,
+    real_load,
+    load_with_synthetic_couplings,
+    Folder,
+    Command)
 
 
-def flag(name):
-    return args[args.index(name) + 1] if name in args else None
-
-
-tools = flag("--tools").split(",") + (["StructuredOutput"] if "--json-schema" in args else [])
-model = flag("--model") or "stub-model"
-resume = flag("--resume")
-session_id = "stub-" + uuid.uuid4().hex[:8]
-text = " ".join(block.get("text", "") for block in json.loads(stdin)["message"]["content"] if block.get("type") == "text")
-units = re.findall(r"Your unit: (\\S+)", text)
-with open(os.environ["STUB_LOG"], "a", encoding="utf-8") as handle:
-    handle.write(json.dumps({"args": args, "tools": flag("--tools"), "cwd": os.getcwd(), "session": session_id, "resume": resume,
-                             "fork": "--fork-session" in args, "units": units, "prompt": text}) + "\\n")
-if resume is None:
-    sys.stdout.write(ex.stream_text(session_id, text="ACK", cost=0.01, api_ms=100, turns=1, read=0, write=1000, generated=2,
-                                    tools=tools, model=model, cwd=os.getcwd()))
-    sys.exit(0)
-report = {}
-if scenario.get("fork_tools") is not None:
-    report["tools"] = scenario["fork_tools"]
-if scenario.get("fork_mcp"):
-    report["mcp_servers"] = [{"name": "extra", "status": "connected"}]
-if scenario.get("fork_cwd"):
-    report["cwd"] = scenario["fork_cwd"]
-tables = {"Verdicts": [], "Plan and free pass": [], "Findings": []}
-round_number = scenario.get("round", 1)
-for unit, body in re.findall(r"Your unit: (\\S+)\\n(.*?)(?=Your unit: |\\Z)", text, re.S):
-    found = 0
-    for item in re.findall(r"^- ([A-Z]+-\\d+)$", body, re.M):
-        verdict = scenario.get("model_verdicts", {}).get(model, {}).get(item) or scenario.get("verdicts", {}).get(item, "pass")
-        why = scenario.get("why", {}).get(item, "Judged on the views.")
-        if verdict == "fail":
-            found += 1
-            why = scenario.get("why", {}).get(item, f"finding {round_number}.{found}")
-            tables["Findings"].append({"Finding": found, "Item": item, "Raised by": item, "Severity": "function",
-                                       "What and where": f"layer-F.Cu at ({found}, {found}): off its place", "Rule": "no",
-                                       "Added as": "", "Planning shortfall": "—", "Closed by": ""})
-        tables["Verdicts"].append({"Item": item, "Kind": "judgement", "Severity": "function", "Verdict": verdict,
-                                   "Rests on": "layer-F.Cu", "Why": why})
-    tables["Findings"] += scenario.get("findings", {}).get(unit, [])
-    if unit == "plan-and-free-pass":
-        verdict = scenario.get("verdicts", {}).get("PLAN-AND-FREE-PASS", "pass")
-        tables["Verdicts"].append({"Item": "PLAN-AND-FREE-PASS", "Kind": "comparison", "Severity": "—", "Verdict": verdict,
-                                   "Rests on": "the plan", "Why": scenario.get("why", {}).get("PLAN-AND-FREE-PASS", "Compared.")})
-        tables["Plan and free pass"] += [{"Note": note} for note in scenario.get("notes", ["Compared the plan with the layout."])]
-sys.stdout.write(ex.stream_text(session_id, text="done", structured={"tables": tables}, cost=0.03, api_ms=300, turns=1,
-                                read=1000, write=200, generated=50, tools=report.get("tools", tools), model=model,
-                                cwd=report.get("cwd", os.getcwd()), mcp_servers=report.get("mcp_servers", ())))
-'''
-
-
-def verdict(item, outcome="pass", why="Judged on the views.", rests="layer-F.Cu", kind="judgement"):
-    return {"Item": item, "Kind": kind, "Severity": "function", "Verdict": outcome, "Rests on": rests, "Why": why}
-
-
-def finding(number, item, what="layer-F.Cu at (10, 10): a part is off its place", raised=None):
-    return {"Finding": number, "Item": item, "Raised by": raised or item, "Severity": "function", "What and where": what,
-            "Rule": "no", "Added as": "", "Planning shortfall": "—", "Closed by": ""}
-
-
-def note(text):
-    return {"Note": text}
-
-
-def results(items=ITEMS, plan_notes=("Compared every region with the plan; the free pass found nothing else.",), **extra):
-    """A synthetic result for every unit of a full round with no board items: every item passes."""
-    found = {unit: {"Verdicts": [verdict(item) for item in ids]} for unit, ids in items.items()}
-    found["plan-and-free-pass"] = {"Verdicts": [verdict(PLAN_ENTRY, kind="comparison")],
-                                   "Plan and free pass": [note(text) for text in plan_notes]}
-    for unit, tables in extra.items():
-        found[unit.replace("_", "-")] = tables
-    return found
-
-
-#: The couplings the synthetic catalogue is planned with: its areas are not the real ones, so the pairs are the test's own.
-SYNTHETIC_COUPLED = (("FLOOR", "GROUND"), ("CLOCK", "FLOOR"))
-real_load = kit_caller.load
-
-
-def load_with_synthetic_couplings(name, folder):
-    """The caller as the kit loads it, its couplings those of the synthetic catalogue."""
-    loaded = real_load(name, folder)
-    loaded.module.COUPLED = SYNTHETIC_COUPLED
-    return loaded
+UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "taskfiles/hardware.yml",
+        "Taskfile.yml",
+    ],
+    "committed": [
+        "docs/board-manufacturer-jlcpcb.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 def prepared(folder):
@@ -174,54 +99,6 @@ def rendered(folder, given, number=1):
 def slurp(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()
-
-
-class Folder(unittest.TestCase):
-    """A review folder the folder command wrote from a synthetic repository, in a temporary folder."""
-
-    own = fx.OWN_NONE
-    narrow = False
-    number = 1
-    method = fx.METHOD
-
-    def setUp(self):
-        self.root = os.path.realpath(tempfile.mkdtemp(prefix="layout-caller-test-"))
-        self.addCleanup(shutil.rmtree, self.root, True)
-        self.folder = self.write_folder(self.root)
-        patched = mock.patch.object(kit_caller, "load", load_with_synthetic_couplings)
-        patched.start()
-        self.addCleanup(patched.stop)
-
-    def write_folder(self, root, number=None, narrow=None, own=None, method=None, extra=None):
-        repo = fx.make_repo(root, own if own is not None else self.own, method=method or self.method)
-        inputs = fx.make_views(root)
-        out = os.path.join(root, "review-folder")
-        narrow = self.narrow if narrow is None else narrow
-        status, text = fx.run_folder(fx.folder_argv(repo, out, inputs, number or self.number, "narrow" if narrow else "full",
-                                                    extra=(fx.NARROW if narrow else []) + list(extra or ())))
-        self.assertEqual(status, 0, text)
-        return out
-
-    def refused(self, call, *words):
-        with self.assertRaises(merge.Refused) as caught:
-            call()
-        text = "; ".join(caught.exception.causes)
-        for word in words:
-            self.assertIn(word, text)
-        return text
-
-    def add_document(self, item="CLOCK-1", why="needs the datasheet of Y1: the pin spacing is not in the folder", name="vo-pins.txt",
-                     source="manufacturer datasheet, package drawing", folder=None):
-        document = os.path.join(self.root, name)
-        fx.write(document, "Pin spacing: 2.54 mm\n")
-        status, text = fx.run_folder(fx.add_document_argv(folder or self.folder, document, source, item, why))
-        self.assertEqual(status, 0, text)
-
-    def copy_of(self, name="broken"):
-        folder = os.path.join(self.root, name)
-        shutil.rmtree(folder, ignore_errors=True)
-        shutil.copytree(self.folder, folder)
-        return folder
 
 
 class TheUnits(Folder):
@@ -1004,38 +881,6 @@ The plan was compared.
 # --- The command, against the stub --------------------------------------------------------------------
 
 
-class Command:
-    """The kit's command run on a review folder with the layout caller, the stub playing the agent command line."""
-
-    def __init__(self, case: Folder, folder: str = None, out: str = "out"):
-        self.case, self.folder = case, folder or case.folder
-        self.out = os.path.join(case.root, out)
-        self.log = os.path.join(case.root, "agent.log")
-        self.scenario_path = os.path.join(case.root, "scenario.json")
-        self.program = os.path.join(case.root, "agent")
-        fx.write(self.program, STUB.replace("PYTHON", sys.executable, 1).replace("TOOLS", repr(TOOLS)))
-        os.chmod(self.program, os.stat(self.program).st_mode | stat.S_IXUSR)
-        patcher = mock.patch.dict(os.environ, {ex.AGENT_ENV: self.program, "STUB_SCENARIO": self.scenario_path, "STUB_LOG": self.log})
-        patcher.start()
-        case.addCleanup(patcher.stop)
-
-    def scenario(self, **values):
-        fx.write(self.scenario_path, json.dumps(values))
-
-    def go(self, *extra):
-        out, err = io.StringIO(), io.StringIO()
-        model = [] if "--model" in extra else ["--model", REVIEW_MODEL]
-        status = command.main(["--caller", "layout", "--callers", TOOLS, "--review", self.folder, "--out", self.out] + model + list(extra),
-                              out, err, repo=os.path.join(self.case.root, "no-repository"))
-        return status, out.getvalue(), err.getvalue()
-
-    def calls(self):
-        if not os.path.exists(self.log):
-            return []
-        with open(self.log, encoding="utf-8") as handle:
-            return [json.loads(line) for line in handle if line.strip()]
-
-
 class TheToolGrant(Folder):
     GRANT = "Read,Glob,Grep,WebFetch"
 
@@ -1479,8 +1324,8 @@ class Documentation(unittest.TestCase):
             self.assertIn(words, folder)
         caller = self.flat(notes[notes.index("**The layout caller.**"):].split("\n")[0])
         self.assertIn("the view or the document and the verdict reached", caller)
-        self.assertIn("--add-document <folder>", self.read("Taskfile.yml"))
-        self.assertNotIn(": ", self.read("Taskfile.yml").split("hw:review-folder:\n    desc: ")[1].split("\n")[0].split(" for example ")[0].replace("Pass the arguments after --", ""),
+        self.assertIn("--add-document <folder>", self.read("taskfiles", "hardware.yml"))
+        self.assertNotIn(": ", self.read("taskfiles", "hardware.yml").split("hw:review-folder:\n    desc: ")[1].split("\n")[0].split(" for example ")[0].replace("Pass the arguments after --", ""),
                          "a plain desc holds no colon and space")
 
     def test_the_sentence_that_a_proof_is_repeated_names_the_form_that_changed(self):
@@ -1531,12 +1376,12 @@ class Documentation(unittest.TestCase):
 
     def test_no_document_states_the_cost_multiple_as_twice_the_single_mean(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C8: Run the fanned-out form of the layout review once on a seeded copy of the layout review proof design, from the review folder the folder command assembles with the design from the seeded copy's repository and commit kept by the seeding command's opt-in flag, in sessions with no record of the seeds, at the full group count with the groups running together with the design-loop round's two replicas, a full and a hunt framing, both on the small-tier model, and judge it against the recorded single-reviewer runs by the kit's pooled criterion, the baseline key giving the same seed list and design as the single runs and the model they ran on, which is the mid-tier, and not the model of the fanned-out run, with a cost multiple of 1.25: the seeds found are no fewer than the fewest any recorded single run found, no seed every single run found is missed, the wall time is at most half the single mean and the cost at most 1.25 times its mean. The record gives every seeded defect reported as a finding against the catalogue item that covers it, the findings that match no seed, the verdicts item by item with a difference explained, each session's time, tokens read, written and generated, cost, first-call cache read and document retrievals with any that failed, any call refused for a rate limit, and the replicas that raised each seed; the layout caller's bound on groups at once is set from it. The pre-order round's three replicas, a full and a hunt framing on the mid-tier and the third on the small tier, are run once and their figures recorded and not bounded. The single reviewer is not run again. A seed not reported is closed where the gap lies, a catalogue amendment, a correction to the review step or to what it gives a reviewer, and the run repeated in a new session. The evidence names the exact model and the commit. Out of scope: the schematic, critical-routing and production-files proofs.
-        for path in (("Taskfile.yml",), ("hardware", "README.md"), ("docs", "board-design-method.md")):
+        for path in (("taskfiles", "hardware.yml"), ("hardware", "README.md"), ("docs", "board-design-method.md")):
             text = self.flat(self.read(*path)).lower()
             self.assertNotIn("twice its mean", text, f"{'/'.join(path)} says 'twice its mean'")
             self.assertIsNone(COST_MULTIPLE_OF_TWO.search(text),
                               f"{'/'.join(path)} says 'cost multiple of 2'; a multiple that only starts with 2, such as 2.25, is another figure")
-        self.assertIn("cost at most 1.25 times its mean", self.flat(self.read("Taskfile.yml")))
+        self.assertIn("cost at most 1.25 times its mean", self.flat(self.read("taskfiles", "hardware.yml")))
 
     def test_the_cost_multiple_check_refuses_a_multiple_of_2_and_not_one_that_only_begins_with_2(self):
         # SOL-HW-REVIEW-LAYOUT-COST-MULTIPLE-CHECK-TELLS-TWO-FROM-2-25.C1: Change the test so it refuses a document that states the layout review's cost multiple as 2 and does not refuse one that states another multiple beginning with 2, such as 2.25 or 20, so the board tier of the build round passes on the production-files proof's task description. Checked by running the test against the current documents, which pass, and against text carrying a multiple of 2, which it refuses. Out of scope: the figures the documents state, and any other check in that test module.
@@ -1550,7 +1395,7 @@ class Documentation(unittest.TestCase):
     def test_the_task_runner_names_the_new_commands_and_their_tests(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C7: The method's layout review section says that a round may be judged by unit and what the merge checks, that the round's fields come from whoever starts it, that the unit which raised a finding writes its Planning shortfall entry from the plan row, that a cannot judge is resolved by adding the view, or the document its Why asks for when the plan names no address to fetch it from, and re-running the unit with the row recording the cannot judge, the view or document and the verdict, that the merged round is appended below the earlier rounds and committed by whoever started the round at the end of the round, and that judging it with one reviewer stays valid; the sentence that a proof is repeated after the step changes names the form that changed; the hardware notes describe the layout caller and the folder command and what each needs. Checked by reading each place against these clauses. Out of scope: the routing section's critical-routing check.
         # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         folder = self.flat(taskfile[taskfile.index("  hw:review-folder:"):].splitlines()[1])
         proof = self.flat(taskfile[taskfile.index("  hw:review-proof:"):].splitlines()[1])
         for words in ("review_folder.py", "on demand", "neither the build round nor the nightly", "Needs git and Python 3.9 or newer, no KiCad and no model",

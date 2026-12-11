@@ -39,6 +39,20 @@ ASSEMBLY = {"service": "economic", "source": SOURCE}
 COMPLETE = {"sensing": SENSING, "ground_returns": GROUND_RETURNS, "fabrication": FABRICATION, "assembly": ASSEMBLY, "synthetic": True}
 
 
+UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/**/board-rules.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def changed(**edits) -> dict:
     """The complete record with the top-level keys given replaced, a key set to Ellipsis removed."""
     record = copy.deepcopy(COMPLETE)
@@ -262,7 +276,7 @@ class TheBoardRulesRecordIsRead(Tree):
 
     def test_the_reads_listing_description_names_the_board_rules_record(self):
         # SOL-PRE-ORDER-CHECK-SENSING-CLEARANCE-AND-GROUND-RETURNS.C6: The board-reads listing's description names the board rules record this leaf adds
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             description = self.yaml.safe_load(handle)["tasks"]["hw:reads"]["desc"]
         self.assertIn("board rules", description)
 

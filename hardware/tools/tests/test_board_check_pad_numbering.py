@@ -21,24 +21,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board_check  # noqa: E402
 import board_fixtures  # noqa: E402
 import sexpr  # noqa: E402
-import test_severity_policy as policy_tests  # noqa: E402
-import test_workmanship_acceptance as acceptance_tests  # noqa: E402
+import board_severity_fixtures as policy_tests  # noqa: E402
+import board_workmanship_fixtures as acceptance_tests  # noqa: E402
 
 DESIGN = board_check.Design("hardware/synth/board/board.kicad_pro")
 RULE = "pad_numbering"
 
 
-def pad(number, x, y, kind="smd", layers=('"F.Cu"', '"F.Mask"', '"F.Paste"'), size=(1, 0.6)):
-    return (f'(pad "{number}" {kind} rect (at {x} {y}) (size {size[0]} {size[1]}) (layers {" ".join(layers)}) '
-            f'(net "/NET_{number}") (uuid {board_fixtures.uuid()}))')
+from board_pad_numbering_fixtures import pad, part  # noqa: E402,F401
 
 
-def part(reference, pads, name="synth:Package", x=30.0, y=20.0, angle=0, layer="F.Cu", mpn=None):
-    """A footprint with `pads`, placed at (x, y) turned to `angle` on `layer`, with an MPN field where one is given."""
-    field = f'(property "MPN" "{mpn}" (at 0 0) (layer "F.Fab") (uuid {board_fixtures.uuid()})) ' if mpn else ""
-    return (f'(footprint "{name}" (layer "{layer}") (uuid {board_fixtures.uuid()}) (at {x} {y} {angle}) '
-            f'(property "Reference" "{reference}" (at 0 -4) (layer "F.SilkS") (uuid {board_fixtures.uuid()})) {field}'
-            + " ".join(pads) + ")")
+UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
 
 
 def dual_row(count, clockwise, pitch=1.27, half_width=2.7, numbers=None, **kwargs):
@@ -227,7 +229,7 @@ class TheHardwareNotesStateTheRule(unittest.TestCase):
         repository = os.path.dirname(os.path.dirname(TOOLS))
         with open(os.path.join(repository, "hardware", "README.md"), encoding="utf-8") as handle:
             notes = handle.read()
-        with open(os.path.join(repository, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(repository, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         verify = taskfile[taskfile.index("  hw:verify:"):]
         verify = verify[: verify.index("\n\n")]
