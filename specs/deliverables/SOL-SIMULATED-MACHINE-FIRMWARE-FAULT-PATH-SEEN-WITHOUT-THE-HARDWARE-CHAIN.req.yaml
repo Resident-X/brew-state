@@ -3,9 +3,17 @@ type: deliverable
 category: solution
 title: The firmware's fault response is seen alone, with no protective chain element in the models acting first, and no chain threshold relaxed
 status: active
-version: 1
+version: 2
 text: |-
   The plant and emulation models carry no thermostat, thermal fuse or relief that removes heater power before the firmware does, a test shows the firmware alone opening the contact, and an analysis shows no figure of the hardware protective chain changed on the strength of the detection.
+
+  Placement. No firmware C changes and no model of a protective element is added: the models already carry none, since the thermoblock plant's casting ceiling limits only the reported pressure and the thermoblock limits refuse readings rather than stop heating. The one extension is in the emulation's mains plant, which records why the contact opened beside the time it opened, distinguishing the proof-of-life release, an injection holding the contact open and mains off; the simulated machine's status line carries it in both text and JSON, so the builder sees that the firmware opened the contact. Rejected: deriving the cause in the test from the opening time and the last edge, because a held-open injection or mains off at the same moment would look the same and C1 asks for the cause as the plant records it. The analysis lands in the evidence record, not in a new document. The in-service short scenario shares the setup built by SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE in its own test function, without repeating that leaf's timing assertions.
+
+  Settled for the build. The clause that the models carry no chain element gets its own regression test: with proof-of-life edges kept arriving, a shorted coffee-heater switch and, separately, a shorted steam-heater switch keep conducting with the contact closed past the casting's thermostat temperature.
+
+  The in-service draw trip and the zero-crossing lost-edge check are listed in the analysis as controller checks on a chain element (OBL-CONTROLLER-FAULT-RESPONSE-001.C6) and shown not to loosen anything.
+
+  The analysis compares the merge-base with this branch's work at its final head, after all the leaves built on the branch are in, so later leaves built elsewhere are outside it.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C7
     type: derives-from

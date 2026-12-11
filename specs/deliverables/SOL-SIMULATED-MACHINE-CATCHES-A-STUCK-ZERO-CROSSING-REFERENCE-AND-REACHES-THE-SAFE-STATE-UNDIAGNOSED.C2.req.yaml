@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-TH
 type: criterion
 title: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  With load power confirmed and kept and no draw detected, no zero-crossing edge for more than 25 ms ends the proof-of-life edges so the contact opens, every load is commanded off, and the existing condition 'switch-on checks cannot run' is raised and shown as its indication-table entry declares (PWR and MAN fast flashing); the condition is a doubt, not a detected fault: it is not latched or acknowledged at the panel, the power key returns the machine to standby with load power removed, and the next press runs the whole sequence, which cannot pass while the reference stays lost. Emulation tests inject the reference held high and held low, each separately, and assert the release time, the decoded indicators, the power key leaving to standby and the next press not passing while the reference stays held. Out of scope: a mains current reading that is not valid, and diagnosing a stuck sensor in general.
+  With load power confirmed and kept and no draw detected, no zero-crossing edge for more than 25 ms ends the proof-of-life edges so the contact opens, every load is commanded off, and the existing condition 'switch-on checks cannot run' is raised and shown as its indication-table entry declares (PWR and MAN fast flashing); the condition is a doubt, not a detected fault: it is not latched or acknowledged at the panel, the power key returns the machine to standby with load power removed, and the next press runs the whole sequence, which cannot pass while the reference stays lost. Emulation tests inject the reference held high and held low, each separately, and assert the release time (the last proof-of-life edge no later than 25 ms plus one 10 ms control step after the last zero-crossing edge, and the contact open within 100 ms of that proof-of-life edge, about 135 ms in all), the decoded indicators, the power key leaving to standby and the next press not passing while the reference stays held. Out of scope: a mains current reading that is not valid, and diagnosing a stuck sensor in general.
 links:
   - target: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
     type: criterion-of

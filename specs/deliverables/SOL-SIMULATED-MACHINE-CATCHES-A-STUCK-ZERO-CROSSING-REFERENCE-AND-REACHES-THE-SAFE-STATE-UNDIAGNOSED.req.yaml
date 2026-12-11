@@ -3,9 +3,25 @@ type: deliverable
 category: solution
 title: A zero-crossing reference held high or low is caught with load power kept, and every injected draw or lost reference releases load power whatever its cause
 status: active
-version: 1
+version: 2
 text: |-
   The simulated machine injects ZC_IN held high and held low; with load power kept, no edge for more than 25 ms releases load power and raises the existing checks-cannot-run condition, and each of these in-service faults releases load power with every load off and no cause assigned: each of the four loads (coffee heater, steam heater, pump and valve) stuck on or shorted while commanded off, the partly failed heater chain current, the zero-crossing reference held high and the zero-crossing reference held low.
+
+  Placement. The firmware change extends the ready state in firmware/src/control/switch_on.c: before the draw watch that FINDS adds, it reuses the existing 25 ms edge-lost figure and last-edge time to hold off into the existing checks-cannot-run state. Rejected: running the switch-on checks' advance step from ready, whose other branches belong to the checks; and a new state or module, which would be a second writer of the load outputs and a condition the indication table does not hold. The emulation's mains plant gains the two held-level injections and a held level that suppresses its own zero-crossing edges until cleared; the existing lost-reference injection stays, because it stops the edges without choosing a level. The simulated machine already takes any registered injection, so only the tests that list the set of injections and the inject table in firmware/emulation/README.md follow. No new constant, parameter or output field is added. This edge-lost release applies only in ready with no draw detected; the states SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE adds after a detection keep their own handling.
+
+  Settled for the build. A zero-crossing reference lost in ready releases load power as a doubt that is not latched, and the power key leaves it (DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C3); one or two counted draw windows are not a detection, so they end there too.
+
+  The release time the test asserts: the last proof-of-life edge falls no later than 25 ms plus one 10 ms control step after the last zero-crossing edge, and the contact opens within 100 ms of that proof-of-life edge (DEL-CONTROLLER-HARDWARE.C14), about 135 ms in all.
+
+  The same outputs whatever the cause means proof of life stopped, contact open and every load output commanded off; the raised condition differs by design, a draw ending as a draw fault and a lost reference as checks-cannot-run.
+
+  The two loads drawing at once are the shorted pump switch and the stuck valve contact.
+
+  Where a held level is injected over another hold or over the lost-reference injection, the last held level wins, and clearing the hold lets the pin follow the plant again.
+
+  The held-level injections are laptop commands only, never reachable over the controller's protocol; the decoded condition and the injected list carry them, so no new text or JSON field is needed.
+
+  A lost reference and an invalid reading arriving together both end in checks-cannot-run, so their order does not matter.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C11
     type: derives-from

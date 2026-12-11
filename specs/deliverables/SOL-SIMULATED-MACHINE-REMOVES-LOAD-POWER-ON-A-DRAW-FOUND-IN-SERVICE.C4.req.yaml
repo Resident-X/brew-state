@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4
 type: criterion
 title: Once a draw is detected the outcome is never less than the latched draw fault
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  From the detection of a draw, through the 200 ms settle and the 3-window judgement, the power key and PRG do nothing, and a judgement that cannot finish, because the zero-crossing reference or the mains current reading is lost, ends in the latched 'load draws while commanded off' condition and not in 'switch-on checks cannot run'. Emulation tests with a shorted heater switch injected in service show, each separately: a power-key press and a PRG hold of 2 s during the settle and during the judgement change nothing; losing the zero-crossing reference, and making the reading absent, out of range and stuck, during the settle and during the judgement each end in the latched condition with load power not commanded. Out of scope: writing the retained record and surviving a reset.
+  From the detection of a draw, through the 200 ms settle and the 3-window judgement, the power key and PRG do nothing, and a judgement that cannot finish, because the zero-crossing reference (no edge for more than 25 ms, in the settle as in the judgement) or the mains current reading is lost, ends in the latched 'load draws while commanded off' condition and not in 'switch-on checks cannot run'. Emulation tests with a shorted heater switch injected in service show, each separately: a power-key press and a PRG hold of 2 s during the settle and during the judgement change nothing; losing the zero-crossing reference, and making the reading absent, out of range and stuck, during the settle and during the judgement each end in the latched condition with load power not commanded. Out of scope: writing the retained record and surviving a reset.
 links:
   - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
     type: criterion-of
