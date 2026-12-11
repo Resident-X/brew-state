@@ -46,8 +46,8 @@ links:
   - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5 brief reviewer (fresh context)
-  fingerprint: abd70278ad551e24e3d60c194c18f3b7f53b7b5e647a2da54fc5cd054a49ecf5
+  confirmer: claude-opus-5-5 brief reviewer (crun-913ded244dd2f97b)
+  fingerprint: 1dbd5751fd7a4eed5d06429d77e9be55cc7bb498914272cfbda523432118708f
   gating_profile: ""
 design_question_answers:
   - answered_by: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
