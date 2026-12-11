@@ -943,9 +943,110 @@ void test_a_window_with_no_samples_judges_nothing_and_the_rms_reading_is_unchang
     TEST_ASSERT_TRUE(before > 0);
 }
 
+/* The samples a window of `cycles` whole cycles holds, with a sine of `rms_ma`
+ * and a constant offset of `offset_ma`, and on the positive half of each cycle
+ * a half-wave path of `half_ma` root-mean-square, which peaks at twice that. */
+static size_t window_of(int32_t samples[WINDOW], size_t cycles, double rms_ma, double half_ma,
+                        double offset_ma)
+{
+    const size_t count = (size_t)(SAMPLE_RATE_HZ * (double)cycles / 50.0);
+    const double codes_per_ma = HALF_SCALE_CODES / CURRENT_FULL_SCALE_MILLI;
+
+    for (size_t i = 0u; i < count; i++) {
+        const double wave = sin(2.0 * PI * 50.0 * (double)i / SAMPLE_RATE_HZ);
+        double ma = rms_ma * sqrt(2.0) * wave + offset_ma;
+        if (wave > 0.0) {
+            ma += 2.0 * half_ma * wave;
+        }
+        samples[i] = (int32_t)lround(ma * codes_per_ma);
+    }
+    return count;
+}
+
+static int32_t about_mean(const int32_t *samples, size_t count)
+{
+    int32_t rms_milli = 0;
+    TEST_ASSERT_TRUE(mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, samples, count,
+                                                &DRAWN_SCALE, &rms_milli));
+    return rms_milli;
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+void test_an_offset_is_removed_from_the_over_cycles_reading_and_not_from_the_100_ms_one(void)
+{
+    static int32_t samples[WINDOW];
+    const size_t count = window_of(samples, 4u, 55.0, 0.0, 330.0);
+
+    TEST_ASSERT_INT32_WITHIN(2, 55, about_mean(samples, count));
+    /* The seam's 100 ms reading keeps what the stored offset leaves in it. */
+    int32_t plain = 0;
+    TEST_ASSERT_TRUE(mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, count, &DRAWN_SCALE, &plain));
+    TEST_ASSERT_INT32_WITHIN(3, 335, plain);
+    const mains_correction_t stored = { MAINS_GAIN_UNITY_PPM,
+                                        (int32_t)lround(330.0 * HALF_SCALE_CODES /
+                                                        CURRENT_FULL_SCALE_MILLI) };
+    TEST_ASSERT_TRUE(mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, count, &stored, &plain));
+    TEST_ASSERT_INT32_WITHIN(2, 55, plain);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+void test_the_failed_paths_clear_the_trip_over_an_offset_of_330_ma(void)
+{
+    static int32_t samples[WINDOW];
+    const int32_t idle = about_mean(samples, window_of(samples, 4u, 55.0, 0.0, 330.0));
+    const struct {
+        double sine_ma;
+        double half_ma;
+        int32_t at_least;
+    } cases[] = {
+        { 55.0, 2700.0, 2000 }, /* a half-wave 2.7 A path: about 2.08 A */
+        { 2055.0, 0.0, 1990 },  /* a 2.0 A leak */
+        { 225.0, 0.0, 165 },    /* a 170 mA valve over the 55 mA idle current */
+        { 115.0, 0.0, 58 },     /* 60 mA, which an offset left in would hide */
+    };
+
+    for (size_t i = 0u; i < sizeof cases / sizeof cases[0]; i++) {
+        const size_t count =
+            window_of(samples, 4u, cases[i].sine_ma, cases[i].half_ma, 330.0);
+        TEST_ASSERT_TRUE(about_mean(samples, count) - idle >= cases[i].at_least);
+        TEST_ASSERT_TRUE(about_mean(samples, count) - idle >= 50);
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+void test_the_reading_about_the_mean_refuses_what_the_root_mean_square_refuses(void)
+{
+    static int32_t samples[WINDOW];
+    const size_t count = window_of(samples, 4u, 55.0, 0.0, 0.0);
+    int32_t untouched = 12345;
+
+    TEST_ASSERT_FALSE(mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, samples, 0u,
+                                                 &DRAWN_SCALE, &untouched));
+    TEST_ASSERT_FALSE(mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW + 1u,
+                                                 &DRAWN_SCALE, &untouched));
+    TEST_ASSERT_FALSE(mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, NULL, count, &DRAWN_SCALE,
+                                                 &untouched));
+    samples[count / 2u] = MAINS_CODE_MAX + 1;
+    TEST_ASSERT_FALSE(mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, samples, count,
+                                                 &DRAWN_SCALE, &untouched));
+    TEST_ASSERT_EQUAL_INT32(12345, untouched);
+
+    /* The widest correction the span allows, over the whole code range, still
+     * gives the reading: the sum of squares stays inside 64 bits. */
+    const mains_correction_t widest = { MAINS_GAIN_LIMIT_PPM, -MAINS_OFFSET_LIMIT_CODES };
+    square_wave(samples, -1, 8388607);
+    int32_t rms_milli = 0;
+    TEST_ASSERT_TRUE(mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &widest,
+                                                &rms_milli));
+    TEST_ASSERT_INT32_WITHIN(2, 150000, rms_milli);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_an_offset_is_removed_from_the_over_cycles_reading_and_not_from_the_100_ms_one);
+    RUN_TEST(test_the_failed_paths_clear_the_trip_over_an_offset_of_330_ma);
+    RUN_TEST(test_the_reading_about_the_mean_refuses_what_the_root_mean_square_refuses);
     RUN_TEST(test_a_reading_is_corrected_by_the_stored_gain);
     RUN_TEST(test_a_reading_is_corrected_by_the_stored_offset);
     RUN_TEST(test_the_offset_is_applied_to_each_sample_before_the_root_mean_square);

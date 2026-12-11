@@ -128,6 +128,15 @@ bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t cou
                      const mains_correction_t *correction, int32_t *rms_milli);
 
 /*
+ * As mains_rms_milli, with the mean of the corrected samples removed before the
+ * root-mean-square, so that a constant offset left in them cancels whether or
+ * not the channel is calibrated. It is for a window holding whole mains cycles,
+ * where the supply's own wave has no mean.
+ */
+bool mains_rms_about_mean_milli(mains_channel_t channel, const int32_t *samples, size_t count,
+                                const mains_correction_t *correction, int32_t *rms_milli);
+
+/*
  * Read the stored record and take it into use if it verifies. Run at every
  * start: a verified record marks both mains channels calibrated, and a record
  * that is absent or fails leaves them uncalibrated at the drawn scale.

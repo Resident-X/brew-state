@@ -4,6 +4,7 @@
 
 #include "control.h"
 #include "hw_interface.h"
+#include "load_draw_trip.h"
 #include "steam_control.h"
 
 /* A pulse is this many whole mains cycles, and every reading taken is over the
@@ -12,19 +13,30 @@
 #define SWITCH_ON_READING_CYCLES 4u
 #define SWITCH_ON_EDGES_PER_CYCLE 2u
 
-/* A rise this large over the all-off reading is a heater drawing, and a step
- * this large after load power is commanded is a load drawing while off. */
+/* A rise this large over the all-off reading is a heater drawing. */
 #define SWITCH_ON_DRAW_MILLIAMPS 1000
-#define SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS 50
+
+/* A rise of at least the declared trip over the contact-open all-off reading is
+ * a load drawing while commanded off: after load power is commanded, at once,
+ * and while it is kept once this many windows in a row show it, so that a
+ * single half cycle of conduction, which reaches two of them at most, is not
+ * one. The trip is declared data (params/load_draw.declaration) and may only be
+ * lowered. */
+#define SWITCH_ON_TRIP_CEILING_MILLIAMPS 50
+#define SWITCH_ON_DRAW_WINDOWS 3u
+_Static_assert(LOAD_DRAW_TRIP_MILLIAMPS > 0 &&
+                   LOAD_DRAW_TRIP_MILLIAMPS <= SWITCH_ON_TRIP_CEILING_MILLIAMPS,
+               "the declared load-draw trip is above the ceiling");
 
 #define SWITCH_ON_SETTLE_MS 200u
 #define SWITCH_ON_KEY_SETTLED_MS 20u
 #define SWITCH_ON_EDGE_LOST_MS 25u
 
 #define PULSE_EDGES (SWITCH_ON_PULSE_CYCLES * SWITCH_ON_EDGES_PER_CYCLE)
+#define READING_EDGES (SWITCH_ON_READING_CYCLES * SWITCH_ON_EDGES_PER_CYCLE)
 /* A heater switched off stops at the next crossing, so an all-off reading
  * begins one edge after the wait does. */
-#define QUIET_EDGES (SWITCH_ON_READING_CYCLES * SWITCH_ON_EDGES_PER_CYCLE + 1u)
+#define QUIET_EDGES (READING_EDGES + 1u)
 
 static const hw_output_channel_t heater_channel[SWITCH_ON_HEATER_COUNT] = {
     ACTUATION_CHANNEL_BREW_HEATER, ACTUATION_CHANNEL_STEAM_HEATER
@@ -78,6 +90,12 @@ static void release_unconfirmed(switch_on_t *machine)
                           : SWITCH_ON_RETRY_WAIT);
 }
 
+static void wait_from_here(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
+{
+    machine->state = state;
+    machine->mark_edges = edges;
+}
+
 /* The mains current over the reading's cycles; holds the machine off and
  * returns false when there is no reading to judge by. */
 static bool read_current(switch_on_t *machine, int32_t *milliamps)
@@ -89,13 +107,28 @@ static bool read_current(switch_on_t *machine, int32_t *milliamps)
         return false;
     }
     *milliamps = reading.value_milli;
+    machine->reading_calibration = reading.calibration;
     return true;
 }
 
-static void wait_from_here(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
+/* A load draws while commanded off: held off, with the channel's calibration
+ * state at the reading that found it kept for whoever records it. */
+static void found_drawing(switch_on_t *machine)
 {
-    machine->state = state;
-    machine->mark_edges = edges;
+    machine->draw_calibration = machine->reading_calibration;
+    hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+}
+
+static bool draws_while_off(const switch_on_t *machine, int32_t milliamps)
+{
+    return milliamps - machine->open_all_off_milli >= LOAD_DRAW_TRIP_MILLIAMPS;
+}
+
+/* Ready: the windows that watch for a draw start at the edge this pass saw. */
+static void become_ready(switch_on_t *machine, uint32_t edges)
+{
+    wait_from_here(machine, SWITCH_ON_READY, edges);
+    machine->windows_drawing = 0u;
 }
 
 static void start_pulse(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
@@ -317,9 +350,8 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     case SWITCH_ON_CLOSED_ALL_OFF:
         if (edges - machine->mark_edges >= QUIET_EDGES &&
             read_current(machine, &machine->closed_all_off_milli)) {
-            if (machine->closed_all_off_milli - machine->open_all_off_milli >=
-                SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS) {
-                hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+            if (draws_while_off(machine, machine->closed_all_off_milli)) {
+                found_drawing(machine);
                 break;
             }
             next_confirm_pulse(machine, 0u, edges);
@@ -347,17 +379,40 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
         if (edges - machine->mark_edges >= QUIET_EDGES) {
             int32_t milliamps = 0;
             if (read_current(machine, &milliamps)) {
-                if (milliamps - machine->open_all_off_milli >=
-                    SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS) {
-                    hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+                if (draws_while_off(machine, milliamps)) {
+                    found_drawing(machine);
                 } else {
-                    machine->state = SWITCH_ON_READY;
+                    become_ready(machine, edges);
                 }
             }
         }
         break;
     default:
         break;
+    }
+}
+
+/*
+ * Load power kept and every load commanded off: consecutive, non-overlapping
+ * windows, each ending at a zero-crossing edge, held to the contact-open all-off
+ * reading the switch-on took. That reading is never re-learned. With the edges
+ * stopped no window closes.
+ */
+static void watch_for_draw(switch_on_t *machine, uint32_t edges)
+{
+    int32_t milliamps = 0;
+
+    if (edges - machine->mark_edges < READING_EDGES || !read_current(machine, &milliamps)) {
+        return;
+    }
+    machine->mark_edges = edges;
+    if (!draws_while_off(machine, milliamps)) {
+        machine->windows_drawing = 0u;
+        return;
+    }
+    machine->windows_drawing++;
+    if (machine->windows_drawing >= SWITCH_ON_DRAW_WINDOWS) {
+        found_drawing(machine);
     }
 }
 
@@ -468,6 +523,12 @@ void switch_on_step(switch_on_t *machine)
         }
         break;
     case SWITCH_ON_READY:
+        if (pressed) {
+            to_standby(machine);
+        } else if (new_edge) {
+            watch_for_draw(machine, edges);
+        }
+        break;
     case SWITCH_ON_NOT_CONFIRMED:
     case SWITCH_ON_CANNOT_RUN:
         if (pressed) {

@@ -82,6 +82,7 @@ build-scripts: &build-scripts
   - firmware/tools/check_support_status.py
   - firmware/tools/check_embedded_description.py
   - firmware/tools/check_indication_table.py
+  - firmware/tools/check_load_draw_declaration.py
 
 products:
   # What reading the unit catalogue opens besides the test modules: the task definitions and every tier's
@@ -375,6 +376,10 @@ units:
   - id: "check:check_steam_declaration_origins.py --include-dir include --declaration params/steam_control.declaration"
     files: [firmware/tools/check_steam_declaration_origins.py]
     paths: [firmware/include/, firmware/params/steam_control.declaration]
+    tools: [python]
+  - id: "check:check_load_draw_declaration.py --include-dir include --declaration params/load_draw.declaration"
+    files: [firmware/tools/check_load_draw_declaration.py]
+    paths: [firmware/include/, firmware/params/load_draw.declaration]
     tools: [python]
   - id: "check:check_control_declaration.py --include-dir include --source-dir src/control --source-dir src/delivery --source-header include/delivery_tolerance.h --source-header include/delivery_profile.h --source-header include/steam_control_declaration.h --source-header include/pump_trim_declaration.h --declaration params/control.declaration --tolerance params/tolerance.declaration --tree-dir src --tree-dir include"
     files: [firmware/tools/check_control_declaration.py]

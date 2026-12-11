@@ -255,3 +255,26 @@ for check in CHECKS:
     result = subprocess.run([sys.executable] + check, check=False)
     if result.returncode != 0:
         env.Exit(result.returncode)  # noqa: F821
+
+# The one figure the control logic takes from a declaration rather than from the
+# source is the load-draw trip, written as a header into the build directory for
+# the same reason the embedded files are: it is derived, and never checked in.
+# The script that writes it refuses a declaration the build must not carry. It
+# is done here because every environment runs this script.
+generated_directory = os.path.join(env.subst("$BUILD_DIR"), "generated")  # noqa: F821
+result = subprocess.run(
+    [
+        sys.executable,
+        os.path.join(tools_dir, "check_load_draw_declaration.py"),
+        "--include-dir",
+        include_dir,
+        "--declaration",
+        os.path.join(project_dir, "params", "load_draw.declaration"),
+        "--header",
+        os.path.join(generated_directory, "load_draw_trip.h"),
+    ],
+    check=False,
+)
+if result.returncode != 0:
+    env.Exit(result.returncode)  # noqa: F821
+env.Prepend(CPPPATH=[generated_directory])  # noqa: F821

@@ -198,8 +198,12 @@ bool mains_window_in_doubt(const int32_t *samples, size_t count)
     return stuck;
 }
 
-bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
-                     const mains_correction_t *correction, int32_t *rms_milli)
+/*
+ * The root-mean-square of the corrected samples, taken about zero or, where
+ * `remove_mean`, about their own mean.
+ */
+static bool rms_of(mains_channel_t channel, const int32_t *samples, size_t count,
+                   const mains_correction_t *correction, bool remove_mean, int32_t *rms_milli)
 {
     if ((unsigned)channel >= (unsigned)MAINS_CHANNEL_COUNT || samples == NULL || count == 0u ||
         count > MAINS_WINDOW_SAMPLES || correction == NULL || !correction_in_span(correction) ||
@@ -212,15 +216,38 @@ bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t cou
         }
     }
 
-    uint64_t sum_of_squares = 0u;
+    /* Each sample is corrected once: the correction divides, and a reading
+     * taken inside a control pass has only that pass's time to be worked out
+     * in. The squares about the mean are then those about zero less what the
+     * mean accounts for, exactly, and neither term leaves 64 bits. */
+    int64_t sum = 0;
+    int64_t squares = 0;
     for (size_t i = 0u; i < count; i++) {
         const int64_t corrected = mains_corrected_codes(samples[i], correction);
-        sum_of_squares += (uint64_t)(corrected * corrected);
+        sum += corrected;
+        squares += corrected * corrected;
     }
+    if (remove_mean) {
+        const int64_t mean = divide_rounded(sum, (int64_t)count);
+        squares += mean * ((int64_t)count * mean - 2 * sum);
+    }
+    const uint64_t sum_of_squares = (uint64_t)squares;
     const uint64_t rms_codes = root_rounded(sum_of_squares / (uint64_t)count);
     *rms_milli = (int32_t)divide_rounded((int64_t)rms_codes * full_scale_milli[channel],
                                          MAINS_HALF_SCALE_CODES);
     return true;
+}
+
+bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
+                     const mains_correction_t *correction, int32_t *rms_milli)
+{
+    return rms_of(channel, samples, count, correction, false, rms_milli);
+}
+
+bool mains_rms_about_mean_milli(mains_channel_t channel, const int32_t *samples, size_t count,
+                                const mains_correction_t *correction, int32_t *rms_milli)
+{
+    return rms_of(channel, samples, count, correction, true, rms_milli);
 }
 
 /*

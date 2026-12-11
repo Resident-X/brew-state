@@ -20,6 +20,12 @@
  * with it open are pulsed again to confirm it. Anything that stops the checks
  * short of ready leaves load power released and every load off.
  *
+ * Ready keeps watching: while every load is commanded off, the current over
+ * consecutive four-cycle windows is held to the contact-open all-off reading,
+ * and a rise of the declared trip over three in a row is a load drawing while
+ * commanded off. A reading that is not valid there releases load power as one
+ * that cannot be had during the checks does.
+ *
  * The power key returns the machine to standby, load power released, from
  * ready, from the checks and the wait to retry them, from load power not
  * confirmed and from checks that cannot run. A load found drawing while off is
@@ -31,6 +37,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "hw_interface.h"
 #include "indication_declaration.h"
 #include "indication_render.h"
 
@@ -113,6 +120,13 @@ typedef struct {
     int32_t pulse_baseline_milli;
     int32_t open_all_off_milli;
     int32_t closed_all_off_milli;
+
+    /* The windows watched while ready that showed the trip, in a row; the
+     * channel's calibration state at the last reading judged, and at the
+     * reading that found a load drawing. */
+    uint32_t windows_drawing;
+    hw_calibration_state_t reading_calibration;
+    hw_calibration_state_t draw_calibration;
 
     bool load_power;
 

@@ -472,6 +472,59 @@ class TheFailedClosedLoadsDrawOnlyWhileTheContactIsClosed(unittest.TestCase):
         self.assertEqual(bench.supply.operate_us(), mains_plant.OPERATE_US)
 
 
+class TheSupplyCarriesTheNewInjections(unittest.TestCase):
+
+    @staticmethod
+    def currents(bench, cycles=10):
+        """The current channel's codes over whole cycles of the 50 Hz supply."""
+        bench.samples.clear()
+        bench.run(cycles * 20000)
+        return [current for _, current, _ in bench.samples]
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_a_partly_failed_chain_passes_2_7_a_rms_on_one_half_of_each_cycle_only(self):
+        bench = Bench(standing_amps=0.0, codes_per_amp=1000.0)
+        bench.supply.inject("heater-chain-partly-failed")
+        # Contact open: nothing passes.
+        self.assertEqual(set(self.currents(bench)), {0})
+        bench.alive = True
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        codes = self.currents(bench)
+        self.assertEqual(min(codes), 0)
+        self.assertAlmostEqual(math.sqrt(sum(c * c for c in codes) / len(codes)), 2700, delta=40)
+        self.assertAlmostEqual(bench.supply.current_amps(), 2.7)
+        bench.supply.clear("heater-chain-partly-failed")
+        self.assertEqual(set(self.currents(bench)), {0})
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+    def test_the_offset_shifts_every_current_code_and_is_not_a_current_the_supply_carries(self):
+        bench = Bench(codes_per_amp=1000.0)
+        bench.supply.inject("mains-current-offset")
+        codes = self.currents(bench)
+        self.assertAlmostEqual(sum(codes) / len(codes), 330, delta=3)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        bench.supply.mains_off(bench.now)
+        self.assertEqual(set(self.currents(bench)), {0})
+        bench.supply.mains_on()
+        bench.supply.clear("mains-current-offset")
+        codes = self.currents(bench)
+        self.assertAlmostEqual(sum(codes) / len(codes), 0, delta=3)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_each_injected_draw_states_what_it_draws_with_the_contact_closed(self):
+        for name, amps in (("load-leak", 2.0), ("valve-drawing-weakly", 0.17),
+                           ("load-draw-above-trip", 0.06), ("load-draw-below-trip", 0.04)):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.supply.inject(name)
+                bench.run(100000)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+                bench.alive = True
+                bench.run(100000)
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
+
+
 class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
@@ -585,14 +638,17 @@ class TheRunnersFailureCommands(unittest.TestCase):
         names = sorted(mains_plant.INJECTIONS)
         self.assertEqual(names, ["coffee-casting-temperature-not-established",
                                  "coffee-heater-open", "coffee-heater-switch-shorted",
+                                 "heater-chain-partly-failed", "load-draw-above-trip",
+                                 "load-draw-below-trip", "load-leak",
                                  "load-power-contact-welded", "load-power-slow-to-close",
-                                 "load-power-will-not-make",
+                                 "load-power-will-not-make", "mains-current-offset",
                                  "mains-current-reading-absent",
                                  "mains-current-reading-out-of-range",
                                  "mains-current-reading-stuck", "pump-switch-shorted",
                                  "steam-casting-temperature-not-established",
                                  "steam-heater-open", "steam-heater-switch-shorted",
-                                 "valve-contact-stuck", "zero-crossing-reference-lost"])
+                                 "valve-contact-stuck", "valve-drawing-weakly",
+                                 "zero-crossing-reference-lost"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
             for name in names:
@@ -724,7 +780,8 @@ def watched_reading(cpu, address):
     PENDING[0] = WATCH_BUS.ReadDoubleWord(cpu.GetRegisterUnsafe(13).RawValue)
 
 
-WATCH_CPU.AddHook(WATCH_BUS.GetSymbolAddress("mains_rms_milli"), watched_reading)
+WATCH_CPU.AddHook(WATCH_BUS.GetSymbolAddress("mains_rms_about_mean_milli"),
+                  watched_reading)
 
 
 def watched_value(cpu, address):
@@ -752,7 +809,8 @@ def call_site(caller, callee):
 
 
 # The value of each reading the confirmation takes, as the call returns it.
-WATCH_CPU.AddHook(call_site("hw_mains_current_over_cycles", "mains_rms_milli"), watched_value)
+WATCH_CPU.AddHook(call_site("hw_mains_current_over_cycles", "mains_rms_about_mean_milli"),
+                  watched_value)
 
 
 def reset_controller():
@@ -787,6 +845,11 @@ def watch():
             with open(r"%(dump)s", "w") as handle:
                 handle.write(" ".join(str(WATCH_BUS.ReadDoubleWord(int(a)))
                                       for a in cue.split()[1:]))
+        elif cue == "outputs":
+            commanded = WATCH_BUS.GetSymbolAddress("output_commanded_permille")
+            with open(r"%(dump)s", "w") as handle:
+                handle.write(" ".join(str(WATCH_BUS.ReadWord(commanded + 2 * index))
+                                      for index in range(4)))
         elif cue == "levels":
             import panel
             with open(r"%(dump)s", "w") as handle:
@@ -956,6 +1019,12 @@ class Machine(object):
         with open(self.dumped, encoding="utf-8") as handle:
             return [int(v) for v in handle.read().split()]
 
+    def commanded(self):
+        """The level each of the four load outputs is commanded to."""
+        self.cue_in("outputs")
+        with open(self.dumped, encoding="utf-8") as handle:
+            return [int(v) for v in handle.read().split()]
+
     def levels(self):
         """The levels the panel ports' lines are being held at from outside."""
         self.cue_in("levels")
@@ -1059,10 +1128,13 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
                          [(0, 10, False, 0), (1, 10, False, 0), (0, 10, True, 1)])
         self.assertEqual(sum(c[4] for c in crossings), 10)
         self.assertEqual(sum(c[5] for c in crossings), 0)
-        # Eight readings, the last the repeat all-off reading after the
-        # confirming draw, each of the samples of four cycles of the 50 Hz
-        # supply, 80 ms of 256 us samples, taken just after a crossing.
-        self.assertEqual(len(readings), 8)
+        # Eight readings to ready, the last the repeat all-off reading after
+        # the confirming draw, and then one for each window watched while ready;
+        # each of the samples of four cycles of the 50 Hz supply, 80 ms of 256 us
+        # samples, taken just after a crossing.
+        self.assertGreater(len(readings), 8 + 5)
+        for (before, _), (after, _) in zip(readings[8:], readings[9:]):
+            self.assertAlmostEqual(after - before, 80000, delta=2000)
         for at, count in readings:
             self.assertAlmostEqual(count * SAMPLE_US, 80000, delta=2 * SAMPLE_US)
             since = ((2 * math.pi * 50.0 * at / 1e6 + mains_plant.PHASE) % math.pi) \
@@ -1916,6 +1988,184 @@ class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
         self.assertEqual(pulses, [(1, 10, False, 0), (1, 10, True, 1), (0, 10, True, 1)])
 
 
+class ADrawWhileCommandedOffIsFoundInService(unittest.TestCase):
+
+    def in_service(self, *before, artefact=None):
+        """Switched on to ready with load power kept, `before` injected first."""
+        machine = Machine(self, artefact=artefact)
+        for name in before:
+            machine.session.send("inject " + name)
+        machine.after(0.5)
+        machine.tap()
+        self.assert_kept(machine.after(2.5))
+        return machine
+
+    def assert_kept(self, record):
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+    def assert_supply_withdrawn(self, machine, record, condition):
+        """The condition shown on the decoded pins, no proof-of-life edge from
+        here on, the contact open and every load commanded off."""
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], condition)
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        last_edge = truth["proof_of_life_last_edge_s"]
+        later = machine.after(0.5)
+        self.assertEqual(later["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertFalse(later["simulator_truth"]["load_power_contact_closed"])
+
+    def inject_and_find(self, machine, name):
+        injected_at = machine.report()["sim_s"]
+        machine.session.send("inject " + name)
+        record = machine.after(2.5)
+        self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+        self.assertGreater(record["simulator_truth"]["proof_of_life_last_edge_s"], injected_at)
+        self.assertLess(record["simulator_truth"]["proof_of_life_last_edge_s"], injected_at + 0.6)
+        return injected_at
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_each_failure_injected_in_service_is_found_and_shown_as_a_load_drawing(self):
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
+                     "pump-switch-shorted", "valve-contact-stuck", "heater-chain-partly-failed",
+                     "load-draw-above-trip"):
+            with self.subTest(injected=name):
+                machine = self.in_service()
+                injected_at = self.inject_and_find(machine, name)
+                until = machine.after(1.0)["sim_s"]
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > injected_at]
+                self.assertTrue(any({n for n, on in r["indicators"].items() if on}
+                                    == {"PWR", "PRG"} for r in changes))
+                self.assertTrue({n for r in changes for n, on in r["indicators"].items() if on}
+                                <= {"PWR", "PRG"})
+                assert_finite_sound(self, changes, declared_showing()["load-draws-while-off"][2][0],
+                                    until)
+                assert_flashing_to(self, changes, "load-draws-while-off", until)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_only_the_service_key_held_two_seconds_gives_service_back(self):
+        machine = self.in_service()
+        self.inject_and_find(machine, "pump-switch-shorted")
+        machine.session.send("clear pump-switch-shorted")
+        # The failure gone and the power key pressed: still held off.
+        machine.tap()
+        record = machine.after(5.0)
+        self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        machine.session.send("release PRG")
+        record = machine.after(0.5)
+        self.assertIsNone(record["condition"])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        machine.tap()
+        self.assert_kept(machine.after(2.5))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
+    def test_a_steady_40_ma_is_not_a_draw_and_60_ma_is(self):
+        machine = self.in_service()
+        machine.session.send("inject load-draw-below-trip")
+        record = machine.after(6.0)
+        self.assert_kept(record)
+        self.assertEqual(record["simulator_truth"]["current_a_rms"], 0.095)
+        machine.session.send("clear load-draw-below-trip")
+        self.inject_and_find(machine, "load-draw-above-trip")
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+    def test_uncalibrated_with_a_330_ma_offset_each_failed_path_is_still_found(self):
+        for name in ("heater-chain-partly-failed", "load-leak", "valve-drawing-weakly",
+                     "load-draw-above-trip"):
+            with self.subTest(injected=name):
+                # The simulated machine's calibration store starts erased, so
+                # the channel is uncalibrated.
+                machine = self.in_service("mains-current-offset")
+                # The offset alone is not a draw.
+                self.assert_kept(machine.after(3.0))
+                self.inject_and_find(machine, name)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+    def test_uncalibrated_with_an_offset_a_stuck_valve_is_still_found_at_switch_on(self):
+        for name in ("valve-contact-stuck", "load-draw-above-trip"):
+            with self.subTest(injected=name):
+                machine = Machine(self)
+                machine.session.send("inject mains-current-offset")
+                machine.session.send("inject " + name)
+                machine.after(0.5)
+                machine.tap()
+                self.assert_supply_withdrawn(machine, machine.after(4.0), "load-draws-while-off")
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C4: A mains current reading that is not valid while load power is kept releases it and raises the checks-cannot-run condition
+    def test_a_reading_not_valid_in_service_releases_load_power_and_cannot_run(self):
+        entry = declared_showing()["checks-cannot-run"]
+        for name in ("mains-current-reading-absent", "mains-current-reading-out-of-range",
+                     "mains-current-reading-stuck"):
+            with self.subTest(injected=name):
+                machine = self.in_service()
+                injected_at = machine.report()["sim_s"]
+                machine.session.send("inject " + name)
+                record = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, record, "checks-cannot-run")
+                self.assertLess(record["simulator_truth"]["proof_of_life_last_edge_s"],
+                                injected_at + 0.6)
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > injected_at + 0.2]
+                lit = {n for r in changes for n, on in r["indicators"].items() if on}
+                self.assertEqual(lit, set(entry[0]))
+                self.assertEqual(set(entry[0]), {"PWR", "MAN"})
+
+    def variant(self, trip):
+        """A copy of the firmware tree with the declared trip, and no other
+        file, changed: its directory."""
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        copy = os.path.join(directory, "firmware")
+        shutil.copytree(base.FIRMWARE_DIR, copy,
+                        ignore=shutil.ignore_patterns(".pio", "__pycache__"))
+        path = os.path.join(copy, "params", "load_draw.declaration")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text.count("load-draw-trip = 50 milli-a"), 1)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text.replace("load-draw-trip = 50 milli-a",
+                                      "load-draw-trip = %d milli-a" % trip))
+        return copy
+
+    @staticmethod
+    def build(copy):
+        return subprocess.run([base.DEFAULT_PIO, "run", "-e", base.TARGET_ENVIRONMENT],
+                              cwd=copy, capture_output=True, text=True, timeout=600)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
+    def test_a_lower_declared_trip_moves_the_detection_point_in_service_and_at_switch_on(self):
+        copy = self.variant(30)
+        built = self.build(copy)
+        self.assertEqual(built.returncode, 0, built.stdout[-4000:] + built.stderr[-4000:])
+        path = os.path.join(copy, os.path.relpath(base.TARGET_ARTEFACT, base.FIRMWARE_DIR))
+        variant = {"path": path, "sha256": base.digest_of(path), "rebuilt": True}
+        self.assertNotEqual(variant["sha256"], base.digest_of(base.TARGET_ARTEFACT))
+
+        # 40 mA, which the shipped trip lets by (see the test above and the
+        # switch-on outcomes): found in service, and found by the switch-on
+        # check against the contact-open reading.
+        machine = self.in_service(artefact=variant)
+        self.inject_and_find(machine, "load-draw-below-trip")
+        machine = Machine(self, artefact=variant)
+        machine.session.send("inject load-draw-below-trip")
+        machine.after(0.5)
+        machine.tap()
+        self.assert_supply_withdrawn(machine, machine.after(4.0), "load-draws-while-off")
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
+    def test_a_build_with_a_declared_trip_above_50_ma_fails(self):
+        built = self.build(self.variant(51))
+        self.assertNotEqual(built.returncode, 0)
+        self.assertIn("a trip of 51 milli-a is above the 50 milli-a",
+                      built.stdout + built.stderr)
+
+
 class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
 
     # What each switch-on ends in, with no injection and with each named one.
@@ -1933,6 +2183,12 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         "steam-heater-switch-shorted": "load-draws-while-off",
         "pump-switch-shorted": "load-draws-while-off",
         "valve-contact-stuck": "load-draws-while-off",
+        "heater-chain-partly-failed": "load-draws-while-off",
+        "load-leak": "load-draws-while-off",
+        "valve-drawing-weakly": "load-draws-while-off",
+        "load-draw-above-trip": "load-draws-while-off",
+        "load-draw-below-trip": "ready",
+        "mains-current-offset": "ready",
         "mains-current-reading-absent": "checks-cannot-run",
         "mains-current-reading-stuck": "checks-cannot-run",
         "mains-current-reading-out-of-range": "checks-cannot-run",
@@ -2496,7 +2752,10 @@ class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins)
     # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
     def test_ready_is_shown_as_declared_with_the_unsensed_channels_driven(self):
         values = self.run_outcome("ready", None, 4.0, 4.0)
-        self.assert_readings(values, [self.IDLE] * 6 + [self.COFFEE, self.IDLE])
+        # The eight to ready, then the idle current window after window.
+        self.assertGreater(len(values), 8)
+        self.assert_readings(values, [self.IDLE] * 6 + [self.COFFEE, self.IDLE]
+                             + [self.IDLE] * (len(values) - 8))
 
     # SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C1: The six switch-on outcomes show their declared lights and sounds on the emulated pins
     # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C2: A reserved mains-presence input is never read as a confirmation of power

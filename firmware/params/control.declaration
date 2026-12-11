@@ -167,7 +167,8 @@ SWITCH_ON_PULSE_CYCLES @document The five whole mains cycles of the brief heater
 SWITCH_ON_READING_CYCLES @document The current is read over the last four of the pulse's five cycles, the turn-on cycle left out, and every all-off reading is of equal length, as the same decision states.
 SWITCH_ON_EDGES_PER_CYCLE @document The main board's supply-timing front end presents one falling edge each half-cycle, so a whole cycle is two counted edges.
 SWITCH_ON_DRAW_MILLIAMPS @document The rise of at least 1.0 A over an all-off reading that the same decision counts as a heater drawing.
-SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS @document The step of at least 50 mA over the contact-open reading that the same decision counts as a load drawing while commanded off.
+SWITCH_ON_TRIP_CEILING_MILLIAMPS @document The 50 mA the in-service detection and the switch-on step are required to meet, which a declared load-draw trip may not exceed, as DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE states.
+SWITCH_ON_DRAW_WINDOWS @document The three consecutive four-cycle windows the same decision counts a draw over, so a single half cycle of conduction cannot raise it.
 SWITCH_ON_SETTLE_MS @document The 200 ms settle after load power is commanded that the same decision states, thirteen times the relay's 15 ms operate rating.
 SWITCH_ON_RETRY_INTERVAL_MS @document The about-30-second retry of unconfirmed load power that DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS states, run from each release.
 SWITCH_ON_NOT_CONFIRMED_AFTER_MS @document The about-10-minute time from the first release for want of a confirming draw after which the same decision has load power reported as not confirmed.

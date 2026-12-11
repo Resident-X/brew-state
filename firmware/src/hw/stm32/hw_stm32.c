@@ -1148,8 +1148,8 @@ hw_reading_t hw_mains_current_over_cycles(uint32_t cycles)
         return reading;
     }
     int32_t rms_milli = 0;
-    if (!mains_rms_milli(MAINS_CHANNEL_CURRENT, mains_samples, count,
-                         &in_use.correction[MAINS_CHANNEL_CURRENT], &rms_milli)) {
+    if (!mains_rms_about_mean_milli(MAINS_CHANNEL_CURRENT, mains_samples, count,
+                                    &in_use.correction[MAINS_CHANNEL_CURRENT], &rms_milli)) {
         return reading;
     }
     reading.value_milli = rms_milli;

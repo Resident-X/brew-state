@@ -1,0 +1,19 @@
+# SEEDED REFUSED DECLARATION -- never used by a build. The shipped declaration
+# with the trip raised to 51 mA, which the build-time check must refuse.
+#
+# The rise in the aggregate mains current that counts as a load drawing while
+# every load is commanded off.
+#
+# One level serves every such comparison: the watch while load power is kept and
+# the switch-on checks' step over the contact-open all-off reading
+# (DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE). It is data so that the
+# figure set at bring-up (DEL-HW-BRING-UP.C23) is an edit here and no change of
+# code. It may be lowered and never raised: a value above 50 mA is refused at
+# build, by tools/check_load_draw_declaration.py and again by the compiler.
+#
+# One line, `name = figure unit @kind account`. The kinds are the ones every
+# description in this project accounts for its values in
+# (../include/plant_origin.h). A bring-up figure is written as the absolute
+# threshold set there less the median measured there.
+
+load-draw-trip = 51 milli-a @estimated Seeded above the 50 mA ceiling, to be refused.

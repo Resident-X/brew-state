@@ -40,7 +40,11 @@ STEAM = 1
 # `chip_fault` is the bits of the mains chip model's fault word it sets, which
 # spi3.py names; `zero_cross_lost` stops the zero-crossing edges while the
 # supply's current and everything else keep running; `casting_unestablished`
-# is the heater whose casting temperature is made not established.
+# is the heater whose casting temperature is made not established;
+# `half_wave_amps` is a current drawn on one half of each cycle only, in phase
+# with the supply, whenever the contact is closed; `offset_amps` is a constant
+# the current channel's codes carry, whatever the contact or the loads do, and
+# is not a current the supply carries.
 CHIP_FAULT_SILENT = 1
 CHIP_FAULT_FROZEN = 2
 CHIP_FAULT_CLIPPED = 4
@@ -49,7 +53,8 @@ CHIP_FAULT_CLIPPED = 4
 class Effect(object):
     def __init__(self, element=None, contact_open=False, contact_welded=False,
                  shorted=None, standing_amps=0.0, slow_close=False, chip_fault=0,
-                 zero_cross_lost=False, casting_unestablished=None):
+                 zero_cross_lost=False, casting_unestablished=None, half_wave_amps=0.0,
+                 offset_amps=0.0):
         self.element = element
         self.contact_open = contact_open
         self.contact_welded = contact_welded
@@ -59,6 +64,8 @@ class Effect(object):
         self.chip_fault = chip_fault
         self.zero_cross_lost = zero_cross_lost
         self.casting_unestablished = casting_unestablished
+        self.half_wave_amps = half_wave_amps
+        self.offset_amps = offset_amps
 
 
 # What a pump whose switch has failed closed and a valve whose contact is stuck
@@ -66,6 +73,16 @@ class Effect(object):
 # decision records, about 460 mA for the pump and about 190 mA for a valve coil.
 PUMP_SHORTED_AMPS = 0.46
 VALVE_STUCK_AMPS = 0.19
+# The lowest current, root-mean-square, the heater chain's design records say a
+# partly failed varistor path passes, which it conducts on one half of a cycle.
+CHAIN_PARTLY_FAILED_AMPS = 2.7
+# A leak and a valve drawing below its stated current, and a draw either side of
+# the 50 mA trip; and the offset an uncalibrated current channel may carry.
+LEAK_AMPS = 2.0
+VALVE_WEAK_AMPS = 0.17
+ABOVE_TRIP_AMPS = 0.06
+BELOW_TRIP_AMPS = 0.04
+CURRENT_OFFSET_AMPS = 0.33
 
 
 INJECTIONS = {
@@ -77,6 +94,12 @@ INJECTIONS = {
     "steam-heater-switch-shorted": Effect(shorted=STEAM),
     "pump-switch-shorted": Effect(standing_amps=PUMP_SHORTED_AMPS),
     "valve-contact-stuck": Effect(standing_amps=VALVE_STUCK_AMPS),
+    "heater-chain-partly-failed": Effect(half_wave_amps=CHAIN_PARTLY_FAILED_AMPS),
+    "load-leak": Effect(standing_amps=LEAK_AMPS),
+    "valve-drawing-weakly": Effect(standing_amps=VALVE_WEAK_AMPS),
+    "load-draw-above-trip": Effect(standing_amps=ABOVE_TRIP_AMPS),
+    "load-draw-below-trip": Effect(standing_amps=BELOW_TRIP_AMPS),
+    "mains-current-offset": Effect(offset_amps=CURRENT_OFFSET_AMPS),
     "load-power-slow-to-close": Effect(slow_close=True),
     "mains-current-reading-absent": Effect(chip_fault=CHIP_FAULT_SILENT),
     "mains-current-reading-stuck": Effect(chip_fault=CHIP_FAULT_FROZEN),
@@ -282,6 +305,15 @@ class MainsPlant(object):
         """Whether a driven element heats its casting."""
         return self.mains and self.contact_closed and not self.is_open(element)
 
+    def half_wave_amps(self):
+        """The root-mean-square of what is drawn on one half of each cycle while
+        the contact is closed."""
+        return sum(INJECTIONS[name].half_wave_amps for name in self.injected)
+
+    def offset_amps(self):
+        """The constant the current channel's codes carry."""
+        return sum(INJECTIONS[name].offset_amps for name in self.injected)
+
     def element_amps(self, element):
         return self.amps[element] if self.conducting[element] else 0.0
 
@@ -289,6 +321,16 @@ class MainsPlant(object):
         """The aggregate neutral current, root-mean-square."""
         if not self.mains:
             return 0.0
+        sine = self._sine_amps()
+        half = self.half_wave_amps() if self.contact_closed else 0.0
+        if not half:
+            return sine
+        # The half-wave current is in phase with the rest on the half it flows
+        # in, so the two do not add as unrelated currents would.
+        return math.sqrt(sine * sine + half * half + math.sqrt(2.0) * sine * half)
+
+    def _sine_amps(self):
+        """What is drawn on both halves of each cycle, root-mean-square."""
         failed = self.failed_closed_amps() if self.contact_closed else 0.0
         return (self.standing_amps + failed + self.element_amps(COFFEE)
                 + self.element_amps(STEAM))
@@ -315,7 +357,11 @@ class MainsPlant(object):
             self._zero_level = level
             self.zero_cross(level)
         wave = math.sqrt(2.0) * math.sin(angle)
-        return (int(round(self.current_amps() * wave * self.codes_per_amp)),
+        current = self._sine_amps() * wave + self.offset_amps()
+        if self.contact_closed and wave > 0.0:
+            # A half-wave current of root-mean-square I peaks at 2 I.
+            current += math.sqrt(2.0) * self.half_wave_amps() * wave
+        return (int(round(current * self.codes_per_amp)),
                 int(round(self.volts * wave * self.codes_per_volt)))
 
     def _switch(self, crossing_us):
