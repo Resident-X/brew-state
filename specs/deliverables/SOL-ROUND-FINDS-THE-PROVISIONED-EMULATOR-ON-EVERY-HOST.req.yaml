@@ -1,0 +1,17 @@
+id: SOL-ROUND-FINDS-THE-PROVISIONED-EMULATOR-ON-EVERY-HOST
+type: deliverable
+category: solution
+title: The round finds the emulator that provisioning installed on every supported host, including macOS's application bundle
+status: active
+version: 1
+text: |
+  The defect. The round gate's declaration reader looks for the provisioned emulator only at .tooling/renode-*/renode, which is where the Linux archive puts it. On macOS, provisioning installs the emulator inside its application bundle, at .tooling/renode-<version>-darwin-arm64/Renode.app/Contents/MacOS/renode. So on a macOS checkout, directly after a successful task fw:emulate:provision, task check:round reports every emulation unit as unable to run because the emulator is missing, unless RENODE is set by hand. The nightly runs on Linux and does not see it.
+
+  The correction. The tool lookup in firmware/tools/unit_reads.py (_emulator) resolves the emulator the way provisioning resolves it (find_emulator in firmware/emulation/tools/provision.py), sharing that code rather than keeping a second path pattern. RENODE, when set, still overrides it, and an emulator that is really absent is still reported as missing, naming the provisioning task. A provisioned tree holding no launcher is reported as a missing tool, not raised as an error that ends the round gate.
+rationale: |
+  A checkout that has run the documented provisioning step must be able to run the round gate with no further local setting. Two independent statements of where the emulator lives are what let them disagree on one host; one shared resolution cannot.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-OPEN-SOURCE-MAINTAINABILITY-001.C1
+    type: targets
