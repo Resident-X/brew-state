@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN-C5-TEST-7
+type: evidence
+title: test evidence for SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T01:48:00.673873Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_unit_structure.py::test_every_product_an_emulation_unit_consumes_has_a_build_the_products_step_runs
+  artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
+attested_by: crun-6c21e4bd341dded1
+links:
+  - target: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5
+    type: satisfies

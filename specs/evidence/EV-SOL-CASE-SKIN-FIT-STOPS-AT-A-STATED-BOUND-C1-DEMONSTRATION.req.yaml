@@ -1,0 +1,23 @@
+id: EV-SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND-C1-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-10T08:40:44.294705Z"
+artifact:
+  kind: inline
+  artifact_version: 5334a04541f26f0855be6cc6ff63924f84f9a8b2
+attested_by: crun-f08c242a76175b5e
+text: |-
+  Demonstration: SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1 print files byte-identical to the committed ones
+  commit e0bd9bc909660e17231022732babb626622e6702 (plus the uncommitted removal of the cross-platform test); host Darwin arm64 26.6.2; CAD environment Python 3.13.15
+  build exit 0
+  lid_single.print.stl committed 5119bec0cf117fe83607d845cc23bcd5ac70d7f2a104bfe4a70808804780d432 built 5119bec0cf117fe83607d845cc23bcd5ac70d7f2a104bfe4a70808804780d432 identical
+  lid_two.print.stl committed 5119bec0cf117fe83607d845cc23bcd5ac70d7f2a104bfe4a70808804780d432 built 5119bec0cf117fe83607d845cc23bcd5ac70d7f2a104bfe4a70808804780d432 identical
+  tray.print.stl committed 1651b304edce164fcd91fb2bae8d35a6c206f13dc787285dc9669f95f449c8d3 built 1651b304edce164fcd91fb2bae8d35a6c206f13dc787285dc9669f95f449c8d3 identical
+  On the hosted ubuntu-latest runner (probe run 48504924534) the same comparison found lid_single.print.stl different: the tessellation differs by platform, so this holds on the platform that generated the committed files.
+links:
+  - target: SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1
+    type: satisfies

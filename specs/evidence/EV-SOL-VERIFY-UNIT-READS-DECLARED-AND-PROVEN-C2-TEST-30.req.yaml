@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN-C2-TEST-30
+type: evidence
+title: test evidence for SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T01:48:01.784006Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_unit_reads_check.py::test_a_host_run_script_reading_what_any_host_run_unit_declares_passes
+  artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
+attested_by: crun-6c21e4bd341dded1
+links:
+  - target: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2
+    type: satisfies

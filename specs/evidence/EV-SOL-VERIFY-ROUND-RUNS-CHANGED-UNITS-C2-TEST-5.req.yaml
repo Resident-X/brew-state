@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS-C2-TEST-5
+type: evidence
+title: test evidence for SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T01:48:27.983055Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_round_gate.py::test_the_board_checks_code_checks_every_design
+  artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
+attested_by: crun-1744bcd1b0b55c34
+links:
+  - target: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C2
+    type: satisfies

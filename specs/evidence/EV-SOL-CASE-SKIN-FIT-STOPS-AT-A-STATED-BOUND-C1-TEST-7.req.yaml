@@ -1,0 +1,16 @@
+id: EV-SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND-C1-TEST-7
+type: evidence
+title: test evidence for SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-10T08:40:43.851216Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_cut_bound.py::test_a_bound_that_is_not_a_finite_positive_number_is_refused_naming_it_and_the_parameter
+  artifact_version: 5334a04541f26f0855be6cc6ff63924f84f9a8b2
+attested_by: crun-f08c242a76175b5e
+links:
+  - target: SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1
+    type: satisfies

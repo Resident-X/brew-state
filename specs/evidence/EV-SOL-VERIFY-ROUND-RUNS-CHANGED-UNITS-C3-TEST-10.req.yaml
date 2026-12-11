@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS-C3-TEST-10
+type: evidence
+title: test evidence for SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T01:48:29.121289Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_round_gate.py::test_a_runner_is_found_for_its_kind_and_task_and_a_malformed_one_is_refused_naming_it
+  artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
+attested_by: crun-1744bcd1b0b55c34
+links:
+  - target: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3
+    type: satisfies

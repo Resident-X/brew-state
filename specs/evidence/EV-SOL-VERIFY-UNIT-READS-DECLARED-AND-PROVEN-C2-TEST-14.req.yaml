@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN-C2-TEST-14
+type: evidence
+title: test evidence for SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T01:47:59.784556Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_unit_reads_check.py::test_a_unit_whose_task_ran_unobserved_fails_and_one_whose_task_did_not_run_is_not_judged
+  artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
+attested_by: crun-6c21e4bd341dded1
+links:
+  - target: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2
+    type: satisfies
