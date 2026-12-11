@@ -16,7 +16,8 @@
 # only if the low phase before it lasted at least 100 us and the high phase
 # before that at least 50 us, the least the interlock's drive needs. It closes
 # once edges have been arriving for the relay's operate time and opens a fixed
-# hold after the last of them.
+# hold after the last of them. Why it last opened is recorded with the time:
+# mains off before an injection holding it open, and that before the release.
 #
 # Each element is switched at the supply's zero crossings, as the heater wall
 # board's zero-cross switching does: what its drive pin is at a crossing decides
@@ -120,6 +121,10 @@ SLOW_OPERATE_US = 350000
 # From the last rising edge to the contact opening. The main board's circuit
 # proof holds the interlock's removal to at most 100 ms; this stands inside it.
 HOLD_US = 80000
+# Why the contact last opened.
+OPENED_BY_PROOF_OF_LIFE = "proof-of-life-release"
+OPENED_BY_INJECTION = "held-open-injection"
+OPENED_BY_MAINS_OFF = "mains-off"
 # The zero-crossing signal falls this long after the true crossing, inside the
 # 0.07 to 0.76 ms the main board's circuit proof gives its front end, and rises
 # this long before the next.
@@ -154,7 +159,9 @@ class MainsPlant(object):
         self.mains = True
 
         self.contact_closed = False
+        # When the contact last opened, and why.
         self.opened_us = None
+        self.opened_by = None
         self.last_edge_us = None
         self.longest_gap_us = 0
         # The shortest phases the output has shown, refreshing or not.
@@ -184,12 +191,12 @@ class MainsPlant(object):
             return
         if self.contact_closed and self.holds_contact_open():
             self.contact_closed = False
-            self.opened_us = now_us
+            self._record_opening(now_us, OPENED_BY_INJECTION)
             self.conducting = [False, False]
         if now_us - self.last_edge_us >= HOLD_US:
             if self.contact_closed:
                 self.contact_closed = False
-                self.opened_us = self.last_edge_us + HOLD_US
+                self._record_opening(self.last_edge_us + HOLD_US, OPENED_BY_PROOF_OF_LIFE)
                 self.conducting = [False, False]
             self._run_since = None
         elif (not self.contact_closed and self._edges >= 2
@@ -197,6 +204,10 @@ class MainsPlant(object):
               and now_us - self._run_since >= self.operate_us()):
             self.contact_closed = True
             self.closed_us = now_us
+
+    def _record_opening(self, opened_us, cause):
+        self.opened_us = opened_us
+        self.opened_by = cause
 
     def operate_us(self):
         slow = any(INJECTIONS[name].slow_close for name in self.injected)
@@ -245,14 +256,23 @@ class MainsPlant(object):
     def clear(self, name):
         if name not in INJECTIONS:
             raise KeyError(name)
+        stood = name in self.injected
         self.injected.discard(name)
         if INJECTIONS[name].contact_welded and not self.holds_contact_welded():
-            # The contact follows the proof-of-life output again from here.
+            # The contact follows the proof-of-life output again from here. The
+            # harness opened it, which is no recorded opening, and no earlier
+            # cause may be read as this one's.
+            if stood or self.contact_closed:
+                self._record_opening(None, None)
             self.contact_closed = False
 
     def mains_off(self, now_us):
         """The supply is removed at `now_us`: the proof-of-life output is gone
         with the controller, and the contact stays closed only if welded."""
+        was_closed = self.contact_closed
+        # A release that fell due before now had opened the contact already.
+        released = (self._run_since is not None
+                    and now_us - self.last_edge_us > HOLD_US)
         self.proof_of_life(False, now_us)
         self.mains = False
         self.conducting = [False, False]
@@ -260,6 +280,8 @@ class MainsPlant(object):
         self._half = None
         self._zero_level = None
         self.contact_closed = self.holds_contact_welded()
+        if was_closed and not self.contact_closed and not released:
+            self._record_opening(now_us, OPENED_BY_MAINS_OFF)
 
     def mains_on(self):
         self.mains = True

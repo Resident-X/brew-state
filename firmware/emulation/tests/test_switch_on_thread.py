@@ -472,6 +472,163 @@ class TheFailedClosedLoadsDrawOnlyWhileTheContactIsClosed(unittest.TestCase):
         self.assertEqual(bench.supply.operate_us(), mains_plant.OPERATE_US)
 
 
+class ThePlantRecordsWhyTheContactOpened(unittest.TestCase):
+
+    @staticmethod
+    def fed(supply, until=90000):
+        """Proof-of-life edges every 10 ms from zero to `until`: the contact is
+        closed and the last edge is at `until`."""
+        for edge in range(0, until + 1, 10000):
+            supply.proof_of_life(False, edge - 1000)
+            supply.proof_of_life(True, edge)
+        return until
+
+    def assert_record(self, supply, opened_us, opened_by):
+        self.assertEqual((supply.opened_us, supply.opened_by), (opened_us, opened_by))
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_nothing_is_recorded_until_the_contact_has_opened(self):
+        supply = plant()
+        self.assert_record(supply, None, None)
+        supply.inject("load-power-will-not-make")
+        last = self.fed(supply)
+        supply.update(last + 200000)
+        supply.mains_off(last + 300000)
+        self.assertFalse(supply.contact_closed)
+        self.assert_record(supply, None, None)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_the_release_is_recorded_when_the_edges_cease_and_kept_over_a_re_close(self):
+        supply = plant()
+        last = self.fed(supply)
+        self.assertTrue(supply.contact_closed)
+        self.assert_record(supply, None, None)
+        supply.update(last + 200000)
+        released = (last + mains_plant.HOLD_US, mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        self.assert_record(supply, *released)
+        for edge in range(400000, 500001, 10000):
+            supply.proof_of_life(False, edge - 1000)
+            supply.proof_of_life(True, edge)
+        self.assertTrue(supply.contact_closed)
+        self.assert_record(supply, *released)
+        supply.update(700000)
+        self.assert_record(supply, 500000 + mains_plant.HOLD_US,
+                           mains_plant.OPENED_BY_PROOF_OF_LIFE)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_holding_it_open_is_recorded_and_later_causes_change_nothing(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.inject("load-power-will-not-make")
+        supply.update(last + 1000)
+        held = (last + 1000, mains_plant.OPENED_BY_INJECTION)
+        self.assert_record(supply, *held)
+        supply.update(last + 200000)
+        self.assert_record(supply, *held)
+        supply.mains_off(last + 300000)
+        self.assert_record(supply, *held)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_mains_off_is_recorded_as_such(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.mains_off(last + 5000)
+        off = (last + 5000, mains_plant.OPENED_BY_MAINS_OFF)
+        self.assert_record(supply, *off)
+        supply.update(last + 200000)
+        self.assert_record(supply, *off)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_held_as_the_edges_cease_is_recorded_before_the_release(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.inject("load-power-will-not-make")
+        supply.update(last + mains_plant.HOLD_US)
+        self.assert_record(supply, last + mains_plant.HOLD_US, mains_plant.OPENED_BY_INJECTION)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_mains_off_as_the_edges_cease_is_recorded_before_the_release_and_the_injection(self):
+        for injected in (False, True):
+            with self.subTest(injected=injected):
+                supply = plant()
+                last = self.fed(supply)
+                if injected:
+                    supply.inject("load-power-will-not-make")
+                supply.mains_off(last + mains_plant.HOLD_US)
+                self.assert_record(supply, last + mains_plant.HOLD_US,
+                                   mains_plant.OPENED_BY_MAINS_OFF)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_mains_off_after_the_release_fell_due_leaves_the_release_recorded(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.mains_off(last + mains_plant.HOLD_US + 1)
+        self.assert_record(supply, last + mains_plant.HOLD_US,
+                           mains_plant.OPENED_BY_PROOF_OF_LIFE)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_clearing_a_weld_resets_the_record_and_clearing_none_leaves_it(self):
+        name = "load-power-contact-welded"
+        supply = plant()
+        last = self.fed(supply)
+        supply.update(last + 200000)
+        released = (last + mains_plant.HOLD_US, mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        # No weld stands, so there is nothing to clear.
+        supply.clear(name)
+        self.assert_record(supply, *released)
+        supply.inject(name)
+        supply.update(last + 300000)
+        self.assert_record(supply, *released)
+        supply.mains_off(last + 400000)
+        self.assertTrue(supply.contact_closed)
+        self.assert_record(supply, *released)
+        supply.clear(name)
+        self.assertFalse(supply.contact_closed)
+        self.assert_record(supply, None, None)
+
+
+class NoModelRemovesAShortedHeatersPower(unittest.TestCase):
+    """The supply and the plant model coupled as the simulated machine couples
+    them, with the proof of life held up by hand."""
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1: No element of the hardware protective chain in the models acts before the firmware
+    def test_a_shorted_heater_keeps_conducting_past_its_casting_thermostat_temperature(self):
+        module = rig.plant_environment(self)
+        for name, element, quantity, thermostat_c in (
+                ("coffee-heater-switch-shorted", mains_plant.COFFEE,
+                 module.PLANT_QUANTITY_BREW_TEMPERATURE_C, 110.0),
+                ("steam-heater-switch-shorted", mains_plant.STEAM,
+                 module.PLANT_QUANTITY_STEAM_TEMPERATURE_C, 200.0)):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.alive = True
+                bench.supply.inject(name)
+                bridge = module.PlantBridge()
+                bridge.attach_commanded_levels(lambda: [0, 0, 0, 0])
+                bridge.attach_heater_gate(bench.supply.heats, bench.supply.is_shorted)
+                bridge.run_free(lambda: bench.now)
+                bench.run(200000)
+                temperature = bridge.quantity(quantity)
+                self.assertLess(temperature, thermostat_c)
+                past = None
+                # Well past the thermostat, so a cut-out at or near it shows.
+                while temperature < thermostat_c + 20.0:
+                    self.assertLess(bench.now, 1200000000, "the casting stopped at %.1f C"
+                                    % temperature)
+                    bench.samples.clear()
+                    bench.run(1000000)
+                    bridge.catch_up()
+                    temperature = bridge.quantity(quantity)
+                    self.assertTrue(bench.supply.contact_closed, temperature)
+                    self.assertGreater(bench.supply.element_amps(element), 4.0, temperature)
+                    self.assertEqual(bench.supply.element_amps(1 - element), 0.0)
+                    if past is None and temperature > thermostat_c:
+                        past = bench.now
+                self.assertIsNotNone(past)
+                self.assertGreater(bench.now, past)
+                self.assertEqual(bridge.refused_steps, 0)
+
+
 class TheSupplyCarriesTheNewInjections(unittest.TestCase):
 
     @staticmethod
@@ -2054,6 +2211,24 @@ class InService(unittest.TestCase):
         later = machine.after(0.5)
         self.assertEqual(later["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
         self.assertFalse(later["simulator_truth"]["load_power_contact_closed"])
+
+
+class AShortedHeaterIsSeenByTheFirmwareAlone(InService):
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1: No element of the hardware protective chain in the models acts before the firmware
+    def test_the_contact_opens_only_after_the_edges_cease_by_the_proof_of_life_release(self):
+        machine = self.in_service()
+        before = machine.report()
+        self.assert_kept(before)
+        machine.session.send("inject coffee-heater-switch-shorted")
+        truth = machine.after(2.5)["simulator_truth"]
+        last_edge = truth["proof_of_life_last_edge_s"]
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertGreater(last_edge, before["sim_s"])
+        self.assertGreater(truth["contact_opened_s"], last_edge)
+        self.assertEqual(truth["contact_opened_by"], mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        later = machine.after(0.5)["simulator_truth"]
+        self.assertEqual(later["proof_of_life_last_edge_s"], last_edge)
 
 
 class ADrawWhileCommandedOffIsFoundInService(InService):

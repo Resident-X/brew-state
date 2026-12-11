@@ -177,6 +177,7 @@ try:
              pol_high_us=-1 if supply.shortest_high_us is None else supply.shortest_high_us,
              pol_low_us=-1 if supply.shortest_low_us is None else supply.shortest_low_us,
              opened_us=-1 if supply.opened_us is None else supply.opened_us,
+             opened_by=supply.opened_by or "",
              injected=",".join(sorted(supply.injected)),
              keys=",".join(sorted(board.held)),
              shows=",".join("%s:%d" % (name, shown) for name, shown in sorted(decoded.items())),
