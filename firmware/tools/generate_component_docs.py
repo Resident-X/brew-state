@@ -122,8 +122,8 @@ amount. The units are the families of _FAMILIES (volts, amperes, watts and VA,
 watt and ampere hours, joules, ohms, hertz, farads, henries, seconds, bar,
 pascals, metres, grams, litres and kelvin), each with the SI prefixes listed
 there, in symbols and names (a prefix's word against the name or hyphenated to
-it, as in milli-bar), the compounds the parameter declarations write (milli-c,
-permille-per-s, milli-ml-s), a voltage or current also with AC, DC, rms, pk or pp
+it, as in milli-bar), the compounds the parameter declarations write (milli-a,
+milli-c, permille-per-s, milli-ml-s), a voltage or current also with AC, DC, rms, pk or pp
 against it (read as the plain unit), and those of _PLAIN_UNITS (minutes, hours,
 degrees, psi, per cent and permille, bits, bytes, beeps, bits per second, currency
 names, codes and signs, and the like). A unit is written against the number, a
@@ -547,7 +547,7 @@ def _unit_spellings() -> dict[str, str]:
 _UNIT_NAMES = _unit_spellings()
 #: What a unit is spelt as only after a prefix's word and a hyphen, or as a later
 #: part of a compound unit, as the parameter declarations write it.
-_PART_NAMES = {**_UNIT_NAMES, "c": "degC", "C": "degC", "k": "K"}
+_PART_NAMES = {**_UNIT_NAMES, "a": "A", "c": "degC", "C": "degC", "k": "K"}
 #: A prefix's word, with the letters it puts before a unit.
 _PREFIX_WORDS = {word: letters[0] for letters, word in _PREFIXES.values() if word}
 _CURRENCIES = {"US$": "USD", "AU$": "AUD", "A$": "AUD", "$": "USD", "\u20ac": "EUR", "\u00a3": "GBP",
