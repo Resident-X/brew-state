@@ -2001,8 +2001,15 @@ static void assert_still_ready(void)
     TEST_ASSERT_FALSE(any_load_driven());
 }
 
+/* From a draw starting as a window ends, as it does just after ready: the time
+ * to the end of the third window showing it, or of the fourth where the first,
+ * holding one half cycle from before the draw, falls short of the trip. */
+#define WINDOWS_MS(windows) ((windows) * 80u)
+
+/* Called at the latest time the draw may be found: the release has happened. */
 static void assert_found_in_service(void)
 {
+    TEST_ASSERT_NOT_EQUAL_INT(SWITCH_ON_READY, machine.state);
     run_until(SWITCH_ON_LOAD_DRAWS, 1000u);
     assert_released(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
     TEST_ASSERT_FALSE(contact_closed());
@@ -2012,13 +2019,14 @@ static void assert_found_in_service(void)
 void test_a_rise_at_or_above_the_trip_is_found_in_service_and_one_below_it_is_not(void)
 {
     const int32_t detected[] = { 50, 60 };
+    const uint32_t windows[] = { 4u, 3u };
     const int32_t kept[] = { 40, 49 };
 
     for (size_t i = 0u; i < 2u; i++) {
         setUp();
         to_ready();
         supply.off_load_ma = detected[i];
-        run_ms(500u);
+        run_ms(WINDOWS_MS(windows[i]));
         assert_found_in_service();
     }
     for (size_t i = 0u; i < 2u; i++) {
@@ -2145,7 +2153,7 @@ void test_the_baseline_is_the_switch_ons_after_an_hour_of_keeping_load_power(voi
     /* ...and is not learned: a draw 20 mA above it is still measured against
      * the reading the switch-on took, 60 mA under it. */
     supply.off_load_ma = 60;
-    run_ms(500u);
+    run_ms(WINDOWS_MS(3u));
     assert_found_in_service();
 }
 
@@ -2219,7 +2227,7 @@ void test_the_channels_calibration_state_at_the_detection_is_kept(void)
 {
     to_ready();
     supply.off_load_ma = 60;
-    run_ms(500u);
+    run_ms(WINDOWS_MS(3u));
     assert_found_in_service();
     TEST_ASSERT_EQUAL_INT(HW_CALIBRATION_UNCALIBRATED, machine.draw_calibration);
 
@@ -2227,7 +2235,7 @@ void test_the_channels_calibration_state_at_the_detection_is_kept(void)
     TEST_ASSERT_TRUE(mains_calibration_write(MAINS_GAIN_UNITY_PPM, 0, MAINS_GAIN_UNITY_PPM, 0));
     to_ready();
     supply.off_load_ma = 60;
-    run_ms(500u);
+    run_ms(WINDOWS_MS(3u));
     assert_found_in_service();
     TEST_ASSERT_EQUAL_INT(HW_CALIBRATION_CALIBRATED, machine.draw_calibration);
 
@@ -2245,7 +2253,7 @@ void test_a_draw_found_in_service_waits_for_the_service_key_and_ignores_the_powe
 {
     to_ready();
     supply.off_load_ma = 2700;
-    run_ms(500u);
+    run_ms(WINDOWS_MS(3u));
     assert_found_in_service();
     TEST_ASSERT_EQUAL_UINT32(table.entries[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF].keys,
                              hw_sim_indicators() |
@@ -2439,6 +2447,20 @@ void test_all_three_judged_windows_are_read_and_only_three_showing_the_draw_is_w
         TEST_ASSERT_EQUAL_INT(cases[i].outcome, machine.state);
         TEST_ASSERT_EQUAL_UINT32(6u, script.taken);
     }
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+void test_the_judged_windows_are_held_to_the_contact_open_reading_not_the_closed_one(void)
+{
+    /* 30 mA standing once load power is made, short of the trip: a judged rise of
+     * 60 mA is over the trip from the contact-open reading and under it from the
+     * contact-closed one. */
+    supply.off_load_ma = 30;
+    release_on_script(60, 60, 60);
+    TEST_ASSERT_EQUAL_INT32(55, machine.open_all_off_milli);
+    TEST_ASSERT_EQUAL_INT32(85, machine.closed_all_off_milli);
+    run_out_the_judgement();
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
 }
 
 /// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
@@ -2719,6 +2741,7 @@ int main(void)
     RUN_TEST(test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_until_acknowledged);
     RUN_TEST(test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off);
     RUN_TEST(test_all_three_judged_windows_are_read_and_only_three_showing_the_draw_is_welded_or_bypass);
+    RUN_TEST(test_the_judged_windows_are_held_to_the_contact_open_reading_not_the_closed_one);
     RUN_TEST(test_the_judged_windows_start_once_more_than_200_ms_have_passed_since_the_detection);
     RUN_TEST(test_welded_or_bypass_is_found_in_service_and_is_left_by_no_key_nor_by_what_happens_after);
     RUN_TEST(test_a_power_press_not_yet_settled_when_the_judgement_ends_does_not_silence_the_outcome);
