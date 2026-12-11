@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C4
+type: criterion
+title: A mains current reading that is not valid while load power is kept releases it and raises the checks-cannot-run condition
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  With load power confirmed and kept and no draw detected, a mains current reading that is not valid (absent, out of range, a converter fault, or a stuck or failed window as the hardware seam reports it) ends the proof-of-life edges so the contact opens, every load is commanded off, and the existing condition 'switch-on checks cannot run' is raised; no window is skipped and detection is not left running on the last good reading. Emulation tests inject, each separately with load power kept, the mains current reading absent, out of range and stuck (a failed window), and assert for each that the contact opens and the condition shows on the decoded indicators. Out of scope: a reading lost after a draw has been detected, which ends in the latched draw fault, and diagnosing a stuck sensor in general.
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
+    type: criterion-of

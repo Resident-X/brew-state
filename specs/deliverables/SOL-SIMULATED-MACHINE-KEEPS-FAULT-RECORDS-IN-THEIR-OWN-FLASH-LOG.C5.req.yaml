@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5
+type: criterion
+title: Each passing switch-on stores its accepted contact-open baseline in the start log, and no other switch-on does
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading.
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+    type: criterion-of

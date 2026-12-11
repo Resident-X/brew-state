@@ -1,0 +1,59 @@
+id: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
+type: deliverable
+category: solution
+title: A draw found while load power is kept stops the proof of life, opens the contact with every load off, and is judged again as latched or welded
+status: active
+version: 1
+text: |-
+  A draw detected in service releases load power by stopping the proof of life with every load commanded off, keeps it released until acknowledged, and after the 200 ms settle judges three windows against the same baseline to raise either the latched draw fault or the welded-or-bypass outcome, shown as contact welded; once a draw is detected the outcome is never less than the latched draw fault.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C12
+    type: derives-from
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C2
+    type: derives-from
+  - target: REQ-FAULT-RESPONSE-001.C1
+    type: targets
+  - target: REQ-ACTUATION-CONFIRMATION-001.C8
+    type: targets
+  - target: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    type: justified-by
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE
+    type: justified-by
+  - target: DEF-SAFE-STATE
+    type: uses-term
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
+    type: depends-on
+design_question_answers:
+  - answered_by: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C2
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
+    class: served-statement
+  - answered_by: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1
+    class: existing-capability
+  - answered_by: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
+    class: consumer-intent
+interfaces:
+  - proof-of-life output
+  - actuation channel commands for heaters, pumps and valves
+  - indication table conditions 'load draws while commanded off' and 'load-power contact welded'
+  - existing PRG acknowledgement of a load drawing while commanded off
+locus:
+  - marking: existing
+    ref: firmware/src/control/switch_on.c
+  - marking: existing
+    ref: firmware/src/control/switch_on.h
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py
+  - marking: existing
+    ref: firmware/test/test_switch_on
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE-SLICE-1
+  target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE

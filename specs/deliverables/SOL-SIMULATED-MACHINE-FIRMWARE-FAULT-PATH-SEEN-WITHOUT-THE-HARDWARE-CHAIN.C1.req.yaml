@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1
+type: criterion
+title: No element of the hardware protective chain in the models acts before the firmware
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Every model the simulated machine runs, the plant model and the emulation's mains plant, carries no element of the hardware protective chain that removes heater power on its own: no thermostat, thermal fuse, over-pressure relief or other chain element. An emulation test with a shorted coffee-heater switch injected in service shows the load-power contact opening only after the proof-of-life edges cease, the cause recorded by the plant as the proof-of-life release. Out of scope: bench tests of the real chain, which belong to bring-up.
+links:
+  - target: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN
+    type: criterion-of

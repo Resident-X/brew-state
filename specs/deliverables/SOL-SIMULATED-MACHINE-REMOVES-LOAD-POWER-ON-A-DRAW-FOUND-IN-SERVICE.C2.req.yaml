@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C2
+type: criterion
+title: Power is removed from every load that depends on load power, not only the one drawing
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The scope of de-energising follows the dependency: load power feeds every heater, pump and valve, so after a detected draw every heater, pump and valve output is commanded off and stays off, and the machine is in the safe state, not heating, not pumping and holding no output energised. Tests inject in service each of the shorted coffee-heater switch, shorted steam-heater switch, shorted pump switch and stuck valve contact and assert, for each, that every load output is commanded off and the plant reports no load energised once the contact is open. Out of scope: removing power from one load while others keep running, which applies only to faults found while a load is commanded on.
+links:
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
+    type: criterion-of

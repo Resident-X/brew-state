@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2
+type: criterion
+title: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The mean over a window's whole cycles is removed before the RMS is taken in the over-cycles reading that the switch-on checks and the in-service detection use, and only there: the 100 ms seam reading keeps applying the stored offset, as SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1 requires. In the over-cycles reading so a DC offset cancels whether or not the mains current channel is calibrated, and the switch-on checks' 50 mA steps are judged on the same mean-removed reading rather than on a parallel reading path. The calibration state of the channel at the detection is captured with it. Tests show the 100 ms seam reading still reflects a stored offset, and with the channel marked uncalibrated and an offset of 330 mA show that a half-wave 2.7 A path, a 2.0 A leak and a 170 mA valve drawing over a 55 mA idle current are each detected in service, and that the existing switch-on finding of a stuck valve contact still holds while uncalibrated. Out of scope: calibrating the channel, and writing the captured state to a retained record.
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
+    type: criterion-of
