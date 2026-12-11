@@ -137,6 +137,6 @@ links:
   - target: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-2ba8ba297e53fbfd)
-  fingerprint: e9f1de736d2ae0dd3af7d5995ffb1f5ad8d45b8f1bcabec9f3f53c6299302e28
+  confirmer: claude-opus-5-5 (independent brief reviewer)
+  fingerprint: ad8402e175f488b2dc4a272cadaa6b6d155f2f3e755561f3f645444020738bf3
   gating_profile: ""
