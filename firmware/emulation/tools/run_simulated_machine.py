@@ -539,8 +539,17 @@ class SimulatedMachine(object):
                 self.process = subprocess.Popen(
                     [self.emulator or tooling["emulator"], "--disable-xwt", "--console",
                      "--hide-log", "--plain", script_file],
-                    cwd=base.EMULATION_DIR, env=environment, stdin=subprocess.DEVNULL,
+                    cwd=base.EMULATION_DIR, env=environment, stdin=subprocess.PIPE, bufsize=0,
                     stdout=console, stderr=subprocess.STDOUT, start_new_session=True)
+            # The emulator's console reader never stops at end of input: it queues
+            # end marks while the script runs, until the queue overflows and the
+            # emulator dies. So its input is a pipe held open for the whole run.
+            # The one line on it is read only if the script fails, and ends the
+            # emulator then.
+            try:
+                self.process.stdin.write(b"quit\n")
+            except BrokenPipeError:
+                pass
         except OSError as error:
             listener.close()
             raise SimulationFailed("the emulator cannot be started: %s" % error)
@@ -631,6 +640,7 @@ class SimulatedMachine(object):
         except (ProcessLookupError, PermissionError):
             pass
         self.process.wait()
+        self.process.stdin.close()
 
 
 def _lines(stream):
