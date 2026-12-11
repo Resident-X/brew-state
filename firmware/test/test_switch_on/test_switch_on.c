@@ -2389,6 +2389,32 @@ void test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_unti
     TEST_ASSERT_TRUE(hw_sim_proof_of_life_rises() > rises);
 }
 
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1: A detected draw stops the proof of life so the contact opens, and it stays open until acknowledged
+void test_a_draw_that_clears_unacknowledged_keeps_load_power_off_past_every_retry_for_ten_minutes(void)
+{
+    to_ready();
+    supply.off_load_ma = 60;
+    run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    const uint32_t pulses = supply.pulse_count;
+    supply.off_load_ma = 0;
+    run_until(SWITCH_ON_LOAD_DRAWS, 1000u);
+
+    /* Ten minutes from the release, past the not-confirmed time and one retry
+     * interval more, looked at every second. */
+    const uint32_t until = supply.now_ms + SWITCH_ON_NOT_CONFIRMED_AFTER_MS +
+                           SWITCH_ON_RETRY_INTERVAL_MS;
+    while (supply.now_ms < until) {
+        run_ms(1000u);
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+        TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+        TEST_ASSERT_FALSE(contact_closed());
+        TEST_ASSERT_FALSE(any_load_driven());
+    }
+    TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
+}
+
 /// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C2: Power is removed from every load that depends on load power, not only the one drawing
 void test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off(void)
 {
@@ -2845,6 +2871,7 @@ int main(void)
     RUN_TEST(test_a_draw_found_in_service_waits_for_the_service_key_and_ignores_the_power_key);
     RUN_TEST(test_a_reading_not_valid_while_load_power_is_kept_releases_it_without_counting_a_draw);
     RUN_TEST(test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_until_acknowledged);
+    RUN_TEST(test_a_draw_that_clears_unacknowledged_keeps_load_power_off_past_every_retry_for_ten_minutes);
     RUN_TEST(test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off);
     RUN_TEST(test_all_three_judged_windows_are_read_and_only_three_showing_the_draw_is_welded_or_bypass);
     RUN_TEST(test_the_judged_windows_are_held_to_the_contact_open_reading_not_the_closed_one);
