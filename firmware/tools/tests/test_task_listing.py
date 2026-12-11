@@ -141,6 +141,23 @@ class Listing(unittest.TestCase):
         self.assertIn("head depends on: t:two", task_listing.report(moved))
         self.assertEqual("changed", self.verdicts(compared(caller.replace("X: '1'", "X: '2'")))["t:calls"])
 
+    def test_a_deferred_task_and_the_list_a_called_task_is_called_for_are_recorded(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7: The record lists every task with its description and its commands, as the task runner reports them at the solution's base commit and on the branch, and shows that no task was added, lost, renamed or changed.
+        text = BASE + (
+            "  t:wraps:\n    desc: Defers and loops\n    cmds:\n      - defer: {task: t:two}\n"
+            "      - task: t:one\n        for: [a, b]\n")
+        self.commit(text)
+        before = self.git("rev-parse", "HEAD").strip()
+        self.commit(text.replace("defer: {task: t:two}", "defer: {task: t:one}").replace("[a, b]", "[a, c]"))
+        answer = task_listing.compare(task_listing.snapshot("task", self._at(before)),
+                                      task_listing.snapshot("task", self.root))
+        self.assertEqual("changed", self.verdicts(answer)["t:wraps"])
+        report = task_listing.report(answer)
+        self.assertIn("base defers task: t:two", report)
+        self.assertIn("head defers task: t:one", report)
+        self.assertIn('base calls task: t:one (for: ["a", "b"])', report)
+        self.assertIn('head calls task: t:one (for: ["a", "c"])', report)
+
     def test_a_task_defined_in_an_included_file_is_listed_with_what_it_calls(self):
         # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7: The record lists every task with its description and its commands, as the task runner reports them at the solution's base commit and on the branch, and shows that no task was added, lost, renamed or changed.
         os.makedirs(os.path.join(self.root, "sub"))

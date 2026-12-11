@@ -83,19 +83,25 @@ def definitions(folder: str, relative: str = "Taskfile.yml", prefix: str = "", s
 
 
 def _call(entry) -> str:
-    """A called task or dependency as written: its name, and its variables when it passes any."""
+    """A called task or dependency as written: its name, its variables when it passes any, and the list it is
+    called for each item of."""
     if isinstance(entry, str):
         return entry
     name = str(entry.get("task", ""))
     variables = entry.get("vars")
-    return name + (f" (vars: {json.dumps(variables, sort_keys=True, default=str)})" if variables else "")
+    each = entry.get("for")
+    return (name + (f" (vars: {json.dumps(variables, sort_keys=True, default=str)})" if variables else "")
+            + (f" (for: {json.dumps(each, sort_keys=True, default=str)})" if each else ""))
 
 
 def calls_of(definition: dict) -> Dict[str, List[str]]:
-    """The tasks a definition calls from its commands and the tasks it depends on, as written."""
+    """The tasks a definition calls from its commands and the tasks it depends on, as written, and the tasks it
+    calls when it ends (`defer`)."""
     commands = definition.get("cmds") or []
+    deferred = [entry.get("defer") for entry in commands if isinstance(entry, dict) and "defer" in entry]
     return {"calls": [_call(entry) for entry in commands if isinstance(entry, dict) and "task" in entry],
-            "deps": [_call(entry) for entry in definition.get("deps") or []]}
+            "deps": [_call(entry) for entry in definition.get("deps") or []],
+            "defers": [_call(entry) for entry in deferred if isinstance(entry, dict) and "task" in entry]}
 
 
 def snapshot(task: str, folder: str) -> Dict[str, dict]:
@@ -160,6 +166,8 @@ def _side(label: str, task: Optional[dict]) -> List[str]:
         lines.append(f"    {label} calls task: {call}")
     for dep in task["deps"]:
         lines.append(f"    {label} depends on: {dep}")
+    for deferred in task.get("defers", []):
+        lines.append(f"    {label} defers task: {deferred}")
     return lines
 
 

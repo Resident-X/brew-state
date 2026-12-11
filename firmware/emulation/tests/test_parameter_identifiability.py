@@ -56,6 +56,7 @@ import run_parameter_identifiability as ident  # noqa: E402
 import run_parameter_sweep as sweep  # noqa: E402
 import seam_channels  # noqa: E402
 
+ANALYSIS = None
 FINDINGS = None
 FINDING = None
 DRIFTED_FINDINGS = None
@@ -136,7 +137,8 @@ def _committed_record():
 
 def _produced_record():
     """The record this method presently produces, over both readings."""
-    return ident.report_text(FINDINGS, FINDING, DRIFTED_FINDINGS, DRIFTED_FINDING)
+    return ident.report_text(ANALYSIS["findings"], ANALYSIS["finding"], ANALYSIS["drifted_findings"],
+                             ANALYSIS["drifted_finding"])
 
 
 def _sentence_with(text, marker):

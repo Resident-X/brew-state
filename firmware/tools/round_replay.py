@@ -112,6 +112,24 @@ def merged_observations(folders: Sequence[str], target: str) -> str:
     return target
 
 
+def merged_records(records: Sequence[dict]) -> dict:
+    """The reads records of several jobs as one: each unit takes the entries that observed something of it, their
+    reads and listings united; a unit no job observed stays held to its declared inputs, labelled not observed."""
+    merged: Dict[str, dict] = {}
+    for record in records:
+        for unit, entry in record["units"].items():
+            held = merged.get(unit)
+            if held is None or (held["source"] == NOT_OBSERVED and entry["source"] != NOT_OBSERVED):
+                merged[unit] = {"reads": list(entry["reads"]), "listed": list(entry.get("listed", [])),
+                                "source": entry["source"]}
+            elif entry["source"] != NOT_OBSERVED:
+                held["reads"] = sorted(set(held["reads"]) | set(entry["reads"]))
+                held["listed"] = sorted(set(held["listed"]) | set(entry.get("listed", [])))
+            elif held["source"] == NOT_OBSERVED:
+                held["reads"] = sorted(set(held["reads"]) | set(entry["reads"]))
+    return {"units": merged}
+
+
 def observed_reads(root: str, folder: str) -> dict:
     """Each unit's reads from a complete verification's observation folder, and where they came from."""
     import unit_reads_check as check  # noqa: PLC0415 - the judge's own readers of the observation folder
@@ -155,6 +173,9 @@ def observed_reads(root: str, folder: str) -> dict:
             seen = {relative for _, path in check.dependency_paths(os.path.join(root, unit.dependencies))
                     for relative in [check._relative(path, root)] if relative in tracked}
             source = "dependency output"
+            if not seen:
+                # No compiler output where this job ran: held to its declared inputs, never to no reads.
+                seen, source = set(declared), NOT_OBSERVED
         elif unit.kind in ("host-run", "suite"):
             name = unit.id.split(":", 1)[1]
             environment = name if unit.kind == "host-run" else suite_environment(root, name)
@@ -166,12 +187,12 @@ def observed_reads(root: str, folder: str) -> dict:
                     for relative in [check._relative(path, root)] if relative in tracked}
             source = "dependency output"
             if not seen:
-                seen, source = set(declared), "declared, confirmed only"
+                seen, source = set(declared), NOT_OBSERVED
         else:
             # A design is checked inside KiCad, where its reads are not observed: its declared inputs stand for
             # its reads and the check only confirms the declaration.
             seen, source = set(declared), "declared, confirmed only"
-        if unit.kind in TOOL_KINDS or unit.task in TOOL_TASKS:
+        if (unit.kind in TOOL_KINDS or unit.task in TOOL_TASKS) and source != NOT_OBSERVED:
             seen |= set(declared)
             source = "declared, confirmed only"
         answer[unit.id] = {"reads": sorted(seen), "listed": sorted(listed), "source": source}
@@ -370,8 +391,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--root", default=".", help="the repository root")
     commands = parser.add_subparsers(dest="command", required=True)
     reads = commands.add_parser("reads", help="the reads each unit was seen to make")
-    reads.add_argument("--observations", required=True, action="append",
+    reads.add_argument("--observations", action="append", default=[],
                        help="an observation folder; repeat it to merge the folders of several jobs")
+    reads.add_argument("--merge", nargs="+", metavar="RECORD",
+                       help="reads records, as each job wrote them where its build output was, to merge into one")
     reads.add_argument("--out")
     play = commands.add_parser("replay", help="replay merged pull requests")
     play.add_argument("--base", required=True)
@@ -381,10 +404,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     play.add_argument("--format", choices=("text", "json"), default="text")
     arguments = parser.parse_args(argv)
     if arguments.command == "reads":
-        with tempfile.TemporaryDirectory() as scratch:
-            folder = (arguments.observations[0] if len(arguments.observations) == 1
-                      else merged_observations(arguments.observations, scratch))
-            answer = observed_reads(arguments.root, folder)
+        if bool(arguments.merge) == bool(arguments.observations):
+            parser.error("reads takes observation folders to read or records to merge, one of the two")
+        if arguments.merge:
+            records = []
+            for path in arguments.merge:
+                with open(path, encoding="utf-8") as handle:
+                    records.append(json.load(handle))
+            answer = merged_records(records)
+        else:
+            with tempfile.TemporaryDirectory() as scratch:
+                folder = (arguments.observations[0] if len(arguments.observations) == 1
+                          else merged_observations(arguments.observations, scratch))
+                answer = observed_reads(arguments.root, folder)
         if arguments.out:
             with open(arguments.out, "w", encoding="utf-8") as handle:
                 json.dump(answer, handle, indent=1, sort_keys=True)

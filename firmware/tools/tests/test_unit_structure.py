@@ -137,22 +137,34 @@ def starts_a_run(call: ast.Call, aliases: set[str]) -> bool:
     return isinstance(function, ast.Name) and function.id in STARTS and function.id in aliases
 
 
-def misplaced_runs(source: str, aliases: set[str] | None = None) -> list[str]:
-    """Every call that starts a simulation run where none is allowed, each as `line: where: call`.
+MUTATORS = ("clear", "update", "setdefault", "pop", "popitem")
 
-    A call that starts a run, itself or through any function of the module that does, is allowed in exactly two
-    places: in the body of a test method, and as the whole right-hand side of an assignment to an attribute of the
-    class (`cls.X = ...`), or to a name the method declares global, in a setUpClass, where a test of the class, or
-    of a base it inherits from, reads `self.X` or `cls.X` (a global, any code of the module outside that
-    setUpClass reads). A function of the module that starts a run is judged only through its call sites. Every
-    other call site fails: module scope and setUpModule, a bare or wrapped call, a call that is not the whole
-    right-hand side, a class given to a helper, a result no test reads. The `if __name__ == "__main__"` block is
-    not run by the unit and is left out.
+
+def misplaced_runs(source: str, aliases: set[str] | None = None) -> list[str]:
+    """Every place a simulation run is started or referred to where none is allowed, each as `line: where: name`.
+
+    A run is started by a call that starts one, itself or through a function or method of the module that does,
+    and any other mention of such a function (passed as a value, assigned, a default argument, a decorator, in a
+    lambda) is held to the same rule. A mention is allowed in exactly two places: in the body of a test method
+    (or of a function of the module that itself starts a run, which is judged through its mentions), and as the
+    whole right-hand side of a store in a setUpClass: `cls.X = call`, `NAME = call` for a name the method
+    declares global, `NAME[key] = call`, or `NAME.update(call)` on a module-level container. A store is allowed
+    only when a test of the storing class, or of a class inheriting from it, reads that exact attribute, name or
+    key, directly or through the functions and methods it calls; a container read only by a mutator such as
+    `NAME.clear()`, by a function no test calls, or by another class's tests does not count. Everything else
+    fails: module scope, setUpModule, a wrapped or bare call, a call that is not the whole right-hand side, a class
+    given to a helper, a result no test reads. The `if __name__ == "__main__"` block is not run by the unit and is
+    left out.
     """
     tree = ast.parse(source)
     aliases = tool_aliases(tree) if aliases is None else aliases
     starting = starting_functions(tree, aliases)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+    functions: dict[str, list[ast.AST]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            functions.setdefault(node.name, []).append(node)
 
     def lineage(node: ast.ClassDef, seen: tuple = ()) -> list[ast.ClassDef]:
         chain = [node]
@@ -161,108 +173,144 @@ def misplaced_runs(source: str, aliases: set[str] | None = None) -> list[str]:
                 chain += lineage(classes[base.id], seen + (node.name,))
         return chain
 
-    def methods(node: ast.ClassDef):
-        return [item for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    def tests_of(owner: ast.ClassDef) -> list[ast.AST]:
+        """The test methods of the owner and of every class inheriting from it."""
+        return [item for user in classes.values() if owner in lineage(user) for chain_class in lineage(user)
+                for item in chain_class.body
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test")]
 
-    def read_by_tests(owner: ast.ClassDef, attribute: str) -> bool:
-        return any(isinstance(use, ast.Attribute) and use.attr == attribute and isinstance(use.ctx, ast.Load)
-                   and isinstance(use.value, ast.Name) and use.value.id in ("self", "cls")
-                   for user in classes.values() if owner in lineage(user)
-                   for chain_class in lineage(user) for method in methods(chain_class)
-                   if method.name.startswith("test") for use in ast.walk(method))
+    def reached(owner: ast.ClassDef) -> list[ast.AST]:
+        """The tests of the owner and every function or method they call, transitively."""
+        found, pending = [], list(tests_of(owner))
+        while pending:
+            node = pending.pop()
+            if node in found:
+                continue
+            found.append(node)
+            for call in ast.walk(node):
+                if isinstance(call, ast.Call):
+                    name = call.func.id if isinstance(call.func, ast.Name) else (
+                        call.func.attr if isinstance(call.func, ast.Attribute) else None)
+                    pending += [item for item in functions.get(name, []) if item not in found]
+        return found
 
-    def module_reads(name: str, method: ast.AST) -> bool:
-        """Whether the module reads a name anywhere outside the method that stores a run into it."""
-        inside = {id(part) for part in ast.walk(method)}
-        return any(isinstance(use, ast.Name) and use.id == name and isinstance(use.ctx, ast.Load)
-                   and id(use) not in inside for use in ast.walk(tree))
+    def reads(owner: ast.ClassDef, kind: str, name: str, key=None) -> bool:
+        """Whether what the owner's tests reach read the attribute `name` (kind "attribute"), the module name
+        (kind "name") or the container item `name[key]` (kind "item", the whole container when key is None)."""
+        for node in reached(owner):
+            for use in ast.walk(node):
+                parent = parents.get(use)
+                if kind == "attribute" and isinstance(use, ast.Attribute) and use.attr == name \
+                        and isinstance(use.ctx, ast.Load) and isinstance(use.value, ast.Name) \
+                        and use.value.id in ("self", "cls"):
+                    return True
+                if kind == "name" and isinstance(use, ast.Name) and use.id == name and isinstance(use.ctx, ast.Load):
+                    return True
+                if kind == "item" and isinstance(use, ast.Name) and use.id == name and isinstance(use.ctx, ast.Load):
+                    if isinstance(parent, ast.Attribute) and parent.attr in MUTATORS:
+                        continue
+                    if isinstance(parent, ast.Subscript) and parent.value is use and key is not None:
+                        index = parent.slice
+                        if isinstance(index, ast.Constant) and index.value != key:
+                            continue
+                    if isinstance(parent, ast.Attribute) and parent.attr == "get" and key is not None:
+                        call = parents.get(parent)
+                        if isinstance(call, ast.Call) and call.args and isinstance(call.args[0], ast.Constant) \
+                                and call.args[0].value != key:
+                            continue
+                    return True
+        return False
 
-    def store_of(node: ast.AST, owner: ast.ClassDef, method: ast.AST):
-        """(the run-starting call, whether the run is kept) when a statement of a setUpClass stores a run, as the
-        whole right-hand side of `cls.X = call`, or of an assignment to a name the method declares global or to an
-        item of a module-level container, or as the only argument of `NAME.update(call)` on one; kept when a test
-        reads the attribute, or the module reads the name outside the method. None for any other statement."""
-        globals_here = {name for statement in ast.walk(method) if isinstance(statement, ast.Global)
-                        for name in statement.names}
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call) and starts(node.value, aliases, starting):
-            kept = []
-            for target in node.targets:
-                if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) \
-                        and target.value.id == "cls":
-                    kept.append(read_by_tests(owner, target.attr))
+    def function_of(node: ast.AST) -> list[ast.AST]:
+        """The functions whose body holds the node, innermost first (a default or a decorator is not in the body)."""
+        found, child, parent = [], node, parents.get(node)
+        while parent is not None:
+            if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef)) and child in parent.body:
+                found.append(parent)
+            child, parent = parent, parents.get(parent)
+        return found
+
+    def class_of(function: ast.AST) -> ast.ClassDef | None:
+        parent = parents.get(function)
+        return parent if isinstance(parent, ast.ClassDef) else None
+
+    def in_main_guard(node: ast.AST) -> bool:
+        while node in parents:
+            node = parents[node]
+            if isinstance(node, ast.If) and isinstance(parents.get(node), ast.Module) and "__main__" in ast.unparse(node.test):
+                return True
+        return False
+
+    def stored_for_tests(site: ast.Call) -> bool | None:
+        """None when the site is not a store in a setUpClass, else whether the tests read what it stores."""
+        enclosing = function_of(site)
+        setup = next((f for f in enclosing if f.name == "setUpClass" and class_of(f) is not None), None)
+        if setup is None:
+            return None
+        owner = class_of(setup)
+        parent = parents.get(site)
+        globals_here = {name for statement in ast.walk(setup) if isinstance(statement, ast.Global) for name in statement.names}
+        if isinstance(parent, ast.Assign) and parent.value is site:
+            outcomes = []
+            for target in parent.targets:
+                if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == "cls":
+                    outcomes.append(reads(owner, "attribute", target.attr))
                 elif isinstance(target, ast.Name) and target.id in globals_here:
-                    kept.append(module_reads(target.id, method))
+                    outcomes.append(reads(owner, "name", target.id))
                 elif isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name) \
-                        and target.value.id not in locals_of(method):
-                    kept.append(module_reads(target.value.id, method))
+                        and target.value.id not in {a.arg for a in setup.args.args}:
+                    key = target.slice.value if isinstance(target.slice, ast.Constant) else None
+                    outcomes.append(reads(owner, "item", target.value.id, key))
                 else:
-                    kept.append(False)
-            return node.value, bool(kept) and all(kept)
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-            call = node.value
-            if isinstance(call.func, ast.Attribute) and call.func.attr == "update" \
-                    and isinstance(call.func.value, ast.Name) and call.func.value.id not in locals_of(method) \
-                    and len(call.args) == 1 and not call.keywords and isinstance(call.args[0], ast.Call) \
-                    and starts(call.args[0], aliases, starting):
-                return call.args[0], module_reads(call.func.value.id, method)
+                    outcomes.append(False)
+            return bool(outcomes) and all(outcomes)
+        if isinstance(parent, ast.Call) and parent.args == [site] and not parent.keywords \
+                and isinstance(parent.func, ast.Attribute) and parent.func.attr == "update" \
+                and isinstance(parent.func.value, ast.Name) and isinstance(parents.get(parent), ast.Expr):
+            return reads(owner, "item", parent.func.value.id)
         return None
 
-    def locals_of(method: ast.AST) -> set[str]:
-        return {argument.arg for argument in method.args.args} | {
-            target.id for statement in ast.walk(method) if isinstance(statement, ast.Assign)
-            for target in statement.targets if isinstance(target, ast.Name)}
-
-    found: list[str] = []
-
-    def judge(call: ast.Call, where: str) -> None:
-        found.append(f"{call.lineno}: {where}: {ast.unparse(call.func)}")
-
-    def visit(node: ast.AST, owner: ast.ClassDef | None, method: ast.AST | None, context: str) -> None:
-        """`context` is where the walk is: module, class, test, setup-class or other (a function, a method)."""
-        if isinstance(node, ast.ClassDef):
-            for child in node.body:
-                visit(child, node, None, "class")
-            return
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if node.name in starting and not node.name.startswith("test") and node.name not in HELPER_EXEMPT:
-                return  # a helper: judged through its call sites
-            if owner is None:
-                kind = "setUpModule" if node.name == "setUpModule" else "function"
-            elif node.name.startswith("test"):
-                kind = "test"
-            elif node.name == "setUpClass":
-                kind = "setUpClass"
-            else:
-                kind = f"method {node.name}"
-            for child in node.body:
-                visit(child, owner, node, kind)
-            return
-        if isinstance(node, ast.If) and owner is None and method is None and "__main__" in ast.unparse(node.test):
-            return
-        if context == "test":
-            return
-        if context == "setUpClass":
-            stored = store_of(node, owner, method)
-            if stored is not None:
-                call, kept = stored
-                if not kept:
-                    judge(call, f"{owner.name}.setUpClass result no test reads")
-                for argument in list(call.args) + [part.value for part in call.keywords]:
-                    for inner in ast.walk(argument):
-                        if isinstance(inner, ast.Call) and starts(inner, aliases, starting):
-                            judge(inner, f"{owner.name}.setUpClass argument")
-                return
+    sites: list[ast.AST] = []
+    for node in ast.walk(tree):
         if isinstance(node, ast.Call) and starts(node, aliases, starting):
-            judge(node, {"class": f"class {owner.name} body" if owner else "module",
-                         "function": "module function", "setUpModule": "setUpModule"}.get(
-                context, f"{owner.name}.{getattr(method, 'name', context)}" if owner else context))
-        for child in ast.iter_child_nodes(node):
-            visit(child, owner, method, context)
-
-    for node in tree.body:
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            sites.append(node)
+        elif isinstance(node, (ast.Name, ast.Attribute)) and isinstance(getattr(node, "ctx", None), ast.Load):
+            name = node.id if isinstance(node, ast.Name) else node.attr
+            parent = parents.get(node)
+            if name in starting and not (isinstance(parent, ast.Call) and parent.func is node):
+                if isinstance(node, ast.Attribute) and not isinstance(node.value, (ast.Name, ast.Call)):
+                    continue
+                sites.append(node)
+    found = []
+    for site in sites:
+        if in_main_guard(site):
             continue
-        visit(node, None, None, "module")
+        enclosing = function_of(site)
+        if any(f.name in starting and not f.name.startswith("test") and f.name not in HELPER_EXEMPT for f in enclosing):
+            continue  # inside a helper: judged through its mentions
+        if any(class_of(f) is not None and f.name.startswith("test") for f in enclosing):
+            continue
+        stored = stored_for_tests(site) if isinstance(site, ast.Call) else None
+        if stored:
+            continue
+        label = ast.unparse(site.func if isinstance(site, ast.Call) else site)
+        setup = next((f for f in enclosing if class_of(f) is not None), None)
+        if stored is False:
+            where = f"{class_of(next(f for f in enclosing if f.name == 'setUpClass')).name}.setUpClass result no test reads"
+        elif setup is not None:
+            where = f"{class_of(setup).name}.{setup.name}"
+        elif enclosing:
+            where = enclosing[-1].name if enclosing[-1].name == "setUpModule" else "module function"
+        else:
+            holder = next((p for p in (parents.get(site),) if isinstance(p, ast.ClassDef)), None)
+            where = "module"
+            node = site
+            while node in parents:
+                node = parents[node]
+                if isinstance(node, ast.ClassDef):
+                    where = f"class {node.name} body"
+                    break
+        found.append(f"{site.lineno}: {where}: {label}")
     return sorted(set(found), key=lambda item: (int(item.split(":")[0]), item))
 
 
@@ -403,6 +451,47 @@ class NoTestModuleStartsASimulationOutsideTheClassesThatUseIt(unittest.TestCase)
                 "FOUND = {}\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
                 "        if not FOUND:\n            FOUND.update(sweep.run_once())\n"
                 "    def test_it(self):\n        self.assertTrue(FOUND)\n", []),
+            "a global read only by a function no test calls": (
+                "FOUND = None\ndef unused():\n    return FOUND\nclass T(unittest.TestCase):\n    @classmethod\n"
+                "    def setUpClass(cls):\n        global FOUND\n        FOUND = sweep.run_once()\n"
+                "    def test_it(self):\n        pass\n", ["8: T.setUpClass result no test reads: sweep.run_once"]),
+            "a global read by a function a test calls": (
+                "FOUND = None\ndef used():\n    return FOUND\nclass T(unittest.TestCase):\n    @classmethod\n"
+                "    def setUpClass(cls):\n        global FOUND\n        FOUND = sweep.run_once()\n"
+                "    def test_it(self):\n        used()\n", []),
+            "an item read only by clear": (
+                "RUNS = {}\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        RUNS['x'] = sweep.run_once()\n    def test_it(self):\n        RUNS.clear()\n",
+                ["5: T.setUpClass result no test reads: sweep.run_once"]),
+            "an item a test of the class reads by its key": (
+                "RUNS = {}\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        RUNS['x'] = sweep.run_once()\n    def test_it(self):\n        self.assertTrue(RUNS['x'])\n", []),
+            "an item read by another class's tests under another key": (
+                "RUNS = {}\nclass A(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        RUNS['a'] = sweep.run_once()\n    def test_it(self):\n        pass\n"
+                "class B(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        RUNS['b'] = sweep.run_once()\n    def test_it(self):\n        self.assertTrue(RUNS['b'])\n",
+                ["5: A.setUpClass result no test reads: sweep.run_once"]),
+            "an item stored under a computed key and read through the container": (
+                "RUNS = {}\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        RUNS[cls.__name__] = sweep.run_once()\n    def test_it(self):\n        self.assertTrue(RUNS[self.id()])\n", []),
+            "a computed key the tests never read the container for": (
+                "RUNS = {}\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        RUNS[cls.__name__] = sweep.run_once()\n    def test_it(self):\n        RUNS.clear()\n",
+                ["5: T.setUpClass result no test reads: sweep.run_once"]),
+            "a default argument": ("def f(r=sweep.run_once()):\n    return r\n", ["1: module: sweep.run_once"]),
+            "a default argument of a test method": (
+                "class T(unittest.TestCase):\n    def test_it(self, r=prepare()):\n        pass\n", ["2: class T body: prepare"]),
+            "a decorator": ("@register(sweep.run_once())\ndef f():\n    pass\n", ["1: module: sweep.run_once"]),
+            "a helper passed as a value": ("register(prepare)\n", ["1: module: prepare"]),
+            "a helper bound to the module setup": ("setUpModule = prepare\n", ["1: module: prepare"]),
+            "a lambda at module scope": ("later = lambda: prepare()\n", ["1: module: prepare"]),
+            "a comprehension at import": ("ALL = [prepare() for _ in range(2)]\n", ["1: module: prepare"]),
+            "a keyword value in a setUpClass call": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        configure(item=prepare())\n    def test_it(self):\n        pass\n", ["4: T.setUpClass: prepare"]),
+            "a helper's own body is judged through its mentions": (
+                "def helper():\n    return prepare()\nclass T(unittest.TestCase):\n    def test_it(self):\n        helper()\n", []),
             "in a method that is no test": (
                 "class T(unittest.TestCase):\n    def setUp(self):\n        sweep.run_once()\n"
                 "    def test_it(self):\n        pass\n", ["3: T.setUp: sweep.run_once"]),

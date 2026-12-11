@@ -275,8 +275,16 @@ def _words(argv: Sequence[str]) -> List[str]:
     command substitutions), which are the arguments of the processes the shell starts."""
     if argv and os.path.basename(argv[0]) == "env":
         start = 1
-        while start < len(argv) and (argv[start].startswith("-") or "=" in argv[start]):
-            start += 1
+        while start < len(argv):
+            argument = argv[start]
+            if argument in ("-S", "--split-string") and start + 1 < len(argv):
+                return list(argv[:start + 1]) + _words(_shell_words(argv[start + 1]) + list(argv[start + 2:]))
+            if argument in ("-u", "--unset", "-C", "--chdir") and start + 1 < len(argv):
+                start += 2
+            elif argument.startswith("-") or "=" in argument:
+                start += 1
+            else:
+                break
         return list(argv[:start]) + _words(argv[start:])
     if argv and os.path.basename(argv[0]) in SHELLS:
         for index, argument in enumerate(argv[1:], 1):

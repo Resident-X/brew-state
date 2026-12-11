@@ -402,6 +402,13 @@ class AShellCommandStringIsReadWordByWord(unittest.TestCase):
             coverage = unit_reads_check.Coverage(["declared.txt"], [], {"secret.txt", "declared.txt"})
             found = unit_reads_check.judge_events("a-unit", [events], coverage, "/repo")
             self.assertEqual(["secret.txt"], [failure["path"] for failure in found], events)
+        for argv in (["env", "-u", "HOME", "sh", "-c", "cat secret.txt"],
+                     ["/usr/bin/env", "-C", "/repo", "-i", "-u", "A", "FOO=1", "bash", "-c", "cat secret.txt"],
+                     ["env", "--unset=A", "--chdir", "/repo", "sh", "-c", "cat secret.txt"],
+                     ["env", "-S", "sh -c 'cat secret.txt'"]):
+            coverage = unit_reads_check.Coverage(["declared.txt"], [], {"secret.txt", "declared.txt"})
+            found = unit_reads_check.judge_events("a-unit", [{"spawn": ["/repo"] + argv}], coverage, "/repo")
+            self.assertEqual(["secret.txt"], [failure["path"] for failure in found], argv)
         coverage = unit_reads_check.Coverage(["declared.txt"], [], {"secret.txt", "declared.txt"})
         clean = {"spawn": ["/repo", "env", "FOO=1", "sh", "-c", "echo $(cat declared.txt) `echo hi`"]}
         self.assertEqual([], unit_reads_check.judge_events("a-unit", [clean], coverage, "/repo"))

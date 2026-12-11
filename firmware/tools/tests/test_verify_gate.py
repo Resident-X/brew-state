@@ -877,8 +877,8 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
                     if key in ("continue-on-error", "if")]
         self.assertEqual(
             [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}"),
-             ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 4
-            + [("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 3
+             ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 5
+            + [("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 4
             + [("if", ran_unless_skipped)] * 3,
             declared,
         )
@@ -886,21 +886,21 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         conditional = gates[gates.index("if: ${{ !cancelled() }}") - 200:gates.index("if: ${{ !cancelled() }}") + 200]
         self.assertIn("- name: Publish each unit's measured duration", conditional)
         self.assertIn("uses: actions/upload-artifact@", conditional)
-        self.assertEqual(4, gates.count("if: ${{ !cancelled() }}"))
-        # The reads are published once, by the job that merges the observations of the gates job and of every
-        # case instance, under the name the readers look up.
-        self.assertIn("- name: Publish what this job's units were seen to read", gates)
-        self.assertIn("name: unit-observations", gates)
-        self.assertNotIn("round_replay.py reads", gates)
+        self.assertEqual(5, gates.count("if: ${{ !cancelled() }}"))
+        # Each observing job reads its own units' reads where its build output is and publishes the record; the
+        # job that merges the records publishes the one record, under the name the readers look up.
+        self.assertIn("round_replay.py reads --observations", gates)
+        self.assertIn("name: unit-reads-gates", gates)
+        self.assertNotIn("name: unit-reads\n", gates)
         case = self.job_text("case")
-        self.assertIn("name: case-observations-${{ matrix.group }}", case)
-        self.assertIn("path: ${{ runner.temp }}/unit-observations", case)
+        self.assertIn("round_replay.py reads --observations", case)
+        self.assertIn("name: case-reads-${{ matrix.group }}", case)
         reads = self.job_text("reads")
-        self.assertIn("name: unit-observations", reads)
-        self.assertIn("pattern: case-observations-*", reads)
-        self.assertIn("round_replay.py reads", reads)
-        self.assertIn('--observations "${folder%/}"', reads)
-        self.assertIn("name: unit-reads", reads)
+        self.assertIn("name: unit-reads-gates", reads)
+        self.assertIn("pattern: case-reads-*", reads)
+        self.assertIn("round_replay.py reads --merge records/gates/unit-reads-gates.json records/case/*/case-reads.json", reads)
+        self.assertNotIn("--observations", reads)
+        self.assertIn("name: unit-reads\n", reads)
         self.assertEqual(2, reads.count("actions/download-artifact@"))
         self.assertEqual(1, reads.count("actions/upload-artifact@"))
         self.assertIn("- name: Record the test identifiers before and after the branch", gates)
