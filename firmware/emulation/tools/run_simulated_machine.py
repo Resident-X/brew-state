@@ -791,6 +791,9 @@ def main(argv):
     parser.add_argument("--pio", default=base.DEFAULT_PIO,
                         help="the PlatformIO executable that builds the target environment")
     arguments = parser.parse_args(argv)
+    # A shell starts a background job with the interrupt ignored, and Python then
+    # leaves it ignored, so both signals that end a run are claimed here.
+    signal.signal(signal.SIGINT, _terminated)
     signal.signal(signal.SIGTERM, _terminated)
     try:
         return run(sys.stdin.buffer, sys.stdout, text=arguments.format == "text",

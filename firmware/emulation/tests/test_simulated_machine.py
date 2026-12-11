@@ -352,6 +352,19 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
                 self.assertLess(time.monotonic() - began, interrupt_bound_s())
                 self.assertEqual(emulators_running(), [])
 
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no emulator process is left behind
+    def test_an_interrupt_inherited_as_ignored_still_ends_the_run(self):
+        for sent in (signal.SIGINT, signal.SIGTERM):
+            self.addCleanup(signal.signal, sent, signal.getsignal(sent))
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+        def interrupted(*arguments, **options):
+            signal.raise_signal(signal.SIGINT)
+            return 0
+
+        with mock.patch.object(runner, "run", interrupted):
+            self.assertEqual(runner.main([]), 130)
+
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that fails during the run is reported with a non-zero exit
     def test_an_emulator_that_dies_during_the_run_is_reported_and_exits_non_zero(self):
         session = Session(self)
