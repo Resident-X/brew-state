@@ -2003,6 +2003,7 @@ static void assert_still_ready(void)
 
 static void assert_found_in_service(void)
 {
+    run_until(SWITCH_ON_LOAD_DRAWS, 1000u);
     assert_released(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
     TEST_ASSERT_FALSE(contact_closed());
 }
@@ -2086,8 +2087,9 @@ void test_a_draw_is_three_windows_in_a_row_and_two_then_a_clear_one_is_not(void)
     while (script.taken < 3u) {
         run_ms(1u);
     }
-    assert_found_in_service();
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_DRAW_SETTLE, machine.state);
     TEST_ASSERT_EQUAL_UINT32(3u, script.taken);
+    assert_found_in_service();
 }
 
 /// SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
@@ -2292,6 +2294,348 @@ void test_a_reading_not_valid_while_load_power_is_kept_releases_it_without_count
     }
 }
 
+/* --- Release, settle and judgement of a draw found in service --------------- */
+
+/* Three windows that find the draw, then the three judged after release. */
+static int32_t judged_rises[6];
+
+static void release_on_script(int32_t first, int32_t second, int32_t third)
+{
+    const int32_t rises[6] = { 60, 60, 60, first, second, third };
+
+    memcpy(judged_rises, rises, sizeof rises);
+    to_ready();
+    watch_script(judged_rises, 6u);
+    run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+}
+
+/* Ready, then a draw that persists through the release because the contact is
+ * welded, run to the point at which it is detected. */
+static void release_with_a_welded_contact(void)
+{
+    to_ready();
+    supply.welded = true;
+    supply.off_load_ma = 60;
+    run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+}
+
+static bool judging(void)
+{
+    return machine.state == SWITCH_ON_DRAW_SETTLE || machine.state == SWITCH_ON_DRAW_JUDGE;
+}
+
+/* Run until the settle and judgement are over, holding every pass of them to the
+ * load drawing's entry with load power not commanded and every load off. */
+static void run_out_the_judgement(void)
+{
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    const uint32_t keys = table.entries[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF].keys;
+    uint32_t i = 0u;
+
+    while (judging() && i < 2000u) {
+        TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF, machine.render.condition);
+        TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators() & ~keys);
+        TEST_ASSERT_FALSE(any_load_driven());
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+        run_ms(1u);
+        i++;
+    }
+    TEST_ASSERT_FALSE(judging());
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+}
+
+static void run_until_readings(uint32_t reads)
+{
+    for (uint32_t i = 0u; i < 1000u && supply.reads < reads; i++) {
+        run_ms(1u);
+    }
+    TEST_ASSERT_EQUAL_UINT32(reads, supply.reads);
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1: A detected draw stops the proof of life so the contact opens, and it stays open until acknowledged
+void test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_until_acknowledged(void)
+{
+    to_ready();
+    supply.off_load_ma = 60;
+    run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    run_ms(101u);
+    TEST_ASSERT_FALSE(contact_closed());
+
+    /* The draw stopping on its own, and the power key, change nothing. */
+    supply.off_load_ma = 0;
+    run_until(SWITCH_ON_LOAD_DRAWS, 1000u);
+    tap_power();
+    run_ms(600000u);
+    assert_still_load_draws();
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2100u);
+    service_key(false);
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+    TEST_ASSERT_TRUE(hw_sim_proof_of_life_rises() > rises);
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C2: Power is removed from every load that depends on load power, not only the one drawing
+void test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off(void)
+{
+    for (uint32_t heater = 0u; heater < 2u; heater++) {
+        for (int welded = 0; welded < 2; welded++) {
+            setUp();
+            to_ready();
+            TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)heater, ACTUATION_FULL_SCALE));
+            for (int channel = 2; channel < (int)ACTUATION_CHANNEL_COUNT; channel++) {
+                TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)channel, 500u));
+            }
+            supply.welded = welded != 0;
+            supply.off_load_ma = 60;
+            /* The heater left on above adds its current as a draw. */
+            run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+            TEST_ASSERT_FALSE(any_load_driven());
+            run_out_the_judgement();
+            run_ms(1000u);
+            TEST_ASSERT_FALSE(any_load_driven());
+        }
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+void test_all_three_judged_windows_are_read_and_only_three_showing_the_draw_is_welded_or_bypass(void)
+{
+    const struct {
+        int32_t rises[3];
+        switch_on_state_t outcome;
+    } cases[] = {
+        { { 50, 50, 50 }, SWITCH_ON_WELDED_OR_BYPASS },
+        { { 4000, 60, 50 }, SWITCH_ON_WELDED_OR_BYPASS },
+        { { 49, 60, 60 }, SWITCH_ON_LOAD_DRAWS },
+        { { 60, 49, 60 }, SWITCH_ON_LOAD_DRAWS },
+        { { 60, 60, 49 }, SWITCH_ON_LOAD_DRAWS },
+        { { 60, 0, 0 }, SWITCH_ON_LOAD_DRAWS },
+        { { 0, 0, 0 }, SWITCH_ON_LOAD_DRAWS },
+    };
+
+    for (size_t i = 0u; i < sizeof cases / sizeof cases[0]; i++) {
+        setUp();
+        release_on_script(cases[i].rises[0], cases[i].rises[1], cases[i].rises[2]);
+        for (uint32_t taken = 4u; taken <= 5u; taken++) {
+            while (script.taken < taken) {
+                run_ms(1u);
+            }
+            TEST_ASSERT_EQUAL_INT(SWITCH_ON_DRAW_JUDGE, machine.state);
+        }
+        run_out_the_judgement();
+        TEST_ASSERT_EQUAL_INT(cases[i].outcome, machine.state);
+        TEST_ASSERT_EQUAL_UINT32(6u, script.taken);
+        /* Consecutive windows of four whole cycles. */
+        TEST_ASSERT_EQUAL_UINT32(8u, script.edges[4] - script.edges[3]);
+        TEST_ASSERT_EQUAL_UINT32(8u, script.edges[5] - script.edges[4]);
+        run_ms(1000u);
+        TEST_ASSERT_EQUAL_INT(cases[i].outcome, machine.state);
+        TEST_ASSERT_EQUAL_UINT32(6u, script.taken);
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+void test_the_judged_windows_start_once_more_than_200_ms_have_passed_since_the_detection(void)
+{
+    release_on_script(60, 60, 60);
+    const uint32_t detected = supply.now_ms;
+    const uint32_t judged_from = run_until(SWITCH_ON_DRAW_JUDGE, 1000u);
+    TEST_ASSERT_TRUE(judged_from - detected > 200u);
+    TEST_ASSERT_TRUE(judged_from - detected <= 200u + CONTROL_STEP_INTERVAL_MS);
+    TEST_ASSERT_EQUAL_UINT32(3u, script.taken);
+    const uint32_t edges = hw_zero_cross_count();
+    while (script.taken < 4u) {
+        run_ms(1u);
+    }
+    TEST_ASSERT_EQUAL_UINT32(8u, script.edges[3] - edges);
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+void test_welded_or_bypass_is_found_in_service_and_is_left_by_no_key_nor_by_what_happens_after(void)
+{
+    release_with_a_welded_contact();
+    run_out_the_judgement();
+    /* A state of its own, not the one a weld found at switch-on leaves. */
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    TEST_ASSERT_NOT_EQUAL(SWITCH_ON_WELDED, machine.state);
+    const uint32_t keys = table.entries[INDICATION_CONDITION_CONTACT_WELDED].keys;
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+    TEST_ASSERT_EQUAL_UINT32(5u, keys_in(keys));
+    uint32_t sounded = 0u;
+    for (uint32_t i = 0u; i < 1000u; i++) {
+        run_ms(1u);
+        sounded += hw_sim_buzzer() ? 1u : 0u;
+    }
+    TEST_ASSERT_TRUE(sounded > 0u);
+
+    service_key(true);
+    run_ms(5000u);
+    service_key(false);
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+
+    tap_power();
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    uint32_t lit = 0u, dark = 0u;
+    for (uint32_t i = 0u; i < 1000u; i++) {
+        run_ms(1u);
+        TEST_ASSERT_FALSE(hw_sim_buzzer());
+        const uint32_t shown = hw_sim_indicators();
+        TEST_ASSERT_TRUE(shown == keys || shown == 0u);
+        lit += shown == keys ? 1u : 0u;
+        dark += shown == 0u ? 1u : 0u;
+    }
+    TEST_ASSERT_TRUE(lit > 400u && dark > 400u);
+
+    /* The draw stopping, the contact no longer welded, the supply's edges lost
+     * and the reading lost. */
+    supply.off_load_ma = 0;
+    supply.welded = false;
+    run_ms(2000u);
+    supply.edges_lost = true;
+    run_ms(2000u);
+    supply.edges_lost = false;
+    supply.reading_status = HW_READING_ABSENT;
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(any_load_driven());
+
+    /* A restart ends it. */
+    come_up();
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+void test_a_power_press_not_yet_settled_when_the_judgement_ends_does_not_silence_the_outcome(void)
+{
+    release_on_script(60, 60, 60);
+    while (script.taken < 5u) {
+        run_ms(1u);
+    }
+    run_ms(70u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 19u);
+    run_ms(100u);
+    uint32_t sounded = 0u;
+    for (uint32_t i = 0u; i < 1000u; i++) {
+        run_ms(1u);
+        sounded += hw_sim_buzzer() ? 1u : 0u;
+    }
+    TEST_ASSERT_TRUE(sounded > 0u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+void test_neither_key_does_anything_during_the_settle_or_the_judgement(void)
+{
+    const switch_on_state_t during[] = { SWITCH_ON_DRAW_SETTLE, SWITCH_ON_DRAW_JUDGE };
+
+    for (size_t i = 0u; i < 2u; i++) {
+        /* A power key press leaves the judgement running to its outcome. */
+        setUp();
+        release_with_a_welded_contact();
+        run_until(during[i], 1000u);
+        hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+        run_ms(40u);
+        TEST_ASSERT_EQUAL_INT(during[i], machine.state);
+        hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+        run_ms(30u);
+        run_out_the_judgement();
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+
+        /* The service key held for 2 s from here acknowledges nothing, and
+         * must be released before it counts. */
+        setUp();
+        release_on_script(0, 0, 0);
+        run_until(during[i], 1000u);
+        service_key(true);
+        run_ms(2500u);
+        assert_still_load_draws();
+        service_key(false);
+        run_ms(100u);
+        service_key(true);
+        run_until(SWITCH_ON_STANDBY, 2100u);
+        service_key(false);
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+void test_a_reading_lost_in_the_settle_or_in_any_judged_window_leaves_the_load_drawing(void)
+{
+    const hw_reading_status_t statuses[] = { HW_READING_ABSENT, HW_READING_FAILED };
+
+    for (size_t i = 0u; i < 2u; i++) {
+        /* 0: lost in the settle; k: lost in the k-th judged window, the windows
+         * before it having shown the draw. */
+        for (uint32_t window = 0u; window <= 3u; window++) {
+            setUp();
+            release_with_a_welded_contact();
+            const uint32_t reads = supply.reads;
+            if (window != 0u) {
+                run_until(SWITCH_ON_DRAW_JUDGE, 1000u);
+                run_until_readings(reads + window - 1u);
+            }
+            supply.reading_status = statuses[i];
+            run_out_the_judgement();
+            TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+            TEST_ASSERT_EQUAL_UINT32(reads + (window == 0u ? 1u : window), supply.reads);
+            run_ms(1000u);
+            assert_still_load_draws();
+        }
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+void test_edges_lost_for_more_than_25_ms_in_the_settle_or_the_judgement_leave_the_load_drawing(void)
+{
+    const switch_on_state_t during[] = { SWITCH_ON_DRAW_SETTLE, SWITCH_ON_DRAW_JUDGE };
+
+    for (size_t i = 0u; i < 2u; i++) {
+        setUp();
+        release_with_a_welded_contact();
+        run_until(during[i], 1000u);
+        run_ms(30u);
+        supply.edges_lost = true;
+        const uint32_t last_edge = supply.last_edge_ms;
+        const uint32_t ended = run_until(SWITCH_ON_LOAD_DRAWS, 100u);
+        TEST_ASSERT_TRUE(ended - last_edge > 25u);
+        TEST_ASSERT_TRUE(ended - last_edge <= 25u + CONTROL_STEP_INTERVAL_MS);
+        run_ms(1000u);
+        assert_still_load_draws();
+        /* The loss ended it in the state the service key acknowledges. */
+        service_key(true);
+        run_until(SWITCH_ON_STANDBY, 2100u);
+        service_key(false);
+
+        /* One edge missed, a gap of 20 ms, is not a lost reference. */
+        setUp();
+        release_with_a_welded_contact();
+        run_until(during[i], 1000u);
+        run_ms(30u);
+        const uint32_t edges = hw_zero_cross_count();
+        while (hw_zero_cross_count() == edges) {
+            run_ms(1u);
+        }
+        supply.edges_lost = true;
+        run_ms(15u);
+        supply.edges_lost = false;
+        run_out_the_judgement();
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -2372,5 +2716,14 @@ int main(void)
     RUN_TEST(test_the_channels_calibration_state_at_the_detection_is_kept);
     RUN_TEST(test_a_draw_found_in_service_waits_for_the_service_key_and_ignores_the_power_key);
     RUN_TEST(test_a_reading_not_valid_while_load_power_is_kept_releases_it_without_counting_a_draw);
+    RUN_TEST(test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_until_acknowledged);
+    RUN_TEST(test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off);
+    RUN_TEST(test_all_three_judged_windows_are_read_and_only_three_showing_the_draw_is_welded_or_bypass);
+    RUN_TEST(test_the_judged_windows_start_once_more_than_200_ms_have_passed_since_the_detection);
+    RUN_TEST(test_welded_or_bypass_is_found_in_service_and_is_left_by_no_key_nor_by_what_happens_after);
+    RUN_TEST(test_a_power_press_not_yet_settled_when_the_judgement_ends_does_not_silence_the_outcome);
+    RUN_TEST(test_neither_key_does_anything_during_the_settle_or_the_judgement);
+    RUN_TEST(test_a_reading_lost_in_the_settle_or_in_any_judged_window_leaves_the_load_drawing);
+    RUN_TEST(test_edges_lost_for_more_than_25_ms_in_the_settle_or_the_judgement_leave_the_load_drawing);
     return UNITY_END();
 }

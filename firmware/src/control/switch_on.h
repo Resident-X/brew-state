@@ -26,6 +26,12 @@
  * commanded off. A reading that is not valid there releases load power as one
  * that cannot be had during the checks does.
  *
+ * A draw found there releases load power at once. After the settle, three more
+ * windows are judged against the same reading: all three showing the trip is
+ * welded-or-bypass, shown as contact welded and left by no key; fewer is a load
+ * drawing while commanded off. No key does anything meanwhile, and a supply or
+ * reading lost then ends in the load drawing.
+ *
  * The power key returns the machine to standby, load power released, from
  * ready, from the checks and the wait to retry them, from load power not
  * confirmed and from checks that cannot run. A load found drawing while off is
@@ -59,6 +65,10 @@ typedef enum {
      * the contact-open reading as the post-close one is. */
     SWITCH_ON_CONFIRMED_ALL_OFF,
     SWITCH_ON_READY,
+    /* A draw found in service: load power released, every load off, settling
+     * before it is judged, then the windows judging it. */
+    SWITCH_ON_DRAW_SETTLE,
+    SWITCH_ON_DRAW_JUDGE,
     /* No heater drew on confirmation: load power released, every load off, until
      * the retry interval from the release has passed and the whole sequence runs
      * again. */
@@ -68,6 +78,10 @@ typedef enum {
      * power key, a load drawing by the service key held, a weld by neither. */
     SWITCH_ON_NOT_CONFIRMED,
     SWITCH_ON_WELDED,
+    /* Found in service: every window judged after release still showed the
+     * draw, so the contact is welded or the draw passes round it. A restart is
+     * the only way out of it. */
+    SWITCH_ON_WELDED_OR_BYPASS,
     SWITCH_ON_LOAD_DRAWS,
     SWITCH_ON_CANNOT_RUN
 } switch_on_state_t;
@@ -121,10 +135,12 @@ typedef struct {
     int32_t open_all_off_milli;
     int32_t closed_all_off_milli;
 
-    /* The windows watched while ready that showed the trip, in a row; the
-     * channel's calibration state at the last reading judged, and at the
+    /* The windows watched while ready that showed the trip, in a row, or of
+     * those judged after release the number that showed it; how many have been
+     * judged; the channel's calibration state at the last reading judged, and at the
      * reading that found a load drawing. */
     uint32_t windows_drawing;
+    uint32_t windows_judged;
     hw_calibration_state_t reading_calibration;
     hw_calibration_state_t draw_calibration;
 

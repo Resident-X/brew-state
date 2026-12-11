@@ -24,6 +24,8 @@
  * lowered. */
 #define SWITCH_ON_TRIP_CEILING_MILLIAMPS 50
 #define SWITCH_ON_DRAW_WINDOWS 3u
+/* The windows judged after load power is released on a draw found in service. */
+#define SWITCH_ON_JUDGED_WINDOWS 3u
 _Static_assert(LOAD_DRAW_TRIP_MILLIAMPS > 0 &&
                    LOAD_DRAW_TRIP_MILLIAMPS <= SWITCH_ON_TRIP_CEILING_MILLIAMPS,
                "the declared load-draw trip is above the ceiling");
@@ -96,19 +98,24 @@ static void wait_from_here(switch_on_t *machine, switch_on_state_t state, uint32
     machine->mark_edges = edges;
 }
 
-/* The mains current over the reading's cycles; holds the machine off and
- * returns false when there is no reading to judge by. */
-static bool read_current(switch_on_t *machine, int32_t *milliamps)
+/* The mains current over the reading's cycles; holds the machine off in
+ * `unread` and returns false when there is no reading to judge by. */
+static bool read_current_or(switch_on_t *machine, int32_t *milliamps, switch_on_state_t unread)
 {
     const hw_reading_t reading = hw_mains_current_over_cycles(SWITCH_ON_READING_CYCLES);
 
     if (reading.status != HW_READING_VALID) {
-        hold_off(machine, SWITCH_ON_CANNOT_RUN);
+        hold_off(machine, unread);
         return false;
     }
     *milliamps = reading.value_milli;
     machine->reading_calibration = reading.calibration;
     return true;
+}
+
+static bool read_current(switch_on_t *machine, int32_t *milliamps)
+{
+    return read_current_or(machine, milliamps, SWITCH_ON_CANNOT_RUN);
 }
 
 /* A load draws while commanded off: held off, with the channel's calibration
@@ -122,6 +129,16 @@ static void found_drawing(switch_on_t *machine)
 static bool draws_while_off(const switch_on_t *machine, int32_t milliamps)
 {
     return milliamps - machine->open_all_off_milli >= LOAD_DRAW_TRIP_MILLIAMPS;
+}
+
+/* A load drawing found while load power was kept: released at once, every load
+ * off, and judged again once settled. The settle runs from this pass, which
+ * produces no edge. */
+static void release_for_draw(switch_on_t *machine)
+{
+    machine->draw_calibration = machine->reading_calibration;
+    machine->mark_millis = machine->pass_millis;
+    hold_off(machine, SWITCH_ON_DRAW_SETTLE);
 }
 
 /* Ready: the windows that watch for a draw start at the edge this pass saw. */
@@ -412,8 +429,53 @@ static void watch_for_draw(switch_on_t *machine, uint32_t edges)
     }
     machine->windows_drawing++;
     if (machine->windows_drawing >= SWITCH_ON_DRAW_WINDOWS) {
-        found_drawing(machine);
+        release_for_draw(machine);
     }
+}
+
+/*
+ * Load power released on a draw found in service: after the settle, windows held
+ * to the same contact-open reading, every one of them read. All still showing
+ * the trip is a welded contact or a path that passes round it; fewer is the load
+ * drawing. A supply or a reading lost here leaves the load drawing, since a draw
+ * seen is not made less by being unable to look again.
+ */
+static void judge_draw(switch_on_t *machine, uint32_t now, uint32_t edges, bool new_edge)
+{
+    int32_t milliamps = 0;
+
+    if (now - machine->last_edge_millis > SWITCH_ON_EDGE_LOST_MS) {
+        hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+        return;
+    }
+    if (machine->state == SWITCH_ON_DRAW_SETTLE) {
+        if (now - machine->mark_millis > SWITCH_ON_SETTLE_MS) {
+            wait_from_here(machine, SWITCH_ON_DRAW_JUDGE, edges);
+            machine->windows_judged = 0u;
+            machine->windows_drawing = 0u;
+        }
+        return;
+    }
+    if (!new_edge || edges - machine->mark_edges < READING_EDGES ||
+        !read_current_or(machine, &milliamps, SWITCH_ON_LOAD_DRAWS)) {
+        return;
+    }
+    machine->mark_edges = edges;
+    machine->windows_judged++;
+    if (draws_while_off(machine, milliamps)) {
+        machine->windows_drawing++;
+    }
+    if (machine->windows_judged < SWITCH_ON_JUDGED_WINDOWS) {
+        return;
+    }
+    if (machine->windows_drawing < SWITCH_ON_JUDGED_WINDOWS) {
+        hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+        return;
+    }
+    /* A power key press not yet settled was made during the judgement, so it
+     * does not silence what is shown now. */
+    machine->key_seen_released = false;
+    hold_off(machine, SWITCH_ON_WELDED_OR_BYPASS);
 }
 
 /* The retry wait: the whole sequence again once the interval has passed since
@@ -442,8 +504,11 @@ static void show(switch_on_t *machine, uint32_t now)
         active[INDICATION_CONDITION_LOAD_POWER_NOT_CONFIRMED] = true;
         break;
     case SWITCH_ON_WELDED:
+    case SWITCH_ON_WELDED_OR_BYPASS:
         active[INDICATION_CONDITION_CONTACT_WELDED] = true;
         break;
+    case SWITCH_ON_DRAW_SETTLE:
+    case SWITCH_ON_DRAW_JUDGE:
     case SWITCH_ON_LOAD_DRAWS:
         active[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF] = true;
         break;
@@ -511,10 +576,16 @@ void switch_on_step(switch_on_t *machine)
         }
         break;
     case SWITCH_ON_WELDED:
+    case SWITCH_ON_WELDED_OR_BYPASS:
         /* A weld is not left by a key: the power key only silences the buzzer. */
         if (pressed) {
             indication_render_silence(&machine->render);
         }
+        break;
+    case SWITCH_ON_DRAW_SETTLE:
+    case SWITCH_ON_DRAW_JUDGE:
+        /* No key does anything here. */
+        judge_draw(machine, now, edges, new_edge);
         break;
     case SWITCH_ON_LOAD_DRAWS:
         /* Left only once acknowledged: the power key does nothing. */
