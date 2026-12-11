@@ -1,0 +1,57 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
+type: deliverable
+category: solution
+title: A load drawing while every load is commanded off is found in service, down to a partly failed heater chain's current, whatever the channel's calibration
+status: active
+version: 1
+text: |-
+  While load power is kept and every load is commanded off, the firmware watches the mean-removed aggregate mains current and raises 'load draws while commanded off' on a 50 mA rise over the switch-on contact-open baseline held for three four-cycle windows, for every load the reading can see and whether or not the channel is calibrated. A mains current reading that is not valid while load power is kept releases it, since the machine can then not watch.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C1
+    type: derives-from
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C8
+    type: derives-from
+  - target: REQ-ACTUATION-CONFIRMATION-001.C10
+    type: targets
+  - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C2
+    type: targets
+  - target: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    type: justified-by
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT
+    type: justified-by
+design_question_answers:
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3
+    class: served-statement
+  - answered_by: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2
+    class: existing-capability
+  - answered_by: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3
+    class: consumer-intent
+interfaces:
+  - hardware seam mains current reading and its calibration state
+  - zero-crossing reference input
+  - indication table condition 'load draws while commanded off'
+  - simulated machine failure-injection text commands
+locus:
+  - marking: existing
+    ref: firmware/src/control/switch_on.c
+  - marking: created
+    ref: in-service draw watch in the firmware control path
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py
+  - marking: existing
+    ref: firmware/emulation/scripts/simulated_machine.py
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py
+  - marking: existing
+    ref: firmware/test/test_switch_on
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE-SLICE-1
+  target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE

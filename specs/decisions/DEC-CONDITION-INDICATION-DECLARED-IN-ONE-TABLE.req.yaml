@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: Each condition's lights, sound and dial behaviour are entries in one declared indication table
 status: active
-version: 1
+version: 2
 decided_by: david
 text: |
   How each condition is shown is declared in one indication table, firmware/params/indication.declaration, embedded in the image and parsed like the other declarations. The firmware raises conditions; it holds no lights, sound or dial behaviour of its own for any of them.
@@ -21,11 +21,11 @@ text: |
   2. Ready (ready): PWR steady, sound "ready".
   3. Load power not confirmed (needs-you): PWR fast, sound "needs you".
   4. Switch-on checks cannot run (needs-you): PWR and MAN fast, sound "needs you". No heater can be pulsed because no casting temperature is established below its trip point, no heater pulsed with the contact open later draws while another does, or the mains current reading is absent or in doubt. Load power is not commanded, or is released, which fails safe (REQ-SAFETY-CHAIN-001.C8).
-  5. Load draws while commanded off (needs-you): PWR and PRG fast, sound "fault". It is acknowledged by holding PRG for 2 s, which returns the machine to standby with load power removed.
+  5. Load draws while commanded off (needs-you): PWR and PRG fast, sound "fault". Whether found at switch-on or in service, it is acknowledged by holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, which returns the machine to standby with load power removed, and the next switch-on runs the full checks. The power key does nothing while it shows.
   6. Load-power contact welded (disconnect): all five keys fast, sound "disconnect", repeating.
   The dials stay at rest for all six.
 
-  Weld latch. A welded contact stays indicated until mains is removed. No key clears it; a press of the power key only silences the buzzer. A controller reset without removal of mains drops to standby with load power removed, and the weld is found again at the next switch-on.
+  Weld latch. A welded contact stays indicated until mains is removed. No key clears it; a press of the power key only silences the buzzer. A controller reset without removal of mains drops to standby with load power removed, and the weld is found again at the next switch-on. This is the weld found by the switch-on weld check; a welded-or-bypass outcome, of a draw found in service or of a switch-on refused for a draw over the stored baseline or the declared bring-up ceiling, shows the same entry before a restart, but is latched through a reset or loss of mains and is then released by holding PRG for 2 s (DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG).
 
   Ownership. DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON builds the table mechanism, these six entries, the buzzer output and its emulation model. DEL-INCREMENT-FULL-PANEL-AND-GAUGES keeps dial drive and dial behaviour, messages in drink terms and the later entries, which go into this table.
 rationale: |

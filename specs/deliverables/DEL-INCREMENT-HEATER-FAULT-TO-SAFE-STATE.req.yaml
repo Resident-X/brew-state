@@ -45,3 +45,7 @@ links:
     type: justified-by
   - target: REQ-ACTUATION-CONFIRMATION-001.C8
     type: targets
+  - target: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    type: justified-by
+  - target: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
+    type: justified-by

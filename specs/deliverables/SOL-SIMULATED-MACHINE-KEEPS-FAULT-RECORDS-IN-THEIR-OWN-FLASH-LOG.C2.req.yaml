@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2
+type: criterion
+title: The log is append-only over its own two bank-2 sectors, with the start counter in two more and the calibration sector untouched
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log. Tests fill a sector past its 4096 slots and show the oldest sector erased only then, the newest 4096 entries kept, and the calibration record unchanged byte for byte. Out of scope: preserving records across a bank-2 or mass erase while programming the board.
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+    type: criterion-of

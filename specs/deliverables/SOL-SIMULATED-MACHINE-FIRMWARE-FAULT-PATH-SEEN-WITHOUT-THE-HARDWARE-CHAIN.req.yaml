@@ -1,0 +1,40 @@
+id: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN
+type: deliverable
+category: solution
+title: The firmware's fault response is seen alone, with no protective chain element in the models acting first, and no chain threshold relaxed
+status: active
+version: 1
+text: |-
+  The plant and emulation models carry no thermostat, thermal fuse or relief that removes heater power before the firmware does, a test shows the firmware alone opening the contact, and an analysis shows no figure of the hardware protective chain changed on the strength of the detection.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C7
+    type: derives-from
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C9
+    type: derives-from
+  - target: REQ-FAULT-RESPONSE-001.C5
+    type: targets
+  - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C6
+    type: targets
+  - target: DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT
+    type: justified-by
+  - target: DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE
+    type: justified-by
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
+    type: depends-on
+design_question_answers:
+  - answered_by: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1
+    class: whole-set
+interfaces:
+  - plant model
+  - emulation mains plant
+  - hardware protective chain records
+locus:
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py
+  - marking: existing
+    ref: firmware/src/plant
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE-SLICE-1
+  target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
