@@ -802,6 +802,80 @@ class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
         self.assertEqual(bridge.injected_counts, usual)
 
 
+class TheSupplyHoldsTheZeroCrossingInput(unittest.TestCase):
+
+    HELD = (("zero-crossing-reference-held-high", True),
+            ("zero-crossing-reference-held-low", False))
+
+    def running(self):
+        bench = Bench()
+        bench.alive = True
+        bench.driven = [True, False]
+        bench.run(200000)
+        self.assertGreater(len(bench.edges), 10)
+        return bench
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_a_held_level_stays_whatever_the_supply_does_until_cleared(self):
+        for name, level in self.HELD:
+            with self.subTest(injected=name):
+                bench = self.running()
+                kept = len(bench.edges)
+                was = bench.edges[-1][1]
+                bench.supply.inject(name)
+                bench.run(200000)
+                # At most the one change that takes the pin to the held level.
+                self.assertEqual([seen for _, seen in bench.edges[kept:]],
+                                 [] if was == level else [level])
+                self.assertIs(bench.edges[-1][1], level)
+                # The supply itself carries on.
+                self.assertGreater(bench.supply.current_amps(), 4.0)
+                self.assertGreater(max(sample[1] for sample in bench.samples[-100:]), 0)
+
+                bench.supply.clear(name)
+                kept = len(bench.edges)
+                bench.run(200000)
+                self.assertGreater(len(bench.edges), kept + 20)
+                self.assertEqual(bench.supply.injected, set())
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_the_last_held_level_wins_over_an_earlier_hold_and_the_lost_reference(self):
+        bench = self.running()
+        bench.supply.inject("zero-crossing-reference-lost")
+        for name, level in self.HELD + self.HELD:
+            bench.supply.inject(name)
+            bench.run(100000)
+            self.assertEqual(bench.supply.injected, {name})
+            self.assertIs(bench.supply.held_zero_cross_level(), level)
+            self.assertIs(bench.edges[-1][1], level)
+
+        # Clearing the one replaced changes nothing; clearing the one standing
+        # lets the pin follow the supply again.
+        bench.supply.clear("zero-crossing-reference-held-high")
+        self.assertIs(bench.supply.held_zero_cross_level(), False)
+        bench.supply.clear("zero-crossing-reference-held-low")
+        self.assertIsNone(bench.supply.held_zero_cross_level())
+        kept = len(bench.edges)
+        bench.run(200000)
+        self.assertGreater(len(bench.edges), kept + 20)
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_a_held_level_is_driven_again_once_mains_returns(self):
+        for name, level in self.HELD:
+            with self.subTest(injected=name):
+                bench = self.running()
+                bench.supply.inject(name)
+                bench.run(100000)
+                bench.supply.mains_off(bench.now)
+                bench.run(100000)
+                kept = len(bench.edges)
+                bench.supply.mains_on()
+                bench.run(100000)
+                # The controller's pin is reset with it, so it is driven anew,
+                # once, and held.
+                self.assertEqual([seen for _, seen in bench.edges[kept:]], [level])
+
+
 class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every one of these channels is the one the boards' pin records name
@@ -828,6 +902,7 @@ class TheRunnersFailureCommands(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The runner accepts the inject and clear text commands for coffee heater open and steam heater open, and refuses an unknown failure name, listing the names it accepts
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
     def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
         names = sorted(mains_plant.INJECTIONS)
         self.assertEqual(names, ["coffee-casting-temperature-not-established",
@@ -842,6 +917,8 @@ class TheRunnersFailureCommands(unittest.TestCase):
                                  "steam-casting-temperature-not-established",
                                  "steam-heater-open", "steam-heater-switch-shorted",
                                  "valve-contact-stuck", "valve-drawing-weakly",
+                                 "zero-crossing-reference-held-high",
+                                 "zero-crossing-reference-held-low",
                                  "zero-crossing-reference-lost"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
@@ -894,6 +971,28 @@ class TheRunnersFailureCommands(unittest.TestCase):
             declared = [line.lower() for line in handle.read().splitlines() if "@ sysbus" in line]
         self.assertFalse([line for line in declared if "uart" in line or "usb" in line])
 
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_the_held_levels_are_laptop_commands_that_reach_the_supply(self):
+        seen = []
+
+        def scenario(emulator):
+            for line in ("inject zero-crossing-reference-held-high", "report",
+                         "inject zero-crossing-reference-held-low", "report",
+                         "clear zero-crossing-reference-held-low", "report"):
+                emulator.command(line)
+                if line == "report":
+                    seen.append(sorted(emulator.names["supply"].injected))
+            emulator.command("stop")
+
+        module = rig.plant_environment(self)
+        rig.ControllerRig(module.PlantBridge(), scenario)
+        self.assertEqual(seen, [["zero-crossing-reference-held-high"],
+                                ["zero-crossing-reference-held-low"], []])
+        with open(base.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            declared = [line.lower() for line in handle.read().splitlines() if "@ sysbus" in line]
+        # No port the controller has could carry one of them to it.
+        self.assertFalse([line for line in declared if "uart" in line or "usb" in line])
+
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: the casting's heat is that of an element the contact powers
     def test_a_driven_element_without_power_heats_nothing(self):
         module = rig.plant_environment(self)
@@ -927,8 +1026,12 @@ WATCH_BUS = WATCH_MACHINE.SystemBus
 WATCH_CPU = WATCH_MACHINE["sysbus.cpu"]
 WATCH_STEP = WATCH_BUS.GetSymbolAddress("switch_on_step")
 WATCH_STEP_CODE = WATCH_BUS.ReadWord(WATCH_STEP)
-WATCH = {"done": 0, "armed": False, "first_edge": None}
+WATCH = {"done": 0, "armed": False, "first_edge": None, "pins": False, "wrapped": False}
 CROSSINGS = []
+#: The zero-crossing pin's level, sampled each tick once asked for, and when it
+#: was last driven low, which is the edge the firmware counts.
+PINS = []
+FALLS = []
 READINGS = []
 VALUES = []
 PENDING = [None]
@@ -1048,7 +1151,24 @@ def reset_controller():
     WATCH_CPU.VectorTableOffset = 0x08000000
 
 
+def watch_falls():
+    supply = mains_plant.attached()
+    drive = supply.zero_cross
+
+    def driven(level):
+        if not level:
+            FALLS.append(watch_now())
+        drive(level)
+
+    supply.zero_cross = driven
+    WATCH["wrapped"] = True
+
+
 def watch():
+    if not WATCH["wrapped"]:
+        watch_falls()
+    if WATCH["pins"]:
+        PINS.append("%%d %%d" %% (watch_now(), (WATCH_BUS.ReadDoubleWord(0x58020010) >> 10) & 1))
     try:
         with open(r"%(cue)s") as handle:
             cues = handle.read().split("\\n")[:-1]
@@ -1068,6 +1188,14 @@ def watch():
             ARMED.append((words[0], int(words[1]), tuple(words[2:])))
         elif cue.startswith("slow-close "):
             mains_plant.attached().slow_operate_us = int(cue.split()[1])
+        elif cue == "pins":
+            del PINS[:]
+            del CROSSINGS[:]
+            WATCH["pins"] = True
+        elif cue == "edges":
+            with open(r"%(dump)s", "w") as handle:
+                handle.write(str(WATCH_BUS.ReadDoubleWord(
+                    WATCH_BUS.GetSymbolAddress("zero_cross_edges"))))
         elif cue.startswith("peek "):
             with open(r"%(dump)s", "w") as handle:
                 handle.write(" ".join(str(WATCH_BUS.ReadDoubleWord(int(a)))
@@ -1088,10 +1216,15 @@ def watch():
                                         "closed %%s" %% mains_plant.attached().closed_us]
                     + ["crossing " + c for c in CROSSINGS]
                     + ["reading " + r for r in READINGS]
+                    + ["pin " + p for p in PINS]
+                    + ["fall %%d" %% f for f in FALLS]
                     + ["value " + v for v in VALUES]) + "\\n")
             del CROSSINGS[:]
             del READINGS[:]
             del VALUES[:]
+            del PINS[:]
+            del FALLS[:]
+            WATCH["pins"] = False
             WATCH["first_edge"] = None
         with open(r"%(ack)s", "a") as handle:
             handle.write(cue + "\\n")
@@ -1241,12 +1374,20 @@ class Machine(object):
         crossings = [[int(v) for v in line[1:]] for line in lines if line[0] == "crossing"]
         self.values = [[int(v) for v in line[1:]] for line in lines if line[0] == "value"]
         readings = [[int(v) for v in line[1:]] for line in lines if line[0] == "reading"]
+        self.pins = [[int(v) for v in line[1:]] for line in lines if line[0] == "pin"]
+        self.falls = [int(line[1]) for line in lines if line[0] == "fall"]
         return first, crossings, readings
 
     def peek(self, addresses):
         self.cue_in("peek " + " ".join(str(a) for a in addresses))
         with open(self.dumped, encoding="utf-8") as handle:
             return [int(v) for v in handle.read().split()]
+
+    def edges_counted(self):
+        """The zero-crossing edges the firmware has counted."""
+        self.cue_in("edges")
+        with open(self.dumped, encoding="utf-8") as handle:
+            return int(handle.read())
 
     def commanded(self):
         """The level each of the four load outputs is commanded to."""
@@ -2445,6 +2586,8 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         "mains-current-reading-stuck": "checks-cannot-run",
         "mains-current-reading-out-of-range": "checks-cannot-run",
         "zero-crossing-reference-lost": "checks-cannot-run",
+        "zero-crossing-reference-held-high": "checks-cannot-run",
+        "zero-crossing-reference-held-low": "checks-cannot-run",
     }
 
     # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C1: Every switch-on run ends with the panel showing ready or held off, told apart on the power indicator
@@ -3298,6 +3441,192 @@ class ADrawFoundInServiceIsReleasedAndJudged(InService, ShownOnThePins):
                     self.assertLess(len(self.judged_values(machine, last_edge)), 3)
                     # Ended, not stalled: the service key now acknowledges it.
                     self.assert_latched_and_acknowledged(machine, last_edge)
+
+
+class TheZeroCrossingInputIsHeld(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_the_pin_the_firmware_reads_stays_at_the_held_level_while_the_supply_crosses(self):
+        machine = Machine(self)
+        machine.after(0.5)
+
+        def over_a_second():
+            before = machine.edges_counted()
+            machine.cue_in("pins")
+            machine.after(1.0)
+            counted = machine.edges_counted() - before
+            _, crossings, _ = machine.dump()
+            self.assertGreater(len(machine.pins), 100)
+            # The plant goes on crossing, a hundred times a second.
+            self.assertGreaterEqual(len(crossings), 90)
+            return set(level for _, level in machine.pins), counted
+
+        for name, level in TheSupplyHoldsTheZeroCrossingInput.HELD:
+            with self.subTest(injected=name):
+                machine.session.send("inject " + name)
+                record = machine.after(0.1)
+                self.assertEqual(record["simulator_truth"]["injected"], [name])
+                levels, counted = over_a_second()
+                self.assertEqual(levels, {int(level)})
+                self.assertEqual(counted, 0)
+
+                machine.session.send("clear " + name)
+                machine.after(0.1)
+                levels, counted = over_a_second()
+                self.assertEqual(levels, {0, 1})
+                self.assertGreaterEqual(counted, 90)
+
+
+class AReferenceHeldWhileLoadPowerIsKept(InService, ShownOnThePins):
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+    def test_a_held_reference_releases_load_power_in_time_and_is_left_by_the_power_key_only(self):
+        entry = declared_showing()["checks-cannot-run"]
+        self.assertEqual(set(entry[0]), {"PWR", "MAN"})
+        for name, _ in TheSupplyHoldsTheZeroCrossingInput.HELD:
+            with self.subTest(injected=name):
+                machine = self.in_service()
+                injected_at = machine.report()["sim_s"]
+                machine.session.send("inject " + name)
+                record = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, record, "checks-cannot-run")
+                truth = record["simulator_truth"]
+                self.assertEqual(truth["injected"], [name])
+
+                machine.dump()
+                # The last edge the firmware could see, one the hold itself
+                # made included.
+                last_seen = max(machine.falls) / 1e6
+                last_edge = truth["proof_of_life_last_edge_s"]
+                opened = truth["contact_opened_s"]
+                self.assertGreater(last_edge, injected_at)
+                # Kept for the 25 ms, and no longer than a control step more.
+                self.assertGreaterEqual(last_edge - last_seen, 0.015)
+                self.assertLessEqual(last_edge - last_seen, 0.025 + 0.010)
+                self.assertLessEqual(opened - last_edge, 0.1)
+                self.assertLessEqual(opened - last_seen, 0.135)
+
+                until = machine.after(1.0)["sim_s"]
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > injected_at]
+                self.assert_lights(changes, entry, injected_at + 0.3, until)
+                self.assert_sound(changes, entry, until)
+
+                machine.session.send("press PRG")
+                machine.after(2.5)
+                machine.session.send("release PRG")
+                held = machine.after(0.5)
+                self.assert_supply_withdrawn(machine, held, "checks-cannot-run")
+                self.assertEqual(held["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+
+                machine.tap()
+                standby = machine.after(0.5)
+                self.assertIsNone(standby["condition"])
+                self.assertEqual([n for n, on in standby["indicators"].items() if on], [])
+                self.assertFalse(standby["simulator_truth"]["load_power_contact_closed"])
+                self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+
+                since = standby["sim_s"]
+                machine.tap()
+                again = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, again, "checks-cannot-run")
+                self.assertEqual(again["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+                self.assertNotIn("ready", [r["condition"] for r in machine.lines()
+                                           if r.get("type") == "state" and r["sim_s"] > since])
+
+                # With the reference back, the next press runs to ready.
+                machine.session.send("clear " + name)
+                machine.tap()
+                machine.after(0.5)
+                machine.tap()
+                self.assert_kept(machine.after(2.5))
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+    def test_the_text_state_line_names_the_held_reference_and_the_condition(self):
+        for name, _ in TheSupplyHoldsTheZeroCrossingInput.HELD:
+            with self.subTest(injected=name):
+                session = rig.Session(self, text=True)
+
+                def report():
+                    session.send("report")
+                    while True:
+                        line = session.output.queue.get(timeout=90)
+                        self.assertFalse(line.startswith("error"), line)
+                        if line.startswith("report at "):
+                            return line
+
+                def after(sim_s):
+                    def at(line):
+                        return float(line.split()[2])
+
+                    line = report()
+                    end = at(line) + sim_s
+                    deadline = time.monotonic() + 600
+                    while at(line) < end:
+                        self.assertLess(time.monotonic(), deadline, "simulated time stalled")
+                        time.sleep(min(0.5, max(0.01, end - at(line))))
+                        line = report()
+                    return line
+
+                after(0.5)
+                session.send("press PWR")
+                after(0.06)
+                session.send("release PWR")
+                ready = after(2.5)
+                self.assertIn("condition ready |", ready)
+                self.assertTrue(ready.endswith("injected none"), ready)
+
+                session.send("inject " + name)
+                line = after(2.5)
+                self.assertIn("condition checks-cannot-run |", line)
+                self.assertIn("contact open", line)
+                self.assertTrue(line.endswith("injected " + name), line)
+                self.assertEqual(session.finish(), 0)
+
+
+class EveryInServiceFaultReachesTheSameSafeState(InService):
+
+    DRAWS = "load-draws-while-off"
+    LOST = "checks-cannot-run"
+    #: Each fault injected while load power is kept, and the condition it raises.
+    FAULTS = (
+        (("coffee-heater-switch-shorted",), DRAWS),
+        (("steam-heater-switch-shorted",), DRAWS),
+        (("pump-switch-shorted",), DRAWS),
+        (("valve-contact-stuck",), DRAWS),
+        (("pump-switch-shorted", "valve-contact-stuck"), DRAWS),
+        (("heater-chain-partly-failed",), DRAWS),
+        (("zero-crossing-reference-held-high",), LOST),
+        (("zero-crossing-reference-held-low",), LOST),
+    )
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C3: Each of the named in-service faults releases load power with every load off without being diagnosed
+    def test_each_fault_injected_in_service_ends_with_the_same_outputs_whatever_its_cause(self):
+        outputs = {}
+        for names, condition in self.FAULTS:
+            with self.subTest(injected=names):
+                machine = self.in_service()
+                machine.dump()
+                injected_at = machine.report()["sim_s"]
+                machine.session.send(*["inject " + name for name in names])
+                record = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, record, condition)
+                truth = record["simulator_truth"]
+                self.assertEqual(truth["injected"], sorted(names))
+                last_edge = truth["proof_of_life_last_edge_s"]
+                self.assertGreater(last_edge, injected_at)
+                self.assertLess(last_edge, injected_at + 0.6)
+                _, crossings, _ = machine.dump()
+                released = [c for c in crossings if c[0] / 1e6 > last_edge]
+                self.assertTrue(released)
+                later = machine.after(0.5)["simulator_truth"]
+                outputs[names] = (
+                    later["proof_of_life_last_edge_s"] == last_edge,
+                    later["load_power_contact_closed"],
+                    tuple(machine.commanded()),
+                    any(c[1] or c[2] for c in released))
+        self.assertEqual(outputs, dict((names, (True, False, (0, 0, 0, 0), False))
+                                       for names, _ in self.FAULTS))
 
 
 class AnEntryChangedInTheTableAloneChangesWhatThePinsShow(ShownOnThePins):

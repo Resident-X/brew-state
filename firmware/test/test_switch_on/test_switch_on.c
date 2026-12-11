@@ -2658,6 +2658,112 @@ void test_edges_lost_for_more_than_25_ms_in_the_settle_or_the_judgement_leave_th
     }
 }
 
+/* --- A zero-crossing reference lost while load power is kept ------------------ */
+
+/* Ready, with the last edge just seen by a pass and no further one to come. */
+static void ready_then_lose_the_edges(void)
+{
+    to_ready();
+    const uint32_t edges = hw_zero_cross_count();
+    while (hw_zero_cross_count() == edges) {
+        run_ms(1u);
+    }
+    supply.edges_lost = true;
+}
+
+/// SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+void test_a_reference_lost_while_ready_releases_load_power_after_25_ms_and_not_before(void)
+{
+    ready_then_lose_the_edges();
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+
+    hw_sim_advance_millis(25u);
+    switch_on_step(&machine);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_TRUE(hw_sim_proof_of_life());
+    TEST_ASSERT_EQUAL_UINT32(rises + 1u, hw_sim_proof_of_life_rises());
+
+    hw_sim_advance_millis(1u);
+    switch_on_step(&machine);
+    TEST_ASSERT_EQUAL_UINT32(rises + 1u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(machine.load_power);
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+}
+
+/// SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+void test_a_reference_lost_while_ready_ends_the_edges_within_a_step_of_the_25_ms(void)
+{
+    ready_then_lose_the_edges();
+    const uint32_t last_edge = supply.last_edge_ms;
+
+    run_until(SWITCH_ON_CANNOT_RUN, 100u);
+    TEST_ASSERT_TRUE(supply.last_rise_ms - last_edge <= 25u + CONTROL_STEP_INTERVAL_MS);
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+
+    /* The reference coming back does not bring the machine back by itself. */
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    supply.edges_lost = false;
+    run_ms(5000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+}
+
+/// SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+void test_one_missed_edge_while_ready_is_not_a_lost_reference(void)
+{
+    ready_then_lose_the_edges();
+    run_ms(15u);
+    supply.edges_lost = false;
+    run_ms(2000u);
+    assert_still_ready();
+}
+
+/// SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+void test_a_lost_reference_is_left_by_the_power_key_only_and_the_next_press_cannot_pass(void)
+{
+    ready_then_lose_the_edges();
+    run_until(SWITCH_ON_CANNOT_RUN, 100u);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+
+    service_key(true);
+    run_ms(2500u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+    service_key(false);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+
+    press_power();
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+
+    press_power();
+    for (uint32_t i = 0u; i < 2000u; i++) {
+        run_ms(1u);
+        TEST_ASSERT_NOT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    }
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+}
+
+/// SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+void test_windows_showing_a_draw_short_of_three_then_a_lost_reference_are_not_a_load_drawing(void)
+{
+    static const int32_t rises_shown[] = { 60, 60 };
+
+    for (size_t windows = 1u; windows <= 2u; windows++) {
+        setUp();
+        to_ready();
+        watch_script(rises_shown, windows);
+        while (script.taken < windows) {
+            run_ms(1u);
+        }
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+        supply.edges_lost = true;
+        run_ms(100u);
+        assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -2748,5 +2854,10 @@ int main(void)
     RUN_TEST(test_neither_key_does_anything_during_the_settle_or_the_judgement);
     RUN_TEST(test_a_reading_lost_in_the_settle_or_in_any_judged_window_leaves_the_load_drawing);
     RUN_TEST(test_edges_lost_for_more_than_25_ms_in_the_settle_or_the_judgement_leave_the_load_drawing);
+    RUN_TEST(test_a_reference_lost_while_ready_releases_load_power_after_25_ms_and_not_before);
+    RUN_TEST(test_a_reference_lost_while_ready_ends_the_edges_within_a_step_of_the_25_ms);
+    RUN_TEST(test_one_missed_edge_while_ready_is_not_a_lost_reference);
+    RUN_TEST(test_a_lost_reference_is_left_by_the_power_key_only_and_the_next_press_cannot_pass);
+    RUN_TEST(test_windows_showing_a_draw_short_of_three_then_a_lost_reference_are_not_a_load_drawing);
     return UNITY_END();
 }

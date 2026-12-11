@@ -24,7 +24,8 @@
  * consecutive four-cycle windows is held to the contact-open all-off reading,
  * and a rise of the declared trip over three in a row is a load drawing while
  * commanded off. A reading that is not valid there releases load power as one
- * that cannot be had during the checks does.
+ * that cannot be had during the checks does, and so does a zero-crossing
+ * reference with no edge for longer than it takes to call it lost.
  *
  * A draw found there releases load power at once. After the settle, three more
  * windows are judged against the same reading: all three showing the trip is

@@ -40,7 +40,9 @@ STEAM = 1
 # `slow_close` makes the contact take the plant's `slow_operate_us` to close;
 # `chip_fault` is the bits of the mains chip model's fault word it sets, which
 # spi3.py names; `zero_cross_lost` stops the zero-crossing edges while the
-# supply's current and everything else keep running; `casting_unestablished`
+# supply's current and everything else keep running; `zero_cross_level` is a
+# level the zero-crossing input is held at whatever the supply does, True for
+# high and False for low; `casting_unestablished`
 # is the heater whose casting temperature is made not established;
 # `half_wave_amps` is a current drawn on one half of each cycle only, in phase
 # with the supply, whenever the contact is closed; `offset_amps` is a constant
@@ -55,7 +57,7 @@ class Effect(object):
     def __init__(self, element=None, contact_open=False, contact_welded=False,
                  shorted=None, standing_amps=0.0, slow_close=False, chip_fault=0,
                  zero_cross_lost=False, casting_unestablished=None, half_wave_amps=0.0,
-                 offset_amps=0.0):
+                 offset_amps=0.0, zero_cross_level=None):
         self.element = element
         self.contact_open = contact_open
         self.contact_welded = contact_welded
@@ -67,6 +69,7 @@ class Effect(object):
         self.casting_unestablished = casting_unestablished
         self.half_wave_amps = half_wave_amps
         self.offset_amps = offset_amps
+        self.zero_cross_level = zero_cross_level
 
 
 # What a pump whose switch has failed closed and a valve whose contact is stuck
@@ -106,6 +109,8 @@ INJECTIONS = {
     "mains-current-reading-stuck": Effect(chip_fault=CHIP_FAULT_FROZEN),
     "mains-current-reading-out-of-range": Effect(chip_fault=CHIP_FAULT_CLIPPED),
     "zero-crossing-reference-lost": Effect(zero_cross_lost=True),
+    "zero-crossing-reference-held-high": Effect(zero_cross_level=True),
+    "zero-crossing-reference-held-low": Effect(zero_cross_level=False),
     "coffee-casting-temperature-not-established": Effect(casting_unestablished=COFFEE),
     "steam-casting-temperature-not-established": Effect(casting_unestablished=STEAM),
 }
@@ -252,6 +257,12 @@ class MainsPlant(object):
             # What fell due before the injection happened without it; what
             # falls due at the same moment is left to the injection.
             self.update(now_us - 1)
+        if effect.zero_cross_level is not None:
+            # The last held level wins, over an earlier one and over the lost
+            # reference, so clearing it lets the input follow the supply again.
+            self.injected -= {other for other in self.injected
+                              if INJECTIONS[other].zero_cross_lost
+                              or INJECTIONS[other].zero_cross_level is not None}
         self.injected.add(name)
         if effect.element is not None:
             self.conducting[effect.element] = False
@@ -317,6 +328,13 @@ class MainsPlant(object):
         """Whether an injection has stopped the zero-crossing edges."""
         return any(INJECTIONS[name].zero_cross_lost for name in self.injected)
 
+    def held_zero_cross_level(self):
+        """The level an injection holds the zero-crossing input at, or None."""
+        for name in self.injected:
+            if INJECTIONS[name].zero_cross_level is not None:
+                return INJECTIONS[name].zero_cross_level
+        return None
+
     def casting_unestablished(self, element):
         """Whether an injection makes the element's casting temperature not
         established."""
@@ -377,10 +395,13 @@ class MainsPlant(object):
             self._switch(now_us - since)
         self._half = half
         level = since < FALL_AFTER_US or until <= RISE_BEFORE_US
-        # With the edges lost the pin stays where it was, and the level is not
-        # taken as seen, so the first edge after the injection is cleared comes
-        # when the signal next changes.
-        if level != self._zero_level and not self.zero_cross_lost():
+        # A held level takes the signal's place. With the edges lost the pin
+        # stays where it was, and the level is not taken as seen, so the first
+        # edge after the injection is cleared comes when the signal next changes.
+        held = self.held_zero_cross_level()
+        if held is not None:
+            level = held
+        if level != self._zero_level and (held is not None or not self.zero_cross_lost()):
             self._zero_level = level
             self.zero_cross(level)
         wave = math.sqrt(2.0) * math.sin(angle)

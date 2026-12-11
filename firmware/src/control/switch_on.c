@@ -413,7 +413,7 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
  * Load power kept and every load commanded off: consecutive, non-overlapping
  * windows, each ending at a zero-crossing edge, held to the contact-open all-off
  * reading the switch-on took. That reading is never re-learned. With the edges
- * stopped no window closes.
+ * stopped no window closes, and the caller holds off before then.
  */
 static void watch_for_draw(switch_on_t *machine, uint32_t edges)
 {
@@ -596,6 +596,9 @@ void switch_on_step(switch_on_t *machine)
     case SWITCH_ON_READY:
         if (pressed) {
             to_standby(machine);
+        } else if (now - machine->last_edge_millis > SWITCH_ON_EDGE_LOST_MS) {
+            /* No windows close without edges, so the machine cannot watch. */
+            hold_off(machine, SWITCH_ON_CANNOT_RUN);
         } else if (new_edge) {
             watch_for_draw(machine, edges);
         }
