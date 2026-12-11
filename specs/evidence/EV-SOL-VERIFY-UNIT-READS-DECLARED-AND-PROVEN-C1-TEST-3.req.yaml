@@ -1,0 +1,16 @@
+id: EV-SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN-C1-TEST-3
+type: evidence
+title: test evidence for SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T02:52:09.476573Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_unit_reads.py::test_a_module_found_through_a_folder_the_unit_adds_to_the_import_path_is_followed
+  artifact_version: 20fcf7b0bf6defc3b39e6244cf08607ce0c1a483
+attested_by: crun-98593e6023589077
+links:
+  - target: SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1
+    type: satisfies
