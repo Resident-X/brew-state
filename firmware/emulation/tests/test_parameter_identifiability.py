@@ -115,12 +115,18 @@ class _RunsTheAnalysis:
 
     @classmethod
     def setUpClass(cls):
-        global FINDINGS, FINDING, DRIFTED_FINDINGS, DRIFTED_FINDING
-        analysis = ident.run_once()
-        FINDINGS = analysis["findings"]
-        FINDING = analysis["finding"]
-        DRIFTED_FINDINGS = analysis["drifted_findings"]
-        DRIFTED_FINDING = analysis["drifted_finding"]
+        global ANALYSIS
+        ANALYSIS = ident.run_once()
+        _unpack()
+
+
+def _unpack():
+    """The run's four findings, under the names the tests read them by."""
+    global FINDINGS, FINDING, DRIFTED_FINDINGS, DRIFTED_FINDING
+    FINDINGS = ANALYSIS["findings"]
+    FINDING = ANALYSIS["finding"]
+    DRIFTED_FINDINGS = ANALYSIS["drifted_findings"]
+    DRIFTED_FINDING = ANALYSIS["drifted_finding"]
 
 
 def _committed_record():

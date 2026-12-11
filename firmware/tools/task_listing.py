@@ -5,8 +5,8 @@ and say for each whether it was added, lost, renamed, changed or left unchanged.
 Usage: task_listing.py --base <commit> [--head <commit>] [--repo <folder>] [--task <task runner>]
 
 Each side is read from a snapshot of the commit's tracked files (the head defaults to the working tree): the names,
-descriptions, summaries and aliases of `task --list-all --json`, and the commands `task --dry <name>` compiles for
-each task, so a variable an included task uses is compared as it resolves. A task whose commands cannot be compiled
+descriptions, summaries and aliases of `task --list-all --json`, the commands `task --dry <name>` compiles for
+each task, and the tasks each calls (`- task: x`, with its vars) and depends on (`deps:`), read from its definition, so a variable an included task uses is compared as it resolves. A task whose commands cannot be compiled
 is listed with the reason, on either side, and counts as changed when the two sides differ. The report names every
 task with what each side holds, so a reader can check "unchanged" from the record itself. The exit status is 0 when
 no task was added, lost, renamed or changed, and 1 otherwise.
@@ -59,6 +59,45 @@ def _rooted(text: str, folder: str) -> str:
     return text
 
 
+def definitions(folder: str, relative: str = "Taskfile.yml", prefix: str = "", seen: tuple = ()) -> Dict[str, dict]:
+    """Every task's own definition in a task file and the files it includes, by the name the task runner lists it
+    under: an included file's tasks are prefixed with the include's name unless it is flattened."""
+    import yaml  # noqa: PLC0415 - only the record needs it
+
+    path = os.path.join(folder, relative)
+    if path in seen or not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        document = yaml.safe_load(handle) or {}
+    found = {prefix + str(name): body or {} for name, body in (document.get("tasks") or {}).items()}
+    for name, include in (document.get("includes") or {}).items():
+        target = include if isinstance(include, str) else (include or {}).get("taskfile")
+        if not target:
+            continue
+        flat = isinstance(include, dict) and bool(include.get("flatten"))
+        inner = os.path.normpath(os.path.join(os.path.dirname(relative), str(target)))
+        if os.path.isdir(os.path.join(folder, inner)):
+            inner = os.path.join(inner, "Taskfile.yml")
+        found.update(definitions(folder, inner, prefix if flat else f"{prefix}{name}:", seen + (path,)))
+    return found
+
+
+def _call(entry) -> str:
+    """A called task or dependency as written: its name, and its variables when it passes any."""
+    if isinstance(entry, str):
+        return entry
+    name = str(entry.get("task", ""))
+    variables = entry.get("vars")
+    return name + (f" (vars: {json.dumps(variables, sort_keys=True, default=str)})" if variables else "")
+
+
+def calls_of(definition: dict) -> Dict[str, List[str]]:
+    """The tasks a definition calls from its commands and the tasks it depends on, as written."""
+    commands = definition.get("cmds") or []
+    return {"calls": [_call(entry) for entry in commands if isinstance(entry, dict) and "task" in entry],
+            "deps": [_call(entry) for entry in definition.get("deps") or []]}
+
+
 def snapshot(task: str, folder: str) -> Dict[str, dict]:
     """Every task of the folder's task file: description, summary, aliases and compiled commands, by name. The
     folder's own path, which the task runner writes into a command, is replaced by <root> so two folders compare."""
@@ -67,9 +106,11 @@ def snapshot(task: str, folder: str) -> Dict[str, dict]:
         raise SystemExit(f"task_listing: CANNOT RUN | the task runner could not list the tasks in {folder} "
                          f"(exit status {done.returncode}): {' '.join(done.stderr.split())[:300]}")
     listed = json.loads(done.stdout)["tasks"]
+    written = definitions(folder)
     return {entry["name"]: {"desc": entry.get("desc", ""), "summary": entry.get("summary", ""),
                             "aliases": sorted(entry.get("aliases") or []),
-                            "commands": [_rooted(command, folder) for command in commands_of(task, folder, entry["name"])]}
+                            "commands": [_rooted(command, folder) for command in commands_of(task, folder, entry["name"])],
+                            **calls_of(written.get(entry["name"], {}))}
             for entry in listed}
 
 
@@ -115,6 +156,10 @@ def _side(label: str, task: Optional[dict]) -> List[str]:
         lines += [f"        {more}" for more in rest]
     if not task["commands"]:
         lines.append(f"    {label} commands: (none)")
+    for call in task["calls"]:
+        lines.append(f"    {label} calls task: {call}")
+    for dep in task["deps"]:
+        lines.append(f"    {label} depends on: {dep}")
     return lines
 
 

@@ -856,15 +856,16 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
             with self.subTest(workflow="sweep", key=key):
                 self.assertNotIn(key, ("continue-on-error", "if"), f"sweep declares {key}: {value}")
         self.assertEqual(
-            ["decide", "carry", "gates", "case", "host-build-macos", "sweep"],
+            ["decide", "carry", "gates", "case", "reads", "host-build-macos", "sweep"],
             workflow_declarations.keys(self.nightly, "jobs"),
         )
         self.assertEqual("true", workflow_declarations.find(self.nightly, "jobs", "decide", "continue-on-error")[0])
         ran_unless_skipped = "${{ !cancelled() && needs.decide.outputs.action != 'skip' }}"
-        for job in ("gates", "case", "host-build-macos", "sweep"):
+        for job in ("gates", "case", "reads", "host-build-macos", "sweep"):
             with self.subTest(job=job):
                 self.assertEqual(ran_unless_skipped, workflow_declarations.find(self.nightly, "jobs", job, "if")[0])
-                self.assertEqual("decide", workflow_declarations.find(self.nightly, "jobs", job, "needs")[0])
+                needs = workflow_declarations.find(self.nightly, "jobs", job, "needs")[0]
+                self.assertEqual("[decide, gates, case]" if job == "reads" else "decide", needs)
         self.assertEqual("${{ needs.decide.outputs.action == 'skip' }}",
                          workflow_declarations.find(self.nightly, "jobs", "carry", "if")[0])
         # The case job's steps that publish its durations carry one too. Five steps beside them carry a condition, each `not cancelled` so it runs whether
@@ -876,19 +877,32 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
                     if key in ("continue-on-error", "if")]
         self.assertEqual(
             [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}"),
-             ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 5
-            + [("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 2
-            + [("if", ran_unless_skipped)] * 2,
+             ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 4
+            + [("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 3
+            + [("if", ran_unless_skipped)] * 3,
             declared,
         )
         gates = self.job_text("gates")
         conditional = gates[gates.index("if: ${{ !cancelled() }}") - 200:gates.index("if: ${{ !cancelled() }}") + 200]
         self.assertIn("- name: Publish each unit's measured duration", conditional)
         self.assertIn("uses: actions/upload-artifact@", conditional)
-        self.assertEqual(5, gates.count("if: ${{ !cancelled() }}"))
-        self.assertIn("- name: Record each unit's reads", gates)
-        self.assertIn("round_replay.py reads --observations", gates)
-        self.assertIn("name: unit-reads", gates)
+        self.assertEqual(4, gates.count("if: ${{ !cancelled() }}"))
+        # The reads are published once, by the job that merges the observations of the gates job and of every
+        # case instance, under the name the readers look up.
+        self.assertIn("- name: Publish what this job's units were seen to read", gates)
+        self.assertIn("name: unit-observations", gates)
+        self.assertNotIn("round_replay.py reads", gates)
+        case = self.job_text("case")
+        self.assertIn("name: case-observations-${{ matrix.group }}", case)
+        self.assertIn("path: ${{ runner.temp }}/unit-observations", case)
+        reads = self.job_text("reads")
+        self.assertIn("name: unit-observations", reads)
+        self.assertIn("pattern: case-observations-*", reads)
+        self.assertIn("round_replay.py reads", reads)
+        self.assertIn('--observations "${folder%/}"', reads)
+        self.assertIn("name: unit-reads", reads)
+        self.assertEqual(2, reads.count("actions/download-artifact@"))
+        self.assertEqual(1, reads.count("actions/upload-artifact@"))
         self.assertIn("- name: Record the test identifiers before and after the branch", gates)
         self.assertIn("suite_identifiers.py record --base", gates)
         self.assertIn("name: test-identifiers", gates)

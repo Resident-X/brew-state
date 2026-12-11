@@ -227,22 +227,58 @@ def _candidates(argument: str, cwd: str, root: str, revisions: bool = False) -> 
 SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
 
 
+def _substitutions(command: str) -> Tuple[str, List[str]]:
+    """A shell string with each command substitution, `$(...)` (nested ones whole) and backticks, taken out and
+    returned as strings of their own, which a shell runs as commands before the rest."""
+    inner: List[str] = []
+    kept, index = [], 0
+    while index < len(command):
+        if command.startswith("$(", index):
+            depth, end = 1, index + 2
+            while end < len(command) and depth:
+                depth += {"(": 1, ")": -1}.get(command[end], 0)
+                end += 1
+            inner.append(command[index + 2:end - 1 if depth == 0 else end])
+            kept.append(" ")
+            index = end
+        elif command[index] == "`":
+            end = command.find("`", index + 1)
+            end = len(command) if end < 0 else end
+            inner.append(command[index + 1:end])
+            kept.append(" ")
+            index = end + 1
+        else:
+            kept.append(command[index])
+            index += 1
+    return "".join(kept), inner
+
+
 def _shell_words(command: str) -> List[str]:
     """The words of a shell command string, its operators and redirections split off as words of their own, so
-    `cat a > b` and `cat a >b` name a and b alike; an unbalanced quote splits on white space."""
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    `cat a > b` and `cat a >b` name a and b alike, and the words of each command substitution in it; an
+    unbalanced quote splits on white space."""
+    rest, inner = _substitutions(command)
+    lexer = shlex.shlex(rest, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
     try:
-        return list(lexer)
+        words = list(lexer)
     except ValueError:
-        return command.split()
+        words = rest.split()
+    for text in inner:
+        words += _shell_words(text)
+    return words
 
 
 def _words(argv: Sequence[str]) -> List[str]:
     """The words of a process's command line that may each name a path: its arguments, and, for a shell given a
-    command string with -c, the words of that string (a shell inside it too), which are the arguments of the
-    processes the shell starts."""
-    if (argv and os.path.basename(argv[0]) in SHELLS):
+    command string with -c, directly or through env, the words of that string (a shell inside it too, and its
+    command substitutions), which are the arguments of the processes the shell starts."""
+    if argv and os.path.basename(argv[0]) == "env":
+        start = 1
+        while start < len(argv) and (argv[start].startswith("-") or "=" in argv[start]):
+            start += 1
+        return list(argv[:start]) + _words(argv[start:])
+    if argv and os.path.basename(argv[0]) in SHELLS:
         for index, argument in enumerate(argv[1:], 1):
             if re.match(r"^-[A-Za-z]*c[A-Za-z]*$", argument) and index + 1 < len(argv):
                 return list(argv[:index]) + _words(_shell_words(argv[index + 1])) + list(argv[index + 2:])

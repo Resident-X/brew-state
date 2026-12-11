@@ -120,6 +120,36 @@ class Listing(unittest.TestCase):
         self.assertEqual("changed", self.verdicts(self.compared(BASE.replace("first part", "other part")))["t:one"])
         self.assertEqual("changed", self.verdicts(self.compared(BASE.replace("OUT: build", "OUT: other")))["t:one"])
 
+    def test_a_changed_called_task_or_dependency_or_its_variables_is_a_change_and_is_listed(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7: The record lists every task with its description and its commands, as the task runner reports them at the solution's base commit and on the branch, and shows that no task was added, lost, renamed or changed.
+        caller = BASE + (
+            "  t:calls:\n    desc: Calls and depends\n    deps: [t:one]\n    cmds:\n"
+            "      - task: t:two\n        vars: {X: '1'}\n")
+        self.commit(caller)
+        before = self.git("rev-parse", "HEAD").strip()
+        def compared(taskfile: str) -> dict:
+            self.commit(taskfile)
+            return task_listing.compare(task_listing.snapshot("task", self._at(before)),
+                                        task_listing.snapshot("task", self.root))
+        self.assertEqual("unchanged", self.verdicts(compared(caller + "\n"))["t:calls"])
+        changed = compared(caller.replace("- task: t:two", "- task: t:one"))
+        self.assertEqual("changed", self.verdicts(changed)["t:calls"])
+        self.assertIn("head calls task: t:one (vars: {\"X\": \"1\"})", task_listing.report(changed))
+        self.assertIn("base calls task: t:two (vars: {\"X\": \"1\"})", task_listing.report(changed))
+        moved = compared(caller.replace("deps: [t:one]", "deps: [t:two]"))
+        self.assertEqual("changed", self.verdicts(moved)["t:calls"])
+        self.assertIn("head depends on: t:two", task_listing.report(moved))
+        self.assertEqual("changed", self.verdicts(compared(caller.replace("X: '1'", "X: '2'")))["t:calls"])
+
+    def test_a_task_defined_in_an_included_file_is_listed_with_what_it_calls(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7: The record lists every task with its description and its commands, as the task runner reports them at the solution's base commit and on the branch, and shows that no task was added, lost, renamed or changed.
+        os.makedirs(os.path.join(self.root, "sub"))
+        with open(os.path.join(self.root, "sub", "inc.yml"), "w", encoding="utf-8") as handle:
+            handle.write('version: "3"\ntasks:\n  init:\n    desc: Initialises\n    cmds:\n      - task: t:one\n')
+        self.commit(BASE + "includes:\n  sc:\n    taskfile: sub/inc.yml\n")
+        snapshot = task_listing.snapshot("task", self.root)
+        self.assertEqual(["t:one"], snapshot["sc:init"]["calls"])
+
     def test_the_command_line_prints_the_record_and_exits_by_the_verdict(self):
         # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C7: The record lists every task with its description and its commands, as the task runner reports them at the solution's base commit and on the branch.
         def run(*extra: str) -> subprocess.CompletedProcess:

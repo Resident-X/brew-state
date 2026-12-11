@@ -499,26 +499,18 @@ jobs:
           path: ${{ runner.temp }}/unit-observations/unit-durations.json
           if-no-files-found: error
 
-      # Each unit's reads as this run established them (the files a Python unit
-      # was seen to read, each build's compiler dependency output, and the
-      # declared inputs of a unit that reads inside a tool it starts), published
-      # under a fixed name a reader looks up by run id, for the replay of merged
-      # pull requests that shows the round's selection by unit loses no coverage
-      # (firmware/tools/round_replay.py).
-      - name: Record each unit's reads
-        if: ${{ !cancelled() }}
-        env:
-          OBSERVATIONS: ${{ runner.temp }}/unit-observations
-          READS: ${{ runner.temp }}/unit-reads.json
-        run: python3 firmware/tools/round_replay.py reads --observations "${OBSERVATIONS}" --out "${READS}"
-
-      - name: Publish each unit's reads
+      # What this job's units were seen to read, published whole for the job
+      # that merges every job's observations into each unit's reads
+      # (reads, below); the observation folder holds nothing of the repository's
+      # but paths and event logs.
+      - name: Publish what this job's units were seen to read
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: unit-reads
-          path: ${{ runner.temp }}/unit-reads.json
+          name: unit-observations
+          path: ${{ runner.temp }}/unit-observations
           if-no-files-found: error
+          retention-days: 3
 
       # A run started by hand against a branch also records, for the branch's
       # reviewer, which test identifiers each suite held at the base commit and
@@ -673,6 +665,17 @@ jobs:
           path: ${{ runner.temp }}/unit-observations/unit-durations.json
           if-no-files-found: error
 
+      # What this instance's units were seen to read, under a name of its own,
+      # for the job that merges them with the gates job's.
+      - name: Publish what this instance's units were seen to read
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: case-observations-${{ matrix.group }}
+          path: ${{ runner.temp }}/unit-observations
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Say how long each case unit took
         if: ${{ !cancelled() }}
         env:
@@ -687,6 +690,60 @@ jobs:
               if "heater-wall-board/case/tests/" in name:
                   print(f"- {name}: {seconds / 60:.1f} min")
           PY
+
+  # Each unit's reads as this run established them: the files a Python unit
+  # was seen to read, each build's compiler dependency output, and the declared
+  # inputs of a unit that reads inside a tool it starts or that nothing
+  # observed (named so in the record). The gates job and the three case
+  # instances each observe their own units, so their observations are merged
+  # here and the record published once, under the fixed name a reader looks up
+  # by run id, for the replay of merged pull requests that shows the round's
+  # selection by unit loses no coverage (firmware/tools/round_replay.py). It
+  # runs whether or not a gate failed.
+  reads:
+    name: Each unit's reads, merged
+    needs: [decide, gates, case]
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install what reads the declarations
+        env:
+          # renovate: datasource=pypi depName=PyYAML
+          PYYAML_VERSION: "6.0.3"
+        run: python3 -m pip install "pyyaml==${PYYAML_VERSION}"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: observations
+          name: unit-observations
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: case-observations
+          pattern: case-observations-*
+
+      - name: Record each unit's reads
+        env:
+          READS: ${{ runner.temp }}/unit-reads.json
+        run: |
+          set -euo pipefail
+          arguments=(--observations observations)
+          for folder in case-observations/*/; do
+            arguments+=(--observations "${folder%/}")
+          done
+          python3 firmware/tools/round_replay.py reads "${arguments[@]}" --out "${READS}"
+
+      - name: Publish each unit's reads
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-reads
+          path: ${{ runner.temp }}/unit-reads.json
+          if-no-files-found: error
 
   host-build-macos:
     name: The host build under Apple clang

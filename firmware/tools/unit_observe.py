@@ -260,6 +260,7 @@ class _Observer:
 
     def _spawn(self, event: str, arguments) -> None:
         cwd = os.getcwd()
+        noted: list = []
         if event == "subprocess.Popen":
             _executable, argv, given_cwd, _env = arguments
             if isinstance(argv, (str, bytes)):
@@ -267,10 +268,11 @@ class _Observer:
             cwd = os.fsdecode(given_cwd) if given_cwd else cwd
         elif event == "os.system":
             argv = shlex.split(os.fsdecode(arguments[0]))
+            noted = ["/bin/sh", "-c", os.fsdecode(arguments[0])]  # the shell reads the string, as the judge does
         else:
             argv = arguments[1]
         argv = [os.fsdecode(part) if isinstance(part, (bytes, os.PathLike)) else str(part) for part in argv or []]
-        self.note("spawn", [os.path.abspath(cwd)] + argv)
+        self.note("spawn", [os.path.abspath(cwd)] + (noted if event == "os.system" else argv))
         if event == "subprocess.Popen":
             environment = arguments[3]
         elif event in ("os.posix_spawn", "os.exec"):

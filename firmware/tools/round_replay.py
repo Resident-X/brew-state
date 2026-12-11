@@ -62,6 +62,8 @@ import unit_reads  # noqa: E402
 TOOL_KINDS = ("design", "viewer-test")
 #: The tasks whose units start a tool whose reads are not observed.
 TOOL_TASKS = ("fw:emulate",)
+#: What the record says of a unit that nothing in the observation folders observed.
+NOT_OBSERVED = "declared, not observed"
 
 #: The old tiers, as the round gate at the base commit named them, and the tasks whose units each covered.
 OLD_TIERS = {
@@ -89,6 +91,25 @@ def _git(root: str, *arguments: str) -> str:
 
 
 # --- The reads the nightly established -------------------------------------------------
+
+
+def merged_observations(folders: Sequence[str], target: str) -> str:
+    """One observation folder holding what several held: each folder's unit and script logs under names of their
+    own, and its duration and gate records appended, so a unit observed in any of them is observed in the result."""
+    import shutil  # noqa: PLC0415
+
+    for kind in ("units", "scripts"):
+        os.makedirs(os.path.join(target, kind), exist_ok=True)
+    for number, folder in enumerate(folders):
+        for kind in ("units", "scripts"):
+            for name in sorted(os.listdir(os.path.join(folder, kind))) if os.path.isdir(os.path.join(folder, kind)) else []:
+                shutil.copy(os.path.join(folder, kind, name), os.path.join(target, kind, f"{number}-{name}"))
+        for name in ("durations.jsonl", "gates.jsonl"):
+            source = os.path.join(folder, name)
+            if os.path.isfile(source):
+                with open(source, encoding="utf-8") as handle, open(os.path.join(target, name), "a", encoding="utf-8") as out:
+                    out.write(handle.read())
+    return target
 
 
 def observed_reads(root: str, folder: str) -> dict:
@@ -127,6 +148,9 @@ def observed_reads(root: str, folder: str) -> dict:
         source = "observed"
         if unit.kind in check.OBSERVED_KINDS:
             seen, listed = paths_of(events.get(unit.id, []))
+            if unit.id not in events or not check.has_reads(events[unit.id]):
+                # Nothing of it was observed in this record: it is held to its declared inputs, never to no reads.
+                seen, listed, source = set(declared), set(), NOT_OBSERVED
         elif unit.kind in check.BUILD_KINDS and unit.dependencies:
             seen = {relative for _, path in check.dependency_paths(os.path.join(root, unit.dependencies))
                     for relative in [check._relative(path, root)] if relative in tracked}
@@ -282,7 +306,9 @@ def replay(root: str, base: str, count: int, reads: Optional[dict], durations: O
     board, documents = listings(root)
     seconds = (durations or {}).get("units", {})
     known = (reads or {}).get("units", {})
-    reads_of = {unit: set(known[unit]["reads"]) if unit in known else set(held.files) for unit, held in inputs.items()}
+    reads_of = {unit: set(known[unit]["reads"]) if unit in known and known[unit].get("source") != NOT_OBSERVED
+                else set(held.files) for unit, held in inputs.items()}
+    not_observed = sorted(unit for unit in inputs if reads and known.get(unit, {}).get("source") in (NOT_OBSERVED, None))
     listed_of = {unit: set(known.get(unit, {}).get("listed", [])) for unit in inputs}
     source = {unit: (reads or {}).get("units", {}).get(unit, {}).get("source", "declared (no reads file)")
               for unit in inputs}
@@ -312,7 +338,7 @@ def replay(root: str, base: str, count: int, reads: Optional[dict], durations: O
     confirmed_only = sorted(unit for unit, where in source.items() if where == "declared, confirmed only")
     return {"base": base, "count": len(records), "units": len(inputs), "undeclared": undeclared,
             "reads": "the nightly's" if reads else "declared inputs (no reads file given)",
-            "confirmed_only": confirmed_only, "durations_run": (durations or {}).get("run"),
+            "confirmed_only": confirmed_only, "not_observed": not_observed, "durations_run": (durations or {}).get("run"),
             "pull_requests": records, "lost_coverage": lost}
 
 
@@ -322,6 +348,9 @@ def text(answer: dict) -> str:
     if answer["confirmed_only"]:
         lines.append(f"{len(answer['confirmed_only'])} unit(s) read inside a tool they start, so for them the reads "
                      "are their declared inputs and the check only confirms the declaration.")
+    if answer.get("not_observed"):
+        lines.append(f"{len(answer['not_observed'])} unit(s) have no observation in the record, so for them the reads "
+                     "are their declared inputs and nothing was observed.")
     for record in answer["pull_requests"]:
         verdict = "LOST COVERAGE" if (record["skipped_but_reads_a_changed_file"]
                                       or record["reads_a_changed_file_but_not_selected"]) else "ok"
@@ -341,7 +370,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--root", default=".", help="the repository root")
     commands = parser.add_subparsers(dest="command", required=True)
     reads = commands.add_parser("reads", help="the reads each unit was seen to make")
-    reads.add_argument("--observations", required=True)
+    reads.add_argument("--observations", required=True, action="append",
+                       help="an observation folder; repeat it to merge the folders of several jobs")
     reads.add_argument("--out")
     play = commands.add_parser("replay", help="replay merged pull requests")
     play.add_argument("--base", required=True)
@@ -351,7 +381,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     play.add_argument("--format", choices=("text", "json"), default="text")
     arguments = parser.parse_args(argv)
     if arguments.command == "reads":
-        answer = observed_reads(arguments.root, arguments.observations)
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = (arguments.observations[0] if len(arguments.observations) == 1
+                      else merged_observations(arguments.observations, scratch))
+            answer = observed_reads(arguments.root, folder)
         if arguments.out:
             with open(arguments.out, "w", encoding="utf-8") as handle:
                 json.dump(answer, handle, indent=1, sort_keys=True)

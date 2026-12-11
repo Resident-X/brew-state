@@ -85,49 +85,41 @@ def tool_aliases(tree: ast.Module) -> set[str]:
     return aliases
 
 
+HELPER_EXEMPT = ("setUp", "tearDown", "setUpClass", "tearDownClass", "setUpModule", "tearDownModule")
+
+
 def starting_functions(tree: ast.Module, aliases: set[str]) -> set[str]:
-    """The module's own functions that start a run, directly or through other functions of the module."""
-    functions = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    """The names of the module's own functions, and of the non-test methods of its classes, that start a run,
+    directly or through others of them."""
+    functions: dict[str, list[ast.AST]] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name not in HELPER_EXEMPT:
+            functions.setdefault(node.name, []).append(node)
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not item.name.startswith("test") \
+                        and item.name not in HELPER_EXEMPT:
+                    functions.setdefault(item.name, []).append(item)
     starting: set[str] = set()
     changed = True
     while changed:
         changed = False
-        for name, node in functions.items():
+        for name, nodes in functions.items():
             if name not in starting and any(isinstance(call, ast.Call) and starts(call, aliases, starting)
-                                            for call in ast.walk(node)):
+                                            for node in nodes for call in ast.walk(node)):
                 starting.add(name)
                 changed = True
     return starting
 
 
 def starts(call: ast.Call, aliases: set[str], starting: set[str]) -> bool:
-    """Whether a call starts a run, itself or through a function of the module that does."""
-    return starts_a_run(call, aliases) or (isinstance(call.func, ast.Name) and call.func.id in starting)
-
-
-def starts_outside_classes(source: str, aliases: set[str] | None = None) -> list[str]:
-    """Every call that starts a run at import or in setUpModule, each as `line: call`; a call to a function of
-    the module that starts a run, directly or through others, starts one."""
-    tree = ast.parse(source)
-    aliases = tool_aliases(tree) if aliases is None else aliases
-    starting = starting_functions(tree, aliases)
-    scopes = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if node.name == "setUpModule":
-                scopes.append(node)
-        elif isinstance(node, ast.ClassDef):
-            continue
-        elif isinstance(node, ast.If) and "__main__" in ast.unparse(node.test):
-            continue
-        else:
-            scopes.append(node)
-    found = []
-    for scope in scopes:
-        for call in ast.walk(scope):
-            if isinstance(call, ast.Call) and starts(call, aliases, starting):
-                found.append(f"{call.lineno}: {ast.unparse(call.func)}")
-    return found
+    """Whether a call starts a run, itself or through a function or method of the module that does."""
+    function = call.func
+    if starts_a_run(call, aliases):
+        return True
+    if isinstance(function, ast.Name):
+        return function.id in starting
+    return isinstance(function, ast.Attribute) and function.attr in starting and isinstance(function.value, (ast.Name, ast.Call))
 
 
 def starts_a_run(call: ast.Call, aliases: set[str]) -> bool:
@@ -145,17 +137,22 @@ def starts_a_run(call: ast.Call, aliases: set[str]) -> bool:
     return isinstance(function, ast.Name) and function.id in STARTS and function.id in aliases
 
 
-def unread_setup_runs(source: str, aliases: set[str] | None = None) -> list[str]:
-    """Every run a class's setUpClass (or an inherited base's, in the module) obtains and none of its tests reads.
+def misplaced_runs(source: str, aliases: set[str] | None = None) -> list[str]:
+    """Every call that starts a simulation run where none is allowed, each as `line: where: call`.
 
-    Each as `line: Class.attribute`, for a class that has tests; the run is a call that starts one,
-    or a name bound to one, stored on the class, and a read is the attribute used by any other
-    method of the class or of the bases it inherits from.
+    A call that starts a run, itself or through any function of the module that does, is allowed in exactly two
+    places: in the body of a test method, and as the whole right-hand side of an assignment to an attribute of the
+    class (`cls.X = ...`), or to a name the method declares global, in a setUpClass, where a test of the class, or
+    of a base it inherits from, reads `self.X` or `cls.X` (a global, any code of the module outside that
+    setUpClass reads). A function of the module that starts a run is judged only through its call sites. Every
+    other call site fails: module scope and setUpModule, a bare or wrapped call, a call that is not the whole
+    right-hand side, a class given to a helper, a result no test reads. The `if __name__ == "__main__"` block is
+    not run by the unit and is left out.
     """
     tree = ast.parse(source)
     aliases = tool_aliases(tree) if aliases is None else aliases
-    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
     starting = starting_functions(tree, aliases)
+    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
 
     def lineage(node: ast.ClassDef, seen: tuple = ()) -> list[ast.ClassDef]:
         chain = [node]
@@ -167,47 +164,105 @@ def unread_setup_runs(source: str, aliases: set[str] | None = None) -> list[str]
     def methods(node: ast.ClassDef):
         return [item for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))]
 
-    found = []
-    for node in classes.values():
-        chain = lineage(node)
-        if not any(method.name.startswith("test") for owner in chain for method in methods(owner)):
+    def read_by_tests(owner: ast.ClassDef, attribute: str) -> bool:
+        return any(isinstance(use, ast.Attribute) and use.attr == attribute and isinstance(use.ctx, ast.Load)
+                   and isinstance(use.value, ast.Name) and use.value.id in ("self", "cls")
+                   for user in classes.values() if owner in lineage(user)
+                   for chain_class in lineage(user) for method in methods(chain_class)
+                   if method.name.startswith("test") for use in ast.walk(method))
+
+    def module_reads(name: str, method: ast.AST) -> bool:
+        """Whether the module reads a name anywhere outside the method that stores a run into it."""
+        inside = {id(part) for part in ast.walk(method)}
+        return any(isinstance(use, ast.Name) and use.id == name and isinstance(use.ctx, ast.Load)
+                   and id(use) not in inside for use in ast.walk(tree))
+
+    def store_of(node: ast.AST, owner: ast.ClassDef, method: ast.AST):
+        """(the run-starting call, whether the run is kept) when a statement of a setUpClass stores a run, as the
+        whole right-hand side of `cls.X = call`, or of an assignment to a name the method declares global or to an
+        item of a module-level container, or as the only argument of `NAME.update(call)` on one; kept when a test
+        reads the attribute, or the module reads the name outside the method. None for any other statement."""
+        globals_here = {name for statement in ast.walk(method) if isinstance(statement, ast.Global)
+                        for name in statement.names}
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call) and starts(node.value, aliases, starting):
+            kept = []
+            for target in node.targets:
+                if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) \
+                        and target.value.id == "cls":
+                    kept.append(read_by_tests(owner, target.attr))
+                elif isinstance(target, ast.Name) and target.id in globals_here:
+                    kept.append(module_reads(target.id, method))
+                elif isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name) \
+                        and target.value.id not in locals_of(method):
+                    kept.append(module_reads(target.value.id, method))
+                else:
+                    kept.append(False)
+            return node.value, bool(kept) and all(kept)
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            call = node.value
+            if isinstance(call.func, ast.Attribute) and call.func.attr == "update" \
+                    and isinstance(call.func.value, ast.Name) and call.func.value.id not in locals_of(method) \
+                    and len(call.args) == 1 and not call.keywords and isinstance(call.args[0], ast.Call) \
+                    and starts(call.args[0], aliases, starting):
+                return call.args[0], module_reads(call.func.value.id, method)
+        return None
+
+    def locals_of(method: ast.AST) -> set[str]:
+        return {argument.arg for argument in method.args.args} | {
+            target.id for statement in ast.walk(method) if isinstance(statement, ast.Assign)
+            for target in statement.targets if isinstance(target, ast.Name)}
+
+    found: list[str] = []
+
+    def judge(call: ast.Call, where: str) -> None:
+        found.append(f"{call.lineno}: {where}: {ast.unparse(call.func)}")
+
+    def visit(node: ast.AST, owner: ast.ClassDef | None, method: ast.AST | None, context: str) -> None:
+        """`context` is where the walk is: module, class, test, setup-class or other (a function, a method)."""
+        if isinstance(node, ast.ClassDef):
+            for child in node.body:
+                visit(child, node, None, "class")
+            return
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name in starting and not node.name.startswith("test") and node.name not in HELPER_EXEMPT:
+                return  # a helper: judged through its call sites
+            if owner is None:
+                kind = "setUpModule" if node.name == "setUpModule" else "function"
+            elif node.name.startswith("test"):
+                kind = "test"
+            elif node.name == "setUpClass":
+                kind = "setUpClass"
+            else:
+                kind = f"method {node.name}"
+            for child in node.body:
+                visit(child, owner, node, kind)
+            return
+        if isinstance(node, ast.If) and owner is None and method is None and "__main__" in ast.unparse(node.test):
+            return
+        if context == "test":
+            return
+        if context == "setUpClass":
+            stored = store_of(node, owner, method)
+            if stored is not None:
+                call, kept = stored
+                if not kept:
+                    judge(call, f"{owner.name}.setUpClass result no test reads")
+                for argument in list(call.args) + [part.value for part in call.keywords]:
+                    for inner in ast.walk(argument):
+                        if isinstance(inner, ast.Call) and starts(inner, aliases, starting):
+                            judge(inner, f"{owner.name}.setUpClass argument")
+                return
+        if isinstance(node, ast.Call) and starts(node, aliases, starting):
+            judge(node, {"class": f"class {owner.name} body" if owner else "module",
+                         "function": "module function", "setUpModule": "setUpModule"}.get(
+                context, f"{owner.name}.{getattr(method, 'name', context)}" if owner else context))
+        for child in ast.iter_child_nodes(node):
+            visit(child, owner, method, context)
+
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
             continue
-        read = {use.attr for owner in chain for method in methods(owner)
-                if method.name not in ("setUpClass", "tearDownClass")
-                for use in ast.walk(method) if isinstance(use, ast.Attribute) and isinstance(use.ctx, ast.Load)}
-        for owner in chain:
-            for method in methods(owner):
-                if method.name != "setUpClass":
-                    continue
-                bound = {target.id for statement in ast.walk(method) if isinstance(statement, ast.Assign)
-                         and any(isinstance(call, ast.Call) and starts(call, aliases, starting)
-                                 for call in ast.walk(statement.value))
-                         for target in statement.targets if isinstance(target, ast.Name)}
-                # A name the method binds is read by the method itself, or, declared global, by anything else
-                # in the module, a helper a test calls among it.
-                inside = {id(part) for part in ast.walk(method)}
-                loaded = {use.id for use in ast.walk(tree) if isinstance(use, ast.Name) and isinstance(use.ctx, ast.Load)
-                          and (id(use) in inside or any(isinstance(g, ast.Global) and use.id in g.names
-                                                        for g in ast.walk(method)))}
-                for statement in ast.walk(method):
-                    if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call) \
-                            and starts(statement.value, aliases, starting) \
-                            and not any(isinstance(argument, ast.Name) and argument.id == "cls"
-                                        for argument in statement.value.args):
-                        # A run started and its result dropped: no test can read it.
-                        found.append(f"{statement.lineno}: {node.name}.{ast.unparse(statement.value.func)}")
-                    if not isinstance(statement, ast.Assign):
-                        continue
-                    obtains = any((isinstance(part, ast.Call) and starts(part, aliases, starting))
-                                  or (isinstance(part, ast.Name) and part.id in bound)
-                                  for part in ast.walk(statement.value))
-                    for target in statement.targets:
-                        if obtains and isinstance(target, ast.Attribute) and target.attr not in read:
-                            found.append(f"{statement.lineno}: {node.name}.{target.attr}")
-                        elif (obtains and isinstance(target, ast.Name) and target.id not in loaded
-                              and any(isinstance(part, ast.Call) and starts(part, aliases, starting)
-                                      for part in ast.walk(statement.value))):
-                            found.append(f"{statement.lineno}: {node.name}.{target.id}")
+        visit(node, None, None, "module")
     return sorted(set(found), key=lambda item: (int(item.split(":")[0]), item))
 
 
@@ -254,113 +309,108 @@ class NoTestModuleStartsASimulationOutsideTheClassesThatUseIt(unittest.TestCase)
         offending = []
         for unit in units:
             with open(os.path.join(REPOSITORY, unit.id), encoding="utf-8") as handle:
-                offending += [f"{unit.id}:{line}" for line in starts_outside_classes(handle.read())]
+                offending += [f"{unit.id}:{line}" for line in misplaced_runs(handle.read())]
         self.assertEqual([], offending)
 
-    def test_no_test_class_obtains_a_run_in_its_setup_that_none_of_its_tests_reads(self):
+    def test_no_test_class_stores_a_run_in_its_setup_that_none_of_its_tests_reads(self):
         # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         units = [unit for unit in catalogue().units if unit.kind == "test-module"]
         offending = []
         for unit in units:
             with open(os.path.join(REPOSITORY, unit.id), encoding="utf-8") as handle:
-                offending += [f"{unit.id}:{line}" for line in unread_setup_runs(handle.read())]
+                offending += [f"{unit.id}:{line}" for line in misplaced_runs(handle.read())]
         self.assertEqual([], offending)
 
-    def test_the_check_sees_a_setup_run_no_test_reads_in_a_class_or_through_its_base_and_not_one_a_test_reads(self):
+    def test_a_run_is_allowed_only_in_a_test_or_stored_for_the_tests_of_the_class_that_read_it(self):
         # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
-        source = textwrap.dedent("""\
-            import run_parameter_sweep as sweep
-            class Unused(unittest.TestCase):
-                @classmethod
-                def setUpClass(cls):
-                    cls.findings = sweep.run_once()
-                def test_it(self):
-                    self.assertTrue(True)
-            class Base:
-                @classmethod
-                def setUpClass(cls):
-                    made = sweep.run_once()
-                    cls.shared = made
-            class Inherits(Base, unittest.TestCase):
-                def test_it(self):
-                    self.assertTrue(True)
-            class Reads(unittest.TestCase):
-                @classmethod
-                def setUpClass(cls):
-                    cls.findings = sweep.run_once()
-                def test_it(self):
-                    self.assertTrue(self.findings)
-            class ReadsThroughItsBase(Base, unittest.TestCase):
-                def test_it(self):
-                    self.assertTrue(self.shared)
-            class NoTests:
-                @classmethod
-                def setUpClass(cls):
-                    cls.findings = sweep.run_once()
-            """)
-        self.assertEqual(["5: Unused.findings", "12: Inherits.shared"], unread_setup_runs(source))
-        self.assertEqual([], unread_setup_runs(source.replace("self.assertTrue(True)", "self.assertTrue(self.findings or self.shared)")))
-
-    def test_the_check_sees_a_run_started_at_import_or_in_setup_and_not_one_in_a_class(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
-        source = textwrap.dedent("""\
-            import run_parameter_sweep as sweep
-            import run_closed_loop_check
-            import shared_product
-            FINDINGS = None
-            BUILT = sweep.build_host()
-            EARLY = run_closed_loop_check.run_once()
-            def setUpModule():
-                global FINDINGS
-                FINDINGS = sweep.run_once()
-            class Uses:
-                @classmethod
-                def setUpClass(cls):
-                    cls.findings = sweep.run_once()
-            if __name__ == "__main__":
-                sweep.run()
-            """)
-        self.assertEqual(["6: run_closed_loop_check.run_once", "9: sweep.run_once"], starts_outside_classes(source))
-        self.assertEqual(["2: shared_product.obtain"], starts_outside_classes(
-            "import shared_product\nshared_product.obtain('simulation:x', f, {})\nshared_product.obtain('build:y', f, {})\n"))
-        self.assertEqual([], starts_outside_classes(source.replace("EARLY = run_closed_loop_check.run_once()\n", "")
-                                                    .replace("    FINDINGS = sweep.run_once()\n", "    pass\n")))
-
-    def test_the_check_follows_a_helper_of_the_module_that_starts_a_run_and_a_setup_run_that_is_dropped(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
-        helper = "import run_parameter_sweep as sweep\ndef prepare():\n    return sweep.run_once()\n"
-        through_two = "import run_parameter_sweep as sweep\ndef inner():\n    return sweep.run_once()\ndef outer():\n    return inner()\n"
-        # (a) a helper called from setUpModule, and (b) the same helper called at import, and through another helper
-        self.assertEqual(["5: prepare"], starts_outside_classes(
-            helper + "def setUpModule():\n    prepare()\n"))
-        self.assertEqual(["4: prepare"], starts_outside_classes(helper + "RESULT = prepare()\n"))
-        self.assertEqual(["6: outer"], starts_outside_classes(through_two + "BUILT = outer()\n"))
-        self.assertEqual([], starts_outside_classes(helper + "def later():\n    prepare()\nclass T:\n    pass\n"))
-        # (c) a bare run in setUpClass no test uses, or one bound to a name nothing reads
-        bare = helper + textwrap.dedent("""\
-            class Drops(unittest.TestCase):
-                @classmethod
-                def setUpClass(cls):
-                    sweep.run_once()
-                    prepare()
-                    ignored = sweep.run_once()
-                    cls.kept = sweep.run_once()
-                def test_it(self):
-                    self.assertTrue(self.kept)
-            """)
-        self.assertEqual(["7: Drops.sweep.run_once", "8: Drops.prepare", "9: Drops.ignored"], unread_setup_runs(bare))
-        # a helper given the class stores the result itself, and a result a test reads is kept
-        self.assertEqual([], unread_setup_runs(helper + textwrap.dedent("""\
-            class Keeps(unittest.TestCase):
-                @classmethod
-                def setUpClass(cls):
-                    prepare_for(cls)
-                    cls.kept = prepare()
-                def test_it(self):
-                    self.assertTrue(self.kept)
-            def prepare_for(cls):
-                cls.other = sweep.run_once()
-            """)))
+        head = ("import run_parameter_sweep as sweep\nimport shared_product\n"
+                "def prepare():\n    return sweep.run_once()\n"
+                "def outer():\n    return prepare()\n")
+        cases = {
+            # where the run is started, its source after the head, and the verdicts it must get
+            "in a test method": ("class T(unittest.TestCase):\n    def test_it(self):\n        sweep.run_once()\n", []),
+            "in a test method through a helper, and through two": (
+                "class T(unittest.TestCase):\n    def test_it(self):\n        prepare()\n        outer()\n", []),
+            "in a test method through a method of the class": (
+                "class T(unittest.TestCase):\n    def _go(self):\n        return sweep.run_once()\n"
+                "    def test_it(self):\n        self._go()\n", []),
+            "a method of the class called from setUpModule": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def of(cls):\n        return sweep.run_once()\n"
+                "def setUpModule():\n    T.of()\n", ["6: setUpModule: T.of"]),
+            "at import": ("RESULT = sweep.run_once()\n", ["1: module: sweep.run_once"]),
+            "at import through a helper": ("RESULT = prepare()\n", ["1: module: prepare"]),
+            "at import through two helpers": ("RESULT = outer()\n", ["1: module: outer"]),
+            "in setUpModule": ("def setUpModule():\n    sweep.run_once()\n", ["2: setUpModule: sweep.run_once"]),
+            "in setUpModule through a helper": ("def setUpModule():\n    prepare()\n", ["2: setUpModule: prepare"]),
+            "in the main guard, which no test runs": ('if __name__ == "__main__":\n    sweep.run()\n', []),
+            "a simulation product obtained at import": (
+                "X = shared_product.obtain('simulation:x', f, {})\n", ["1: module: shared_product.obtain"]),
+            "a build product obtained at import, which starts no run": (
+                "X = shared_product.obtain('build:y', f, {})\n", []),
+            "in the class body": ("class T:\n    X = sweep.run_once()\n", ["2: class T body: sweep.run_once"]),
+            "stored for a test that reads it": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        cls.found = sweep.run_once()\n    def test_it(self):\n        self.assertTrue(self.found)\n", []),
+            "stored through a helper for a test that reads it": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        cls.found = prepare()\n    def test_it(self):\n        self.assertTrue(self.found)\n", []),
+            "stored for a test of the base that reads it": (
+                "class B:\n    @classmethod\n    def setUpClass(cls):\n        cls.shared = sweep.run_once()\n"
+                "class T(B, unittest.TestCase):\n    def test_it(self):\n        self.assertTrue(self.shared)\n", []),
+            "stored but read by no test": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        cls.found = sweep.run_once()\n    def test_it(self):\n        self.assertTrue(True)\n",
+                ["4: T.setUpClass result no test reads: sweep.run_once"]),
+            "stored for a name only a method that is no test reads": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        cls.found = sweep.run_once()\n    def helper(self):\n        return self.found\n"
+                "    def test_it(self):\n        pass\n",
+                ["4: T.setUpClass result no test reads: sweep.run_once"]),
+            "bare in setUpClass": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n        sweep.run_once()\n"
+                "    def test_it(self):\n        pass\n", ["4: T.setUpClass: sweep.run_once"]),
+            "bound to a local in setUpClass": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        ignored = sweep.run_once()\n    def test_it(self):\n        pass\n",
+                ["4: T.setUpClass result no test reads: sweep.run_once"]),
+            "a class given to a helper that stores nothing": (
+                "def prepare_for(cls):\n    sweep.run_once()\nclass T(unittest.TestCase):\n    @classmethod\n"
+                "    def setUpClass(cls):\n        prepare_for(cls)\n    def test_it(self):\n        pass\n",
+                ["6: T.setUpClass: prepare_for"]),
+            "a class given to a helper that stores an attribute no test reads": (
+                "def prepare_for(cls):\n    cls.other = sweep.run_once()\nclass T(unittest.TestCase):\n    @classmethod\n"
+                "    def setUpClass(cls):\n        prepare_for(cls)\n    def test_it(self):\n        pass\n",
+                ["6: T.setUpClass: prepare_for"]),
+            "wrapped in print": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        print(sweep.run_once())\n    def test_it(self):\n        pass\n",
+                ["4: T.setUpClass: sweep.run_once"]),
+            "wrapped in list through a helper": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        list(prepare())\n    def test_it(self):\n        pass\n", ["4: T.setUpClass: prepare"]),
+            "stored but only part of the right-hand side": (
+                "class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        cls.found = list(sweep.run_once())\n    def test_it(self):\n        self.assertTrue(self.found)\n",
+                ["4: T.setUpClass: sweep.run_once"]),
+            "stored in a global the module reads": (
+                "FOUND = None\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        global FOUND\n        FOUND = sweep.run_once()\n    def test_it(self):\n        self.assertTrue(FOUND)\n", []),
+            "stored in a global nothing reads": (
+                "FOUND = None\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        global FOUND\n        FOUND = sweep.run_once()\n    def test_it(self):\n        pass\n",
+                ["6: T.setUpClass result no test reads: sweep.run_once"]),
+            "stored once in a module container the tests read": (
+                "FOUND = {}\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        if not FOUND:\n            FOUND.update(sweep.run_once())\n"
+                "    def test_it(self):\n        self.assertTrue(FOUND)\n", []),
+            "in a method that is no test": (
+                "class T(unittest.TestCase):\n    def setUp(self):\n        sweep.run_once()\n"
+                "    def test_it(self):\n        pass\n", ["3: T.setUp: sweep.run_once"]),
+        }
+        for name, (body, expected) in cases.items():
+            with self.subTest(name):
+                shifted = [f"{int(line.split(':')[0]) + head.count(chr(10))}:{line.split(':', 1)[1]}" for line in expected]
+                self.assertEqual(shifted, misplaced_runs(head + body))
 
 
 def consumed_products(found, names) -> set:
