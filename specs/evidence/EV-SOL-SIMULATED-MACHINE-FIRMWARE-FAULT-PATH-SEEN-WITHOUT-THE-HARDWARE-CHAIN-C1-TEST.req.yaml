@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN-C1-TEST
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:13:08.88478Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_shorted_heater_keeps_conducting_past_its_casting_thermostat_temperature
+  artifact_version: 37f730c693ce2c49138155ab478f615216428361
+attested_by: crun-29ab12721ae713f3
+links:
+  - target: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1
+    type: satisfies

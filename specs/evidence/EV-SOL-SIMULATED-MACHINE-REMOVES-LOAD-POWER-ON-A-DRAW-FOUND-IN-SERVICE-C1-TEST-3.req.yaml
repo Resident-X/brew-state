@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE-C1-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:04:32.94239Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_draw_that_clears_unacknowledged_keeps_load_power_off_past_every_retry_for_ten_minutes
+  artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
+attested_by: crun-374ce09e0f6d176a
+links:
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1
+    type: satisfies

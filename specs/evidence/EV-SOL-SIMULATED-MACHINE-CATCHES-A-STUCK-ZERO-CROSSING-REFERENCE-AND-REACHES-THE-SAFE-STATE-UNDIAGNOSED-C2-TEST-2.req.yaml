@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED-C2-TEST-2
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:05:13.551538Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_reference_lost_while_ready_ends_the_edges_within_a_step_of_the_25_ms
+  artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
+attested_by: crun-98eb8aa1aef9882f
+links:
+  - target: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2
+    type: satisfies

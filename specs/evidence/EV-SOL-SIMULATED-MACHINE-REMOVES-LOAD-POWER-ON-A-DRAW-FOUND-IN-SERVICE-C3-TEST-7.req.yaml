@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE-C3-TEST-7
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:04:32.869111Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_the_judged_windows_are_held_to_the_contact_open_reading_not_the_closed_one
+  artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
+attested_by: crun-374ce09e0f6d176a
+links:
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
+    type: satisfies
