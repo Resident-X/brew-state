@@ -716,8 +716,9 @@ class Durations:
         seconds = self._answer["units"].get(unit)
         run = f"run {self._answer['run']}"
         if seconds is None and case:
-            return "the time this saved is not given, because the nightly's durations for the printed case's tests " \
-                   "include the heavy tests and so do not measure what the round saves"
+            return "the time this saved is not given: the nightly's unit-durations hold no entry for the printed " \
+                   "case's tests, whose durations it publishes for each instance as case-unit-durations-<group>, " \
+                   "heavy tests included, which do not measure what the round saves"
         if seconds is None:
             return f"the time this saved is unknown, because the last nightly that ran in full ({run}) recorded no " \
                    "duration for this unit"

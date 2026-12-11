@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import shutil
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -547,6 +548,33 @@ class DirectCallCheck(unittest.TestCase):
 
 class PreprocessedComparison(unittest.TestCase):
     """SOL-CONTROL-HARDWARE-SEAM-HOST-SIM.C3: comparison after preprocessing."""
+
+    def test_preprocessing_a_command_from_the_database_writes_no_dependency_file_into_the_project(self):
+        # SOL-CONTROL-HARDWARE-SEAM-HOST-SIM.C3: comparison after preprocessing.
+        if shutil.which(CC) is None:
+            self.skipTest(f"{CC} is not installed")
+        with tempfile.TemporaryDirectory() as project:
+            with open(os.path.join(project, "unit.c"), "w", encoding="utf-8") as handle:
+                handle.write("int one;\n")
+            for flags in (["-MMD"], ["-MD", "-MP"], ["-MMD", "-MF", "unit.d", "-MT", "unit.o"], ["-MMD", "-MFunit.d"]):
+                with self.subTest(flags=flags):
+                    command = " ".join([CC, *flags, "-c", "unit.c", "-o", "unit.o"])
+                    text = check_control_identical.preprocess({"command": command, "file": "unit.c",
+                                                               "directory": project}, project)
+                    self.assertIn("int one;", text)
+                    self.assertEqual(["unit.c"], sorted(os.listdir(project)))
+                    database = check_sanitizers.database_entries([{"command": command, "file": "unit.c",
+                                                                   "directory": project}])
+                    self.assertEqual([CC, "-c", "unit.c", "-o", "unit.o"], database[0]["arguments"])
+                    self.assertNotIn("command", database[0])
+
+    def test_dependency_output_flags_are_stripped_in_every_form_and_nothing_else(self):
+        # SOL-CONTROL-HARDWARE-SEAM-HOST-SIM.C3: comparison after preprocessing.
+        strip = check_sanitizers.without_dependency_output
+        self.assertEqual(["cc", "-O2", "-Imore", "-c", "a.c"],
+                         strip(["cc", "-MMD", "-MD", "-MM", "-M", "-MP", "-O2", "-MF", "a.d", "-MT", "a.o", "-MQ", "q",
+                                "-MFa.d", "-MTa.o", "-MQq", "-Wp,-MD,a.d", "-Imore", "-c", "a.c"]))
+        self.assertEqual(["cc", "-Mmore", "-DMX=1", "-c", "a.c"], strip(["cc", "-Mmore", "-DMX=1", "-c", "a.c"]))
 
     def test_only_the_projects_own_text_is_compared(self):
         with tempfile.TemporaryDirectory() as scratch:

@@ -79,6 +79,44 @@ class CannotInspect(Exception):
     """
 
 
+#: The compiler flags that make a compilation write a dependency file beside the work, with the ones taking a value.
+DEPENDENCY_FLAGS = ("-M", "-MM", "-MD", "-MMD", "-MP", "-MG")
+DEPENDENCY_VALUE_FLAGS = ("-MF", "-MT", "-MQ")
+
+
+def without_dependency_output(arguments: list[str]) -> list[str]:
+    """A compiler command without the flags that write a dependency file, as a tool that runs a command taken from
+    the compilation database must have it: the build writes its dependency output into its own folder, and a command
+    run again from another folder would leave it in that one."""
+    kept: list[str] = []
+    skip_next = False
+    for argument in arguments:
+        if skip_next:
+            skip_next = False
+        elif argument in DEPENDENCY_FLAGS:
+            continue
+        elif argument in DEPENDENCY_VALUE_FLAGS:
+            skip_next = True
+        elif any(argument.startswith(flag) and len(argument) > len(flag) for flag in DEPENDENCY_VALUE_FLAGS):
+            continue
+        elif argument.startswith("-Wp,") and any(part in DEPENDENCY_FLAGS + DEPENDENCY_VALUE_FLAGS
+                                                 for part in argument[4:].split(",")):
+            continue
+        else:
+            kept.append(argument)
+    return kept
+
+
+def database_entries(entries: list[dict]) -> list[dict]:
+    """The compilation database with every command free of dependency-output flags, each as `arguments`."""
+    cleaned = []
+    for entry in entries:
+        arguments = entry.get("arguments") or shlex.split(entry["command"])
+        cleaned.append({**{key: value for key, value in entry.items() if key != "command"},
+                        "arguments": without_dependency_output(list(arguments))})
+    return cleaned
+
+
 def compile_commands(project: str, environment: str, pio: str) -> list[dict]:
     database_path = os.path.join(project, "compile_commands.json")
     if os.path.exists(database_path):
@@ -97,7 +135,7 @@ def compile_commands(project: str, environment: str, pio: str) -> list[dict]:
             f"{result.stdout}\n{result.stderr}"
         )
     with open(database_path, "r", encoding="utf-8") as handle:
-        return json.load(handle)
+        return database_entries(json.load(handle))
 
 
 def runtime_linked(executable: str) -> bool | None:

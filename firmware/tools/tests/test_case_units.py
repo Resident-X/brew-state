@@ -294,7 +294,10 @@ class CaseRounds(unittest.TestCase):
         result = self.round()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         (line,) = [line for line in result.stdout.splitlines() if line.startswith(f"{CASE_A} (in the board tier)")]
-        self.assertIn("include the heavy tests and so do not measure what the round saves", line)
+        self.assertIn("the nightly's unit-durations hold no entry for the printed case's tests", line)
+        self.assertIn("case-unit-durations-<group>", line)
+        self.assertIn("heavy tests included, which do not measure what the round saves", line)
+        self.assertNotIn("the nightly's durations for the printed case's tests include", line)
         self.assertNotIn("recorded no duration", line)
 
     def test_a_case_file_that_runs_no_test_fails_instead_of_passing(self):

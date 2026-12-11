@@ -2,7 +2,7 @@ id: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1
 type: criterion
 title: The round runs a unit only when no pass is recorded for the content it reads
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
@@ -14,7 +14,7 @@ text: |
   - the gate's selection code;
   - the versions of the tools its declaration names.
 
-  It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own.
+  It runs the unit unless a pass younger than seven days is recorded for that key. A tool the machine lacks counts against no pass recorded with it: the unit is judged on its other inputs, and when one of them differs the unit is selected and the round stops naming the tool. It records a pass only after the unit passes in a round and only when the unit's key computed after the run equals the key computed before it, so an input edited while the unit runs records no pass, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own.
 
   Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong:
   - a second round with nothing changed;
@@ -26,6 +26,8 @@ text: |
   - an uncommitted edit;
   - a changed declaration;
   - a changed tool version;
+  - a tool absent where a pass was recorded with it;
+  - an input edited while the unit runs;
   - a pass older than the limit;
   - a store pruned of records past the limit;
   - a failed unit rerun;
