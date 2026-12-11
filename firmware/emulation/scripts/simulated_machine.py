@@ -233,7 +233,7 @@ try:
                 for address, fixed in what:
                     bus.WriteDoubleWord(address, value if fixed is None else fixed)
         elif words[0] == "inject":
-            supply.inject(words[1])
+            supply.inject(words[1], now)
         elif words[0] == "clear":
             supply.clear(words[1])
         elif words[0] == "mains" and words[1] == "off" and supply.mains:

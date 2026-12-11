@@ -567,6 +567,43 @@ class ThePlantRecordsWhyTheContactOpened(unittest.TestCase):
                            mains_plant.OPENED_BY_PROOF_OF_LIFE)
 
     # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_after_the_release_fell_due_leaves_the_release_recorded(self):
+        for then_mains_off in (False, True):
+            with self.subTest(then_mains_off=then_mains_off):
+                supply = plant()
+                last = self.fed(supply)
+                supply.inject("load-power-will-not-make", 600000)
+                if then_mains_off:
+                    supply.mains_off(600000)
+                else:
+                    supply.update(600000)
+                self.assertFalse(supply.contact_closed)
+                self.assert_record(supply, last + mains_plant.HOLD_US,
+                                   mains_plant.OPENED_BY_PROOF_OF_LIFE)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_made_as_the_edges_cease_is_recorded_before_the_release(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.inject("load-power-will-not-make", last + mains_plant.HOLD_US)
+        supply.update(last + mains_plant.HOLD_US)
+        self.assert_record(supply, last + mains_plant.HOLD_US, mains_plant.OPENED_BY_INJECTION)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_clearing_no_weld_with_the_contact_closed_opens_it_and_resets_the_record(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.update(last + 200000)
+        for edge in range(400000, 500001, 10000):
+            supply.proof_of_life(False, edge - 1000)
+            supply.proof_of_life(True, edge)
+        self.assertTrue(supply.contact_closed)
+        self.assertEqual(supply.opened_by, mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        supply.clear("load-power-contact-welded")
+        self.assertFalse(supply.contact_closed)
+        self.assert_record(supply, None, None)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
     def test_clearing_a_weld_resets_the_record_and_clearing_none_leaves_it(self):
         name = "load-power-contact-welded"
         supply = plant()

@@ -245,8 +245,13 @@ class MainsPlant(object):
 
     # --- the elements -----------------------------------------------------
 
-    def inject(self, name):
+    def inject(self, name, now_us=None):
+        """The injection takes effect at `now_us`."""
         effect = INJECTIONS[name]
+        if now_us is not None:
+            # What fell due before the injection happened without it; what
+            # falls due at the same moment is left to the injection.
+            self.update(now_us - 1)
         self.injected.add(name)
         if effect.element is not None:
             self.conducting[effect.element] = False
