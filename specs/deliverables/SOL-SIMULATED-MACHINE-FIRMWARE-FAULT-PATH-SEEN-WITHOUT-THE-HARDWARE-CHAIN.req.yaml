@@ -29,6 +29,10 @@ links:
     type: justified-by
   - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (executor crun-ca3888ac9300ef8b)
+  fingerprint: 18d128880044120ad96c10b6a98730e65c7be292d7931b767c219d4d59bdff26
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1
     class: whole-set

@@ -41,6 +41,10 @@ links:
     type: uses-term
   - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (fresh context)
+  fingerprint: 5ec7a78f459213596a508c858a185facedb1354b5ad93f4bdc8bbf4c5f1f358d
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
     class: new-condition
