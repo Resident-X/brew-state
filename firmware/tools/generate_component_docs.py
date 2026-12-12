@@ -31,10 +31,12 @@ it on its own:
                                 (how many port pins it lists)
     {{count|ROW+ROW}}           the count column of the channel table's rows
                                 (tables/channels.yaml), each named by its row id
-                                and added up; a term that is only digits is an
-                                authored addend, one no row counts. A channel
-                                named by its prefix is refused, naming the row id
-                                to write, and so is a quote of a Count cell
+                                and added up. A term that is only digits, a
+                                literal no row counts, is refused (count-addend):
+                                the addend is held in a row and added in a
+                                computed figure. A channel named by its prefix is
+                                refused, naming the row id to write, and so is a
+                                quote of a Count cell
     {{count|ROW+ROW|words}}     the same sum as its English number word, with
                                 Words for a capital and WORDS in all capitals; a sum above twenty is
                                 refused (words-range)
@@ -157,9 +159,14 @@ declared:
     {{authored|FIGURE|REASON}}  FIGURE is written as it stands and is one figure of
                                 class F, a range of them, or a bare number that
                                 shares the unit of the figure a range joins it
-                                to; REASON is one of
-                                derived (the document's own working), datasheet,
-                                assumption, example, own-tally and rail
+                                to; REASON is one of datasheet, assumption,
+                                example and rail, or "worked: WORKING", working
+                                outside the closed operations below, WORKING
+                                naming what the working is (a root, a power, a
+                                margin chosen, a judgement). The reasons derived
+                                and own-tally are refused (reason-removed): a
+                                figure that is a sum, product or larger-of over
+                                rows is a computed figure
     {{authored|FIGURE|REASON|FILE|SENTENCE...}}
                                 the same, where a source states the number about
                                 another matter: each FILE and SENTENCE pair,
@@ -222,9 +229,9 @@ template's text outside its markers, every figure an anchor writes and every
 authored figure, and every Markdown note of the machine's folder that has no
 template, is not in the register and is not under controller-design/, to this:
 a figure of class F, or a bare integer of three or more digits, that a row's
-figure cell (or count cell of three or more digits) holds verbatim, the same
-number as written and the same unit once spelling and separators are set aside,
-is refused. A supply rail declared authored with the reason rail stays allowed
+figure cell (or count cell of three or more digits) or a computed figure holds
+verbatim, the same number as written and the same unit once spelling and
+separators are set aside, is refused. A supply rail declared authored with the reason rail stays allowed
 in a record document, and only there. What excuses a match, ROWS being rows
 written TABLE:ROW and joined with "+":
 
@@ -245,6 +252,75 @@ written TABLE:ROW and joined with "+":
     {{quote|coincidence|ROWS|...}} and {{quote|dated|DATE|ROWS|...}}
                                 the same on an anchor: the rest is a quote's fields
                                 as above
+
+A figure that is arithmetic over rows is computed, never typed. A computed figure
+is a row of tables/computed.yaml, evaluated once, or a computed column of another
+table, evaluated for each row; it is substituted as any cell is, with
+{{row|computed|ROW|figure}} or {{row|TABLE|ROW|COLUMN}}, and a whole number with
+no unit takes the words field. tables/computed.yaml has the head
+`columns: {figure: computed}`, and each row an id, its figure cell and, if any,
+the criteria relying on it, and no provenance; the figure cell, or the head of a
+computed column (`{kind: computed, ...}`, with `none` as any column), states:
+
+    operation                   sum (each operand added, or with `as: subtract`
+                                subtracted), product (each multiplied, or with
+                                `as: divide` divided) or larger-of; no other
+                                operation, and no condition
+    operands                    a list, each one of: `cell: TABLE:ROW:COLUMN`, a
+                                count, a figure or another computed figure;
+                                `column: COLUMN`, in a computed column, a cell of
+                                the same row, or, with `through: REFERENCE`, of
+                                the row that reference column names;
+                                `sum: TABLE:COLUMN` with `rows: [ID, ...]` or
+                                `where: {TEXT-COLUMN: VALUE or [VALUES]}`, the
+                                column summed over the rows selected; and
+                                `count: TABLE` with the same selection, the number
+                                of rows selected. An operand holding a range
+                                names its end, `end: low` or `end: high`. An
+                                operand is always named: a literal is refused, and
+                                a constant is a row with its provenance
+    unit                        the result's unit, one the figures are written in
+                                or two parted by "/" (K/Ω), or none for a bare
+                                number; it must have the dimension the operation
+                                gives its operands
+    places                      the decimal places it is rounded to, half away
+                                from zero
+    bounds                      optional: a list of `at least: X` and `at most: X`,
+                                X being zero or an operand
+
+Each operand is converted to its unit's coherent base and used at its rendered
+value. A sum or larger-of over operands of different dimensions, an operand or
+result on an offset scale (a temperature difference is in K), two currencies with
+no rate row between them, a cycle, and an absent table, row or column are
+refused, each naming the figure. The result is rendered in the record's number
+style: its places kept, trailing zeros included, and an integer part of five
+digits or more grouped in threes by a space (12 500, 1004). A computed column over
+a cell written none, directly or through its reference, is none too, rendered as
+the head declares and never as zero, and no bound is judged on it; a figure of
+tables/computed.yaml, and a column summed over a selection, refuse a none cell.
+Its grade is computed: inferred, naming its inputs; a project assumption where an
+input is one; the pending mark of each pending input in place of a value; and a
+decision fixing an input is named among them. The report (--report) lists each
+computed figure with its grade and inputs. A figure cell of a row may instead read
+its figure from the firmware, `{param: FILE|NAME, unit: UNIT}` or
+`{fw: FILE|SYMBOL, unit: UNIT}`, so the firmware stays its one owner.
+
+A row's own figure cell may carry bounds too, as a mapping `{value: ...,
+bounds: [...]}`. A sentence that states a judgement resting on a bounded figure
+carries the judgement marker, which renders nothing:
+
+    {{rests-on|TABLE|ROW|COLUMN}}  the figure the judgement rests on, which must be
+                                a figure that carries a bound (rests-on-absent,
+                                rests-on-unbound)
+
+and when a bound stops holding the check fails (bound-broken), naming the figure,
+the bound and every line whose judgement marker names it. A stepped lookup, the
+price band an area falls in, is declared on the operand it reads: a figure cell
+written `{value: ..., lookup: TABLE:ROW:COLUMN}`, or a figure declared
+`{{authored|FIGURE|worked: stepped lookup of TABLE:ROW:COLUMN ...}}`; the operand
+carries a bound at each end of the step, each naming a row, or the lookup is
+refused (lookup-unbounded), and when the operand leaves its step the failure
+names the lookup. tables/README.md, section "Computed figures", states the form.
 
 A note of the machine's folder made a template, templates/NAME.md.tmpl, renders to
 NAME.md in the folder, and is held to the restatement rule only: it declares no
@@ -267,8 +343,10 @@ this language but a quote of a row, each read in the context of the document tha
 substitutes the cell, so that the figures it states are judged there; count, a
 whole number; figure, a number held as text with a unit of the list above, or a
 range of two numbers sharing one unit; reference, a row of a table, written
-table:row. Its `rows` each carry an id, unique in the table, every declared
-column (none where the row has nothing to say), and exactly one provenance: a
+table:row; computed, a figure worked by the closed operations below. Its `rows`
+each carry an id, unique in the table, every declared column (none where the row
+has nothing to say; a computed column is not written), and exactly one
+provenance: a
 grade of the shared evidence-grade section of the board design constraints record
 with its basis (and, for inferred, the rows it was worked from, none of them the
 row itself), a decision naming an active decision node, or, on a cell that holds
@@ -339,7 +417,7 @@ import os
 import posixpath
 import re
 import sys
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 
 #: The folder of the machine record, from the repository root, unless another is given.
 DEFAULT_MACHINE = "docs/sunbeam-em7000"
@@ -369,8 +447,23 @@ _DATE = re.compile(r"(?<![\d\-])\d{4}-\d{2}-\d{2}(?![\d\-])")
 #: What each column of a table's head may be, and the keys a row holds besides its columns.
 #: The two columns that make a table one row per figure of a channel's cell.
 FIGURE_CHANNEL, FIGURE_CELL = "channel", "cell"
-COLUMN_KINDS = ("text", "count", "figure", "reference")
+COLUMN_KINDS = ("text", "count", "figure", "reference", "computed")
 ROW_KEYS = ("id", "provenance", "criteria")
+#: The machine's table of figures computed once, and its one column, which holds each row's computation.
+COMPUTED_TABLE, COMPUTED_COLUMN = "computed", "figure"
+#: The closed operations a computed figure takes, and how each operand of the first two is taken.
+OPERATIONS = {"sum": ("add", "subtract"), "product": ("multiply", "divide"), "larger-of": ()}
+#: What a computation states, and what a figure cell written as a mapping may hold.
+COMPUTATION_KEYS = ("operation", "operands", "unit", "places", "bounds")
+FIGURE_CELL_KEYS = ("value", "provenance", "bold", "bounds", "lookup", "param", "fw", "unit")
+#: The unit a computed figure written as a bare number states.
+NO_UNIT = "none"
+#: The ends of a bound, and the bound that is no operand.
+BOUND_ENDS = ("at least", "at most")
+ZERO = "zero"
+#: The section of the tables' readme that describes computed figures and the working declared outside them.
+COMPUTED_SECTION = "Computed figures"
+README = "README.md"
 #: What a cell written none renders as, unless its column's head declares another.
 NONE_WORD = "none"
 
@@ -406,7 +499,7 @@ SECTION = "section "
 #: How many fields each marker takes after its kind. A quote's sentence may
 #: itself hold the field separator, so a quote's count has no upper end.
 FIELDS = {"coincidence": (2,), "param": (3,), "fw": (3,), "part": (1,), "count": (1, 2), "device": (1, 2), "section": (1,),
-          "path": (1, 2), "external": (1,), "row": (3, 4), "rows": (3,)}
+          "path": (1, 2), "external": (1,), "row": (3, 4), "rows": (3,), "rests-on": (3,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
 #: A quote's figure drawn from a firmware line takes this many fields more, after
 #: the "fw" written where a typed figure stands: the file, symbol, field and unit.
@@ -469,8 +562,14 @@ NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
     "fifteen sixteen seventeen eighteen nineteen twenty"
 ).split()
-#: Why a figure may stand declared with no source bound to it.
-REASONS = ("derived", "datasheet", "assumption", "example", "own-tally", "rail")
+#: Why a figure may stand declared with no source bound to it; besides these, working outside the
+#: closed operations, written WORKED and what the working is.
+REASONS = ("datasheet", "assumption", "example", "rail")
+WORKED = "worked: "
+#: The working of a stepped lookup, followed by the figure it is read on, written TABLE:ROW:COLUMN.
+LOOKUP = "stepped lookup of "
+#: The reasons that computed figures and the worked-outside reason replaced.
+REMOVED_REASONS = ("derived", "own-tally")
 #: The spellings a supply rail is declared in: only these are exempt from being
 #: anchored where a source states them.
 RAIL_SPELLINGS = ("5 V", "5V", "3.3 V", "3V3")
@@ -586,6 +685,94 @@ def _unit_of(written: str) -> str | None:
         joint = {None: "", "-per-": "/", "-": "\u00b7"}[match.group("joint")]
         pieces.append(joint + _PART_NAMES[match.group("part")])
     return "".join(pieces)
+
+
+#: The coherent base of each unit a computed figure converts: its dimension, as the powers of the
+#: base quantities (kilogram, metre, second, ampere, kelvin, bit and each currency), and its factor.
+_VOLT = {"kg": 1, "m": 2, "s": -3, "A": -1}
+_WATT = {"kg": 1, "m": 2, "s": -3}
+_JOULE = {"kg": 1, "m": 2, "s": -2}
+_PASCAL = {"kg": 1, "m": -1, "s": -2}
+_BASES = {
+    "V": (_VOLT, "1"), "A": ({"A": 1}, "1"), "W": (_WATT, "1"), "VA": (_WATT, "1"), "Wh": (_JOULE, "3600"),
+    "Ah": ({"A": 1, "s": 1}, "3600"), "J": (_JOULE, "1"), "ohm": ({"kg": 1, "m": 2, "s": -3, "A": -2}, "1"),
+    "Hz": ({"s": -1}, "1"), "F": ({"kg": -1, "m": -2, "s": 4, "A": 2}, "1"),
+    "H": ({"kg": 1, "m": 2, "s": -2, "A": -2}, "1"), "s": ({"s": 1}, "1"), "bar": (_PASCAL, "100000"),
+    "Pa": (_PASCAL, "1"), "m": ({"m": 1}, "1"), "g": ({"kg": 1}, "0.001"), "L": ({"m": 3}, "0.001"),
+    "K": ({"K": 1}, "1"),
+}
+_PREFIX_FACTORS = {"p": "1e-12", "n": "1e-9", "u": "1e-6", "m": "0.001", "c": "0.01", "": "1", "k": "1000",
+                   "M": "1000000", "G": "1000000000"}
+_PLAIN_BASES = {
+    "min": ({"s": 1}, "60"), "h": ({"s": 1}, "3600"), "day": ({"s": 1}, "86400"), "week": ({"s": 1}, "604800"),
+    "%": ({}, "0.01"), "permille": ({}, "0.001"), "ppm": ({}, "0.000001"), "bit": ({"bit": 1}, "1"),
+    "byte": ({"bit": 1}, "8"), "bit/s": ({"bit": 1, "s": -1}, "1"), "kbit/s": ({"bit": 1, "s": -1}, "1000"),
+    "Mbit/s": ({"bit": 1, "s": -1}, "1000000"), "psi": (_PASCAL, "6894.757293168"), "mm2": ({"m": 2}, "0.000001"),
+    "A2s": ({"A": 2, "s": 1}, "1"), "Nm": (_JOULE, "1"), "inch": ({"m": 1}, "0.0254"), "mil": ({"m": 1}, "0.0000254"),
+    **{currency: ({currency: 1}, "1") for currency in ("USD", "AUD", "EUR", "GBP")},
+}
+#: The units whose zero is not the quantity's zero: an interval of temperature is written in kelvin.
+OFFSET_UNITS = ("degC", "degF")
+
+
+def _scales() -> dict[str, tuple[tuple, Decimal]]:
+    found = {}
+    for base, prefixes, _, _ in _FAMILIES:
+        dimension, factor = _BASES[base]
+        for prefix in prefixes:
+            found[prefix + base] = (dimension, Decimal(factor) * Decimal(_PREFIX_FACTORS[prefix]))
+    for unit, (dimension, factor) in _PLAIN_BASES.items():
+        found[unit] = (dimension, Decimal(factor))
+    return {unit: (tuple(sorted(d.items())), factor) for unit, (d, factor) in found.items()}
+
+
+_UNIT_SCALES = _scales()
+
+
+def _combined(left: tuple, right: tuple, sign: int) -> tuple:
+    """The dimension of a product (sign 1) or quotient (sign -1) of two dimensions."""
+    powers = dict(left)
+    for quantity, power in right:
+        powers[quantity] = powers.get(quantity, 0) + sign * power
+    return tuple(sorted((quantity, power) for quantity, power in powers.items() if power))
+
+
+def scale(unit: str) -> tuple[tuple, Decimal] | None:
+    """The dimension and coherent-base factor of a unit in its one spelling, a compound written with
+    "/" and "\u00b7" among them, and None when the generator converts no such unit."""
+    if unit in _UNIT_SCALES:
+        return _UNIT_SCALES[unit]
+    for joint, sign in (("/", -1), ("\u00b7", 1)):
+        if joint in unit:
+            left, _, right = unit.rpartition(joint)
+            first, second = scale(left), scale(right)
+            if first is None or second is None:
+                return None
+            return _combined(first[0], second[0], sign), first[1] * (second[1] if sign == 1 else 1 / second[1])
+    return None
+
+
+def unit_spelt(written: str) -> str | None:
+    """The one spelling of a unit a computation states: a unit the figures are written in, or two of
+    them parted by "/" (K/\u03a9). None when it is neither."""
+    unit = _unit_of(written)
+    if unit is not None:
+        return unit
+    left, slash, right = written.partition("/")
+    if slash and _unit_of(left) is not None and _unit_of(right) is not None:
+        return f"{_unit_of(left)}/{_unit_of(right)}"
+    return None
+
+
+def styled(number: Decimal, places: int) -> str:
+    """A number rounded half away from zero to its places, in the record's number style: its places kept,
+    trailing zeros included, and an integer part of five digits or more grouped in threes by a space."""
+    rounded = number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    sign, digits = ("-", f"{-rounded:f}") if rounded < 0 else ("", f"{rounded:f}")
+    whole, point, fraction = digits.partition(".")
+    if len(whole) >= 5:
+        whole = " ".join(whole[max(0, end - 3):end] for end in range(len(whole) % 3 or 3, len(whole) + 1, 3))
+    return sign + whole + point + fraction
 
 
 #: The spaces a number is written with besides the plain one: no-break, narrow
@@ -846,6 +1033,40 @@ class Machine:
         return self.templates + posixpath.basename(document) + ".tmpl"
 
 
+class Computed:
+    """A computed figure as worked out: its state (value, none or pending), what it renders as, its value in its
+    unit's coherent base at its rendered value, its dimension, its grade and the inputs it names."""
+
+    def __init__(self, state: str, text: str, base: Decimal | None = None, dims: tuple = (),
+                 grade: str = "inferred", inputs: list | None = None, unit: str = "", places: int = 0):
+        self.state, self.text, self.base, self.dims = state, text, base, dims
+        self.grade, self.inputs, self.unit, self.places = grade, inputs or [], unit, places
+
+    @property
+    def whole(self) -> bool:
+        """Whether it is a bare whole number, which may be written as its number word."""
+        return self.state == "value" and not self.unit and self.places == 0
+
+
+class Operand:
+    """One operand of a computation at its rendered value: its state, its value in its unit's coherent base,
+    its dimension, the grades and inputs it carries, any pending marks, and how it is taken."""
+
+    def __init__(self, state: str, base: Decimal = Decimal(0), dims: tuple = (), name: str = "",
+                 grades: set | None = None, inputs: list | None = None, marks: list | None = None,
+                 way: str | None = None):
+        self.state, self.base, self.dims, self.name = state, base, dims, name
+        self.grades, self.inputs, self.marks, self.way = grades or set(), inputs or [], marks or [], way
+
+
+def _dimension_text(dims: tuple) -> str:
+    return " ".join(f"{quantity}^{power}" if power != 1 else quantity for quantity, power in dims) or "a bare number"
+
+
+#: The currencies, each a dimension of its own.
+_CURRENCY_CODES = ("USD", "AUD", "EUR", "GBP")
+
+
 class Table:
     """One table of a machine's record: its head and its rows, as read."""
 
@@ -879,6 +1100,15 @@ class Tables:
         self.references: list[tuple[Table, str, str, str]] = []
         #: The inputs of inferred figures that name a dated record, to be held to the register.
         self.records: list[tuple[Table, str, str, dict]] = []
+        #: The bounds a row's own figure cell states, the stepped lookups a figure cell declares, each figure
+        #: read from the firmware as it renders, each computed figure or why it cannot be, the computed
+        #: figures being worked out, innermost last, and each bound that no longer holds.
+        self.bounds_on: dict[tuple[str, str, str], object] = {}
+        self.lookups: list[tuple[tuple[str, str, str], object]] = []
+        self.firmware: dict[tuple[str, str, str], str] = {}
+        self.results: dict[tuple[str, str, str], "Computed | Problem"] = {}
+        self._computing: list[tuple[str, str, str]] = []
+        self.broken: list[dict] = []
         if self.machine.grades in sources.note_templates():
             known = self.grades()
             if isinstance(known, Problem):
@@ -899,6 +1129,7 @@ class Tables:
             self.check_record(table, row, column, given)
         for table in self.found.values():
             self.check_orphans(table)
+        self.evaluate()
 
     def check_orphans(self, table: Table) -> None:
         """A table that names, for each row, a channel row and the column of it that states
@@ -955,18 +1186,43 @@ class Tables:
                     self.fail(path, "table-head", f"the column name {column!r} is a row's own key", column=column)
                     broken = True
                 elif (not isinstance(spec, dict) or spec.get("kind") not in COLUMN_KINDS
-                        or not set(spec) <= {"kind", "none"} or not isinstance(spec.get("none", ""), str)):
+                        or not set(spec) <= {"kind", "none"} | (
+                            set(COMPUTATION_KEYS) if spec.get("kind") == "computed" else set())
+                        or not isinstance(spec.get("none", ""), str)):
                     self.fail(path, "table-head", f"it declares no column kind among {', '.join(COLUMN_KINDS)} "
-                              "(a kind, or a mapping of a kind and the text a none renders as)", column=str(column))
+                              "(a kind, or a mapping of a kind and the text a none renders as, and for a "
+                              f"computed column its {', '.join(COMPUTATION_KEYS)})", column=str(column))
                     broken = True
                 else:
                     columns[str(column)] = {"kind": spec["kind"], "none": spec.get("none", NONE_WORD)}
+                    if spec["kind"] == "computed":
+                        computation = {key: spec[key] for key in COMPUTATION_KEYS if key in spec}
+                        columns[str(column)]["computation"] = computation or None
+            broken = broken or self.computed_head(name, path, columns)
         if not isinstance(rows, list):
             self.fail(path, "table-head", "it holds no `rows` list")
             broken = True
         if broken:
             return
         self.found[name] = Table(name, path, columns, rows)
+
+    def computed_head(self, name: str, path: str, columns: dict) -> bool:
+        """The computed table's head is its one computed column, whose rows state their computations; any
+        other table's computed column states its computation in the head. Whether the head fails."""
+        if name == COMPUTED_TABLE:
+            if list(columns) != [COMPUTED_COLUMN] or columns[COMPUTED_COLUMN]["kind"] != "computed" \
+                    or columns[COMPUTED_COLUMN]["computation"]:
+                self.fail(path, "table-head", f"the computed table's head is `columns: {{{COMPUTED_COLUMN}: "
+                          f"computed}}`: each row states its computation in its {COMPUTED_COLUMN} cell")
+                return True
+            return False
+        failed = False
+        for column, spec in columns.items():
+            if spec["kind"] == "computed" and not spec["computation"]:
+                self.fail(path, "table-head", "a computed column of a table other than the computed table states "
+                          "its computation in the head: operation, operands, unit and places", column=column)
+                failed = True
+        return failed
 
     def grades(self) -> "set[str] | Problem":
         """The grade names of the shared evidence-grade vocabulary, or why they cannot be read."""
@@ -1082,18 +1338,27 @@ class Tables:
                           "table already has", row=label, column="id")
             else:
                 seen.add(identifier)
-            for column in table.columns:
-                if column not in row:
+            computed_table = table.name == COMPUTED_TABLE
+            for column, spec in table.columns.items():
+                per_row = spec["kind"] == "computed" and not computed_table
+                if column not in row and not per_row:
                     self.fail(table, "table-column", "it omits a column the table declares: write none where "
                               "the row has nothing to say", row=label, column=column)
+                elif column in row and per_row:
+                    self.fail(table, "table-column", "it writes a computed column, which is computed from the "
+                              "operands the head states: write nothing for it", row=label, column=column)
             for key in row:
                 if key not in table.columns and key not in ROW_KEYS:
                     self.fail(table, "table-column", "it carries a column the table does not declare",
                               row=label, column=str(key))
-            self.check_row_provenance(table, row, label)
+            if not computed_table:
+                self.check_row_provenance(table, row, label)
+            elif "provenance" in row:
+                self.fail(table, "table-provenance", "a computed figure's provenance is computed from its inputs, "
+                          "never written: remove it", row=label, column="provenance")
             self.check_criteria(table, row, label)
             for column, spec in table.columns.items():
-                if column in row:
+                if column in row and spec["kind"] != "computed":
                     self.check_cell(table, row, label, column, spec, row[column])
 
     def check_row_provenance(self, table: Table, row: dict, label: str) -> None:
@@ -1212,23 +1477,38 @@ class Tables:
     def check_cell(self, table: Table, row: dict, label: str, column: str, spec: dict, written) -> None:
         pending = False
         if isinstance(written, dict):
-            for key in sorted(set(written) - {"value", "provenance", "bold"}):
+            mapping = written
+            allowed = FIGURE_CELL_KEYS if spec["kind"] == "figure" else ("value", "provenance", "bold")
+            for key in sorted(set(written) - set(allowed), key=str):
                 self.fail(table, "table-cell", f"a cell mapping has no key {key!r}", row=label, column=column)
-            if "provenance" not in written:
+            if "unit" in written and not ("param" in written or "fw" in written):
+                self.fail(table, "table-cell", "a cell mapping has no key 'unit' but beside param or fw, for a "
+                          "figure read from the firmware: write the unit in the value", row=label, column=column)
+            governed = set(written) & {"bounds", "lookup", "param", "fw"}
+            if "provenance" not in written and not governed:
                 self.fail(table, "table-provenance", "a cell mapping carries no provenance; a cell with none "
                           "of its own is written as its value alone", row=label, column=column)
                 return
-            kind = self.provenance(table, label, column, written["provenance"])
-            pending = kind == "pending"
-            if pending:
-                if "value" in written:
-                    self.fail(table, "table-pending", "a pending cell holds a value: it holds none until the "
-                              "work that settles it records one", row=label, column=column)
+            if "provenance" in written:
+                kind = self.provenance(table, label, column, written["provenance"])
+                pending = kind == "pending"
+                if pending:
+                    if "value" in written:
+                        self.fail(table, "table-pending", "a pending cell holds a value: it holds none until the "
+                                  "work that settles it records one", row=label, column=column)
+                    return
+            place = (table.name, label, column)
+            if "bounds" in written:
+                self.bounds_on[place] = written["bounds"]
+            if "lookup" in written:
+                self.lookups.append((place, written["lookup"]))
+            if "param" in written or "fw" in written:
+                self.check_firmware_cell(table, label, column, written)
                 return
             if "value" not in written:
                 self.fail(table, "table-cell", "a cell mapping holds no value", row=label, column=column)
                 return
-            written = written["value"]
+            written = mapping["value"]
         if written == NONE_WORD:
             return
         kind = spec["kind"]
@@ -1250,6 +1530,450 @@ class Tables:
                 if fields[0] == "quote" and fields[1:2] == ["row"]:
                     self.fail(table, "table-text", "a text cell holds a quote-from-a-row marker, which a text "
                               "cell may not: write the figure as a row substitution", row=label, column=column)
+
+    def check_firmware_cell(self, table: Table, label: str, column: str, written: dict) -> None:
+        """A figure a firmware parameter declaration or a firmware line already holds is read from there, so the
+        firmware stays its one owner: the cell names the declaration's value or the line, and the figure's unit."""
+        named = [key for key in ("param", "fw") if key in written]
+        if len(named) != 1 or "value" in written:
+            self.fail(table, "table-firmware", "a figure read from the firmware names one of param or fw, and no "
+                      "value", row=label, column=column)
+            return
+        kind = named[0]
+        path, bar, name = str(written[kind]).partition("|")
+        unit = written.get("unit")
+        if not bar or not path.strip() or not name.strip():
+            self.fail(table, "table-firmware", f"its {kind} names {written[kind]!r}: write it as FILE|"
+                      + ("NAME, a declaration of firmware/params/" if kind == "param" else "SYMBOL, as the fw marker "
+                         "names a firmware line"), row=label, column=column)
+            return
+        if not isinstance(unit, str) or _unit_of(unit) is None:
+            self.fail(table, "table-firmware", f"it names no unit the generator knows ({unit!r}): write the "
+                      "figure's unit as unit", row=label, column=column)
+            return
+        try:
+            if kind == "param":
+                text = self.sources.declaration(path, name)["value"]
+                if text is None:
+                    raise Problem("value-absent", path, f"the parameter declaration {path} gives {name} no value")
+            else:
+                text, _ = self.sources.symbol(path, name)
+            with _parsing(path, f"{name} in the firmware"):
+                number = _number(text, path, name)
+        except Problem as problem:
+            self.fail(table, problem.kind, f"the figure it reads from {path} cannot be read: {problem.message}",
+                      row=label, column=column)
+            return
+        self.firmware[(table.name, label, column)] = f"{_plain(number)} {unit}"
+
+    def figure_text(self, name: str, label: str, column: str) -> str | None:
+        """What a figure cell renders as: its value, or the figure it reads from the firmware."""
+        row = self.found[name].by_id.get(label) if name in self.found else None
+        written = row.get(column) if row else None
+        if isinstance(written, dict):
+            if "param" in written or "fw" in written:
+                return self.firmware.get((name, label, column))
+            written = written.get("value")
+        return written if isinstance(written, str) else None
+
+    def computed_places(self) -> list[tuple[str, str, str]]:
+        """Every computed figure: each row of the computed table, and each row of a table with a computed column."""
+        found = []
+        for name, table in self.found.items():
+            for column, spec in table.columns.items():
+                if spec["kind"] == "computed":
+                    found += [(name, row["id"], column) for row in table.rows
+                              if isinstance(row, dict) and isinstance(row.get("id"), str)]
+        return found
+
+    def evaluate(self) -> None:
+        """Work out every computed figure, then judge every bound and hold every stepped lookup to its step."""
+        for place in self.computed_places():
+            with contextlib.suppress(Problem):
+                self.result(place)
+        for place in self.computed_places():
+            computation = self.computation_of(place)
+            if isinstance(computation, dict) and "bounds" in computation:
+                self.judge(place, computation["bounds"])
+        for place, bounds in self.bounds_on.items():
+            self.judge(place, bounds)
+        for place, reference in self.lookups:
+            problem = self.lookup_problem(reference, f"the stepped lookup {':'.join(place)}")
+            if problem:
+                self.problems.append(Problem(problem.kind, self.found[place[0]].path, problem.message,
+                                             table=place[0], row=place[1], column=place[2]))
+
+    def computation_of(self, place: tuple[str, str, str]):
+        name, label, column = place
+        table = self.found[name]
+        if name == COMPUTED_TABLE:
+            return table.by_id[label].get(column)
+        return table.columns[column]["computation"]
+
+    def refusal(self, place: tuple[str, str, str], kind: str, said: str) -> Problem:
+        """A computed figure that cannot be worked out, named by its table, row and column."""
+        name, label, column = place
+        table = self.found[name]
+        problem = Problem(kind, table.path, f"the table {table.path}, row {label!r}, column {column!r}: the computed "
+                          f"figure {':'.join(place)} {said}", table=name, row=label, column=column)
+        self.problems.append(problem)
+        return problem
+
+    def result(self, place: tuple[str, str, str]) -> "Computed":
+        """A computed figure, worked out once; the failure that stops it, raised wherever it is asked for."""
+        if place not in self.results:
+            if place in self._computing:
+                cycle = self._computing[self._computing.index(place):] + [place]
+                raise self.refusal(place, "computed-cycle", "is worked from itself: " + " -> ".join(
+                    ":".join(step) for step in cycle) + "; name no computed figure that names it back")
+            self._computing.append(place)
+            try:
+                self.results[place] = self.compute(place)
+            except Problem as problem:
+                self.results[place] = problem
+            finally:
+                self._computing.pop()
+        found = self.results[place]
+        if isinstance(found, Problem):
+            raise found
+        return found
+
+    def compute(self, place: tuple[str, str, str]) -> "Computed":
+        name, label, column = place
+        table = self.found[name]
+
+        def refuse(kind: str, said: str) -> Problem:
+            return self.refusal(place, kind, said)
+
+        computation = self.computation_of(place)
+        if not isinstance(computation, dict) or not computation:
+            raise refuse("computed-operation", "states no computation: write its operation, operands, unit and places")
+        for key in sorted(set(computation) - set(COMPUTATION_KEYS), key=str):
+            raise refuse("computed-operation", f"has no key {key!r}: a computation states "
+                         f"{', '.join(COMPUTATION_KEYS)}")
+        operation = computation.get("operation")
+        if operation not in OPERATIONS:
+            raise refuse("computed-operation", f"takes the operation {operation!r}, which is none of the closed "
+                         f"operations ({', '.join(OPERATIONS)}): work it outside them and declare it so")
+        places = computation.get("places")
+        if isinstance(places, bool) or not isinstance(places, int) or places < 0:
+            raise refuse("computed-places", "states no places: write places, the decimal places its result is "
+                         "rounded to, as a whole number")
+        written = computation.get("unit")
+        if not isinstance(written, str) or not written.strip():
+            raise refuse("computed-unit", f"states no unit: write its unit, or {NO_UNIT} for a bare number")
+        unit = "" if written == NO_UNIT else unit_spelt(written)
+        if unit in OFFSET_UNITS:
+            raise refuse("computed-offset", f"is stated in {written}, an offset scale: state a temperature "
+                         "difference in K")
+        scaled = ((), Decimal(1)) if written == NO_UNIT else scale(unit) if unit else None
+        if scaled is None:
+            raise refuse("computed-unit", f"is stated in {written!r}, which is no unit the generator converts")
+        operands = computation.get("operands")
+        if not isinstance(operands, list) or not operands:
+            raise refuse("computed-operation", "names no operands: list them under operands")
+        context = None if name == COMPUTED_TABLE else (table, table.by_id[label])
+        values = [self.operand(operand, context, refuse) for operand in operands]
+        ways = OPERATIONS[operation]
+        for value in values:
+            if value.way is not None and value.way not in ways:
+                raise refuse("computed-operation", f"takes an operand as {value.way!r}, and a {operation} takes "
+                             + (f"each as {' or '.join(ways)}" if ways else "its operands as they are"))
+        if any(value.state == NONE_WORD for value in values):
+            return Computed(NONE_WORD, table.columns[column]["none"])
+        marks = [mark for value in values for mark in value.marks]
+        if marks:
+            return Computed("pending", " and ".join(dict.fromkeys(marks)))
+        dimensions = [value.dims for value in values]
+        if operation == "product":
+            dims, total = (), Decimal(1)
+            for value in values:
+                if value.way == "divide":
+                    if value.base == 0:
+                        raise refuse("computed-operand", f"divides by {value.name}, which is zero")
+                    dims, total = _combined(dims, value.dims, -1), total / value.base
+                else:
+                    dims, total = _combined(dims, value.dims, 1), total * value.base
+        else:
+            if len(set(dimensions)) > 1:
+                currencies = {quantity for dims in dimensions for quantity, _ in dims if quantity in _CURRENCY_CODES}
+                if len(currencies) > 1:
+                    raise refuse("computed-currency", f"takes the {operation} of {' and '.join(sorted(currencies))}, "
+                                 "two currencies with no rate row between them: name a row holding the rate and "
+                                 "multiply by it")
+                raise refuse("computed-mixed", f"takes the {operation} of operands of different dimensions ("
+                             + ", ".join(value.name for value in values) + "): each must be of one dimension")
+            dims = dimensions[0]
+            if operation == "sum":
+                total = sum((-value.base if value.way == "subtract" else value.base for value in values), Decimal(0))
+            else:
+                total = max(value.base for value in values)
+        if dims != scaled[0]:
+            raise refuse("computed-result-unit", f"is stated in {written}, and its {operation} gives a figure of "
+                         f"another dimension ({_dimension_text(dims)})")
+        text = styled(total / scaled[1], places)
+        rounded = Decimal(text.replace(" ", ""))
+        grades = {grade for value in values for grade in value.grades}
+        inputs = list(dict.fromkeys(item for value in values for item in value.inputs))
+        return Computed("value", text + ("" if written == NO_UNIT else f" {written}"), rounded * scaled[1], dims,
+                        "project assumption" if "project assumption" in grades else "inferred", inputs,
+                        unit="" if written == NO_UNIT else written, places=places)
+
+    def operand(self, operand, context, refuse) -> "Operand":
+        """One operand of a computation, at its rendered value in its unit's coherent base."""
+        forms = [key for key in ("cell", "column", "sum", "count") if isinstance(operand, dict) and key in operand]
+        if not isinstance(operand, dict) or (not forms and set(operand) & {"value", "number", "figure"}):
+            raise refuse("computed-literal", f"names {operand!r} as an operand, a literal: name a cell, a computed "
+                         "figure, a column summed over a selection or the number of rows selected, and hold a "
+                         "constant in a row with its provenance")
+        if len(forms) != 1:
+            raise refuse("computed-operand", f"names an operand of no one form ({operand!r}): write exactly one of "
+                         "cell, column, sum or count")
+        form = forms[0]
+        allowed = {form, "as", "end"} | ({"through"} if form == "column" else set()) | (
+            {"rows", "where"} if form in ("sum", "count") else set())
+        for key in sorted(set(operand) - allowed, key=str):
+            raise refuse("computed-operand", f"names an operand with the key {key!r}, which a {form} operand has not")
+        end = operand.get("end")
+        if end not in (None, "low", "high"):
+            raise refuse("computed-operand", f"names the end {end!r} of a range: write low or high")
+        if form == "cell":
+            parts = str(operand["cell"]).split(":")
+            if len(parts) != 3 or not all(parts):
+                raise refuse("computed-missing", f"names the cell {operand['cell']!r}: write it as TABLE:ROW:COLUMN")
+            value = self.cell_value(*parts, end, refuse, refuse_none=context is None)
+        elif form == "column":
+            if context is None:
+                raise refuse("computed-operand", "names a column of its own row, and a figure of the computed table "
+                             "has no row of its own: name a cell as TABLE:ROW:COLUMN")
+            table, row = context
+            through = operand.get("through")
+            target = (table.name, row["id"])
+            if through is not None:
+                if table.columns.get(through, {}).get("kind") != "reference":
+                    raise refuse("computed-missing", f"reaches a column through {through!r}, which is no reference "
+                                 f"column of {table.path}")
+                reference = row.get(through)
+                if reference == NONE_WORD:
+                    return Operand(NONE_WORD, name=f"{through} (none)", way=operand.get("as"))
+                target = tuple(str(reference).partition(":")[::2])
+            value = self.cell_value(*target, str(operand["column"]), end, refuse, refuse_none=False)
+        else:
+            value = self.selected(operand, form, end, refuse)
+        value.way = operand.get("as")
+        return value
+
+    def selected(self, operand: dict, form: str, end, refuse) -> "Operand":
+        """A column summed over a selection of a table's rows, or the number of rows selected."""
+        named = str(operand[form])
+        name, _, column = named.partition(":") if form == "sum" else (named, "", "")
+        table = self.found.get(name)
+        if table is None:
+            raise refuse("computed-missing", f"names the table {name!r}, which the machine's tables folder does not "
+                         "hold")
+        if form == "sum" and column not in table.columns:
+            raise refuse("computed-missing", f"sums the column {column!r} of {table.path}, which it does not declare")
+        rows, where = operand.get("rows"), operand.get("where")
+        if (rows is None) == (where is None):
+            raise refuse("computed-operand", f"names no one selection of the rows of {table.path}: write rows, a "
+                         "list of ids, or where, a mapping of a text column to the value it holds")
+        if rows is not None:
+            if not isinstance(rows, list) or not rows:
+                raise refuse("computed-operand", "selects by rows written as no list of ids")
+            for identifier in rows:
+                if identifier not in table.by_id:
+                    raise refuse("computed-missing", f"selects the row {identifier!r} of {table.path}, which it "
+                                 "does not hold")
+            chosen = [table.by_id[identifier] for identifier in dict.fromkeys(rows)]
+        else:
+            if not isinstance(where, dict) or not where:
+                raise refuse("computed-operand", "selects by where written as no mapping of a column to a value")
+            for key in where:
+                if table.columns.get(key, {}).get("kind") != "text":
+                    raise refuse("computed-missing", f"selects by the column {key!r}, which is no text column of "
+                                 f"{table.path}")
+            wanted = {key: [str(v) for v in (value if isinstance(value, list) else [value])]
+                      for key, value in where.items()}
+            chosen = [row for row in table.rows if isinstance(row, dict) and all(
+                str(row.get(key)) in values for key, values in wanted.items())]
+        if not chosen:
+            raise refuse("computed-missing", f"selects no row of {table.path}")
+        inputs = [f"{name}:{row['id']}" for row in chosen]
+        if form == "count":
+            return Operand("value", Decimal(len(chosen)), (), name=f"the number of rows selected of {table.path}",
+                           inputs=inputs)
+        values = [self.cell_value(name, row["id"], column, end, refuse, refuse_none=True, selection=True)
+                  for row in chosen]
+        marks = [mark for value in values for mark in value.marks]
+        if marks:
+            return Operand("pending", marks=marks, name=named)
+        if len({value.dims for value in values}) > 1:
+            raise refuse("computed-mixed", f"sums {named} over rows of different dimensions")
+        return Operand("value", sum((value.base for value in values), Decimal(0)), values[0].dims,
+                       name=f"the sum of {named}", grades={g for value in values for g in value.grades},
+                       inputs=list(dict.fromkeys(item for value in values for item in value.inputs)))
+
+    def cell_value(self, name: str, label: str, column: str, end, refuse, refuse_none: bool,
+                   selection: bool = False) -> "Operand":
+        """A cell named as an operand, at its rendered value: a count, a figure or a computed figure."""
+        table = self.found.get(name)
+        if table is None:
+            raise refuse("computed-missing", f"names the table {name!r}, which the machine's tables folder does not "
+                         "hold")
+        row = table.by_id.get(label)
+        if row is None:
+            raise refuse("computed-missing", f"names the row {label!r} of {table.path}, which it does not hold")
+        if column not in table.columns:
+            raise refuse("computed-missing", f"names the column {column!r} of {table.path}, which it does not "
+                         "declare")
+        reference, named = f"{name}:{label}", f"{name}:{label}:{column}"
+        kind = table.columns[column]["kind"]
+        if kind == "computed":
+            inner = self.result((name, label, column))
+            if inner.state == NONE_WORD:
+                return self.none(named, refuse, refuse_none, selection)
+            if inner.state == "pending":
+                return Operand("pending", marks=[inner.text], name=named)
+            return Operand("value", inner.base, inner.dims, name=named, grades={inner.grade},
+                           inputs=[reference] + [item for item in inner.inputs if not ":" in item])
+        written = row.get(column)
+        provenance = row.get("provenance")
+        if isinstance(written, dict):
+            given = written.get("provenance")
+            if isinstance(given, dict) and "pending" in given:
+                return Operand("pending", marks=[f"pending ({given.get('pending')}; `{given.get('node')}`)"],
+                               name=named)
+            provenance = given if isinstance(given, dict) else provenance
+            written = self.figure_text(name, label, column) if kind == "figure" else written.get("value")
+            if written is None:
+                raise refuse("computed-operand", f"names {named}, whose figure cannot be read")
+        if written == NONE_WORD:
+            return self.none(named, refuse, refuse_none, selection)
+        grade = provenance.get("grade") if isinstance(provenance, dict) else None
+        decision = provenance.get("decision") if isinstance(provenance, dict) else None
+        inputs = [reference] + ([decision] if isinstance(decision, str) else [])
+        if kind == "count" and isinstance(written, int) and not isinstance(written, bool):
+            return Operand("value", Decimal(written), (), name=named, grades={grade}, inputs=inputs)
+        found = whole_figures(written) if kind == "figure" and isinstance(written, str) else []
+        if not found:
+            raise refuse("computed-operand", f"names {named}, a {kind} cell, which holds no number")
+        if len(found) == 2 and end is None:
+            raise refuse("computed-range", f"names {named}, which holds the range {written!r}: state the end it "
+                         "takes, end: low or end: high")
+        figure = found[-1] if end == "high" else found[0]
+        if figure.unit in OFFSET_UNITS:
+            raise refuse("computed-offset", f"names {named}, {written!r}, on an offset scale ({figure.unit}): "
+                         "an operand of temperature is a difference, held in K")
+        scaled = scale(figure.unit) if figure.unit else ((), Decimal(1))
+        if scaled is None:
+            raise refuse("computed-unit", f"names {named}, {written!r}, in a unit the generator does not convert")
+        return Operand("value", Decimal(figure.number) * scaled[1], scaled[0], name=named, grades={grade},
+                       inputs=inputs)
+
+    def none(self, named: str, refuse, refuse_none: bool, selection: bool) -> "Operand":
+        if refuse_none:
+            raise refuse("computed-none", f"names {named}, whose cell is none: "
+                         + ("a column summed over a selection" if selection else "a figure of the computed table")
+                         + " refuses a cell that does not apply, so name out the rows it does not apply to by "
+                         "their ids or a text column")
+        return Operand(NONE_WORD, name=named)
+
+    def bounds_of(self, place: tuple[str, str, str]):
+        """The bounds a figure states, a computed figure's or a row's own figure cell's, or None."""
+        if place in self.bounds_on:
+            return self.bounds_on[place]
+        name, label, column = place
+        table = self.found.get(name)
+        if table and table.columns.get(column, {}).get("kind") == "computed" and label in table.by_id:
+            computation = self.computation_of(place)
+            if isinstance(computation, dict):
+                return computation.get("bounds")
+        return None
+
+    def exists(self, place: tuple[str, str, str]) -> bool:
+        name, label, column = place
+        table = self.found.get(name)
+        return bool(table and label in table.by_id and table.columns.get(column, {}).get("kind")
+                    in ("figure", "computed"))
+
+    def lookup_problem(self, reference, what: str) -> Problem | None:
+        """Why a stepped lookup on a figure is refused: the figure is absent, or lacks a bound naming a row at an
+        end of its step. None when it holds both."""
+        place = tuple(str(reference).split(":"))
+        if len(place) != 3 or not self.exists(place):
+            return Problem("lookup-unbounded", str(reference), f"{what} is read on {reference!r}, which is no figure "
+                           "of a table: write the figure it falls on as TABLE:ROW:COLUMN")
+        bounds = self.bounds_of(place)
+        ends = {end for bound in (bounds if isinstance(bounds, list) else []) if isinstance(bound, dict)
+                for end, target in bound.items() if isinstance(target, dict) and "cell" in target}
+        missing = [end for end in BOUND_ENDS if end not in ends]
+        if missing:
+            return Problem("lookup-unbounded", str(reference), f"{what} is read on {reference}, which carries no bound "
+                           f"{' and no bound '.join(missing)} a row at that end of the step: give it a bound at "
+                           "each end of the step the result was read for, each naming a row")
+        return None
+
+    def judge(self, place: tuple[str, str, str], bounds) -> None:
+        """Each bound a figure states, held against it: one that no longer holds is recorded with the figure."""
+        name, label, column = place
+        table = self.found[name]
+
+        def refuse(kind: str, said: str) -> Problem:
+            return self.refusal(place, kind, said)
+
+        if not isinstance(bounds, list) or not bounds:
+            refuse("computed-bound", "states its bounds as no list: write each as at least: or at most:, then zero "
+                   "or an operand")
+            return
+        try:
+            if table.columns[column]["kind"] == "computed":
+                own = self.result(place)
+                if own.state != "value":
+                    return  # A figure that does not apply, or is pending, is not judged.
+                figure = Operand("value", own.base, own.dims, name=own.text)
+            else:
+                figure = self.cell_value(name, label, column, None, refuse, refuse_none=False)
+                if figure.state != "value":
+                    return
+                figure.name = self.figure_text(name, label, column) or figure.name
+        except Problem:
+            return  # Reported where the figure itself fails.
+        context = None if name == COMPUTED_TABLE or table.columns[column]["kind"] != "computed" else (
+            table, table.by_id[label])
+        for bound in bounds:
+            if not isinstance(bound, dict) or len(bound) != 1 or next(iter(bound)) not in BOUND_ENDS:
+                refuse("computed-bound", f"states the bound {bound!r}: write each as at least: or at most:, then "
+                       "zero or an operand")
+                continue
+            (end, target), = bound.items()
+            try:
+                other = Operand("value", Decimal(0), figure.dims, name=ZERO) if target == ZERO else \
+                    self.operand(target, context, refuse)
+            except Problem:
+                continue
+            if other.state != "value":
+                continue
+            if other.dims != figure.dims:
+                refuse("computed-bound", f"is bounded {end} {other.name}, a figure of another dimension")
+                continue
+            if (figure.base >= other.base) if end == "at least" else (figure.base <= other.base):
+                continue
+            against = ZERO if target == ZERO else other.name
+            shown = self.shown(target, other)
+            self.broken.append({"figure": ":".join(place), "table": name, "row": label, "column": column,
+                                "value": figure.name, "bound": f"{end} {against}", "against": shown})
+
+    def shown(self, target, other: "Operand") -> str:
+        """What a bound's operand renders as, for the message that names it."""
+        if isinstance(target, dict) and "cell" in target:
+            parts = str(target["cell"]).split(":")
+            if len(parts) == 3:
+                table = self.found.get(parts[0])
+                if table and table.columns.get(parts[2], {}).get("kind") == "computed":
+                    with contextlib.suppress(Problem):
+                        return self.result(tuple(parts)).text
+                return self.figure_text(*parts) or other.name
+        return ZERO if target == ZERO else other.name
 
     def check_reference(self, table: Table, label: str, column: str, reference: str) -> None:
         name, _, identifier = str(reference).partition(":")
@@ -1397,10 +2121,16 @@ class Sources:
                         cell = row.get(column)
                         cell = cell.get("value") if isinstance(cell, dict) else cell
                         keys = []
+                        if spec["kind"] == "figure":
+                            cell = self.tables().figure_text(name, row["id"], column)
                         if spec["kind"] == "figure" and isinstance(cell, str) and cell != NONE_WORD:
                             keys = [figure.key for figure in figures(cell)]
                         elif spec["kind"] == "count" and type(cell) is int and cell >= 100:
                             keys = [(str(cell), None)]
+                        elif spec["kind"] == "computed":
+                            result = self.tables().results.get((name, row["id"], column))
+                            if isinstance(result, Computed) and result.state == "value":
+                                keys = [figure.key for figure in figures(result.text, integers=True)]
                         for key in dict.fromkeys(keys):
                             found.setdefault(key, []).append((name, row["id"], column))
             self._held = found
@@ -2216,6 +2946,10 @@ class Renderer:
         self.pinned: set[int] = set()
         #: The coincidences each declared figure names, by where it starts in the output.
         self.coincidences: dict[int, list[tuple[str, str]]] = {}
+        #: Each judgement marker's figure with its template line, and each stepped lookup declared worked
+        #: outside the closed operations, with its operand, its figure and its template line.
+        self.judgements: list[tuple[tuple[str, str, str], int]] = []
+        self.worked_lookups: list[tuple[tuple, str, int]] = []
 
     def malformed(self, said: str, kind: str = "source-malformed") -> Problem:
         return Problem(kind, self.template, f"the template {self.template} is malformed: {said}")
@@ -2469,7 +3203,7 @@ class Renderer:
             raise unknown
         if not all(argument.strip() for argument in arguments):
             raise unknown
-        return getattr(self, f"marker_{kind}")(*arguments)
+        return getattr(self, f"marker_{kind.replace('-', '_')}")(*arguments)
 
     def reading(self, marker: str, declared: list[str]) -> None:
         """Hold a dated reading to its date and the rows it was read against."""
@@ -2718,14 +3452,19 @@ class Renderer:
         terms = rows.split("+")
         if not all(term.strip() for term in terms):
             raise self.malformed(f"a count marker has an empty term: {rows!r}")
-        if all(term.isdigit() for term in terms):
-            raise self.malformed(f"a count marker names no channel: {rows}")
+        for term in terms:
+            if re.fullmatch(r"\s*\d+\s*", term):
+                raise Problem(
+                    "count-addend", self.template,
+                    f"the count marker at line {self.line_at} of {self.template} adds {term.strip()}, a literal, "
+                    f"which no row counts: hold the addend in a row and add it in a row of "
+                    f"{self.machine.tables}{COMPUTED_TABLE}.yaml or a computed column, substituted with "
+                    f"{{{{row|TABLE|ROW|COLUMN}}}}, or declare the figure worked outside the closed operations, "
+                    f"{{{{authored|FIGURE|{WORKED}WORKING}}}} ({self.machine.tables}{README}, section "
+                    f'"{COMPUTED_SECTION}")',
+                )
         table = self.channel_table()
         for term in terms:
-            if term.isdigit():
-                with _parsing(self.template, "the template"):
-                    total += int(term)
-                continue
             row = table.by_id.get(term)
             if row is None:
                 named = self.channel_named(table, term)
@@ -2797,6 +3536,12 @@ class Renderer:
                 f"{self.line_at} of {self.template} names",
                 table=table.name, row=row.get("id"), column=column,
             )
+        kind = table.columns[column]["kind"]
+        if kind == "computed":
+            result = self.sources.tables().result((table.name, row.get("id"), column))
+            if result.state == NONE_WORD:
+                return "none", table.columns[column]["none"]
+            return ("pending" if result.state == "pending" else "computed"), result.text
         if column not in row:
             raise Problem(
                 "value-absent", table.path,
@@ -2811,10 +3556,18 @@ class Renderer:
             if isinstance(provenance, dict) and "pending" in provenance:
                 mark = f"pending ({provenance.get('pending')}; `{provenance.get('node')}`)"
                 return "pending", ("**pending**" + mark[len("pending"):]) if bold else mark
+            if kind == "figure" and ("param" in written or "fw" in written):
+                read = self.sources.tables().figure_text(table.name, row.get("id"), column)
+                if read is None:
+                    raise Problem(
+                        "table-firmware", table.path,
+                        f"the cell of row {row.get('id')!r}, column {column!r} of the table {table.path} reads a "
+                        "figure from the firmware that cannot be read", table=table.name, row=row.get("id"),
+                        column=column)
+                return kind, read
             written = written.get("value")
         if written == NONE_WORD:
             return "none", table.columns[column]["none"]
-        kind = table.columns[column]["kind"]
         whole = isinstance(written, int) and not isinstance(written, bool) and written >= 0
         if (kind == "count" and not whole) or (kind != "count" and not isinstance(written, str)):
             raise Problem(
@@ -2854,7 +3607,7 @@ class Renderer:
             return text, table.path, locator, "region"
         if kind == "count":
             return str(written), table.path, locator, "span"
-        if kind == "figure":
+        if kind in ("figure", "computed"):
             return written, table.path, locator, "span"
         self.cell_places.append((position, position + len(str(written)), here))
         return str(written), table.path, locator, "region"
@@ -2862,11 +3615,14 @@ class Renderer:
     def in_words(self, table: Table, row: dict, arguments: list[str], marker: str, text: str) -> str:
         """A count cell's whole number as its English number word, for the words field."""
         column = arguments[2]
-        if table.columns[column]["kind"] != "count":
+        kind = table.columns[column]["kind"]
+        if kind != "count" and not (kind == "computed" and self.sources.tables().result(
+                (table.name, row.get("id"), column)).whole):
             raise Problem(
                 "words-column", self.template,
                 f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on "
-                f"column {column!r} of the table {table.path}, which is no count column",
+                f"column {column!r} of the table {table.path}, which is no count column nor a computed figure "
+                "that is a bare whole number",
                 table=table.name, row=row.get("id"), column=column,
             )
         if not text.isdecimal():
@@ -2953,6 +3709,8 @@ class Renderer:
         return "\n".join(lines), table.path, f"rows where {arguments[1]}", "none"
 
     def plain(self, table: Table, row: dict, column: str) -> str:
+        if table.columns[column]["kind"] == "computed":
+            return self.cell_of(table, row, column)[1]
         written = row.get(column)
         written = written.get("value") if isinstance(written, dict) else written
         return str(written)
@@ -2976,14 +3734,62 @@ class Renderer:
             raise
         return figure, self.template, f"authored {reason}"
 
+    def marker_rests_on(self, name: str, label: str, column: str):
+        """A judgement that rests on a bounded figure: it renders nothing, and names the figure so that a bound
+        that stops holding names the line."""
+        tables = self.sources.tables()
+        place = (name, label, column)
+        where = f"the judgement marker at line {self.line_at} of {self.template}"
+        if not tables.exists(place):
+            raise Problem("rests-on-absent", self.template,
+                          f"{where} names {':'.join(place)}, which is no figure of a table: name the computed figure "
+                          "or the row's figure cell the judgement rests on", table=name, row=label, column=column)
+        if not tables.bounds_of(place):
+            raise Problem("rests-on-unbound", self.template,
+                          f"{where} names {':'.join(place)}, which carries no bound: give the figure the bound that "
+                          "guards the judgement", table=name, row=label, column=column)
+        self.judgements.append((place, self.line_at))
+        return "", tables.found[name].path, "judgement"
+
     def declared(self, figure: str, reason: str) -> None:
         """Whether a text may be declared authored for a reason, as far as the text
         itself tells; what the sources state is held against it where it stands."""
-        if reason not in REASONS:
+        if reason in REMOVED_REASONS:
+            raise Problem(
+                "reason-removed", self.template,
+                f'the figure "{figure}" of {self.document} is declared authored with the reason "{reason}", which '
+                "is no longer one: a figure that is a sum, product or larger-of over rows is a computed figure, a "
+                f"row of {self.machine.tables}{COMPUTED_TABLE}.yaml or a computed column, substituted with "
+                f"{{{{row|TABLE|ROW|COLUMN}}}}; any other working is declared worked outside the closed operations, "
+                f"{{{{authored|{figure}|{WORKED}WORKING}}}}, naming the working ({self.machine.tables}{README}, "
+                f'section "{COMPUTED_SECTION}")',
+            )
+        if reason.startswith(WORKED.strip()) and not reason.startswith(WORKED):
+            raise Problem(
+                "reason-working", self.template,
+                f'the figure "{figure}" of {self.document} is declared worked outside the closed operations and '
+                f'names no working: write "{WORKED}" and what the working is',
+            )
+        if reason.startswith(WORKED):
+            working = reason[len(WORKED):].strip()
+            if not working:
+                raise Problem(
+                    "reason-working", self.template,
+                    f'the figure "{figure}" of {self.document} is declared worked outside the closed operations and '
+                    f'names no working: write "{WORKED}" and what the working is',
+                )
+            if working.startswith(LOOKUP):
+                reference = working[len(LOOKUP):].split()[0] if working[len(LOOKUP):].split() else ""
+                problem = self.sources.tables().lookup_problem(
+                    reference, f'the stepped lookup "{figure}" of {self.document}')
+                if problem:
+                    raise Problem(problem.kind, self.template, problem.message)
+                self.worked_lookups.append((tuple(reference.split(":")), figure, self.line_at))
+        elif reason not in REASONS:
             raise Problem(
                 "reason-unknown", self.template,
                 f'the figure "{figure}" of {self.document} is declared authored with the reason '
-                f'"{reason}", which is none of {", ".join(REASONS)}',
+                f'"{reason}", which is none of {", ".join(REASONS)} and {WORKED}WORKING',
             )
         # A bare number is a figure only by the unit it shares where it stands,
         # which is looked for once the document is rendered.
@@ -3509,6 +4315,9 @@ def _compare(sources: Sources, write: bool) -> dict:
               "errors": table_errors(sources) + note_errors(sources)}
     failed = failed or bool(report["errors"])
     pending = []
+    bounds = bound_errors(sources, rendered)
+    report["errors"] += bounds
+    failed = failed or bool(bounds)
     for renderer in rendered:
         entry = {"document": renderer.document, "template": renderer.template, "status": "current",
                  "differences": [], "command": machine.command}
@@ -3568,6 +4377,41 @@ def _compare(sources: Sources, write: bool) -> dict:
     return report
 
 
+def bound_errors(sources: Sources, rendered: list["Renderer"]) -> list[dict]:
+    """Each bound that no longer holds, naming the figure, the bound, every line whose judgement marker names the
+    figure and every stepped lookup read on it."""
+    try:
+        tables = sources.tables()
+    except Problem:
+        return []
+    errors = []
+    for broken in tables.broken:
+        place = (broken["table"], broken["row"], broken["column"])
+        judgements = [{"document": renderer.template, "line": line}
+                      for renderer in rendered for named, line in renderer.judgements if named == place]
+        judgements = [entry for number, entry in enumerate(judgements) if entry not in judgements[:number]]
+        lookups = [":".join(cell) for cell, reference in tables.lookups if tuple(str(reference).split(":")) == place]
+        lookups += [f'"{figure}" at {renderer.template} line {line}'
+                    for renderer in rendered for named, figure, line in renderer.worked_lookups if named == place]
+        path = tables.found[broken["table"]].path
+        message = (f"the table {path}, row {broken['row']!r}, column {broken['column']!r}: the figure "
+                   f"{broken['figure']}, {broken['value']}, is bounded {broken['bound']} ({broken['against']}), "
+                   "and the bound no longer holds")
+        if judgements:
+            message += "; the judgements that rest on it, at " + ", ".join(
+                f"{entry['document']} line {entry['line']}" for entry in judgements) + ", are to be read again"
+        else:
+            message += "; no judgement marker names it"
+        if lookups:
+            message += "; the stepped lookups read on it have left their step: " + ", ".join(lookups)
+        message += ": correct the figure or the bound, and the judgement that rests on it"
+        errors.append({"kind": "bound-broken", "document": path, "source": path, "message": message, "lines": [],
+                       "command": sources.machine.command, "table": broken["table"], "row": broken["row"],
+                       "column": broken["column"], "figure": broken["figure"], "bound": broken["bound"],
+                       "judgements": judgements, "lookups": lookups})
+    return errors
+
+
 def table_errors(sources: Sources) -> list[dict]:
     """Each failure of the table form, once, as the report holds it: the failure
     is the table's, not any one document's."""
@@ -3590,7 +4434,7 @@ def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
     report = {"verdict": "pass", "command": Machine(folder).command, "documents": [],
               "errors": table_errors(sources)}
     rendered = render_all(sources)
-    report["errors"] += note_errors(sources)
+    report["errors"] += note_errors(sources) + bound_errors(sources, rendered)
     for renderer in rendered:
         if renderer.note:
             report["errors"].extend(renderer.failures())
@@ -3630,12 +4474,13 @@ def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
     Nothing here is a failure of the check; only a source that cannot be read is."""
     sources = Sources(root, Machine(folder))
     machine = sources.machine
-    report = {"verdict": "pass", "command": machine.command, "files": [], "dated_readings": [],
+    report = {"verdict": "pass", "command": machine.command, "files": [], "dated_readings": [], "computed": [],
               "errors": table_errors(sources)}
     try:
         rendered = render_all(sources)
         held = sources.held()
         exempt = sources.register()
+        tables = sources.tables()
     except Problem as problem:
         report["errors"].append({"kind": problem.kind, "document": problem.source, "source": problem.source,
                                  "message": problem.message, "lines": [], "command": machine.command})
@@ -3683,6 +4528,13 @@ def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
                                         "rows": [f"{table}:{named.group(1)}"] if named else [table]})
         report["files"].append({"file": renderer.template, "note": renderer.document, "kind": "note template",
                                 "figures": listed, "substituted": substituted})
+    report["errors"] += bound_errors(sources, rendered)
+    for place in tables.computed_places():
+        result = tables.results.get(place)
+        if isinstance(result, Computed) and result.state != NONE_WORD:
+            report["computed"].append({
+                "figure": ":".join(place), "rendered": result.text,
+                "grade": "pending" if result.state == "pending" else result.grade, "inputs": result.inputs})
     for path, (kind, tool) in sorted(exempt.items()):
         try:
             text = sources.said(path)
@@ -3721,7 +4573,10 @@ def figure_report_text(report: dict) -> str:
     for reading in report["dated_readings"]:
         lines.append(f"dated reading of {reading['date']} at {reading['file']} line {reading['line']}, against "
                      f"{', '.join(reading['rows'])}: {' '.join(reading['passage'].split())!r}{_in_cell(reading)}")
-    if not report["files"] and not report["dated_readings"]:
+    for item in report.get("computed", ()):
+        lines.append(f"computed figure {item['figure']}: {item['rendered']}, {item['grade']}, from "
+                     f"{', '.join(item['inputs']) or 'no input'}")
+    if not report["files"] and not report["dated_readings"] and not report.get("computed"):
         lines.append("No note template, dated record, generated note or dated reading.")
     if report["errors"]:
         lines.append(as_text("check", {**report, "documents": []}))

@@ -136,7 +136,7 @@ ENUMERATION_TEMPLATE = (
     "See [`{{path|reference-machine.md}}`]({{path|reference-machine.md}}) § {{section|Already\nfitted}}, "
     "§ {{section|Heating and load}}.\n"
     "Evidence {{path|evidence.md}}. Rating pending (not yet read).\n\n"
-    f"At {POWER} W it draws about {{{{authored|3.9 A|derived}}}}; of {pin('2', 'part', 'pins')} pins one is spare.\n"
+    f"At {POWER} W it draws about {{{{authored|3.9 A|worked: by hand}}}}; of {pin('2', 'part', 'pins')} pins one is spare.\n"
     f"The element is {rated()} W.\n\n"
     "| Channel | Signal | Count |\n"
     "| --- | --- | --- |\n"
@@ -388,16 +388,14 @@ class OneCommandRendersAllFour(Project):
         self.assert_passes_once_regenerated()
         self.assertEqual("900.00 tstboard1 TSTPART9\n", read(self.root, SHEET))
 
-    def test_a_count_takes_an_authored_addend_and_a_pin_may_write_it_in_words(self):
+    def test_a_count_sums_its_rows_and_a_pin_may_write_it_in_words(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
-        write(self.root, template(SHEET), marker("count", "tst-key+1") + " "
-              + pin("six", "count", "tst-pump+tst-key+1") + "\n")
+        write(self.root, template(SHEET), marker("count", "tst-key+tst-heater") + " "
+              + pin("six", "count", "tst-pump+tst-key+tst-heater") + "\n")
         self.assert_passes_once_regenerated()
         self.assertEqual("4 six\n", read(self.root, SHEET))
         self.replace(CHANNELS, "count: 3", "count: 4")
         self.assert_error("pin-differs", CHANNELS, 'now gives "7"')
-        write(self.root, template(SHEET), marker("count", "1+2") + "\n")
-        self.assert_error("source-malformed", template(SHEET), "names no channel")
 
     def test_an_ini_section_name_is_written_from_its_setting(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
@@ -865,7 +863,7 @@ class ASourceMovingAwayFails(Project):
                 # No source states what the comment holds, so it may be declared authored.
                 write(self.root, REFERENCE, original)
                 write(self.root, NOTES, f"# N\n\n{text}\n")
-                write(self.root, template(SHEET), "Ref,Serves\nE1,{{authored|6.25 V|derived}}\n")
+                write(self.root, template(SHEET), "Ref,Serves\nE1,{{authored|6.25 V|worked: by hand}}\n")
                 self.assert_passes_once_regenerated()
                 os.remove(os.path.join(self.root, NOTES))
 
@@ -918,7 +916,7 @@ class ASourceMovingAwayFails(Project):
         self.assertEqual({"figure-undeclared"}, {error["kind"] for error in self.errors()})
         write(self.root, template(SPECIFICATION),
               "# S\n\n{{external|vendor_hal.h}}, {{path|evidence.md}}, I2C/UART, e.g. i.e. "
-              "{{authored|4.36 A|derived}}, {{authored|3.0-3.6V|datasheet}}, "
+              "{{authored|4.36 A|worked: by hand}}, {{authored|3.0-3.6V|datasheet}}, "
               "{{authored|1.2\u20131.4V|datasheet}}, https://example.org/a.pdf\n")
         self.assert_passes_once_regenerated()
         self.assertIn("vendor_hal.h, evidence.md", read(self.root, SPECIFICATION))
@@ -1038,7 +1036,7 @@ class ASourceMovingAwayFails(Project):
 
     def test_an_empty_term_of_a_count_is_refused(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
-        for wording in ("{{count|tst-pump+}}", "{{count|+tst-pump}}", "{{count|tst-pump+ +1}}",
+        for wording in ("{{count|tst-pump+}}", "{{count|+tst-pump}}", "{{count|tst-pump+ +tst-key}}",
                         pin("2", "count", "tst-pump+")):
             with self.subTest(wording=wording):
                 self.refused(wording, "source-malformed", "a count marker has an empty term")
@@ -1754,7 +1752,7 @@ class AFigureOfATemplate(Project):
         for text in ("5 V-class", "5 V-min"):
             self.assertEqual(["V"], [found.unit for found in generator.figures(text)])
         write(self.root, LINES, "# Wiring\n\nThe floor is 25 mbar.\n")
-        self.wording("a {{authored|25 milli-bar|derived}} x")
+        self.wording("a {{authored|25 milli-bar|worked: by hand}} x")
         self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
 
     def test_a_thin_or_figure_space_parts_a_number_from_its_unit_and_its_thousands(self):
@@ -1857,7 +1855,7 @@ class AFigureOfATemplate(Project):
         ):
             with self.subTest(source=source, held=held):
                 write(self.root, LINES, f"# Wiring\n\nThe line takes {source} at most.\n")
-                self.wording(f"a {{{{authored|{held}|derived}}}} x")
+                self.wording(f"a {{{{authored|{held}|worked: by hand}}}} x")
                 self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
         write(self.root, LINES, "# Wiring\n\n## Lines\n\nThe line takes 0,5 V at most.\n")
         anchor = marker("quote", "file", "lines.md", "Lines", "0.5 V", "The line takes 0,5 V at most.")
@@ -1880,7 +1878,7 @@ class AFigureOfATemplate(Project):
 
     def test_an_authored_figure_renders_exactly_what_it_holds(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
-        for reason in ("derived", "datasheet", "assumption", "example", "own-tally"):
+        for reason in ("worked: by hand", "datasheet", "assumption", "example"):
             with self.subTest(reason=reason):
                 rendered = self.passes(
                     f"a {{{{authored|7.5 V|{reason}}}}} line, {{{{authored|3\u20137 mA|{reason}}}}}, "
@@ -1898,7 +1896,7 @@ class AFigureOfATemplate(Project):
         self.assertIn("ERROR [reason-unknown]", said.stdout)
         for held in ("7", "about 7.5 V", "7.5 V and 8 V", "two", "7.5 V line"):
             with self.subTest(held=held):
-                self.wording(f"a {{{{authored|{held}|derived}}}} x")
+                self.wording(f"a {{{{authored|{held}|worked: by hand}}}} x")
                 self.assert_error("source-malformed", template(SPECIFICATION), "is not one figure")
 
     def test_a_declared_figure_that_a_source_states_fails_until_it_is_anchored(self):
@@ -1910,7 +1908,7 @@ class AFigureOfATemplate(Project):
             ("470 W", REFERENCE), ("900.0 W", None), ("5\u20137.5 mA", LINES),
         ):
             with self.subTest(held=held):
-                self.wording(f"a {{{{authored|{held}|derived}}}} x")
+                self.wording(f"a {{{{authored|{held}|worked: by hand}}}} x")
                 if source is None:
                     self.assert_passes_once_regenerated()
                     continue
@@ -1926,12 +1924,12 @@ class AFigureOfATemplate(Project):
     def test_another_unit_or_another_way_of_writing_the_number_is_not_what_a_source_states(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
         write(self.root, LINES, "# Wiring\n\nThe line draws 7.5 mA at most. ~~Once 8.5 mA.~~\n")
-        self.passes("{{authored|7.5 V|derived}}, {{authored|7.50 mA|derived}}, {{authored|8.5 mA|derived}}")
+        self.passes("{{authored|7.5 V|worked: by hand}}, {{authored|7.50 mA|worked: by hand}}, {{authored|8.5 mA|worked: by hand}}")
 
     def test_a_unit_or_a_range_end_written_outside_the_marker_still_counts(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
         write(self.root, LINES, "# Wiring\n\nThe line draws 7.5 mA at most.\n")
-        for text in ("{{authored|7.5|derived}} mA", "{{authored|7.5|derived}}\u2013{{authored|9 mA|derived}}"):
+        for text in ("{{authored|7.5|worked: by hand}} mA", "{{authored|7.5|worked: by hand}}\u2013{{authored|9 mA|worked: by hand}}"):
             with self.subTest(text=text):
                 self.wording(text)
                 self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
@@ -1944,7 +1942,7 @@ class AFigureOfATemplate(Project):
         self.assert_passes_once_regenerated()
         for held, source in (("6.25 V", PARAMETERS), ("6.35 V", DECLARATION), ("6.75 V", PART)):
             with self.subTest(held=held):
-                self.wording(f"{{{{authored|{held}|derived}}}}")
+                self.wording(f"{{{{authored|{held}|worked: by hand}}}}")
                 self.assertEqual(source, self.only("figure-stated-by-source")[0]["source"])
 
     def test_every_prose_file_of_the_machines_folder_and_its_working_folder_is_a_source(self):
@@ -1953,7 +1951,7 @@ class AFigureOfATemplate(Project):
                      f"{FOLDER}/controller-design/notes/deeper.md"):
             with self.subTest(path=path):
                 write(self.root, path, "# Other\n\nIt drew 6.25 V.\n")
-                self.wording("{{authored|6.25 V|derived}}")
+                self.wording("{{authored|6.25 V|worked: by hand}}")
                 self.assertEqual(path, self.only("figure-stated-by-source")[0]["source"])
                 os.remove(os.path.join(self.root, path))
 
@@ -1966,17 +1964,17 @@ class AFigureOfATemplate(Project):
         write(self.root, f"{FOLDER}/templates/readme.md", "It drew 6.25 V.\n")
         write(self.root, f"{FOLDER}/controller-design/parts.csv", "Part,Note\nX,6.25 V\n")
         write(self.root, f"{FOLDER}/controller-design/parts.yaml", "note: 6.25 V\n")
-        self.passes("{{authored|6.25 V|derived}}")
+        self.passes("{{authored|6.25 V|worked: by hand}}")
         # The enumeration is one of the four documents, so its rows are no source to the others.
-        self.replace(template(ENUMERATION), "one is spare.", "one is spare at {{authored|6.5 bar|derived}}.")
-        self.passes("{{authored|6.5 bar|derived}}")
+        self.replace(template(ENUMERATION), "one is spare.", "one is spare at {{authored|6.5 bar|worked: by hand}}.")
+        self.passes("{{authored|6.5 bar|worked: by hand}}")
 
     def test_a_listed_rail_spelling_is_exempt_and_no_other_figure_is_a_rail(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         self.assertEqual(("5 V", "5V", "3.3 V", "3V3"), generator.RAIL_SPELLINGS)
         write(self.root, LINES, "# Wiring\n\nThe rails are 5 V and 3.3 V.\n")
         self.passes(" ".join(f"{{{{authored|{rail}|rail}}}}" for rail in generator.RAIL_SPELLINGS))
-        self.wording("{{authored|5 V|derived}}")
+        self.wording("{{authored|5 V|worked: by hand}}")
         self.only("figure-stated-by-source")
         for held in ("12 V", "5.0 V", "5 mA", "3.3V", "0\u20135 V"):
             with self.subTest(held=held):
@@ -1993,19 +1991,19 @@ class AFigureOfATemplate(Project):
 
     def test_the_declared_figures_of_each_document_are_printed_with_their_reasons(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
-        self.passes("{{authored|7.5 V|derived}}\n\nand {{authored|3V3|rail}}")
+        self.passes("{{authored|7.5 V|worked: by hand}}\n\nand {{authored|3V3|rail}}")
         result = run(self.root, "authored", "--format", "json")
         self.assertEqual(0, result.returncode, result.stderr)
         listed = {entry["document"]: entry["authored"] for entry in json.loads(result.stdout)["documents"]}
         self.assertEqual({
-            ENUMERATION: [{"line": 15, "figure": "3.9 A", "reason": "derived", "coincidences": []}],
-            SPECIFICATION: [{"line": 3, "figure": "7.5 V", "reason": "derived", "coincidences": []},
+            ENUMERATION: [{"line": 15, "figure": "3.9 A", "reason": "worked: by hand", "coincidences": []}],
+            SPECIFICATION: [{"line": 3, "figure": "7.5 V", "reason": "worked: by hand", "coincidences": []},
                             {"line": 5, "figure": "3V3", "reason": "rail", "coincidences": []}],
             PURCHASE: [], SHEET: [],
         }, listed)
         said = run(self.root, "authored")
         self.assertEqual(0, said.returncode)
-        self.assertIn(f"{SPECIFICATION}: 2 figure(s) declared authored\n    line 3: 7.5 V (derived)\n"
+        self.assertIn(f"{SPECIFICATION}: 2 figure(s) declared authored\n    line 3: 7.5 V (worked: by hand)\n"
                       "    line 5: 3V3 (rail)\n", said.stdout)
         self.wording("{{authored|7.5 V|guess}}")
         failing = run(self.root, "authored")
@@ -2178,7 +2176,7 @@ class AFigureASourceHoldsAboutAnotherMatter(Project):
 
     def test_the_enumeration_is_no_source_and_cannot_be_named_as_a_coincidence(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
-        self.replace(template(ENUMERATION), "one is spare.", "one is spare. A boss is {{authored|6.5 bar|derived}}.")
+        self.replace(template(ENUMERATION), "one is spare.", "one is spare. A boss is {{authored|6.5 bar|worked: by hand}}.")
         self.assert_passes_once_regenerated()
         self.passes("{{authored|6.5 bar|datasheet}}")
         write(self.root, CABLE, f"# Cable\n\n{CABLED} {SLEEVED} A tube takes 6.5 bar.\n")
@@ -2813,7 +2811,7 @@ class TheTableForm(Project):
         self.assertEqual([SHEET], [e["document"] for e in found])
         self.assertIn('"143 mA"', found[0]["message"])
         # The same cell, where a document declares it, passes there; in the document that does not it fails there.
-        self.put(fact("f1", note="Draws {{authored|143 mA|derived}}."))
+        self.put(fact("f1", note="Draws {{authored|143 mA|worked: by hand}}."))
         self.assert_passes_once_regenerated()
         # A marker that names nothing is refused where the cell is substituted.
         self.put(fact("f1", note="Cites {{device|No such device}}."))
@@ -3092,15 +3090,15 @@ class TheRowMarkerSubstitutesACellAsWritten(Project):
 class TheCountMarkerReadsTheCountColumn(Project):
     def test_the_count_marker_reads_the_channel_tables_count_column_by_row_id(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
-        write(self.root, template(SHEET), marker("count", "tst-pump+tst-key+1") + " "
-              + pin("6", "count", "tst-pump+tst-key+1") + "\n")
+        write(self.root, template(SHEET), marker("count", "tst-pump+tst-key+tst-heater") + " "
+              + pin("6", "count", "tst-pump+tst-key+tst-heater") + "\n")
         self.assert_passes_once_regenerated()
         self.assertEqual("6 6\n", read(self.root, SHEET))
         # The leading figure of the enumeration's Count cell is no source: the cell may say anything.
         self.replace(template(ENUMERATION), "| 2 (one each) |", "| 99 (one each) |")
         self.assert_passes_once_regenerated()
         self.assertEqual("6 6\n", read(self.root, SHEET))
-        write(self.root, template(SHEET), marker("count", "tst-pump+tst-key+1") + "\n")
+        write(self.root, template(SHEET), marker("count", "tst-pump+tst-key+tst-heater") + "\n")
         self.assert_passes_once_regenerated()
         self.replace(CHANNELS, "count: 2", "count: 5")
         self.assert_differs(SHEET, CHANNELS)
@@ -3356,12 +3354,12 @@ class ARowFigureHasOneOwner(Net):
 
     def test_a_declared_authored_row_figure_fails_unless_it_names_a_row_that_holds_it(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it, and record documents stay closed-world
-        self.sheet(marker("authored", "4.80 A", "derived"))
+        self.sheet(marker("authored", "4.80 A", "worked: by hand"))
         error = self.net("restated-figure", template(SHEET), 2, "amps")
         self.assertIn("{{authored|4.80 A|REASON|row|facts:amps}}", error["message"])
-        self.sheet(marker("authored", "4.80 A", "derived", "row", "facts:amps"))
+        self.sheet(marker("authored", "4.80 A", "worked: by hand", "row", "facts:amps"))
         self.passing()
-        self.sheet(marker("authored", "4.80 A", "derived", "row", "facts:span"))
+        self.sheet(marker("authored", "4.80 A", "worked: by hand", "row", "facts:span"))
         self.net("coincidence-row", template(SHEET), 2, "span")
         self.net("restated-figure", template(SHEET), 2, "amps")
 
@@ -3455,7 +3453,7 @@ class ARowFigureHasOneOwner(Net):
         report = self.check()
         self.assertEqual([], report["errors"])
         self.assertIn("differs", [e["status"] for e in report["documents"] if e["document"] == NOTES])
-        self.sheet(marker("authored", "8.5 g", "derived"))
+        self.sheet(marker("authored", "8.5 g", "worked: by hand"))
         self.assert_error("figure-stated-by-source", NOTES, "8.5 g")
 
 
@@ -3820,6 +3818,563 @@ class TheRoundSelectsTheCheckForTheNetsFiles(RoundProject):
                 self.assert_ran(path)
                 self.repository.git("checkout", "-q", "--", ".")
         write(self.repository.root, "docs/other-machine/tables/dated-records.yaml", "columns: {a: text}\nrows: []\n")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(DOCS_CHECK, asked)
+
+
+COMPUTED = f"{FOLDER}/tables/computed.yaml"
+README_SECTION = f'{FOLDER}/tables/README.md, section "Computed figures"'
+ASSUMED = {"grade": "project assumption", "basis": "chosen for the synthetic machine"}
+GRADES_WITH_ASSUMPTION = GRADES_TEXT.replace(
+    "| **owner statement** | Stated by the owner. |\n",
+    "| **owner statement** | Stated by the owner. |\n| **project assumption** | Chosen where no fact exists. |\n")
+#: The current of a load: its supply's voltage, reached through the supply reference, over its resistance.
+CURRENT = {"kind": "computed", "operation": "product", "none": "not applicable", "unit": "A", "places": 2,
+           "operands": [{"column": "volts", "through": "supply"}, {"column": "resistance", "as": "divide"}]}
+
+
+def cell_of(reference: str, **more) -> dict:
+    return {"cell": reference, **more}
+
+
+def computing(operation: str, *operands, unit="A", places=2, **more) -> dict:
+    return {"operation": operation, "operands": list(operands), "unit": unit, "places": places, **more}
+
+
+def row_of(identifier: str, provenance=None, **cells) -> dict:
+    return {"id": identifier, **cells, "provenance": provenance or dict(READING)}
+
+
+class Computing(Project):
+    """A synthetic project with supplies, loads, quantities and prices, over which figures are computed."""
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, GRADES, GRADES_WITH_ASSUMPTION)
+        self.put("supplies", {"volts": "figure"}, row_of("top", volts="253 V"), row_of("nominal", volts="230 V"),
+                 row_of("one", volts="1 V"), row_of("three", volts="3 V"))
+        self.put("loads", {"supply": "reference", "resistance": "figure", "current": CURRENT},
+                 row_of("coffee", supply="supplies:top", resistance="52.7 Ω"),
+                 row_of("steam", supply="supplies:top", resistance="47.0 Ω"),
+                 row_of("idle", supply="none", resistance="none"),
+                 row_of("cold", supply="supplies:top", resistance="none"))
+        self.put("qtys", {"kind": "text", "qty": "count", "amps": "figure"},
+                 row_of("a", kind="pump", qty=3, amps="250 mA"), row_of("b", kind="pump", qty=5, amps="1.2 A"),
+                 row_of("c", kind="valve", qty=2, amps="none"))
+        self.put("prices", {"price": "figure"}, row_of("part-a", price="1.50 USD"),
+                 row_of("part-b", price="0.25 USD"), row_of("spend", price="100 USD"))
+
+    def put(self, name: str, columns: dict, *rows) -> str:
+        path = f"{FOLDER}/tables/{name}.yaml"
+        write(self.root, path, yaml.safe_dump({"columns": columns, "rows": list(rows)}, sort_keys=False,
+                                              allow_unicode=True))
+        return path
+
+    def computed(self, **rows) -> None:
+        self.put("computed", {"figure": "computed"},
+                 *({"id": identifier.replace("_", "-"), "figure": figure} for identifier, figure in rows.items()))
+
+    def sheet(self, *lines: str) -> None:
+        write(self.root, template(SHEET), "Ref,Item\n" + "".join(f"E{n},{line}\n" for n, line in enumerate(lines, 1)))
+
+    def rendered(self, *names: str) -> list[str]:
+        self.sheet(*(marker("row", "computed", name, "figure") for name in names))
+        self.assert_passes_once_regenerated()
+        return [line.split(",", 1)[1] for line in read(self.root, SHEET).splitlines()[1:]]
+
+    def refused(self, kind: str, figure: str, words: str) -> dict:
+        """The one refusal of a computed figure, naming it, in the report, in text and in JSON."""
+        report = self.check()
+        self.assertEqual("fail", report["verdict"], report)
+        table, row, column = figure.split(":")
+        found = [e for e in report["errors"] if e["kind"] == kind and words in e["message"]]
+        self.assertTrue(found, (kind, words, report["errors"]))
+        error = found[0]
+        self.assertEqual((table, row, column), (error.get("table"), error.get("row"), error.get("column")))
+        self.assertIn(f"the computed figure {figure}", error["message"])
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        self.assertIn(f"ERROR [{kind}]", text.stdout)
+        self.assertIn(error["message"], text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(kind, [e["kind"] for e in machine["errors"] if e["message"] == error["message"]])
+        return error
+
+
+class AComputedFigureIsWorkedByTheClosedOperations(Computing):
+    def test_each_operation_over_each_operand_form_works_from_the_rendered_values_in_the_coherent_base(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.computed(
+            total=computing("sum", cell_of("loads:coffee:current"), cell_of("loads:steam:current")),
+            spare=computing("sum", cell_of("supplies:top:volts"), cell_of("supplies:nominal:volts", **{"as": "subtract"}),
+                            unit="V", places=0),
+            amps=computing("sum", cell_of("qtys:a:amps"), cell_of("qtys:b:amps")),
+            milliamps=computing("sum", cell_of("qtys:a:amps"), cell_of("qtys:b:amps"), unit="mA", places=0),
+            power=computing("product", cell_of("supplies:top:volts"), cell_of("supplies:top:volts"),
+                            cell_of("loads:coffee:resistance", **{"as": "divide"}), unit="W", places=0),
+            named=computing("sum", {"sum": "qtys:qty", "rows": ["a", "c"]}, unit="none", places=0),
+            pumps=computing("sum", {"sum": "qtys:qty", "where": {"kind": "pump"}}, unit="none", places=0),
+            selected=computing("sum", {"count": "qtys", "where": {"kind": ["pump", "valve"]}}, unit="none", places=0),
+            largest=computing("larger-of", cell_of("qtys:a:qty"), cell_of("qtys:b:qty"), cell_of("qtys:c:qty"),
+                              unit="none", places=0),
+            third=computing("product", cell_of("supplies:one:volts"), cell_of("supplies:three:volts", **{"as": "divide"}),
+                            unit="none", places=2),
+            thrice=computing("sum", cell_of("computed:third:figure"), cell_of("computed:third:figure"),
+                             cell_of("computed:third:figure"), unit="none", places=2))
+        self.assertEqual(["10.18 A", "23 V", "1.45 A", "1450 mA", "1215 W", "5", "8", "3", "5", "0.33", "0.99"],
+                         self.rendered("total", "spare", "amps", "milliamps", "power", "named", "pumps", "selected",
+                                       "largest", "third", "thrice"))
+        # A computed column through a reference column, at each row.
+        write(self.root, template(SHEET), "".join(marker("row", "loads", name, "current") + "\n"
+                                                  for name in ("coffee", "steam")))
+        self.assert_passes_once_regenerated()
+        self.assertEqual("4.80 A\n5.38 A\n", read(self.root, SHEET))
+        # The rows marker substitutes a computed column like any other.
+        write(self.root, template(SPECIFICATION), "| a | b |\n|---|---|\n"
+              + marker("rows", "loads", "supply=supplies:top", "resistance;current") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertIn("| 52.7 Ω | 4.80 A |\n| 47.0 Ω | 5.38 A |\n", read(self.root, SPECIFICATION))
+
+    def test_each_working_the_decision_names_renders_the_hand_worked_result(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.put("windings", {"ohms": "figure"}, row_of("coil", ohms="2.5 Ω"))
+        self.computed(
+            # V²/R: 253 × 253 / 52.7 = 1214.6, to 1215 W.
+            element_power=computing("product", cell_of("supplies:top:volts"), cell_of("supplies:top:volts"),
+                                    cell_of("loads:coffee:resistance", **{"as": "divide"}), unit="W", places=0),
+            # I²R: 4.80 × 4.80 × 2.5 = 57.6 W, from the current as rendered.
+            winding_loss=computing("product", cell_of("loads:coffee:current"), cell_of("loads:coffee:current"),
+                                   cell_of("windings:coil:ohms"), unit="W", places=1),
+            # Two V/R currents: 4.80 + 5.38 = 10.18 A.
+            supply_current=computing("sum", cell_of("loads:coffee:current"), cell_of("loads:steam:current")),
+            # A quantity in one table times a price in another: 3 × 1.50 = 4.50 USD.
+            line_cost=computing("product", cell_of("qtys:a:qty"), cell_of("prices:part-a:price"), unit="USD"),
+            # A total over a selection of another table: 1.50 + 0.25 = 1.75 USD.
+            parts_total=computing("sum", {"sum": "prices:price", "rows": ["part-a", "part-b"]}, unit="USD"),
+            # One table's row less another table's total: 100 − 1.75 = 98.25 USD.
+            remaining=computing("sum", cell_of("prices:spend:price"),
+                                cell_of("computed:parts-total:figure", **{"as": "subtract"}), unit="USD"),
+            # The ratio of two totals: 4.50 / 1.75 = 2.571, to 2.57.
+            ratio=computing("product", cell_of("computed:line-cost:figure"),
+                            cell_of("computed:parts-total:figure", **{"as": "divide"}), unit="none"),
+            # The larger of two counts, 3 and 5, plus a third, 2: 7.
+            larger=computing("larger-of", cell_of("qtys:a:qty"), cell_of("qtys:b:qty"), unit="none", places=0),
+            charged=computing("sum", cell_of("computed:larger:figure"), cell_of("qtys:c:qty"), unit="none", places=0))
+        self.assertEqual(["1215 W", "57.6 W", "10.18 A", "4.50 USD", "1.75 USD", "98.25 USD", "2.57", "7"],
+                         self.rendered("element-power", "winding-loss", "supply-current", "line-cost", "parts-total",
+                                       "remaining", "ratio", "charged"))
+
+    def test_the_result_rounds_half_away_from_zero_keeping_its_places_in_the_records_number_style(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.put("powers", {"watts": "figure"}, row_of("big", watts="12000 W"), row_of("small", watts="500 W"),
+                 row_of("kilo", watts="1000 W"), row_of("four", watts="4 W"), row_of("eighth", watts="0.125 W"),
+                 row_of("tenths", watts="4.8 W"), row_of("lakh", watts="123456 W"))
+        self.computed(
+            up=computing("sum", cell_of("powers:eighth:watts"), unit="W"),
+            down=computing("sum", cell_of("powers:eighth:watts", **{"as": "subtract"}), unit="W"),
+            zeros=computing("sum", cell_of("powers:tenths:watts"), unit="W", places=2),
+            five=computing("sum", cell_of("powers:big:watts"), cell_of("powers:small:watts"), unit="W", places=0),
+            four=computing("sum", cell_of("powers:kilo:watts"), cell_of("powers:four:watts"), unit="W", places=0),
+            six=computing("sum", cell_of("powers:lakh:watts"), unit="W", places=1))
+        self.assertEqual(["0.13 W", "-0.13 W", "4.80 W", "12 500 W", "1004 W", "123 456.0 W"],
+                         self.rendered("up", "down", "zeros", "five", "four", "six"))
+
+    def test_the_grade_is_inferred_naming_its_inputs_and_weakens_with_an_assumption_a_pending_cell_or_a_decision(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.put("inputs", {"volts": "figure"}, row_of("measured", volts="10 V"),
+                 row_of("assumed", volts="2 V", provenance=dict(ASSUMED)),
+                 row_of("decided", volts="3 V", provenance={"decision": "DEC-TEST-001"}),
+                 row_of("waiting", volts={"provenance": {"pending": "the bench reading", "node": "REQ-TEST-001"}}))
+        self.computed(
+            plain=computing("sum", cell_of("inputs:measured:volts"), cell_of("supplies:top:volts"), unit="V", places=0),
+            assumed=computing("sum", cell_of("inputs:measured:volts"), cell_of("inputs:assumed:volts"), unit="V",
+                              places=0),
+            onward=computing("sum", cell_of("computed:assumed:figure"), cell_of("inputs:measured:volts"), unit="V",
+                             places=0),
+            decided=computing("sum", cell_of("inputs:measured:volts"), cell_of("inputs:decided:volts"), unit="V",
+                              places=0),
+            waiting=computing("sum", cell_of("inputs:measured:volts"), cell_of("inputs:waiting:volts"), unit="V",
+                              places=0))
+        self.assertEqual(["263 V", "12 V", "22 V", "13 V", "pending (the bench reading; `REQ-TEST-001`)"],
+                         self.rendered("plain", "assumed", "onward", "decided", "waiting"))
+        result = run(self.root, "check", "--report", "--format", "json")
+        self.assertEqual(0, result.returncode, result.stdout)
+        listed = {item["figure"]: item for item in json.loads(result.stdout)["computed"]}
+        self.assertEqual({"figure": "computed:plain:figure", "rendered": "263 V", "grade": "inferred",
+                          "inputs": ["inputs:measured", "supplies:top"]}, listed["computed:plain:figure"])
+        self.assertEqual(("project assumption", ["inputs:measured", "inputs:assumed"]),
+                         (listed["computed:assumed:figure"]["grade"], listed["computed:assumed:figure"]["inputs"]))
+        self.assertEqual(("project assumption", ["computed:assumed", "inputs:measured"]),
+                         (listed["computed:onward:figure"]["grade"], listed["computed:onward:figure"]["inputs"]))
+        self.assertEqual(("inferred", ["inputs:measured", "inputs:decided", "DEC-TEST-001"]),
+                         (listed["computed:decided:figure"]["grade"], listed["computed:decided:figure"]["inputs"]))
+        self.assertEqual(("pending", "pending (the bench reading; `REQ-TEST-001`)"),
+                         (listed["computed:waiting:figure"]["grade"], listed["computed:waiting:figure"]["rendered"]))
+        text = run(self.root, "check", "--report").stdout
+        self.assertIn("computed figure computed:plain:figure: 263 V, inferred, from inputs:measured, supplies:top", text)
+        self.assertIn("computed figure computed:decided:figure: 13 V, inferred, from inputs:measured, inputs:decided, "
+                      "DEC-TEST-001", text)
+
+    def test_a_computed_column_over_a_cell_that_does_not_apply_renders_its_none_and_judges_no_bound_on_it(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        bounded = {**CURRENT, "bounds": [{"at least": cell_of("qtys:a:amps")}]}
+        self.put("loads", {"supply": "reference", "resistance": "figure", "current": bounded},
+                 row_of("coffee", supply="supplies:top", resistance="52.7 Ω"),
+                 row_of("idle", supply="none", resistance="52.7 Ω"),
+                 row_of("cold", supply="supplies:top", resistance="none"))
+        write(self.root, template(SHEET), "".join(marker("row", "loads", name, "current") + "\n"
+                                                  for name in ("coffee", "idle", "cold")))
+        self.assert_passes_once_regenerated()
+        # Neither renders as zero, and the bound a zero would break (at least 250 mA) is not judged on them.
+        self.assertEqual("4.80 A\nnot applicable\nnot applicable\n", read(self.root, SHEET))
+        self.put("loads", {"supply": "reference", "resistance": "figure", "current": bounded},
+                 row_of("coffee", supply="supplies:top", resistance="5270 Ω"),
+                 row_of("idle", supply="none", resistance="52.7 Ω"),
+                 row_of("cold", supply="supplies:top", resistance="none"))
+        broken = [e for e in self.errors() if e["kind"] == "bound-broken"]
+        self.assertEqual([("loads", "coffee", "current")], [(e["table"], e["row"], e["column"]) for e in broken])
+
+    def test_an_operand_row_reads_a_firmware_declaration_or_line_and_follows_it(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        write(self.root, PARAMETERS, PROJECT[PARAMETERS] + "tst.drive_w = 7.5 @measured Made up.\n")
+        self.put("configuration", {"value": "figure"},
+                 row_of("power", value={"param": f"{PARAMETERS}|tst.drive_w", "unit": "W"}),
+                 row_of("step", value={"fw": f"{HEADER}|TST_STEP_MS", "unit": "ms"}))
+        self.computed(energy=computing("product", cell_of("configuration:power:value"),
+                                       cell_of("configuration:step:value"), unit="J", places=2))
+        self.assertEqual(["0.15 J"], self.rendered("energy"))
+        write(self.root, template(SPECIFICATION), "# S\n\n" + marker("row", "configuration", "power", "value") + " and "
+              + marker("row", "configuration", "step", "value") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("# S\n\n7.5 W and 20 ms\n", read(self.root, SPECIFICATION))
+        self.replace(PARAMETERS, "7.5 @measured", "10.0 @measured")
+        self.assert_differs(SHEET, COMPUTED)
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Ref,Item\nE1,0.20 J\n", read(self.root, SHEET))
+        self.replace(HEADER, "20u", "40u")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Ref,Item\nE1,0.40 J\n", read(self.root, SHEET))
+        for written, kind, words in (
+                ({"param": f"{PARAMETERS}|tst.absent_w", "unit": "W"}, "value-absent", "declares no tst.absent_w"),
+                ({"param": f"{DECLARATION}|tst-step", "unit": "ms"}, "value-absent", "gives tst-step no value"),
+                ({"fw": f"{HEADER}|TST_ABSENT_MS", "unit": "ms"}, "symbol-absent", "TST_ABSENT_MS is absent"),
+                ({"fw": f"{HEADER}|TST_STEP_MS", "unit": "furlongs"}, "table-firmware", "names no unit")):
+            with self.subTest(written=written):
+                path = self.put("configuration", {"value": "figure"}, row_of("power", value=written))
+                found = [e for e in self.errors() if e["kind"] == kind and words in e["message"]]
+                self.assertTrue(found, self.errors())
+                self.assertEqual(("configuration", "power", "value"),
+                                 (found[0]["table"], found[0]["row"], found[0]["column"]))
+                self.assertEqual(path, found[0]["source"])
+                self.assertIn(f"ERROR [{kind}]", run(self.root, "check").stdout)
+
+    def test_a_changed_row_changes_every_document_at_each_marker_and_fails_until_regenerated(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.computed(total=computing("sum", cell_of("loads:coffee:current"), cell_of("loads:steam:current")))
+        self.sheet(marker("row", "computed", "total", "figure"))
+        write(self.root, template(SPECIFICATION), "# S\n\nBoth draw " + marker("row", "computed", "total", "figure")
+              + ".\n")
+        write(self.root, NOTE_TEMPLATE, "# N\n\nTogether " + marker("row", "computed", "total", "figure") + ".\n")
+        self.assert_passes_once_regenerated()
+        self.replace(f"{FOLDER}/tables/supplies.yaml", "253 V", "240 V")
+        report = self.check()
+        self.assertEqual("fail", report["verdict"])
+        differing = {entry["document"]: entry for entry in report["documents"] if entry["status"] == "differs"}
+        self.assertEqual({SHEET, SPECIFICATION, NOTES}, set(differing))
+        for entry in differing.values():
+            self.assertIn((COMPUTED, 'row "total", column figure'),
+                          [(d["source"], d["locator"]) for d in entry["differences"]])
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        for document in (SHEET, SPECIFICATION, NOTES):
+            self.assertIn(f"{document} DIFFERS from regenerated output", text.stdout)
+        self.assertIn(f'from {COMPUTED} (row "total", column figure)', text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertEqual({SHEET, SPECIFICATION, NOTES}, {e["document"] for e in machine["documents"]
+                                                        if e["status"] == "differs"})
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Ref,Item\nE1,9.66 A\n", read(self.root, SHEET))
+        self.assertEqual("# S\n\nBoth draw 9.66 A.\n", read(self.root, SPECIFICATION))
+        self.assertEqual("# N\n\nTogether 9.66 A.\n", read(self.root, NOTES))
+
+    def test_a_computed_count_is_written_as_its_number_word_and_a_figure_with_a_unit_is_refused_the_field(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.computed(pumps=computing("sum", {"count": "qtys", "where": {"kind": "pump"}}, unit="none", places=0),
+                      total=computing("sum", cell_of("loads:coffee:current"), cell_of("loads:steam:current")))
+        self.sheet(marker("row", "computed", "pumps", "figure", "Words"))
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Ref,Item\nE1,Two\n", read(self.root, SHEET))
+        self.sheet(marker("row", "computed", "total", "figure", "words"))
+        self.assert_error("words-column", template(SHEET), "is no count column nor a computed figure")
+
+
+class AComputationOutsideTheClosedOperationsIsRefused(Computing):
+    def test_each_refusal_names_the_figure_in_text_and_json(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.put("odd", {"temp": "figure", "span": "figure", "price": "figure", "note": "text"},
+                 row_of("hot", temp="25 °C", span="9–13.5 VA", price="2 AUD", note="a note"))
+        cases = (
+            ("computed-operation", computing("mean", cell_of("loads:coffee:current")), "closed operations"),
+            ("computed-missing", computing("sum", cell_of("absent:coffee:current")), "names the table 'absent'"),
+            ("computed-missing", computing("sum", cell_of("loads:absent:current")), "names the row 'absent'"),
+            ("computed-missing", computing("sum", cell_of("loads:coffee:absent")), "names the column 'absent'"),
+            ("computed-literal", computing("sum", 4.8), "a literal"),
+            ("computed-literal", computing("sum", {"value": "4.8 A"}), "a literal"),
+            ("computed-places", {"operation": "sum", "operands": [cell_of("loads:coffee:current")], "unit": "A"},
+             "states no places"),
+            ("computed-result-unit", computing("sum", cell_of("loads:coffee:current"), unit="V"),
+             "gives a figure of another dimension"),
+            ("computed-mixed", computing("sum", cell_of("loads:coffee:current"), cell_of("supplies:top:volts")),
+             "operands of different dimensions"),
+            ("computed-mixed", computing("larger-of", cell_of("loads:coffee:current"), cell_of("supplies:top:volts")),
+             "operands of different dimensions"),
+            ("computed-offset", computing("sum", cell_of("odd:hot:temp"), unit="K"), "offset scale"),
+            ("computed-offset", computing("sum", cell_of("supplies:top:volts"), unit="°C"), "offset scale"),
+            ("computed-none", computing("sum", cell_of("qtys:c:amps")), "a figure of the computed table refuses"),
+            ("computed-none", computing("sum", {"sum": "qtys:amps", "where": {"kind": ["pump", "valve"]}}),
+             "a column summed over a selection refuses"),
+            ("computed-range", computing("sum", cell_of("odd:hot:span"), unit="VA"), "end: low or end: high"),
+            ("computed-currency", computing("sum", cell_of("prices:part-a:price"), cell_of("odd:hot:price"),
+                                            unit="USD"), "two currencies with no rate row"),
+            ("computed-operand", computing("sum", cell_of("odd:hot:note")), "holds no number"),
+        )
+        for kind, figure, words in cases:
+            with self.subTest(kind=kind, words=words):
+                self.computed(wrong=figure)
+                self.sheet(marker("row", "computed", "wrong", "figure"))
+                self.refused(kind, "computed:wrong:figure", words)
+        # The range passes once its end is named.
+        self.computed(wrong=computing("sum", cell_of("odd:hot:span", end="high"), unit="VA", places=1))
+        self.assertEqual(["13.5 VA"], self.rendered("wrong"))
+
+    def test_a_cycle_is_refused_naming_each_figure_of_it(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        self.computed(first=computing("sum", cell_of("computed:second:figure")),
+                      second=computing("sum", cell_of("computed:first:figure")))
+        self.sheet(marker("row", "computed", "first", "figure"))
+        error = self.refused("computed-cycle", "computed:first:figure", "is worked from itself")
+        self.assertIn("computed:first:figure -> computed:second:figure -> computed:first:figure", error["message"])
+
+    def test_the_count_markers_literal_addend_is_refused_naming_the_forms_to_write_and_the_readme_section(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and not-applicable cells
+        for wording in (marker("count", "tst-pump+1"), pin("3", "count", "tst-pump+1"), marker("count", "1+2")):
+            with self.subTest(wording=wording):
+                self.sheet(wording)
+                error = self.assert_error("count-addend", template(SHEET), "a literal")
+                for words in (f"{FOLDER}/tables/computed.yaml", "a computed column", "worked: WORKING", README_SECTION):
+                    self.assertIn(words, error["message"])
+                text = run(self.root, "check")
+                self.assertIn("ERROR [count-addend]", text.stdout)
+                self.assertIn(README_SECTION, text.stdout)
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+
+
+class ABoundGuardsAJudgement(Computing):
+    def setUp(self):
+        super().setUp()
+        self.computed(
+            total=computing("sum", {"sum": "prices:price", "rows": ["part-a", "part-b"]}, unit="USD"),
+            headroom=computing("sum", cell_of("prices:spend:price"), cell_of("computed:total:figure", **{"as": "subtract"}),
+                               unit="USD", bounds=[{"at least": "zero"}]))
+        self.sheet(marker("row", "computed", "headroom", "figure") + marker("rests-on", "computed", "headroom", "figure")
+                   + " is left inside the spend")
+        write(self.root, template(SPECIFICATION), "# S\n\nWhat is left is inside the spend.\n")
+        self.assert_passes_once_regenerated()
+
+    def broken(self) -> dict:
+        report = self.check()
+        self.assertEqual("fail", report["verdict"])
+        (error,) = [e for e in report["errors"] if e["kind"] == "bound-broken"]
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        self.assertIn("ERROR [bound-broken]", text.stdout)
+        self.assertIn(error["message"], text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(error, machine["errors"])
+        return error
+
+    def test_a_bound_on_a_computed_figure_fails_naming_the_figure_the_bound_and_each_marked_line(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.assertEqual("Ref,Item\nE1,98.25 USD is left inside the spend\n", read(self.root, SHEET))
+        self.replace(f"{FOLDER}/tables/prices.yaml", "1.50 USD", "150.00 USD")
+        error = self.broken()
+        self.assertEqual(("computed", "headroom", "figure", "computed:headroom:figure", "at least zero"),
+                         (error["table"], error["row"], error["column"], error["figure"], error["bound"]))
+        self.assertEqual([{"document": template(SHEET), "line": 2}], error["judgements"])
+        self.assertIn("-50.25 USD", error["message"])
+        self.assertIn(f"{template(SHEET)} line 2", error["message"])
+        # The same words with no marker are not named.
+        self.assertNotIn(template(SPECIFICATION), error["message"])
+
+    def test_a_bound_on_a_rows_own_figure_cell_fails_naming_it_and_its_judgement(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.put("limits", {"amps": "figure"}, row_of("outlet", amps="10 A"),
+                 row_of("draw", amps={"value": "9.5 A", "bounds": [{"at most": cell_of("limits:outlet:amps")}]}))
+        write(self.root, template(SPECIFICATION), "# S\n\nIt draws " + marker("row", "limits", "draw", "amps")
+              + marker("rests-on", "limits", "draw", "amps") + ", inside the outlet.\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("# S\n\nIt draws 9.5 A, inside the outlet.\n", read(self.root, SPECIFICATION))
+        self.replace(f"{FOLDER}/tables/limits.yaml", "9.5 A", "10.5 A")
+        error = self.broken()
+        self.assertEqual(("limits", "draw", "amps", "at most limits:outlet:amps"),
+                         (error["table"], error["row"], error["column"], error["bound"]))
+        self.assertEqual([{"document": template(SPECIFICATION), "line": 3}], error["judgements"])
+        self.assertIn("(10 A)", error["message"])
+
+    def test_a_stepped_lookup_whose_operand_leaves_its_step_fails_naming_the_lookup(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.put("bands", {"area": "figure"}, row_of("small-top", area="100 mm2"), row_of("large-bottom", area="100 mm2"),
+                 row_of("step-floor", area="10 mm2"), row_of("step-ceiling", area="99 mm2"))
+        self.put("boards", {"area": "figure", "price": "figure"},
+                 row_of("main", area={"value": "50 mm2", "bounds": [{"at least": cell_of("bands:step-floor:area")},
+                                                                     {"at most": cell_of("bands:step-ceiling:area")}]},
+                        price={"value": "7.10 USD", "lookup": "boards:main:area"}))
+        write(self.root, template(SPECIFICATION), "# S\n\nIt costs {{authored|8.40 USD|worked: stepped lookup of "
+              "boards:main:area in the price bands}}.\n")
+        self.assert_passes_once_regenerated()
+        self.replace(f"{FOLDER}/tables/boards.yaml", "50 mm2", "120 mm2")
+        error = self.broken()
+        self.assertEqual(("boards", "main", "area"), (error["table"], error["row"], error["column"]))
+        self.assertEqual(["boards:main:price", f'"8.40 USD" at {template(SPECIFICATION)} line 3'], error["lookups"])
+        self.assertIn("the stepped lookups read on it have left their step", error["message"])
+
+    def test_a_judgement_on_an_absent_or_unbounded_figure_and_a_lookup_without_both_ends_are_refused(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        for wording, kind, words in (
+                (marker("rests-on", "computed", "absent", "figure"), "rests-on-absent", "computed:absent:figure"),
+                (marker("rests-on", "computed", "total", "figure"), "rests-on-unbound", "carries no bound"),
+                ("{{authored|7.10 USD|worked: stepped lookup of computed:headroom:figure}}", "lookup-unbounded",
+                 "computed:headroom:figure, which carries no bound at least and no bound at most")):
+            with self.subTest(kind=kind):
+                self.sheet(wording)
+                error = self.assert_error(kind, template(SHEET), words)
+                self.assertEqual([2], error["lines"])
+                text = run(self.root, "check")
+                self.assertIn(f"ERROR [{kind}]", text.stdout)
+                self.assertIn(error["message"], text.stdout)
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+        self.sheet("x")
+        self.put("boards", {"area": "figure", "price": "figure"},
+                 row_of("main", area={"value": "50 mm2", "bounds": [{"at least": cell_of("prices:spend:price")}]},
+                        price={"value": "7.10 USD", "lookup": "boards:main:area"}))
+        found = [e for e in self.errors() if e["kind"] == "lookup-unbounded"]
+        self.assertEqual([("boards", "main", "price")], [(e["table"], e["row"], e["column"]) for e in found])
+        self.assertIn("boards:main:area, which carries no bound at most a row", found[0]["message"])
+        self.assertIn("ERROR [lookup-unbounded]", run(self.root, "check").stdout)
+
+
+class TheWorkedOutsideReasonReplacesTheRemovedOnes(Computing):
+    def test_the_closed_set_holds_the_worked_outside_reason_and_the_listing_prints_it(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C3: The worked-outside-the-closed-operations reason replaces the derived and own-tally reasons
+        self.assertNotIn("derived", generator.REASONS)
+        self.assertNotIn("own-tally", generator.REASONS)
+        write(self.root, template(SPECIFICATION), "# S\n\n{{authored|7.5 V|worked: a square root of the power over "
+              "the resistance}}\n")
+        self.assert_passes_once_regenerated()
+        listed = json.loads(run(self.root, "authored", "--format", "json").stdout)
+        (entry,) = [e for e in listed["documents"] if e["document"] == SPECIFICATION]
+        self.assertEqual([{"line": 3, "figure": "7.5 V", "reason": "worked: a square root of the power over the "
+                           "resistance", "coincidences": []}], entry["authored"])
+        self.assertIn("line 3: 7.5 V (worked: a square root of the power over the resistance)",
+                      run(self.root, "authored").stdout)
+
+    def test_a_removed_reason_is_refused_naming_the_forms_to_write_and_the_readme_section(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C3: The worked-outside-the-closed-operations reason replaces the derived and own-tally reasons
+        for reason in ("derived", "own-tally"):
+            with self.subTest(reason=reason):
+                write(self.root, template(SPECIFICATION), "# S\n\n{{authored|7.5 V|" + reason + "}}\n")
+                error = self.assert_error("reason-removed", template(SPECIFICATION), f'"{reason}"')
+                for words in (f"{FOLDER}/tables/computed.yaml", "a computed column", "worked: WORKING",
+                              README_SECTION):
+                    self.assertIn(words, error["message"])
+                text = run(self.root, "check")
+                self.assertIn("ERROR [reason-removed]", text.stdout)
+                self.assertIn(error["message"], text.stdout)
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+        for reason in ("worked:", "worked: ", "worked"):
+            with self.subTest(reason=reason):
+                write(self.root, template(SPECIFICATION), "# S\n\n{{authored|7.5 V|" + reason + "}}\n")
+                self.assert_error("reason-working" if reason.startswith("worked:") else "reason-unknown",
+                                  template(SPECIFICATION), "7.5 V")
+
+
+class TheNetCoversComputedFigures(Computing):
+    def setUp(self):
+        super().setUp()
+        self.computed(total=computing("sum", cell_of("loads:coffee:current"), cell_of("loads:steam:current")))
+
+    def net(self, kind: str, document: str, line: int) -> dict:
+        report = self.check()
+        self.assertEqual("fail", report["verdict"], report)
+        found = [e for e in report["errors"] if e["kind"] == kind and e["document"] == document
+                 and e.get("row") == "total"]
+        self.assertEqual(1, len(found), report["errors"])
+        error = found[0]
+        self.assertEqual(([line], "computed", "figure"), (error["lines"], error["table"], error["column"]))
+        self.assertIn(f"{document} line {line}:", error["message"])
+        self.assertIn("{{row|computed|total|figure}}", error["message"])
+        text = run(self.root, "check")
+        self.assertIn(f"ERROR [{kind}] {document}", text.stdout)
+        self.assertIn(error["message"], text.stdout)
+        self.assertIn(error, json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
+        return error
+
+    def test_a_computed_figure_restated_outside_a_marker_fails_and_passes_once_substituted_declared_or_dated(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C4: The net covers computed figures
+        write(self.root, NOTE_TEMPLATE, "# N\n\nBoth draw 10.18 A together.\n")
+        self.net("restated-figure", NOTE_TEMPLATE, 3)
+        for wording in (marker("row", "computed", "total", "figure"), marker("coincidence", "10.18 A", "computed:total"),
+                        marker("dated", "2026-01-31", "computed:total", "10.18 A")):
+            with self.subTest(wording=wording):
+                write(self.root, NOTE_TEMPLATE, f"# N\n\nBoth draw {wording} together.\n")
+                self.assert_passes_once_regenerated()
+        write(self.root, NOTE_TEMPLATE, "# N\n\nBoth draw " + marker("coincidence", "10.18 A", "loads:coffee")
+              + " together.\n")
+        self.assertIn("coincidence-row", [e["kind"] for e in self.errors()])
+        os.remove(os.path.join(self.root, NOTE_TEMPLATE))
+        os.remove(os.path.join(self.root, NOTES))
+        write(self.root, NOTES, "# N\n\nBoth draw 10.18 A together.\n")
+        self.assertIn("make the note a template", self.net("restated-figure", NOTES, 3)["message"])
+
+    def test_a_record_document_restating_or_declaring_a_computed_figure_fails_even_when_declared(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C4: The net covers computed figures
+        self.sheet("10.18 A")
+        self.net("restated-figure", template(SHEET), 2)
+        self.sheet(marker("authored", "10.18 A", "datasheet"))
+        self.net("restated-figure", template(SHEET), 2)
+        self.sheet(marker("authored", "10.18 A", "datasheet", "row", "computed:total"))
+        self.assert_passes_once_regenerated()
+        self.sheet(marker("row", "computed", "total", "figure"))
+        self.assert_passes_once_regenerated()
+
+
+class TheRoundSelectsTheCheckForTheComputedTable(RoundProject):
+    def setUp(self):
+        super().setUp()
+        self.repository.git("checkout", "-q", "main")
+        write(self.repository.root, f"{FOLDER}/tables/supplies.yaml", yaml.safe_dump(
+            {"columns": {"volts": "figure"}, "rows": [row_of("top", volts="253 V")]}, sort_keys=False))
+        write(self.repository.root, COMPUTED, yaml.safe_dump({"columns": {"figure": "computed"}, "rows": [
+            {"id": "top", "figure": computing("sum", cell_of("supplies:top:volts"), unit="V", places=0)}]},
+            sort_keys=False))
+        write(self.repository.root, template(SHEET), "Ref,Item\nE1," + marker("row", "computed", "top", "figure") + "\n")
+        self.assertEqual("pass", generate(self.repository.root, True)["verdict"])
+        self.repository.commit("the computed table")
+        self.repository.track("main")
+        self.repository.git("checkout", "-q", "-B", "feature")
+
+    def test_a_change_to_the_computed_table_selects_the_check_and_a_change_to_no_listed_file_skips_it(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C6: The real machine record regenerates in agreement with the computed figures
+        write(self.repository.root, COMPUTED, read(self.repository.root, COMPUTED).replace("places: 0", "places: 1"))
+        generate(self.repository.root, True)
+        self.assertEqual("Ref,Item\nE1,253.0 V\n", read(self.repository.root, SHEET))
+        self.assert_ran(COMPUTED)
+        self.repository.git("checkout", "-q", "--", ".")
+        write(self.repository.root, "docs/other-machine/tables/computed.yaml", "columns: {figure: computed}\nrows: []\n")
         result, asked = self.gate()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertNotIn(DOCS_CHECK, asked)
