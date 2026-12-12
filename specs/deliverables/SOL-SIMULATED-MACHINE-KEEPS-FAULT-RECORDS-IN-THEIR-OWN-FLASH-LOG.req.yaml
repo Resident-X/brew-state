@@ -3,9 +3,9 @@ type: deliverable
 category: solution
 title: Every fault that needs the operator is written to its own append-only flash log with its start and time since start, and the builder reads it off the machine
 status: active
-version: 1
+version: 2
 text: |-
-  Fault and acknowledgement records of 32 bytes go into an append-only log over two bank-2 flash sectors, a start counter into two more, through the existing store seam extended by region, and a host decoder reads them from emulated flash or a debug-probe dump.
+  Fault and acknowledgement records of 32 bytes go into an append-only log over two bank-2 flash sectors, a start counter into two more, through the existing store seam extended by region, and a host decoder reads them from emulated flash or a debug-probe dump. A log sector erase is started and polled across passes, never blocking the control step. The decoder reads a raw image of bank 2 and its help names the address, offsets and a free read tool. This leaf defines the acknowledgement and switch-on refusal record kinds and their writer, a reader of the newest fault entry and of the last accepted baseline for the latch leaf; the acknowledgement and refusal themselves are that leaf's.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C5
     type: derives-from
