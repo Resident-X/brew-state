@@ -498,13 +498,26 @@ static void pump(uint32_t which, bool load_power_commanded, bool may_write)
         return;
     }
     if (may_write) {
+        bool carry_attempted = false;
+
         while ((lg->held_count > 0u || carry_due(which)) && lg->head < FAULT_LOG_SLOTS &&
                !lg->erasing) {
+            /* A carry is tried once a pass: one that fails goes on failing, and
+             * trying again would use up the sector within one call. */
+            if (carry_due(which)) {
+                if (carry_attempted) {
+                    break;
+                }
+                carry_attempted = true;
+            }
             write_front(which);
         }
     }
+    /* The older sector is not erased while a carry is owed: it may hold the only
+     * copy of the baseline. */
     if (lg->head == FAULT_LOG_SLOTS && !lg->older_blank && !lg->erasing &&
-        !load_power_commanded && nv_store_erase_start(lg->region, 1u - lg->current)) {
+        !carry_due(which) && !load_power_commanded &&
+        nv_store_erase_start(lg->region, 1u - lg->current)) {
         lg->erasing = true;
     }
 }
