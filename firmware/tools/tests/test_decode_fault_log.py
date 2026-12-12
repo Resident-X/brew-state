@@ -249,6 +249,18 @@ class Decoder(unittest.TestCase):
                 self.assertEqual(1, result.returncode)
                 self.assertIn("debris", self.run_decoder(data).stdout)
 
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log. Tests fill a sector past its 4096 slots and show the oldest sector erased only then, the newest 4096 entries kept, the calibration record unchanged byte for byte, the control step still running while a sector is erased, two entries due during one erase both written after it in the order they fell due, and a controller reset and a loss of mains with flash retained each landing during an erase followed by a start that completes the erase before writing, reads no partly erased slot as an entry or a baseline, and keeps the newest entry and the last accepted baseline that were written before the erase. Out of scope: preserving records across a bank-2 or mass erase while programming the board.
+    def test_an_entry_written_after_others_were_dropped_says_so_in_text_and_json(self):
+        data = image(fault=[entry(FAULT, 1, 1, 1, LOAD_DRAWS, IN_SERVICE, 100, 55, 2),
+                            entry(FAULT, 2, 1, 2, LOAD_DRAWS, IN_SERVICE | 0x20, 100, 55, 2)])
+        result, decoded = self.as_json(data)
+
+        self.assertEqual([False, True],
+                         [record["entries_dropped_before"] for record in decoded["fault_log"]])
+        text = self.run_decoder(data).stdout
+        self.assertEqual(1, text.count("entries were dropped before this one"))
+        self.assertEqual(0, result.returncode)
+
     # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4: Tests decode a synthetic dump. An image with nothing written to the logs decodes to no records.
     def test_an_erased_image_decodes_to_no_records_and_the_calibration_sector_is_not_read(self):
         data = bytearray(image())

@@ -22,6 +22,8 @@
 #include "nv_store.h"
 
 #define SLOTS 4096u
+/* The entries a log holds for an erase: what fault_log.h derives. */
+#define FAULT_LOG_HELD_MAX_FOR_TEST 4u
 #define WORD 32u
 
 /* The entry's layout, as written out from the decision. */
@@ -261,17 +263,32 @@ void test_an_observation_that_is_not_a_fault_or_acknowledgement_of_a_known_condi
 }
 
 /// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
-void test_a_write_forced_to_fail_leaves_a_used_slot_and_the_next_record_still_lands(void)
+void test_a_write_that_fails_leaving_its_slot_blank_is_retried_in_that_slot_and_the_next_record_follows(void)
 {
     hw_sim_store_cut_after(0);
     record(HW_FAULT_LOAD_DRAWS, 1);
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_FAULT_LOG, 0u, 0u).blank);
     hw_sim_store_cut_after(-1);
     record(HW_FAULT_LOAD_DRAWS, 2);
+    passes(2u);
 
-    TEST_ASSERT_TRUE(entry_at(NV_STORE_FAULT_LOG, 0u, 0u).blank);
+    TEST_ASSERT_EQUAL_INT32(1, entry_at(NV_STORE_FAULT_LOG, 0u, 0u).measured);
     TEST_ASSERT_EQUAL_INT32(2, entry_at(NV_STORE_FAULT_LOG, 0u, 1u).measured);
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_FAULT_LOG, 0u, 0u).verifies);
     TEST_ASSERT_TRUE(entry_at(NV_STORE_FAULT_LOG, 0u, 1u).verifies);
-    /* The failed write is the newest-but-one, so what it recorded is not served. */
+    TEST_ASSERT_EQUAL_UINT32(2u, occupied(NV_STORE_FAULT_LOG, 0u));
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_write_cut_off_part_way_uses_its_slot_and_the_next_record_lands_after_it(void)
+{
+    hw_sim_store_tear_after(0);
+    record(HW_FAULT_LOAD_DRAWS, 1);
+    record(HW_FAULT_LOAD_DRAWS, 2);
+
+    TEST_ASSERT_FALSE(entry_at(NV_STORE_FAULT_LOG, 0u, 0u).blank);
+    TEST_ASSERT_FALSE(entry_at(NV_STORE_FAULT_LOG, 0u, 0u).verifies);
+    TEST_ASSERT_EQUAL_INT32(2, entry_at(NV_STORE_FAULT_LOG, 0u, 1u).measured);
     TEST_ASSERT_TRUE(hw_fault_newest().verifies);
 }
 
@@ -992,17 +1009,17 @@ void test_a_carry_whose_program_keeps_failing_is_tried_once_a_pass_and_never_let
     TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
     TEST_ASSERT_EQUAL_INT32(61, baseline);
 
-    /* Three passes, three attempts, so the next lands in the fourth slot. */
+    /* Each pass tried once and left the slot blank, so the carry lands in the first slot. */
     hw_sim_store_cut_after(0);
     for (uint32_t i = 0u; i < 3u; i++) {
         pass(false);
+        TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 1u, 0u).blank);
     }
     hw_sim_store_cut_after(-1);
     pass(false);
-    TEST_ASSERT_EQUAL_UINT8(KIND_BASELINE, entry_at(NV_STORE_START_LOG, 1u, 3u).kind);
-    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 1u, 3u).verifies);
-    TEST_ASSERT_EQUAL_UINT8(0x10u, entry_at(NV_STORE_START_LOG, 1u, 3u).flags & 0x10u);
-    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 1u, 2u).blank);
+    TEST_ASSERT_EQUAL_UINT8(KIND_BASELINE, entry_at(NV_STORE_START_LOG, 1u, 0u).kind);
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 1u, 0u).verifies);
+    TEST_ASSERT_EQUAL_UINT8(0x10u, entry_at(NV_STORE_START_LOG, 1u, 0u).flags & 0x10u);
 }
 
 /// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
@@ -1032,6 +1049,111 @@ void test_a_carry_cut_off_by_a_reset_is_retried_after_the_restart_and_the_baseli
     TEST_ASSERT_EQUAL_INT32(61, baseline);
 }
 
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_failed_write_that_left_a_blank_slot_leaves_no_hole_for_the_next_start_to_read_as_debris(void)
+{
+    int32_t baseline = 0;
+
+    /* The fault log: a record whose program fails, then good ones. */
+    hw_sim_store_cut_after(0);
+    record(HW_FAULT_LOAD_DRAWS, 1);
+    hw_sim_store_cut_after(-1);
+    passes(2u);
+    record(HW_FAULT_WELDED_OR_BYPASS, 2);
+    record(HW_FAULT_LOAD_DRAWS, 3);
+    /* The start log: the baseline's program fails the first time it is tried. */
+    hw_sim_store_cut_after(0);
+    hw_fault_baseline_accept(61, HW_CALIBRATION_CALIBRATED);
+    pass(false);
+    hw_sim_store_cut_after(-1);
+    passes(3u);
+    TEST_ASSERT_EQUAL_UINT32(3u, occupied(NV_STORE_FAULT_LOG, 0u));
+    TEST_ASSERT_EQUAL_UINT32(2u, occupied(NV_STORE_START_LOG, 0u));
+
+    hw_sim_restart();
+    TEST_ASSERT_FALSE(hw_sim_store_erase_running());
+    passes(3u);
+    TEST_ASSERT_FALSE(hw_sim_store_erase_running());
+    TEST_ASSERT_EQUAL_UINT32(3u, occupied(NV_STORE_FAULT_LOG, 0u));
+    TEST_ASSERT_TRUE(hw_fault_newest().verifies);
+    TEST_ASSERT_EQUAL_INT(HW_FAULT_LOAD_DRAWS, hw_fault_newest().condition);
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(61, baseline);
+    TEST_ASSERT_EQUAL_UINT32(1u, entry_at(NV_STORE_FAULT_LOG, 0u, 0u).measured == 1 ? 1u : 0u);
+    TEST_ASSERT_EQUAL_UINT32(3u, entry_at(NV_STORE_FAULT_LOG, 0u, 2u).measured);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log. Tests fill a sector past its 4096 slots and show the oldest sector erased only then, the newest 4096 entries kept, the calibration record unchanged byte for byte, the control step still running while a sector is erased, two entries due during one erase both written after it in the order they fell due, and a controller reset and a loss of mains with flash retained each landing during an erase followed by a start that completes the erase before writing, reads no partly erased slot as an entry or a baseline, and keeps the newest entry and the last accepted baseline that were written before the erase. Out of scope: preserving records across a bank-2 or mass erase while programming the board.
+void test_a_start_that_finds_a_full_sector_and_the_remnant_of_a_cut_off_erase_appends_after_the_full_one(void)
+{
+    /* The older sector's erase was cut off after it began: its first entries, whose
+     * sequence numbers are lower, are all that is left. The other is full. */
+    fill_start_sector(1u, 1u, 1u, 100u, false, 0);
+    fill_start_sector(0u, 5000u, 5000u, SLOTS, false, 0);
+    hw_sim_store_erase_polls(50u);
+    hw_sim_restart();
+    pass(false);
+
+    /* Nothing is appended to the remnant: the older sector is erased first. */
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 1u, 100u).blank);
+    TEST_ASSERT_TRUE(hw_sim_store_erase_running());
+    passes(60u);
+    TEST_ASSERT_FALSE(hw_sim_store_erase_running());
+    TEST_ASSERT_EQUAL_UINT32(1u, occupied(NV_STORE_START_LOG, 1u));
+    TEST_ASSERT_EQUAL_UINT8(KIND_START, entry_at(NV_STORE_START_LOG, 1u, 0u).kind);
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 1u, 0u).start > 5000u);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log. Tests fill a sector past its 4096 slots and show the oldest sector erased only then, the newest 4096 entries kept, the calibration record unchanged byte for byte, the control step still running while a sector is erased, two entries due during one erase both written after it in the order they fell due, and a controller reset and a loss of mains with flash retained each landing during an erase followed by a start that completes the erase before writing, reads no partly erased slot as an entry or a baseline, and keeps the newest entry and the last accepted baseline that were written before the erase. Out of scope: preserving records across a bank-2 or mass erase while programming the board.
+void test_an_erase_reported_done_that_left_a_slot_not_erased_is_taken_as_not_done_and_is_started_again(void)
+{
+    fill_start_sector(0u, 1u, 1u, SLOTS, false, 0);
+    fill_start_sector(1u, 5000u, 5000u, SLOTS, false, 0);
+    hw_sim_restart();
+    hw_sim_store_erase_polls(2u);
+    hw_sim_store_erase_leaves_last_slot();
+    pass(false);
+    TEST_ASSERT_TRUE(hw_sim_store_erase_running());
+    passes(4u);
+    /* Done as the flash said, not blank as the read-back finds it: nothing is written
+     * into the sector, and the erase is begun again. */
+    TEST_ASSERT_FALSE(entry_at(NV_STORE_START_LOG, 0u, SLOTS - 1u).blank);
+    TEST_ASSERT_EQUAL_UINT32(SLOTS, occupied(NV_STORE_START_LOG, 1u));
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 0u, 0u).blank || hw_sim_store_erase_running());
+    passes(6u);
+    TEST_ASSERT_FALSE(hw_sim_store_erase_running());
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 0u, SLOTS - 1u).blank);
+    TEST_ASSERT_EQUAL_UINT8(KIND_START, entry_at(NV_STORE_START_LOG, 0u, 0u).kind);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log. Tests fill a sector past its 4096 slots and show the oldest sector erased only then, the newest 4096 entries kept, the calibration record unchanged byte for byte, the control step still running while a sector is erased, two entries due during one erase both written after it in the order they fell due, and a controller reset and a loss of mains with flash retained each landing during an erase followed by a start that completes the erase before writing, reads no partly erased slot as an entry or a baseline, and keeps the newest entry and the last accepted baseline that were written before the erase. Out of scope: preserving records across a bank-2 or mass erase while programming the board.
+void test_the_most_that_can_fall_due_during_one_erase_is_held_and_written_in_order_and_one_more_is_dropped_and_said_so(void)
+{
+    hw_sim_store_erase_polls(30u);
+    fill_fault_sector(HW_FAULT_NOT_CONFIRMED, 0);
+    fill_fault_sector(HW_FAULT_LOAD_DRAWS, 0);
+    TEST_ASSERT_TRUE(hw_sim_store_erase_running());
+
+    /* The longest chain and the entries after it: four, all held. */
+    for (int32_t i = 1; i <= (int32_t)FAULT_LOG_HELD_MAX_FOR_TEST; i++) {
+        record(HW_FAULT_CHECKS_CANNOT_RUN, 100 + i);
+    }
+    /* A fifth is dropped, and the one after the erase says so. */
+    record(HW_FAULT_CHECKS_CANNOT_RUN, 999);
+    passes(40u);
+    TEST_ASSERT_FALSE(hw_sim_store_erase_running());
+    for (uint32_t slot = 0u; slot < FAULT_LOG_HELD_MAX_FOR_TEST; slot++) {
+        TEST_ASSERT_EQUAL_INT32(101 + (int32_t)slot, entry_at(NV_STORE_FAULT_LOG, 0u, slot).measured);
+        TEST_ASSERT_EQUAL_UINT8(0u, entry_at(NV_STORE_FAULT_LOG, 0u, slot).flags & 0x20u);
+    }
+    TEST_ASSERT_EQUAL_UINT32(FAULT_LOG_HELD_MAX_FOR_TEST, occupied(NV_STORE_FAULT_LOG, 0u));
+    record(HW_FAULT_CHECKS_CANNOT_RUN, 777);
+    record(HW_FAULT_CHECKS_CANNOT_RUN, 778);
+    TEST_ASSERT_EQUAL_INT32(777, entry_at(NV_STORE_FAULT_LOG, 0u, 4u).measured);
+    TEST_ASSERT_EQUAL_UINT8(0x20u, entry_at(NV_STORE_FAULT_LOG, 0u, 4u).flags & 0x20u);
+    TEST_ASSERT_EQUAL_UINT8(0u, entry_at(NV_STORE_FAULT_LOG, 0u, 5u).flags & 0x20u);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -1039,7 +1161,7 @@ int main(void)
     RUN_TEST(test_a_found_at_switch_on_record_with_no_reading_carries_the_no_reading_value);
     RUN_TEST(test_the_three_welded_or_bypass_and_weld_outcomes_carry_distinct_condition_values);
     RUN_TEST(test_an_observation_that_is_not_a_fault_or_acknowledgement_of_a_known_condition_writes_nothing);
-    RUN_TEST(test_a_write_forced_to_fail_leaves_a_used_slot_and_the_next_record_still_lands);
+    RUN_TEST(test_a_write_that_fails_leaving_its_slot_blank_is_retried_in_that_slot_and_the_next_record_follows);
     RUN_TEST(test_a_sector_filled_past_its_4096_slots_moves_to_the_other_and_the_older_is_erased_only_when_both_are_full);
     RUN_TEST(test_the_start_log_erases_its_older_sector_only_at_a_pass_with_load_power_released);
     RUN_TEST(test_the_calibration_record_is_unchanged_byte_for_byte_by_everything_the_logs_do);
@@ -1067,5 +1189,10 @@ int main(void)
     RUN_TEST(test_the_baseline_survives_a_start_log_filled_by_starts_that_passed_nothing_by_being_carried_into_each_new_sector);
     RUN_TEST(test_a_carry_whose_program_keeps_failing_is_tried_once_a_pass_and_never_lets_the_older_sector_be_erased);
     RUN_TEST(test_a_carry_cut_off_by_a_reset_is_retried_after_the_restart_and_the_baseline_stays_readable);
+    RUN_TEST(test_a_failed_write_that_left_a_blank_slot_leaves_no_hole_for_the_next_start_to_read_as_debris);
+    RUN_TEST(test_a_start_that_finds_a_full_sector_and_the_remnant_of_a_cut_off_erase_appends_after_the_full_one);
+    RUN_TEST(test_an_erase_reported_done_that_left_a_slot_not_erased_is_taken_as_not_done_and_is_started_again);
+    RUN_TEST(test_the_most_that_can_fall_due_during_one_erase_is_held_and_written_in_order_and_one_more_is_dropped_and_said_so);
+    RUN_TEST(test_a_write_cut_off_part_way_uses_its_slot_and_the_next_record_lands_after_it);
     return UNITY_END();
 }

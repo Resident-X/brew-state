@@ -57,6 +57,7 @@ static nv_store_region_t sim_erase_region;
 static uint32_t sim_erase_sector;
 static uint32_t sim_erase_polls_left;
 static uint32_t sim_erase_polls = 1u;
+static bool sim_erase_leaves_last_slot;
 static uint32_t sim_accesses_during_erase;
 
 /*
@@ -157,6 +158,7 @@ void hw_sim_store_erase_all(void)
     memset(sim_start_log, 0xFF, sizeof sim_start_log);
     sim_torn_count = 0u;
     sim_erase_running = false;
+    sim_erase_leaves_last_slot = false;
 }
 
 void hw_sim_store_inject_read_error(bool failing)
@@ -182,6 +184,11 @@ void hw_sim_store_on_program(void (*hook)(void))
 void hw_sim_store_erase_polls(uint32_t polls)
 {
     sim_erase_polls = polls;
+}
+
+void hw_sim_store_erase_leaves_last_slot(void)
+{
+    sim_erase_leaves_last_slot = true;
 }
 
 bool hw_sim_store_erase_running(void)
@@ -262,7 +269,9 @@ nv_store_erase_state_t nv_store_erase_poll(void)
         return NV_STORE_ERASE_RUNNING;
     }
     bytes = region_bytes(sim_erase_region, &length);
-    memset(&bytes[(size_t)sim_erase_sector * NV_STORE_SECTOR_BYTES], 0xFF, NV_STORE_SECTOR_BYTES);
+    memset(&bytes[(size_t)sim_erase_sector * NV_STORE_SECTOR_BYTES], 0xFF,
+           NV_STORE_SECTOR_BYTES - (sim_erase_leaves_last_slot ? NV_STORE_WORD_BYTES : 0u));
+    sim_erase_leaves_last_slot = false;
     clear_torn(sim_erase_region, sim_erase_sector * NV_STORE_SECTOR_BYTES,
                (sim_erase_sector + 1u) * NV_STORE_SECTOR_BYTES);
     sim_erase_running = false;

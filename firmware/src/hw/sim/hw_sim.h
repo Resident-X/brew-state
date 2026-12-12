@@ -83,6 +83,10 @@ void hw_sim_store_tear_after(int32_t programs);
  * default is one. A restart while an erase runs leaves its sector partly erased.
  */
 void hw_sim_store_erase_polls(uint32_t polls);
+
+/* The next erase that ends reports done and leaves the last slot of its sector as it
+ * was, as an erase that did not take every cell would. */
+void hw_sim_store_erase_leaves_last_slot(void);
 bool hw_sim_store_erase_running(void);
 
 /* The reads, programs and whole-region erases made on the store while an erase

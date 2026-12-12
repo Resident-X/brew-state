@@ -59,6 +59,8 @@ typedef struct {
     uint32_t next_sequence;
     entry_t held[FAULT_LOG_HELD_MAX];
     uint32_t held_count;
+    /* An entry was dropped for want of room in the queue: the next one held says so. */
+    bool dropped;
     /* What the log held when it was read and has been given since. */
     bool newest_present;
     bool newest_verifies;
@@ -287,6 +289,7 @@ static void recover(uint32_t which, bool *start_any, uint32_t *max_start)
     lg->older_stale = false;
     lg->erasing = false;
     lg->held_count = 0u;
+    lg->dropped = false;
     lg->newest_present = false;
     lg->newest_verifies = false;
     lg->baseline_present = false;
@@ -307,7 +310,14 @@ static void recover(uint32_t which, bool *start_any, uint32_t *max_start)
             readable[other] = true;
         }
     } else {
-        current = rank(scan[1].kind) > rank(scan[0].kind) ||
+        /* Two sectors that hold verifying entries are told apart by which holds the
+         * newest, whatever their shapes: a full sector whose partner is a run of
+         * entries left by a cut-off erase is still the one appended after. */
+        const bool by_sequence = scan[0].verified_any && scan[1].verified_any &&
+                                 scan[0].kind != SECTOR_DEBRIS && scan[1].kind != SECTOR_DEBRIS;
+
+        current = by_sequence ? (scan[1].max_sequence > scan[0].max_sequence ? 1u : 0u)
+                  : rank(scan[1].kind) > rank(scan[0].kind) ||
                           (rank(scan[1].kind) == rank(scan[0].kind) &&
                            scan[1].max_sequence > scan[0].max_sequence)
                       ? 1u
@@ -389,7 +399,14 @@ static void hold(uint32_t which, const entry_t *entry)
 
     if (lg->held_count < FAULT_LOG_HELD_MAX) {
         lg->held[lg->held_count] = *entry;
+        /* The first entry that falls due after one was dropped says so. */
+        if (lg->dropped) {
+            lg->held[lg->held_count].flags |= FAULT_LOG_FLAG_ENTRIES_DROPPED;
+            lg->dropped = false;
+        }
         lg->held_count++;
+    } else {
+        lg->dropped = true;
     }
 }
 
@@ -401,33 +418,43 @@ static bool carry_due(uint32_t which)
     return which == START && logs[START].baseline_present && !logs[START].baseline_in_current;
 }
 
-static void write_front(uint32_t which)
+/* Program the entry at the front: the carry when one is owed, else the first held.
+ * False when the program failed and left its slot blank, which is then tried again
+ * at a later pass; a slot that is anything else is used up, as a cut-off write is
+ * never programmed again. */
+static bool write_front(uint32_t which)
 {
     log_t *lg = &logs[which];
     const bool carrying = carry_due(which);
-    entry_t entry;
+    entry_t entry = carrying ? lg->baseline : lg->held[0];
     uint8_t word[NV_STORE_WORD_BYTES];
+    const uint32_t at = lg->current * NV_STORE_SECTOR_BYTES + lg->head * NV_STORE_WORD_BYTES;
 
     if (carrying) {
-        entry = lg->baseline;
         entry.flags = (uint8_t)(entry.flags | FAULT_LOG_FLAG_CARRIED);
-    } else {
-        entry = lg->held[0];
+    }
+
+    encode(&entry, lg->next_sequence, word);
+    const bool written = nv_store_program(lg->region, at, word, sizeof word);
+    if (!written) {
+        uint8_t back[NV_STORE_WORD_BYTES];
+
+        if (nv_store_read(lg->region, at, back, sizeof back) && all_erased(back)) {
+            return false;
+        }
+    }
+    if (!carrying) {
         for (uint32_t i = 1u; i < lg->held_count; i++) {
             lg->held[i - 1u] = lg->held[i];
         }
         lg->held_count--;
     }
-
-    encode(&entry, lg->next_sequence, word);
-    const bool written = nv_store_program(lg->region,
-                                          lg->current * NV_STORE_SECTOR_BYTES +
-                                              lg->head * NV_STORE_WORD_BYTES,
-                                          word, sizeof word);
-    /* The slot is used whether or not the write completed: a cut-off one is
-     * never programmed again. */
     lg->head++;
     lg->next_sequence++;
+    if (!written && (entry.flags & FAULT_LOG_FLAG_ENTRIES_DROPPED) != 0u) {
+        /* The mark did not reach the flash: the next entry carries it. */
+        lg->dropped = true;
+    }
     if (which == FAULT) {
         lg->newest_present = true;
         lg->newest_verifies = written;
@@ -439,6 +466,7 @@ static void write_front(uint32_t which)
             lg->baseline = entry;
         }
     }
+    return true;
 }
 
 static void move_to_other_sector(log_t *lg)
@@ -447,6 +475,26 @@ static void move_to_other_sector(log_t *lg)
     lg->head = 0u;
     lg->older_blank = false;
     lg->baseline_in_current = false;
+}
+
+/* Whether the first and the last slot of the sector just erased read as erased: an
+ * erase reported done is not taken as blank until they do. */
+static bool erase_reads_back_blank(const log_t *lg)
+{
+    const uint32_t sector = 1u - lg->current;
+    const uint32_t slots[2] = { 0u, FAULT_LOG_SLOTS - 1u };
+
+    for (uint32_t i = 0u; i < 2u; i++) {
+        uint8_t word[NV_STORE_WORD_BYTES];
+
+        if (!nv_store_read(lg->region,
+                           sector * NV_STORE_SECTOR_BYTES + slots[i] * NV_STORE_WORD_BYTES, word,
+                           sizeof word) ||
+            !all_erased(word)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 static void finish_erase(log_t *lg, bool erased)
@@ -486,7 +534,7 @@ static void pump(uint32_t which, bool load_power_commanded, bool may_write)
         if (state == NV_STORE_ERASE_RUNNING) {
             return;
         }
-        finish_erase(lg, state == NV_STORE_ERASE_DONE);
+        finish_erase(lg, state == NV_STORE_ERASE_DONE && erase_reads_back_blank(lg));
     }
     if (lg->head == FAULT_LOG_SLOTS && lg->older_blank) {
         move_to_other_sector(lg);
@@ -510,7 +558,9 @@ static void pump(uint32_t which, bool load_power_commanded, bool may_write)
                 }
                 carry_attempted = true;
             }
-            write_front(which);
+            if (!write_front(which)) {
+                break;
+            }
         }
     }
     /* The older sector is not erased while a carry is owed: it may hold the only

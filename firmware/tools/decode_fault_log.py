@@ -93,6 +93,7 @@ FLAG_LOAD_POWER = 0x02
 FLAG_CALIBRATION_SHIFT = 2
 FLAG_CALIBRATION_MASK = 0x03
 FLAG_CARRIED = 0x10
+FLAG_ENTRIES_DROPPED = 0x20
 CALIBRATION = {0: "not applicable", 1: "uncalibrated", 2: "calibrated"}
 
 
@@ -127,6 +128,7 @@ def decode_entry(word: bytes, kinds) -> dict:
     entry["load_power_commanded"] = bool(flags & FLAG_LOAD_POWER)
     entry["calibration_state"] = CALIBRATION.get((flags >> FLAG_CALIBRATION_SHIFT) & FLAG_CALIBRATION_MASK,
                                                   "unknown")
+    entry["entries_dropped_before"] = bool(flags & FLAG_ENTRIES_DROPPED)
     entry["measured_ma"] = None if measured == NO_READING else measured
     entry["baseline_ma"] = None if baseline == NO_READING else baseline
     if kind == 4:
@@ -207,7 +209,19 @@ def reading(value) -> str:
     return "no reading" if value is None else "%d mA" % value
 
 
+DROPPED_NOTE = ("; entries were dropped before this one for want of room while an erase "
+                "ran, so the log is missing some")
+
+
 def describe(entry: dict) -> str:
+    text = describe_entry(entry)
+    if entry["verifies"] and entry["entries_dropped_before"]:
+        first, _, rest = text.partition("\n")
+        text = first + DROPPED_NOTE + ("\n" + rest if rest else "")
+    return text
+
+
+def describe_entry(entry: dict) -> str:
     where = "sector %d slot %d" % (entry["sector"], entry["slot"])
     if not entry["verifies"]:
         return "%s: DOES NOT VERIFY (%s); bytes %s" % (where, entry["problem"], entry["bytes"])

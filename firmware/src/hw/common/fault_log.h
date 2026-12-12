@@ -42,8 +42,18 @@
 /* The sectors of a log. */
 #define FAULT_LOG_SECTORS 2u
 
-/* Entries held at most for an erase in progress, beyond which a further one is
- * dropped: the observation it holds is found again by the checks that found it. */
+/*
+ * Entries each log holds for an erase in progress or one waiting for load power to
+ * be released. What can fall due in one such stretch, from the callers of the
+ * writers: the fault log takes one record for each entry into a condition, so the
+ * longest chain of one switch-on is a draw found in service and the welded-or-bypass
+ * judgement that follows it, then the acknowledgement of the latch leaf, then the one
+ * record a following press of the power key can add: four. The start log takes this
+ * start's own entry and the baseline of a passing switch-on: two, within the same four. Beyond a chain the count is not bounded by the code: each further
+ * press of the power key begins another switch-on that can record again, and an erase
+ * lasts seconds. An entry past the bound is dropped, and the next one that falls due says so
+ * in its flags (FAULT_LOG_FLAG_ENTRIES_DROPPED), so the gap is shown and not silent.
+ */
 #define FAULT_LOG_HELD_MAX 4u
 
 /* An entry's layout, in bytes from its start. */
@@ -77,6 +87,9 @@
 /* A baseline entry carried forward from the sector before, as the first entry of a
  * sector the start log has moved to. */
 #define FAULT_LOG_FLAG_CARRIED 0x10u
+/* An entry held for an erase was dropped for want of room in the queue before this
+ * one was written. */
+#define FAULT_LOG_FLAG_ENTRIES_DROPPED 0x20u
 
 /*
  * Read both logs as the machine comes up: find where each is to be appended and

@@ -125,9 +125,11 @@ class TheDecoderAgreesWithTheFirmwareHeaders(unittest.TestCase):
         self.assertEqual(self.log["FAULT_LOG_FLAG_CALIBRATION_SHIFT"], decoder.FLAG_CALIBRATION_SHIFT)
         self.assertEqual(self.log["FAULT_LOG_FLAG_CALIBRATION_MASK"], decoder.FLAG_CALIBRATION_MASK)
         self.assertEqual(self.log["FAULT_LOG_FLAG_CARRIED"], decoder.FLAG_CARRIED)
+        self.assertEqual(self.log["FAULT_LOG_FLAG_ENTRIES_DROPPED"], decoder.FLAG_ENTRIES_DROPPED)
         flags = sorted(n for n in self.log if n.startswith("FAULT_LOG_FLAG_"))
         self.assertEqual(["FAULT_LOG_FLAG_CALIBRATION_MASK", "FAULT_LOG_FLAG_CALIBRATION_SHIFT",
-                          "FAULT_LOG_FLAG_CARRIED", "FAULT_LOG_FLAG_IN_SERVICE",
+                          "FAULT_LOG_FLAG_CARRIED", "FAULT_LOG_FLAG_ENTRIES_DROPPED",
+                          "FAULT_LOG_FLAG_IN_SERVICE",
                           "FAULT_LOG_FLAG_LOAD_POWER"], flags)
 
     # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4: A host decoder names each condition in words, naming both candidates for a welded-or-bypass record, without the firmware source tree.
