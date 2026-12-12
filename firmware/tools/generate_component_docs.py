@@ -1896,6 +1896,25 @@ class Tables:
         return bool(table and label in table.by_id and table.columns.get(column, {}).get("kind")
                     in ("figure", "computed"))
 
+    def reaches(self, start: tuple[str, str, str], goal: tuple[str, str, str], seen: set | None = None) -> bool:
+        """Whether a cell is the goal, or a computed figure worked from it through its cell operands."""
+        seen = seen if seen is not None else set()
+        if start == goal:
+            return True
+        if start in seen or not self.exists(start):
+            return False
+        seen.add(start)
+        table = self.found[start[0]]
+        if table.columns.get(start[2], {}).get("kind") != "computed":
+            return False
+        computation = self.computation_of(start)
+        operands = computation.get("operands") if isinstance(computation, dict) else None
+        for operand in operands if isinstance(operands, list) else []:
+            parts = tuple(str(operand["cell"]).split(":")) if isinstance(operand, dict) and "cell" in operand else ()
+            if len(parts) == 3 and self.reaches(parts, goal, seen):
+                return True
+        return False
+
     def lookup_problem(self, reference, what: str) -> Problem | None:
         """Why a stepped lookup on a figure is refused: the figure is absent, or lacks a bound naming a row at an
         end of its step. None when it holds both."""
@@ -1904,14 +1923,38 @@ class Tables:
             return Problem("lookup-unbounded", str(reference), f"{what} is read on {reference!r}, which is no figure "
                            "of a table: write the figure it falls on as TABLE:ROW:COLUMN")
         bounds = self.bounds_of(place)
-        ends = {end for bound in (bounds if isinstance(bounds, list) else []) if isinstance(bound, dict)
-                for end, target in bound.items() if isinstance(target, dict) and "cell" in target}
+        ends = {}
+        for bound in bounds if isinstance(bounds, list) else []:
+            for end, target in (bound.items() if isinstance(bound, dict) else ()):
+                if isinstance(target, dict) and "cell" in target:
+                    ends.setdefault(end, str(target["cell"]))
         missing = [end for end in BOUND_ENDS if end not in ends]
         if missing:
             return Problem("lookup-unbounded", str(reference), f"{what} is read on {reference}, which carries no bound "
                            f"{' and no bound '.join(missing)} a row at that end of the step: give it a bound at "
                            "each end of the step the result was read for, each naming a row")
+        if ends["at least"] == ends["at most"] or any(
+                self.reaches(tuple(cell.split(":")), place) for cell in ends.values()
+                if len(cell.split(":")) == 3):
+            return Problem("lookup-unbounded", str(reference), f"{what} is read on {reference}, whose bounds do not "
+                           "mark the two ends of a step: its at least and at most name two distinct rows other than "
+                           "the figure itself")
+        low, high = (self.end_value(ends[end]) for end in BOUND_ENDS)
+        if low is not None and high is not None and low > high:
+            return Problem("lookup-unbounded", str(reference), f"{what} is read on {reference}, whose at least "
+                           f"({ends['at least']}) lies above its at most ({ends['at most']}): the step has no inside")
         return None
+
+    def end_value(self, cell: str):
+        """The value of a cell named as an end of a step, or None when it cannot be worked out."""
+        parts = cell.split(":")
+        if len(parts) != 3:
+            return None
+        try:
+            found = self.cell_value(*parts, None, lambda kind, said: Problem(kind, "", said), refuse_none=False)
+        except Problem:
+            return None
+        return found.base if found.state == "value" else None
 
     def judge(self, place: tuple[str, str, str], bounds) -> None:
         """Each bound a figure states, held against it: one that no longer holds is recorded with the figure."""
@@ -1946,6 +1989,11 @@ class Tables:
                        "zero or an operand")
                 continue
             (end, target), = bound.items()
+            if isinstance(target, dict) and isinstance(target.get("cell"), str) and \
+                    len(target["cell"].split(":")) == 3 and self.reaches(tuple(target["cell"].split(":")), place):
+                refuse("computed-bound", f"is bounded {end} {target['cell']}, which is the figure itself or is worked "
+                       "from it: a bound names a figure other than the one it bounds, or it never fails")
+                continue
             try:
                 other = Operand("value", Decimal(0), figure.dims, name=ZERO) if target == ZERO else \
                     self.operand(target, context, refuse)
@@ -3777,6 +3825,12 @@ class Renderer:
                     "reason-working", self.template,
                     f'the figure "{figure}" of {self.document} is declared worked outside the closed operations and '
                     f'names no working: write "{WORKED}" and what the working is',
+                )
+            if working.startswith(LOOKUP.split(" of")[0]) and not working.startswith(LOOKUP):
+                raise Problem(
+                    "reason-working", self.template,
+                    f'the figure "{figure}" of {self.document} is declared a stepped lookup and names no operand: '
+                    f'write "{WORKED}{LOOKUP}TABLE:ROW:COLUMN" and what it is read in',
                 )
             if working.startswith(LOOKUP):
                 reference = working[len(LOOKUP):].split()[0] if working[len(LOOKUP):].split() else ""

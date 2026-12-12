@@ -4265,6 +4265,69 @@ class ABoundGuardsAJudgement(Computing):
         self.assertIn("boards:main:area, which carries no bound at most a row", found[0]["message"])
         self.assertIn("ERROR [lookup-unbounded]", run(self.root, "check").stdout)
 
+    def both_forms(self, kind: str, words: str, source: str | None = None) -> dict:
+        found = [e for e in self.errors() if e["kind"] == kind and words in e["message"]]
+        self.assertTrue(found, (kind, words, self.errors()))
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        self.assertIn(f"ERROR [{kind}]", text.stdout)
+        self.assertIn(found[0]["message"], text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(found[0]["message"], [e["message"] for e in machine["errors"]])
+        return found[0]
+
+    def test_a_bound_naming_the_figure_it_bounds_or_a_figure_worked_from_it_is_refused(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.computed(
+            total=computing("sum", {"sum": "prices:price", "rows": ["part-a", "part-b"]}, unit="USD",
+                            bounds=[{"at least": cell_of("computed:total:figure")}]))
+        error = self.both_forms("computed-bound", "which is the figure itself or is worked from it")
+        self.assertEqual(("computed", "total", "figure"), (error["table"], error["row"], error["column"]))
+        self.computed(
+            total=computing("sum", {"sum": "prices:price", "rows": ["part-a", "part-b"]}, unit="USD",
+                            bounds=[{"at least": cell_of("computed:again:figure")}]),
+            again=computing("sum", cell_of("computed:total:figure"), unit="USD"))
+        self.both_forms("computed-bound", "which is the figure itself or is worked from it")
+        self.computed(total=computing("sum", {"sum": "prices:price", "rows": ["part-a", "part-b"]}, unit="USD"))
+        self.put("limits", {"amps": "figure"},
+                 row_of("draw", amps={"value": "9.5 A", "bounds": [{"at most": cell_of("limits:draw:amps")}]}))
+        error = self.both_forms("computed-bound", "which is the figure itself or is worked from it")
+        self.assertEqual(("limits", "draw", "amps"), (error["table"], error["row"], error["column"]))
+
+    def test_a_stepped_lookup_whose_two_ends_are_the_operand_itself_or_one_row_or_inverted_is_refused(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.sheet("x")
+        self.put("bands", {"area": "figure"}, row_of("floor", area="10 mm2"), row_of("ceiling", area="99 mm2"))
+        for ends, words in (
+                ([{"at least": cell_of("boards:main:area")}, {"at most": cell_of("boards:main:area")}],
+                 "do not mark the two ends of a step"),
+                ([{"at least": cell_of("bands:floor:area")}, {"at most": cell_of("bands:floor:area")}],
+                 "do not mark the two ends of a step"),
+                ([{"at least": cell_of("bands:ceiling:area")}, {"at most": cell_of("bands:floor:area")}],
+                 "lies above its at most")):
+            with self.subTest(words=words, ends=ends):
+                self.put("boards", {"area": "figure", "price": "figure"},
+                         row_of("main", area={"value": "50 mm2", "bounds": ends},
+                                price={"value": "7.10 USD", "lookup": "boards:main:area"}))
+                error = self.both_forms("lookup-unbounded", words)
+                self.assertEqual(("boards", "main", "price"), (error["table"], error["row"], error["column"]))
+        self.put("boards", {"area": "figure", "price": "figure"},
+                 row_of("main", area={"value": "50 mm2", "bounds": [{"at least": cell_of("bands:floor:area")},
+                                                                     {"at most": cell_of("bands:ceiling:area")}]},
+                        price={"value": "7.10 USD", "lookup": "boards:main:area"}))
+        self.assertEqual([], [e for e in self.errors() if e["kind"] == "lookup-unbounded"])
+
+    def test_a_worked_stepped_lookup_naming_no_operand_is_refused_naming_the_form(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C3: The worked-outside-the-closed-operations reason replaces the derived and own-tally reasons
+        for working in ("stepped lookup in the price bands", "stepped lookup", "stepped lookups of the bands"):
+            with self.subTest(working=working):
+                self.sheet("{{authored|7.10 USD|worked: " + working + "}}")
+                error = self.assert_error("reason-working", template(SHEET), "names no operand")
+                self.assertIn("worked: stepped lookup of TABLE:ROW:COLUMN", error["message"])
+                self.assertIn("ERROR [reason-working]", run(self.root, "check").stdout)
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+
 
 class TheWorkedOutsideReasonReplacesTheRemovedOnes(Computing):
     def test_the_closed_set_holds_the_worked_outside_reason_and_the_listing_prints_it(self):
