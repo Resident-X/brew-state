@@ -2,13 +2,20 @@
 
 The figures of this machine's record that a document states more than once are held here, one row each, and the documents substitute them rather than restating them. This folder is read by the component document generator (`firmware/tools/generate_component_docs.py`) along with the templates under `../templates/`. All you need is this repository, the task runner and Python with PyYAML.
 
-A table is one YAML file in this folder, one file for each kind of fact: facts with different columns are different kinds and get different tables. Today there are three.
+A table is one YAML file in this folder, one file for each kind of fact: facts with different columns are different kinds and get different tables. Today there are eight.
 
-| Table | One row for | Rendered into |
-|---|---|---|
-| `channels.yaml` | each channel the controller must serve: the 24 enumerated, the 3 allocated a header and pins, and the 5 not enumerated | the four channel tables of `../controller-io.md`; the counts of `../controller-io-bom.csv` and `../control-board-electrical-requirements.csv` |
-| `channel-figures.yaml` | each figure, part name or count a channel's cell states that another document restates | the cell of the channel that states it, and every document that restates it |
-| `dated-records.yaml` | each note the restatement rule does not read as a file: the register of dated records (below) | nothing |
+| Table | Head | One row for | Rendered into |
+|---|---|---|---|
+| `channels.yaml` | the channel's name, status, direction, signal, count and the other enumeration columns | each channel the controller must serve: the 24 enumerated, the 3 allocated a header and pins, and the 5 not enumerated | the four channel tables of `../controller-io.md`; the counts of `../controller-io-bom.csv` and `../control-board-electrical-requirements.csv` |
+| `channel-figures.yaml` | `channel` (reference), `cell` (text), `figure`, `count`, `token` | each figure, part name or count a channel's cell states that another document restates | the cell of the channel that states it, and every document that restates it |
+| `dated-records.yaml` | `file`, `kind`, `date`, `trail`, `tool` (text) | each note the restatement rule does not read as a file: the register of dated records (below) | nothing |
+| `computed.yaml` | `figure` (computed) | each figure that is arithmetic over rows and is stated once rather than per row (below, Computed figures) | every document that substitutes it |
+| `configuration.yaml` | `quantity` (text), `value` (figure), `count` (count) | each value the record declares for the design to work to; so far only those a computed figure needs: a supply figure, the logic rail and its tolerance, the controller's input limit, the control step and the steam band read from the firmware, the serial exchange assumed, the probe resistances | where a document states the value, and the computed figures over it |
+| `parts.yaml` | `part`, `role`, `board`, `extract`, `description`, `class` (text), `stock` (count), `price` (figure), `read` (text) | each part the record's documents name; so far only the controller's two packages, each with a reading of its own, which a computed figure prices | the design constraints record's controller rows and the specification's package choice |
+| `devices.yaml` | `name`, `role`, `safety` (text) | each device the machine has fitted; so far only the one a computed figure needs a demand of | nothing yet |
+| `device-demands.yaml` | `device` (reference), `demand` (text), `figure` | each demand a fitted device places on whatever drives or reads it; so far only the coil resistance a computed figure needs | where a document states the demand, and the computed figures over it |
+
+The configuration, parts, devices and device-demand tables were started by the computed figures, holding only the rows those figures needed as operands; the later increments that move the configuration, the devices and the parts extend them rather than create them.
 
 ### The figures table
 
@@ -48,6 +55,7 @@ Each column has one kind, written alone or as a mapping with `kind` and `none`, 
 | `count` | a whole number, written as a YAML integer | the digits |
 | `figure` | a number held as text, written with a unit the generator knows (`7.77 A`, `1 111 W`, `123 kΩ`), or a range of two numbers sharing one unit (`0.7–2.7 V`) | exactly as written: trailing zeros, thousands spaces and dashes kept |
 | `reference` | a row of another table, written `table:row` | as written |
+| `computed` | nothing: the head states the computation, and no row writes the column (in `computed.yaml`, each row's `figure` cell states its own) | the figure worked out, in the record's number style |
 
 A cell that does not apply to its row is written `none`. It is neither a value nor pending.
 
@@ -70,11 +78,69 @@ In a template or a text cell:
 - `{{row|TABLE|ROW|COLUMN}}` substitutes one cell as written.
 - `{{row|TABLE|ROW|COLUMN|words}}` does the same for a `count` column and renders the whole number as its English number word (`three`), where the record writes the word. `Words` gives it a capital (`Three`) and `WORDS` all capitals (`THREE`). A count above `twenty` is refused as `words-range`, and the field on a column that is not a count as `words-column`, each naming the marker's template line. A fourth field other than `words`, `Words` or `WORDS` is no marker.
 - `{{rows|TABLE|SELECT|COLUMNS}}` substitutes the selected rows as Markdown table lines. SELECT is `COLUMN=VALUE` pairs joined by `;`, with `,` between alternative values for one column. COLUMNS are column names joined by `;`, one table cell each, and a `+` inside one joins several columns into one cell, parted by a space and leaving out any that holds `none`.
-- `{{count|ROW+ROW}}` substitutes the sum of the channel table's `count` cells of the rows named by id (a term of digits only is an authored addend). `{{count|ROW+ROW|words}}` renders the sum as its number word, `|Words` with a capital, `|WORDS` in all capitals.
+- `{{count|ROW+ROW}}` substitutes the sum of the channel table's `count` cells of the rows named by id. A term of digits only is a literal and is refused (`count-addend`): hold the addend in a row and add it in a computed figure. `{{count|ROW+ROW|words}}` renders the sum as its number word, `|Words` with a capital, `|WORDS` in all capitals.
+- `{{rests-on|TABLE|ROW|COLUMN}}` renders nothing. It marks the sentence it stands in as a judgement resting on that bounded figure (below).
+
+## Computed figures
+
+A figure that is arithmetic over rows is computed, never typed: change a row, regenerate, and every figure worked from it changes with it. A computed figure is a row of `computed.yaml`, worked out once, or a computed column of another table, worked out for each row. The arithmetic is closed: a sum, a product and the larger of its operands, and nothing else.
+
+### Add a computed figure
+
+1. Make sure every figure it is worked from is a row. A constant it needs (two half-cycles to a cycle, the pins of an amplifier) is a row of the table of its kind with its provenance, never a number written into the computation. A figure a firmware parameter declaration or firmware line already holds is not copied: write the row's figure cell as `{param: FILE|NAME, unit: UNIT}` or `{fw: FILE|SYMBOL, unit: UNIT}`, and the figure is read from there.
+2. Add a row to `computed.yaml`, its `figure` cell stating the computation:
+
+   ```yaml
+   - id: some-total
+     figure:
+       operation: sum
+       operands:
+         - cell: some-table:first-row:rating
+         - {cell: "some-table:second-row:rating", as: subtract}
+         - {sum: "some-table:qty", rows: [first-row, second-row]}
+       unit: W
+       places: 1
+       bounds:
+         - at least: zero
+   ```
+
+   For a figure worked for each row of a table, declare a computed column in that table's head instead, with the same keys: `current: {kind: computed, operation: product, operands: [{column: volts, through: supply}, {column: resistance, as: divide}], unit: A, places: 2, none: not applicable}`.
+3. Substitute it where a document states it: `{{row|computed|some-total|figure}}`, or `{{row|TABLE|ROW|COLUMN}}` for a computed column. A bare whole number takes the words field, `{{row|computed|ROW|figure|words}}`.
+4. Run `task docs:regenerate`, then `task docs:check`. `task docs:check -- --report` lists each computed figure with its grade and its inputs.
+
+The keys:
+
+- `operation`: `sum` (each operand added, or subtracted with `as: subtract`), `product` (each multiplied, or divided with `as: divide`) or `larger-of`.
+- `operands`, each one of: `cell: TABLE:ROW:COLUMN`, a count, a figure or another computed figure (`computed:ROW:figure`); in a computed column, `column: COLUMN`, a cell of the same row, or with `through: REFERENCE-COLUMN` a cell of the row that reference names; `sum: TABLE:COLUMN` with `rows: [ID, ...]` or `where: {TEXT-COLUMN: VALUE}` (a list of values selects any of them), the column summed over the rows selected; `count: TABLE` with the same selection, the number of rows selected. A cell holding a range names the end it takes, `end: low` or `end: high`.
+- `unit`: the result's unit, written as the figures are (`A`, `milli-bar`, `%`, `USD`), two units parted by a slash (`K/Ω`), or `none` for a bare number. It must have the dimension the operation gives its operands: a current over a resistance is no voltage.
+- `places`: the decimal places the result is rounded to, half away from zero.
+- `bounds` (optional): a list of `at least: X` and `at most: X`, X being `zero` or an operand.
+
+Each operand is converted to its unit's coherent base (milliamperes to amperes, milli-bar to pascals) and used at the value it renders, so a reader working from the rendered figures arrives at the rendered result. A temperature difference is written in kelvin: degrees Celsius is an offset scale and is refused as an operand or a unit.
+
+A cell that does not apply to its row is `none`. A computed column over such a cell, directly or through its reference column, is `none` too: it renders as the head's `none` says, never as zero, and no bound is judged on it. A figure of `computed.yaml`, and a column summed over a selection, refuse a `none` cell: name out the rows it does not apply to by their ids or by a text column.
+
+A computed figure's provenance is computed and never written: `inferred`, naming its inputs; `project assumption` where an input is one; the pending mark of each pending input, rendered in place of a value; and a decision that fixes an input is named among the inputs.
+
+### The record's number style
+
+A computed figure keeps its places, trailing zeros included (`4.80`, not `4.8`). An integer part of five digits or more is grouped in threes by a space (`12 500`); one of four digits or fewer is not grouped (`1004`). A count renders as its digits.
+
+### Mark a judgement that rests on a bounded figure
+
+A sentence that judges a figure (a total inside a spend, a current over a rating, a reading inside a limit) keeps its words, and carries `{{rests-on|TABLE|ROW|COLUMN}}` naming the figure it rests on, which renders nothing. Give the figure the bound that guards the judgement: in its computation, or on a row's own figure cell written as `{value: ..., bounds: [...]}`. When the bound stops holding, the check fails (`bound-broken`), naming the figure, the bound and every line whose judgement marker names it, so each judgement is read again. A sentence with the same words and no marker is not named.
+
+### Declare a stepped lookup
+
+A figure read off a step (the price band an area falls in, the shipping step a weight falls in) is no sum, product or larger-of. Declare it on the operand it reads: a row's figure cell written `{value: ..., lookup: TABLE:ROW:COLUMN}`, or a figure of a document declared `{{authored|FIGURE|worked: stepped lookup of TABLE:ROW:COLUMN in ...}}`. The operand carries a bound at each end of the step the result was read for, each naming a row, `at least: {cell: ...}` and `at most: {cell: ...}`; when the operand leaves the step the check fails, naming the lookup.
+
+### Declare working outside the closed operations
+
+A figure that is not a sum, product or larger-of over named operands (a root, a power that is not repeated multiplication, a margin or a worst case chosen, a judgement) stays authored: `{{authored|FIGURE|worked: WORKING}}`, WORKING naming what the working is. The reasons `derived` and `own-tally` are gone: a figure worked by the closed operations is a computed figure.
 
 ## One owner for each figure: the restatement net
 
-A figure a row of a table holds (a `figure` cell, or a `count` cell of three or more digits) is written only by substituting the row. The check refuses it where it is typed, anchored or declared authored: in every template outside its markers, and in every Markdown note of this machine's folder that has no template and is not in the register. Files under `../controller-design/` are kept history and are not notes. The rule reads a note and a template whole: a figure in fenced code, an HTML comment or struck-through text is a match like any other, so a superseded or quoted figure there is declared a coincidence or marked a dated reading. A figure typed in a table cell is refused naming that table, row and column, where the fix is made. "The same figure" means the same number as written and the same unit once spelling and separators are set aside. A figure of a record document that is declared authored with the reason `rail` stays allowed; in a note or a note template a rail spelling a row holds is a match like any other.
+A figure a row of a table holds (a `figure` cell, a `count` cell of three or more digits, or a computed figure) is written only by substituting the row. The check refuses it where it is typed, anchored or declared authored: in every template outside its markers, and in every Markdown note of this machine's folder that has no template and is not in the register. Files under `../controller-design/` are kept history and are not notes. The rule reads a note and a template whole: a figure in fenced code, an HTML comment or struck-through text is a match like any other, so a superseded or quoted figure there is declared a coincidence or marked a dated reading. A figure typed in a table cell is refused naming that table, row and column, where the fix is made. "The same figure" means the same number as written and the same unit once spelling and separators are set aside. A figure of a record document that is declared authored with the reason `rail` stays allowed; in a note or a note template a rail spelling a row holds is a match like any other.
 
 Run the check as JSON with `task docs:check -- --format json`. Each failure names its file, line and row (`table`, `row`, `column`). Then take one of these steps.
 
@@ -183,3 +249,25 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `register-kind` | A register row is of neither kind: write `dated record` or `generated`. |
 | `register-undated` | A dated record has neither a date nor an amendment trail: give it `date` as `"YYYY-MM-DD"` or `trail`. |
 | `register-tool` | A generated note names no tool: name the program that writes it. |
+| `computed-operation` | A computed figure states no computation, a key a computation has not, an operation other than `sum`, `product` and `larger-of`, an operand taken in a way its operation has not, or no operands: write one of the three operations with its operands, or declare the figure worked outside the closed operations. |
+| `computed-missing` | An operand names a table, row or column there is none of, a selection that picks no row, or a reference column that is none: correct the name, or add the row. |
+| `computed-literal` | An operand is a number written into the computation: hold the constant in a row of the table of its kind, with its provenance, and name its cell. |
+| `computed-operand` | An operand is of no one form, names a cell that holds no number, or divides by zero: write exactly one of `cell`, `column`, `sum` or `count`, naming a count, a figure or a computed figure. |
+| `computed-places` | A computed figure states no places: write `places`, a whole number. |
+| `computed-unit` | A computed figure states no unit, or a unit, or an operand's unit, the generator does not convert: write a unit the figures are written in, two parted by a slash, or `none`. |
+| `computed-result-unit` | The result's unit has a dimension the operation does not give its operands: state the unit the arithmetic gives, or correct the operands. |
+| `computed-mixed` | A sum or larger-of adds operands of different dimensions: name operands of one dimension. |
+| `computed-offset` | An operand or the result is on an offset scale, degrees Celsius: hold a temperature difference in kelvin. |
+| `computed-currency` | A sum or larger-of adds two currencies: name a row holding the rate between them and multiply by it. |
+| `computed-none` | A figure of `computed.yaml`, or a column summed over a selection, names a cell written none: name out the rows it does not apply to by their ids or by a text column. |
+| `computed-range` | An operand names a cell holding a range and no end: write `end: low` or `end: high`. |
+| `computed-cycle` | A computed figure is worked from itself through the figures it names: name no computed figure that names it back. |
+| `computed-bound` | A bound is written as other than `at least:` or `at most:` with `zero` or an operand, or bounds a figure by one of another dimension: correct the bound. |
+| `bound-broken` | A bound no longer holds: correct the figure or the bound, and read again each judgement the message names. |
+| `rests-on-absent` | A judgement marker names no figure of a table: name the computed figure or the row's figure cell the judgement rests on. |
+| `rests-on-unbound` | A judgement marker names a figure that carries no bound: give the figure the bound that guards the judgement. |
+| `lookup-unbounded` | A stepped lookup's operand is no figure, or carries no bound naming a row at one end of its step: give it a bound at each end of the step, each naming a row. |
+| `count-addend` | A count marker adds a literal: hold the addend in a row and add it in a row of `computed.yaml` or a computed column, or declare the figure worked outside the closed operations (above, Computed figures). |
+| `reason-removed` | An authored figure gives the reason `derived` or `own-tally`: make a figure worked by sum, product or larger-of a row of `computed.yaml` or a computed column and substitute it, or declare other working `worked: WORKING` (above, Computed figures). |
+| `reason-working` | An authored figure is declared worked outside the closed operations and names no working: write `worked: ` and what the working is. |
+| `table-firmware` | A figure cell reading the firmware names neither or both of `param` and `fw`, writes a value beside them, names no file and name parted by a bar, gives no unit the generator knows, or names a declaration, value or line that cannot be read: write `param` or `fw` as the step above on adding a computed figure shows, naming one that exists, and its `unit`. |
