@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: A figure that is arithmetic over rows is a computed figure, and the real record's derived figures are computed or declared worked outside the closed operations
 status: active
-version: 1
+version: 2
 text: |
   The third and last step of the first increment of DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE (the channels the controller serves), on the table form, channel table and restatement net SOL-MACHINE-FIGURES-CHANNEL-TABLE and SOL-MACHINE-FIGURES-RESTATEMENT-NET deliver, which it uses unchanged. It gives the generator the closed operations, so that a figure that is arithmetic over rows is computed and never typed, and it lands them on the real machine record by turning the "derived" declarations the templates carry into computed figures or into working declared as outside the closed operations. Its successors, the configuration, harness and parts and cost increments, add rows and computed figures with the machinery unchanged.
 
@@ -19,7 +19,14 @@ text: |
 
   What it lands on the real record. Every template declaration of "derived" in the machine's documents becomes a computed figure with its operands, a row where a constant it needs had none, or a declaration of working outside the closed operations that names the working. The real tables/computed.yaml holds the computed figures; the documents substitute them; the judgements that rest on a bounded figure carry the marker; and the check over the machine folder passes.
 
-  Out of scope: any operation outside sum, product and larger-of, and any conditional; the configuration, device, harness, parts and cost rows, which the later increments add; the kept-history copies under controller-design/; selecting any part. It advances, and does not complete, the requirement criterion that what is derived from the record agrees with it, which the parts and cost increment completes.
+  Settled before build (readiness, 2026-12-12).
+  Where an operand row lands. A constant or figure a computed figure needs that no row holds becomes a row of the table of its kind: channel-figures.yaml where a channel owns the figure, as its supply-voltage rows already do; otherwise the table a later increment names for that kind (tables/configuration.yaml, tables/device-demands.yaml with tables/devices.yaml, tables/parts.yaml), which this increment creates holding only the rows its computed figures need, under the head that increment's text gives, and which that increment then extends rather than creates. A price row created here carries its own reading with its provenance and date; the parts increment turns it into a row naming its catalogue extract where an extract holds the part.
+  Typed arithmetic already in the tables. A row figure of the real tables that is a sum, product or larger-of over figures other rows already hold (an element's current as a voltage row over a resistance row, the sum of two element currents, a pin count as two times two) becomes a computed figure in this increment, so no typed arithmetic is left beside the machinery that replaces it; a row whose operands are not yet rows is made one as above.
+  Number style. A computed result keeps its stated places, trailing zeros included (4.80, not 4.8); an integer part of five or more digits is grouped in threes by a space (12 500), and one of four digits or fewer is not grouped (1004). tables/README.md states this and its example follows it.
+  The count marker's authored addend. The digits term of {{count|...}} is a literal, which the closed operations refuse, and no template uses it; it is removed, and a count marker with a digits term is refused naming the computed figure to write instead. Its row-sum form stands.
+  Temperature intervals. A temperature difference, as operand or result, is in kelvin (a coefficient per kelvin, a change of so many kelvin); degrees Celsius stays an offset scale and is refused as an operand, so a figure such as a resistance thermometer's change per ohm is computed and rendered in K.
+
+  Out of scope: any operation outside sum, product and larger-of, and any conditional; the configuration, device, harness, parts and cost rows, which the later increments add, other than the rows this increment's computed figures need as operands; the kept-history copies under controller-design/; selecting any part. It advances, and does not complete, the requirement criterion that what is derived from the record agrees with it, which the parts and cost increment completes.
 links:
   - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
     type: derives-from
