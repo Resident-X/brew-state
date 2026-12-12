@@ -2,11 +2,11 @@
 
 The figures of this machine's record that a document states more than once are held here, one row each, and the documents substitute them rather than restating them. This folder is read by the component document generator (`firmware/tools/generate_component_docs.py`) along with the templates under `../templates/`. All you need is this repository, the task runner and Python with PyYAML.
 
-A table is one YAML file in this folder, one file for each kind of fact: facts with different columns are different kinds and get different tables. Today there are eight.
+A table is one YAML file in this folder, one file for each kind of fact: facts with different columns are different kinds and get different tables.
 
 | Table | Head | One row for | Rendered into |
 |---|---|---|---|
-| `channels.yaml` | the channel's name, status, direction, signal, count and the other enumeration columns | each channel the controller must serve: the 24 enumerated, the 3 allocated a header and pins, and the 5 not enumerated | the four channel tables of `../controller-io.md`; the counts of `../controller-io-bom.csv` and `../control-board-electrical-requirements.csv` |
+| `channels.yaml` | the channel's name, status, direction, signal, count and the other enumeration columns | each channel the controller must serve: the enumerated ones, the ones allocated a header and pins, and the ones not enumerated | the four channel tables of `../controller-io.md`; the counts of `../controller-io-bom.csv` and `../control-board-electrical-requirements.csv` |
 | `channel-figures.yaml` | `channel` (reference), `cell` (text), `figure`, `count`, `token` | each figure, part name or count a channel's cell states that another document restates | the cell of the channel that states it, and every document that restates it |
 | `dated-records.yaml` | `file`, `kind`, `date`, `trail`, `tool` (text) | each note the restatement rule does not read as a file: the register of dated records (below) | nothing |
 | `computed.yaml` | `figure` (computed) | each figure that is arithmetic over rows and is stated once rather than per row (below, Computed figures) | every document that substitutes it |

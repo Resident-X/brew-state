@@ -161,3 +161,81 @@ rows:
     provenance:
       grade: published unverified
       basis: "IEC 60751 gives the coefficient over 0 °C to 100 °C, an interval of 100 K; the standard's text was not read for this entry"
+  - id: prospective-fault-current
+    quantity: the prospective fault current at the outlet the protective devices are held against
+    value: 6 kA
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "reference-machine.md § Supply, Prospective fault current: the project's assumption until the installation's own is measured, to be replaced"
+  - id: usable-controller-pins
+    quantity: the controller package's pins usable once the debug and crystal pins are taken
+    value: none
+    count: 78
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: 82 pins of the part (STMicroelectronics DS12110 Rev 11, Table 2 and Table 9) less PA13, PA14, PH0 and PH1"
+  - id: controller-analogue-only-pads
+    quantity: the analogue-only pads of the controller package, which serve conversion only
+    value: none
+    count: 2
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: PC2_C and PC3_C (STMicroelectronics DS12110 Rev 11, Table 9)"
+  - id: controller-conversion-pins
+    quantity: the conversion inputs the controller package routes to its pins
+    value: none
+    count: 16
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, ADC row: Table 9 routes 16 conversion inputs to the LQFP100 pins (STMicroelectronics DS12110 Rev 11)"
+  - id: timer-io-channels-per-used-timer
+    quantity: the channels of each of the four timers that carry the machine's timer channels
+    value: none
+    count: 4
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, Timers row: TIM1 to TIM5 and TIM8 have four channels each (STMicroelectronics DS12110 Rev 11, Table 2)"
+  - id: timers-carrying-channels
+    quantity: the timers that carry the machine's timer channels
+    value: none
+    count: 4
+    provenance:
+      grade: inferred
+      inputs: [computed:timer-channel-uses]
+      basis: "component-specification.md § Where each function lands, Timers: TIM1, TIM2, TIM3 and TIM4 carry the channels"
+  - id: anticipated-display-link-pins
+    quantity: the digital pins the anticipated serial link to the display uses
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: the two pins a second I2C bus would have cost carry the display link"
+  - id: anticipated-clock-crystal-pins
+    quantity: the digital pins the anticipated real-time clock's crystal uses
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: the real-time clock row, 2 pins with the 32.768 kHz crystal"
+  - id: anticipated-brew-path-conversion-inputs
+    quantity: the conversion inputs the anticipated brew-path transducer takes
+    value: none
+    count: 1
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: brew-path pressure transducer row, 1 conversion input"
+  - id: anticipated-current-sensing-conversion-inputs
+    quantity: the most conversion inputs the anticipated current sensing takes
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: current sensing row, 1 to 2 conversion inputs"
+  - id: anticipated-group-head-conversion-inputs
+    quantity: the most conversion inputs the anticipated group-head instrumentation takes
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: direct group-head instrumentation row, 1 to 2 conversion inputs"

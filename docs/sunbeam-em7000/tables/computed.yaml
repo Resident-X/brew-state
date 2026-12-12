@@ -396,3 +396,113 @@ rows:
         - {count: channels, rows: [coffee-thermoblock-temperature-sensor, steam-thermoblock-temperature-sensor]}
       unit: none
       places: 0
+  # The branch fuses against the fault level and the supply: how many times short the breaking capacity falls,
+  # and by how much the rated voltage falls under the top of the supply span.
+  - id: branch-fuse-breaking-capacity-shortfall
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:prospective-fault-current:value
+        - {cell: "device-demands:branch-fuse-breaking-capacity-cqc-tuv:figure", as: divide}
+      unit: none
+      places: 1
+  - id: branch-fuse-rated-voltage-shortfall
+    figure:
+      operation: sum
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "device-demands:branch-fuse-rated-voltage:figure", as: subtract}
+      unit: V
+      places: 0
+  - id: branch-fuse-rated-voltage-shortfall-share
+    figure:
+      operation: product
+      operands:
+        - cell: computed:branch-fuse-rated-voltage-shortfall:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+      unit: '%'
+      places: 1
+  # The controller pin budget: the anticipated channels, what is placed, and what remains.
+  - id: anticipated-digital-pins
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:anticipated-display-link-pins:count
+        - cell: computed:load-cell-amplifier-pins:figure
+        - cell: channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-five:count
+        - cell: configuration:anticipated-clock-crystal-pins:count
+      unit: none
+      places: 0
+  - id: anticipated-conversion-inputs
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:anticipated-brew-path-conversion-inputs:count
+        - cell: configuration:anticipated-current-sensing-conversion-inputs:count
+        - cell: configuration:anticipated-group-head-conversion-inputs:count
+      unit: none
+      places: 0
+  - id: anticipated-pins
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:anticipated-digital-pins:figure
+        - cell: computed:anticipated-conversion-inputs:figure
+      unit: none
+      places: 0
+  - id: controller-pins-placed
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:controller-pins-demanded:figure
+        - cell: computed:anticipated-pins:figure
+      unit: none
+      places: 0
+  - id: controller-pins-unused
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:usable-controller-pins:count
+        - {cell: "computed:controller-pins-placed:figure", as: subtract}
+      unit: none
+      places: 0
+  - id: controller-digital-pins-unused
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:controller-pins-unused:figure
+        - {cell: "configuration:controller-analogue-only-pads:count", as: subtract}
+      unit: none
+      places: 0
+  - id: conversion-pins-placed
+    figure:
+      operation: sum
+      operands:
+        - {sum: "channels:count", rows: [coffee-thermoblock-temperature-sensor, steam-thermoblock-temperature-sensor, steam-wand-temperature-sensor, steam-path-pressure-transducer]}
+        - cell: computed:anticipated-conversion-inputs:figure
+      unit: none
+      places: 0
+  - id: conversion-pins-unused
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:controller-conversion-pins:count
+        - {cell: "computed:conversion-pins-placed:figure", as: subtract}
+      unit: none
+      places: 0
+  - id: timer-channel-capacity
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:timer-io-channels-per-used-timer:count
+        - cell: configuration:timers-carrying-channels:count
+      unit: none
+      places: 0
+  - id: timer-channels-unused
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:timer-channel-capacity:figure
+        - {cell: "computed:timer-channel-uses:figure", as: subtract}
+      unit: none
+      places: 0

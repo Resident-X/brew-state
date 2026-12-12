@@ -13,3 +13,17 @@ rows:
     provenance:
       grade: measured
       basis: "connector-pinouts.md § Solenoid valves: the two coils, Cold resistance row, items D1.r and D1.t, read 2026-10-19"
+  - id: branch-fuse-breaking-capacity-cqc-tuv
+    device: none
+    demand: the branch fuses' breaking capacity under the CQC and TUV approvals, at their rated voltage, for 0.4 A to 8 A
+    figure: 5 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, pump branch row: the SETfuse SCT520(P) cartridge fuse-link datasheet V1.0 2024-2026, Technical parameters table, read 2026-11-05"
+  - id: branch-fuse-rated-voltage
+    device: none
+    demand: the branch fuses' rated voltage
+    figure: 250 V
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, pump branch row: the SETfuse SCT520(P) cartridge fuse-link datasheet V1.0 2024-2026, Technical parameters table, read 2026-11-05"

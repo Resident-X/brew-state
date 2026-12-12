@@ -44,7 +44,7 @@ SCRIPT = os.path.join(TOOLS, "generate_component_docs.py")
 READ_COUNTS_OF_ROWS = [
     ("component-specification.md", "four channels"), ("component-specification.md", "two channels"),
     ("component-specification.md", "One row"), ("component-specification.md", "one is a channel"),
-    ("component-specification.md", "three of four channels"), ("component-specification.md", "nine channels"),
+    ("component-specification.md", "three of four channels"),
     ("component-specification.md", "Three PT1000 channels"), ("component-specification.md", "one row"),
     ("component-specification.md", "Two rows"),
 ]
