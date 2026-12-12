@@ -202,6 +202,20 @@ rows:
     provenance:
       grade: project assumption
       basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-transducer-rise-over-farthest-compensated-end
+    device: none
+    demand: the temperature span from the end of the 6 bar candidate's compensated range farthest from the working temperature to the working temperature
+    figure: 91 K
+    provenance:
+      grade: published unverified
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's compensated range of -20 to +80 °C against the 71.0 °C working temperature, read at source"
+  - id: steam-transducer-rise-over-25-degc
+    device: none
+    demand: the temperature span from a 25 °C reference temperature to the working temperature, the reference the maker is asked to confirm against
+    figure: 46 K
+    provenance:
+      grade: project assumption
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, a 25 °C reference temperature against the 71.0 °C working temperature"
   - id: steam-transducer-full-scale
     device: none
     demand: the steam-path pressure transducer's full scale at the 6 bar variant

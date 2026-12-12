@@ -1084,6 +1084,54 @@ rows:
         - cell: computed:steam-transducer-drift-error-share:figure
       unit: '%'
       places: 2
+  - id: steam-transducer-drift-error-share-farthest-end
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:steam-transducer-drift-coefficient:figure
+        - cell: device-demands:steam-transducer-rise-over-farthest-compensated-end:figure
+      unit: '%'
+      places: 2
+  - id: steam-transducer-total-error-share-farthest-end
+    figure:
+      operation: sum
+      operands:
+        - cell: device-demands:steam-transducer-accuracy:figure
+        - cell: computed:steam-transducer-drift-error-share-farthest-end:figure
+      unit: '%'
+      places: 2
+  - id: steam-transducer-total-error-farthest-end
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-transducer-total-error-share-farthest-end:figure
+        - cell: device-demands:steam-transducer-full-scale:figure
+      unit: bar
+      places: 3
+  - id: steam-transducer-drift-error-share-25-degc
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:steam-transducer-drift-coefficient:figure
+        - cell: device-demands:steam-transducer-rise-over-25-degc:figure
+      unit: '%'
+      places: 2
+  - id: steam-transducer-total-error-share-25-degc
+    figure:
+      operation: sum
+      operands:
+        - cell: device-demands:steam-transducer-accuracy:figure
+        - cell: computed:steam-transducer-drift-error-share-25-degc:figure
+      unit: '%'
+      places: 2
+  - id: steam-transducer-total-error-25-degc
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-transducer-total-error-share-25-degc:figure
+        - cell: device-demands:steam-transducer-full-scale:figure
+      unit: bar
+      places: 3
   - id: steam-path-signal-span
     figure:
       operation: product
