@@ -1,0 +1,23 @@
+id: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND
+type: deliverable
+category: solution
+title: A working typed over a figure a row holds is found by the check, and the real record's such workings are computed or declared
+status: active
+version: 1
+text: |
+  Gives the decision's rule that a figure that is arithmetic over rows is computed and never typed a signal the machine record's check enforces, for the person maintaining a machine record from the repository alone. The restatement net catches a typed copy of a figure a row or computed figure holds, but not a working typed in prose whose operand is substituted from a row or is a figure a row holds and whose result is typed: such a result goes stale silently when the row changes, which is the failure DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE exists to prevent. Found while building SOL-MACHINE-FIGURES-COMPUTED-FIGURES, whose review kept finding such workings by hand sweep across three rounds, with no check to find them.
+
+  The check finds, in the machine folder's templates, notes and table text cells, a stated working (an expression of figures joined by arithmetic with its result) one of whose operands is substituted from a row or computed figure, or states a figure one holds, outside a quoted passage, a marked dated reading or a declared dated record; and fails naming the file, the line and the forms that settle it: a computed figure with its operands made rows where they are not, or a declaration of working outside the closed operations naming the working, where the working is a root, a power, a logarithm, an exponential, a scale with an offset or a judgement. What counts as a stated working, and how the check tells one from a figure that merely sits beside an operator sign, is settled at this leaf's readiness and stated in tables/README.md.
+
+  On the real record, every working the check finds is computed or declared, each family's operand rows landing in the table of its kind as the computed figures solution settled, and the check over the machine folder passes. The later increments (the configuration and device tables, the harness table, the parts and cost tables) build on it, so each converts its own family's workings against a failing check rather than by hand.
+
+  Out of scope: the closed operations themselves and the restatement net, which it uses unchanged; prose arithmetic none of whose operands is a figure a row or computed figure holds; the board design records and the kept-history copies under controller-design/.
+links:
+  - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
+    type: derives-from
+  - target: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE
+    type: justified-by
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
+    type: depends-on
+  - target: REQ-MACHINE-RECORD-001.C6
+    type: targets

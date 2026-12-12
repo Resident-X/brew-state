@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND.C2
+type: criterion
+title: The machine folder's procedure states what the check counts as a stated working and how each finding is settled
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  tables/README.md states, for a person holding only the repository and the task runner, what the check counts as a stated working, what it passes over, and how each finding is settled, with each refusal's message and the fix it names; the generator's marker reference states the same. The statement is read against the generator and each step run once in a scratch copy, the reading recorded in the evidence. Out of scope: the cites listing, which the configuration increment adds to the procedure.
+links:
+  - target: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND
+    type: criterion-of

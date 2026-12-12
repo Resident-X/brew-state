@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND.C1
+type: criterion
+title: A working typed over a figure a row holds fails the check, naming the forms that settle it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder with generic ids, tests show that a stated working with a typed result, one of whose operands is substituted from a row or computed figure or states a figure one holds, in a template, a note or a table text cell, fails the check naming the file, the line and the forms that settle it; that it passes once the result is a computed figure, once the working is declared worked outside the closed operations naming it, and when it stands inside a quoted passage, a marked dated reading or a declared dated record; that a working none of whose operands a row or computed figure holds is not named; and that a declaration of working outside the closed operations over a sum, product or larger-of of its operands is refused. Each failure prints in text and in JSON. Out of scope: the real record's workings, which the third criterion covers, and figures a row or computed figure holds restated without a working, which the restatement net covers.
+links:
+  - target: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND
+    type: criterion-of
