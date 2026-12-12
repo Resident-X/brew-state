@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C6
+type: criterion
+title: The latch leaf is served the newest fault entry and writes its acknowledgement through the record writer
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  For SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD, an acknowledgement record is written through the same record writer with the fields of C1, and a reader serves the newest fault-log entry: whether the log holds one, whether it verifies, its kind (fault or acknowledgement) and, for a fault, its condition value and whether it was found at switch-on or in service; a partly erased slot is never served as the newest entry. This leaf builds neither the start-up latch nor the acknowledgement at the panel. Tests cover a fault followed by its acknowledgement, an unacknowledged welded-or-bypass fault found in service, an unlatched switch-on weld-check weld, a torn newest entry, which is served as not verifying, and an empty log, and the decoder's text and JSON output of an acknowledgement record.
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+    type: criterion-of
