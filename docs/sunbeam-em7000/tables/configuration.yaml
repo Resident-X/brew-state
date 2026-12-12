@@ -168,20 +168,13 @@ rows:
     provenance:
       grade: project assumption
       basis: "reference-machine.md § Supply, Prospective fault current: the project's assumption until the installation's own is measured, to be replaced"
-  - id: supply-budget-cap
-    quantity: the current the supply budget is spent against, the rating of the socket outlet the machine is plugged into
-    value: 10 A
-    count: none
-    provenance:
-      grade: owner statement
-      basis: "reference-machine.md § Supply, Outlet rating row: owner statement, 2026-10-12, the rating of the socket outlet the machine is plugged into"
   - id: whole-share
-    quantity: a share of a rating taken whole, the most a share of a stand-off or a rated current may reach in service
+    quantity: a rating taken whole (a share of 100 %, a ratio of 1), the most a share of a stand-off or a rated current may reach in service and the least a rating may be to a demand that it covers
     value: 100 %
     count: none
     provenance:
       grade: project assumption
-      basis: "the definition of a share of a rating: a part held beyond its whole rating is outside it; the bound the record's shares of a rating are judged against"
+      basis: "the definition of a share or ratio of a rating: a part held beyond its whole rating is outside it and a rating below its demand does not cover it; the bound the record's shares and cover ratios are judged against"
   - id: controller-port-pins
     quantity: the named port pins of the controller package, LQFP100
     value: none
