@@ -170,6 +170,93 @@ typedef enum {
 } hw_store_state_t;
 
 /*
+ * The fault log: records of what was observed when the machine stopped, kept in
+ * flash of their own so that they outlast a reset and a loss of mains, and a
+ * start counter beside them. Each record is one entry of the log, in order, and
+ * is timed by the number of the start it was made in and the seconds since that
+ * start: the boards hold no clock that survives power-off.
+ *
+ * A record states the observation and names no cause. The writing is the log's
+ * business: it never changes what the machine does, and a record that cannot be
+ * written at once is held and written when the log can take it.
+ */
+typedef enum {
+    HW_FAULT_KIND_FAULT = 1,
+    HW_FAULT_KIND_ACKNOWLEDGEMENT = 2
+} hw_fault_kind_t;
+
+/* The condition a fault record is of. The two welded-or-bypass outcomes of a
+ * draw found in service and of a switch-on refused over the stored baseline
+ * share one value, told apart by where they were found; a weld found by the
+ * switch-on weld check is a value of its own. */
+typedef enum {
+    HW_FAULT_NOT_CONFIRMED = 1,
+    HW_FAULT_CHECKS_CANNOT_RUN,
+    HW_FAULT_LOAD_DRAWS,
+    HW_FAULT_WELDED_OR_BYPASS,
+    HW_FAULT_SWITCH_ON_WELD
+} hw_fault_condition_t;
+
+/* A milliamp field that holds no reading: the checks had none to take. */
+/* Written as a literal so that every compiler expands it to the same tokens. */
+#define HW_FAULT_NO_READING (-2147483647 - 1)
+
+typedef struct {
+    hw_fault_kind_t kind;
+    hw_fault_condition_t condition;
+    /* Found while the machine was in service, rather than at switch-on. */
+    bool in_service;
+    int32_t measured_milli;
+    int32_t baseline_milli;
+    hw_calibration_state_t calibration;
+    /* Whether load power was commanded when it was observed. */
+    bool load_power_commanded;
+} hw_fault_observation_t;
+
+/*
+ * Record an observation: it is held, in order, and written by hw_fault_service at
+ * the first pass with load power released, which is the only place a record is
+ * programmed. A caller that has just released load power is therefore written at
+ * its pass's own service; one that has not is written once it does.
+ */
+void hw_fault_record(const hw_fault_observation_t *observation);
+
+/*
+ * Store the contact-open all-off baseline a passing switch-on accepted, with the
+ * channel's calibration state, as an entry of the start log. It is held, and
+ * hw_fault_service writes it at the first pass at which every output is held
+ * commanded off (hw_outputs_commanded_off), load power kept; until then, and
+ * while the start log cannot take it, the previous verifying baseline stands.
+ */
+void hw_fault_baseline_accept(int32_t baseline_milli, hw_calibration_state_t calibration);
+
+/*
+ * Run once every pass: finish or start the erase of a log's older sector, which
+ * is started only with load power released, and write the entries held, fault
+ * records with load power released and start-log entries with every output held
+ * commanded off, as the hardware seam reports it. Never waits on the flash.
+ */
+void hw_fault_service(bool load_power_commanded);
+
+/* The newest entry of the fault log, as the start-up latch reads it. */
+typedef struct {
+    bool present;   /* the log holds an entry */
+    bool verifies;  /* its check value, type and layout version agree; the rest is meaningful only then */
+    hw_fault_kind_t kind;
+    hw_fault_condition_t condition;
+    bool in_service;
+} hw_fault_newest_t;
+
+hw_fault_newest_t hw_fault_newest(void);
+
+/* The last accepted baseline: that of the newest start-log entry that verifies and
+ * carries one. False when there is none. */
+bool hw_fault_last_baseline(int32_t *baseline_milli);
+
+/* This start's number, held from the first pass. */
+uint32_t hw_fault_start_number(void);
+
+/*
  * What a channel measuring a thing that is either so or not so reports in
  * `value_milli`.
  *
@@ -211,6 +298,13 @@ hw_store_state_t hw_calibration_store_state(void);
  * whatever it was", not as "the channel is off".
  */
 bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille);
+
+/*
+ * Whether every output channel is held commanded off: the level each was last
+ * commanded at, as this layer holds it, is zero. A command that was refused
+ * leaves the channel at what it was, so a refused "off" does not count.
+ */
+bool hw_outputs_commanded_off(void);
 
 /*
  * Milliseconds since the implementation started. Monotonic: successive calls

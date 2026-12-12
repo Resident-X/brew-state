@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Fail when the linked target image shares a flash bank with its store sector,
+"""Fail when the linked target image shares a flash bank with its store sectors,
 or does not carry the calibration write function.
 
-The hardware seam keeps its non-volatile records in one flash sector held back
-from the image. Erasing a sector stalls reads of the whole bank it is in until
-the erase ends, up to seconds, so the sector has to lie in a bank that holds no
+The hardware seam keeps its non-volatile records in flash sectors held back from
+the image: the calibration record's sector, the fault log's two sectors and the
+start log's two. Erasing a sector stalls reads of the whole bank it is in until
+the erase ends, up to seconds, so the sectors have to lie in a bank that holds no
 part of the image: otherwise the control step, or an interrupt it relies on,
 waits on the erase. And the builder calls the calibration write function over the
 debug probe at bring-up, which nothing in the image calls, so an image the linker
@@ -19,10 +20,12 @@ table.
 
 Checked, each failure naming what it found:
 
-  * the store's bounds are given, as the two symbols below, and are one whole
-    sector of the part's flash, inside one bank;
+  * each region's bounds are given, as the pairs of symbols below, and are the
+    whole sectors the region holds -- one for the calibration record, two each
+    for the fault log and the start log -- of the part's flash, inside one bank,
+    all regions in the same bank and none overlapping another;
   * no allocated section, and no loadable segment by run or load address, lies
-    in any part of the bank the store is in;
+    in any part of the bank the regions are in;
   * the write function is a defined function of non-zero size inside an
     executable section of the image.
 
@@ -42,9 +45,13 @@ import sys
 FLASH_BANKS = ((0x08000000, 0x08100000), (0x08100000, 0x08200000))
 SECTOR_BYTES = 0x20000
 
-#: The symbols the linker script gives the store's bounds as.
-STORE_START = "__calibration_store_start"
-STORE_END = "__calibration_store_end"
+#: The regions of the store: the symbols the linker script gives its bounds as,
+#: and the sectors it holds.
+REGIONS = (
+    ("calibration store", "__calibration_store_start", "__calibration_store_end", 1),
+    ("fault log", "__fault_log_start", "__fault_log_end", 2),
+    ("start log", "__start_log_start", "__start_log_end", 2),
+)
 
 #: The function the builder calls over the debug probe.
 WRITE_FUNCTION = "mains_calibration_write"
@@ -135,27 +142,42 @@ def findings(image):
     found = []
     symbols = image["symbols"]
 
-    bounds = []
-    for name in (STORE_START, STORE_END):
-        if name not in symbols or symbols[name][3] == SHN_UNDEF:
-            found.append("the image gives no %s, so where its store is cannot be told" % name)
-        else:
-            bounds.append(symbols[name][0])
-
-    bank = None
-    if len(bounds) == 2:
+    banks = []
+    placed = []
+    for label, start_name, end_name, sectors in REGIONS:
+        bounds = []
+        for name in (start_name, end_name):
+            if name not in symbols or symbols[name][3] == SHN_UNDEF:
+                found.append("the image gives no %s, so where its %s is cannot be told"
+                             % (name, label))
+            else:
+                bounds.append(symbols[name][0])
+        if len(bounds) != 2:
+            continue
         start, end = bounds
         bank = bank_of(start)
+        words = "one whole" if sectors == 1 else "%d whole" % sectors
         if bank is None:
-            found.append("the store at 0x%08X is not in the part's flash" % start)
-        elif end - start != SECTOR_BYTES or (start - bank[0]) % SECTOR_BYTES != 0:
-            found.append("the store 0x%08X..0x%08X is not one whole %d Kbyte sector"
-                         % (start, end, SECTOR_BYTES // 1024))
-            bank = bank if end <= bank[1] else None
+            found.append("the %s at 0x%08X is not in the part's flash" % (label, start))
+            continue
+        if end - start != sectors * SECTOR_BYTES or (start - bank[0]) % SECTOR_BYTES != 0:
+            found.append("the %s 0x%08X..0x%08X is not %s %d Kbyte sector%s"
+                         % (label, start, end, words, SECTOR_BYTES // 1024,
+                            "" if sectors == 1 else "s"))
         elif end > bank[1]:
-            found.append("the store 0x%08X..0x%08X runs past the end of its bank" % (start, end))
+            found.append("the %s 0x%08X..0x%08X runs past the end of its bank"
+                         % (label, start, end))
+        if end <= bank[1] and bank not in banks:
+            banks.append(bank)
+        for other_label, other_start, other_end in placed:
+            if start < other_end and other_start < end:
+                found.append("the %s 0x%08X..0x%08X overlaps the %s 0x%08X..0x%08X"
+                             % (label, start, end, other_label, other_start, other_end))
+        placed.append((label, start, end))
+    if len(banks) > 1:
+        found.append("the store's regions are not all in one flash bank")
 
-    if bank is not None:
+    for bank in banks:
         for section in image["sections"]:
             if section["flags"] & SHF_ALLOC and overlaps(section["address"], section["size"], bank):
                 found.append("section %s at 0x%08X lies in the flash bank 0x%08X..0x%08X the "
@@ -201,7 +223,7 @@ def main(argv):
         print("check_store_sector: %s: %s" % (arguments.elf, sentence), file=sys.stderr)
     if found:
         return 1
-    print("check_store_sector: the store sector shares no bank with the image, and the image "
+    print("check_store_sector: the store sectors share no bank with the image, and the image "
           "carries %s" % WRITE_FUNCTION)
     return 0
 

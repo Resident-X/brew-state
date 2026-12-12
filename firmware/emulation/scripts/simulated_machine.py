@@ -10,10 +10,12 @@
 # literals naming the socket's PORT, the PERIPHERALS directory, the register
 # WRITES that wire the models, the SUPPLY's figures, the PROOF_OF_LIFE_PIN,
 # ZERO_CROSS_PIN and HEATER_PINS, the PANEL wiring, how each channel with no
-# sensor behind it is DRIVEN, the STORE_SYMBOL, the IMAGE_BASE
+# sensor behind it is DRIVEN, the STORE_SYMBOL, FAULT_LOG_SYMBOL and
+# START_LOG_SYMBOL (the starts of the calibration record's sector, the fault log's
+# two and the start log's two), the IMAGE_BASE
 # and IMAGE_LENGTH the artefact occupies, the PERFORMANCE_MIPS and
 # GLOBAL_QUANTUM_S the emulator runs at, and the host-side windows SOURCE_RAISED,
-# SAMPLES_READ and CONVERTER_LOG.
+# SOURCE_FIRST_RAISED, SAMPLES_READ and CONVERTER_LOG.
 #
 # Messages to the runner are lines of "KIND name=value ...":
 #   ready    the SHA-256 of the image as the emulator holds it; the core has not
@@ -45,7 +47,7 @@ for assembly in ("System.Net.Sockets", "System.Net.Primitives", "System.Security
 from System import Action, BitConverter
 from System.Collections.Concurrent import ConcurrentQueue
 from System.Diagnostics import Stopwatch
-from System.IO import StreamReader, StreamWriter, TextWriter
+from System.IO import File, StreamReader, StreamWriter, TextWriter
 from System.Net.Sockets import TcpClient
 from System.Security.Cryptography import SHA256
 from System.Threading import ManualResetEvent, Thread, ThreadStart
@@ -76,6 +78,9 @@ CR_SER = 1 << 2
 CR_START = 1 << 7
 BANK2 = 0x08100000
 SECTOR_BYTES = 0x20000
+# What the runner's flash command writes out: bank 2 from its base through the end
+# of the start log, which the host decoder reads.
+FLASH_IMAGE_BYTES = 0xA0000
 
 
 def now_us():
@@ -85,15 +90,27 @@ def now_us():
     return int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
 
 
-def erase_store():
-    store = bus.GetSymbolAddress(STORE_SYMBOL)
-    sector = (store - BANK2) // SECTOR_BYTES
+def erase_sectors(sectors):
+    """Erase the given sectors of bank 2 under one unlock, as the part's own
+    reference sequence does, and lock the bank again."""
     bus.WriteDoubleWord(KEYR2, FLASH_KEYS[0])
     bus.WriteDoubleWord(KEYR2, FLASH_KEYS[1])
-    bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
-    bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+    for sector in sectors:
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+        bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
     bus.WriteDoubleWord(CR2, CR_LOCK)
     bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
+
+
+def erase_store():
+    """The sectors the machine keeps its records in, as a new part ships them:
+    the calibration record's, the fault log's two and the start log's two."""
+    sectors = []
+    for symbol, count in ((STORE_SYMBOL, 1), (FAULT_LOG_SYMBOL, 2), (START_LOG_SYMBOL, 2)):
+        first = (bus.GetSymbolAddress(symbol) - BANK2) // SECTOR_BYTES
+        sectors.extend(range(first, first + count))
+    erase_sectors(sectors)
 
 
 client = TcpClient("127.0.0.1", PORT)
@@ -249,6 +266,10 @@ try:
             starter.IsBackground = True
             starter.Start()
             return
+        elif words[0] == "flash":
+            # Bank 2 as it stands, as a debug probe would read it, for the host
+            # decoder of the fault log.
+            File.WriteAllBytes(words[1], bus.ReadBytes(BANK2, FLASH_IMAGE_BYTES))
         elif words[0] == "report":
             bridge.catch_up()
             state("report", now, board.decoded())
@@ -314,10 +335,12 @@ try:
 
         if "failed" not in finished:
             raised = bus.ReadDoubleWord(SOURCE_RAISED)
+            first_raised = bus.ReadDoubleWord(SOURCE_FIRST_RAISED)
             send("stopped", sim_us=finished["sim_us"], wall_us=finished["wall_us"],
                  plant_ms=bridge.plant_millis, plant_refused=bridge.refused_steps,
                  plant_lag_ms=bridge.largest_lag_millis,
-                 samples_raised=raised, samples_read=bus.ReadDoubleWord(SAMPLES_READ))
+                 samples_raised=raised, samples_first_raised=first_raised,
+                 samples_read=bus.ReadDoubleWord(SAMPLES_READ))
 except Exception as error:
     send("fail", message=repr(error).replace("\n", " "))
 

@@ -202,7 +202,7 @@ class FakeMachine(object):
                 with open(self.artefact["path"], "ab") as handle:
                     handle.write(b" rebuilt")
             self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 plant_lag_ms=10 "
-                             "plant_refused=%d samples_raised=7 samples_read=6" % self.refused))
+                             "plant_refused=%d samples_raised=7 samples_first_raised=3 samples_read=6" % self.refused))
         elif line != "start":
             if line == "report" and self.shown:
                 for reason, at_us, shows in self.shown:
@@ -266,14 +266,14 @@ class ControllerRig(object):
     with the emulator's objects stood in for. `scenario` is run as the emulation
     would be: it moves the clock, gives commands and lets ticks pass."""
 
-    def __init__(self, bridge, scenario, raised=0, read=0):
+    def __init__(self, bridge, scenario, raised=0, read=0, first_raised=0):
         self.bridge = bridge
         self.clock = [0]
         self.commanded = [0, 0, 0, 0]
         self.sent = []          # (line, the plant's time as it was sent)
         directory = tempfile.mkdtemp()
         try:
-            self._run(directory, scenario, raised, read)
+            self._run(directory, scenario, raised, read, first_raised)
         finally:
             shutil.rmtree(directory, True)
 
@@ -290,11 +290,13 @@ class ControllerRig(object):
                 return dict(p.split("=", 1) for p in line.split()[1:]), plant_millis
         raise AssertionError("no %s message: %r" % (kind, self.sent))
 
-    def _run(self, directory, scenario, raised, read):
+    def _run(self, directory, scenario, raised, read, first_raised):
         rig = self
         values = runner.settings(channels.wiring(), provision.ensure(quiet=True)["svd"])
-        figures = {values["SOURCE_RAISED"]: raised, values["SAMPLES_READ"]: read}
+        figures = {values["SOURCE_RAISED"]: raised, values["SAMPLES_READ"]: read,
+                   values["SOURCE_FIRST_RAISED"]: first_raised}
         values.update({"PORT": 0, "PERIPHERALS": base.PERIPHERALS, "STORE_SYMBOL": "store",
+                       "FAULT_LOG_SYMBOL": "fault_log", "START_LOG_SYMBOL": "start_log",
                        "IMAGE_BASE": 0, "IMAGE_LENGTH": 1})
         settings_file = os.path.join(directory, "settings.py")
         with open(settings_file, "w", encoding="utf-8") as handle:

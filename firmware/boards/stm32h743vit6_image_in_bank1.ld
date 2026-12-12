@@ -6,11 +6,14 @@
  * The part's 2 Mbyte of flash is two banks of 1 Mbyte (reference manual RM0433,
  * "Embedded flash memory"). Erasing a sector stalls reads of the bank the sector
  * is in until the erase ends, which takes up to seconds, so the non-volatile
- * store the hardware seam keeps its records in is the first 128 Kbyte sector of
- * bank 2, and nothing of the image is placed in that bank: the control step and
- * its interrupts keep running from bank 1 while the store is erased. The store's
- * bounds are given to the image as __calibration_store_start and
- * __calibration_store_end, and the build-time check
+ * store the hardware seam keeps its records in is sectors of bank 2,
+ * and nothing of the image is placed in that bank: the control step and its
+ * interrupts keep running from bank 1 while a sector is erased. Bank 2 holds, from
+ * its base address 0x08100000, the calibration record in sector 0 (offset 0), the
+ * fault log in sectors 1 and 2 (offset 0x20000) and the start log in sectors 3 and
+ * 4 (offset 0x60000); the rest is left unused. Each region's bounds are given to
+ * the image as __calibration_store_start and _end, __fault_log_start and _end and
+ * __start_log_start and _end, and the build-time check
  * firmware/tools/check_store_sector.py holds the linked image to this.
  *
  * The calibration write function is called by nothing in the image: the builder
@@ -30,7 +33,9 @@ EXTERN(hw_calibration_store_state)
 MEMORY
 {
     FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 1024K /* bank 1: the image */
-    STORE (r)       : ORIGIN = 0x08100000, LENGTH = 128K  /* bank 2, sector 0: the store */
+    STORE (r)       : ORIGIN = 0x08100000, LENGTH = 128K  /* bank 2, sector 0: the calibration record */
+    FAULT_LOG (r)   : ORIGIN = 0x08120000, LENGTH = 256K  /* bank 2, sectors 1 and 2: the fault log */
+    START_LOG (r)   : ORIGIN = 0x08160000, LENGTH = 256K  /* bank 2, sectors 3 and 4: the start log */
     DTCMRAM (xrw)   : ORIGIN = 0x20000000, LENGTH = 128K
     RAM_D1 (xrw)    : ORIGIN = 0x24000000, LENGTH = 512K
     RAM_D2 (xrw)    : ORIGIN = 0x30000000, LENGTH = 288K
@@ -40,6 +45,10 @@ MEMORY
 
 __calibration_store_start = ORIGIN(STORE);
 __calibration_store_end = ORIGIN(STORE) + LENGTH(STORE);
+__fault_log_start = ORIGIN(FAULT_LOG);
+__fault_log_end = ORIGIN(FAULT_LOG) + LENGTH(FAULT_LOG);
+__start_log_start = ORIGIN(START_LOG);
+__start_log_end = ORIGIN(START_LOG) + LENGTH(START_LOG);
 
 /* The stack starts at the top of the AXI SRAM, and the heap and stack together
  * must fit in what the image leaves of it. */

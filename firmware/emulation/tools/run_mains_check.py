@@ -231,6 +231,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
 
 SOURCES = [
     os.path.join(base.FIRMWARE_DIR, "src", "hw", "common", "mains_calibration.c"),
+    os.path.join(base.FIRMWARE_DIR, "src", "hw", "common", "fault_log.c"),
     os.path.join(base.FIRMWARE_DIR, "src", "hw", "sim", "hw_sim.c"),
 ]
 INCLUDES = [os.path.join(base.FIRMWARE_DIR, "include"),

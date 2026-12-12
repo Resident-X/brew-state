@@ -77,16 +77,15 @@ BUDGET_SCRATCH = 0x20006000
 
 # One step budget for every call, as exercise.py's is of its own: a bound so
 # that a call which never returns is reported as such rather than hanging the
-# run. It is sized from what the dearest call costs, which is control_init, and
-# the cost it pays is the protection-margin precondition (a plant model built
-# and checked at every declared corner), so it is startup work and not a per-step
-# cost. Measured on the target build: control_init 2,037,189 instructions and
-# control_command_temperature 2,001,987 (the same precondition again), against
-# about 16,000 for control_step. Five times the dearest, 5 * 2,037,189 =
-# 10,185,945, rounded down to ten million: a call that loops forever still
+# run. The dearest call is hw_stm32_init, which reads the four fault-log sectors
+# before any interrupt is enabled: measured on the target build, 6,105,390
+# instructions, against 2,037,189 for control_init (the protection-margin
+# precondition, a plant model built and checked at every declared corner) and
+# about 16,000 for control_step. Four times the dearest, 4 * 6,105,390 =
+# 24,421,560, rounded up to twenty-five million: a call that loops forever still
 # stops after seconds of core time, and the tests hold the measured cost to a
 # quarter of this figure so growth is noticed well before a call is refused.
-STEP_BUDGET = 10000000
+STEP_BUDGET = 25000000
 
 # Thumb `b .` -- branches to itself. Written once into CALL_TRAP so that
 # stepping the core while it sits there, which this script does to let a

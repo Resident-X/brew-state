@@ -2790,6 +2790,407 @@ void test_windows_showing_a_draw_short_of_three_then_a_lost_reference_are_not_a_
     }
 }
 
+/* --- The records a switch-on and its watching write ------------------------- */
+
+#define LOG_SLOTS 4096u
+
+typedef struct {
+    bool blank;
+    bool verifies;
+    uint8_t kind;
+    uint8_t condition;
+    uint8_t flags;
+    uint32_t start;
+    int32_t measured;
+    int32_t baseline;
+} logged_t;
+
+static uint32_t logged_word(const uint8_t *at)
+{
+    return (uint32_t)at[0] | ((uint32_t)at[1] << 8) | ((uint32_t)at[2] << 16) |
+           ((uint32_t)at[3] << 24);
+}
+
+/* One entry of a log's first sector, read out of the backing flash with the layout
+ * written out as literal offsets. */
+static logged_t logged(nv_store_region_t region, uint32_t slot)
+{
+    const uint8_t *const at = &hw_sim_region(region)[slot * 32u];
+    logged_t entry;
+    bool erased = true;
+
+    for (uint32_t i = 0u; i < 32u; i++) {
+        erased = erased && at[i] == 0xFFu;
+    }
+    entry.blank = erased;
+    entry.verifies = !erased && logged_word(at) == 0x474F4C46u && at[4] == 1u &&
+                     logged_word(&at[28]) == mains_record_check_value(at, 28u);
+    entry.kind = at[5];
+    entry.condition = at[6];
+    entry.flags = at[7];
+    entry.start = logged_word(&at[12]);
+    entry.measured = (int32_t)logged_word(&at[20]);
+    entry.baseline = (int32_t)logged_word(&at[24]);
+    return entry;
+}
+
+static uint32_t logged_count(nv_store_region_t region, uint8_t kind)
+{
+    uint32_t count = 0u;
+
+    for (uint32_t slot = 0u; slot < LOG_SLOTS; slot++) {
+        const logged_t entry = logged(region, slot);
+        count += !entry.blank && entry.verifies && entry.kind == kind ? 1u : 0u;
+    }
+    return count;
+}
+
+static uint32_t fault_entries(void)
+{
+    return logged_count(NV_STORE_FAULT_LOG, 1u) + logged_count(NV_STORE_FAULT_LOG, 2u);
+}
+
+#define FLAG_IN_SERVICE 0x01u
+#define FLAG_LOAD_POWER 0x02u
+
+/* The condition values, written out from the decision. */
+#define CONDITION_NOT_CONFIRMED 1u
+#define CONDITION_CANNOT_RUN 2u
+#define CONDITION_LOAD_DRAWS 3u
+#define CONDITION_WELDED_OR_BYPASS 4u
+#define CONDITION_SWITCH_ON_WELD 5u
+
+static void assert_one_fault(uint8_t condition, bool in_service, bool load_power_commanded)
+{
+    const logged_t entry = logged(NV_STORE_FAULT_LOG, 0u);
+
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    TEST_ASSERT_TRUE(entry.verifies);
+    TEST_ASSERT_EQUAL_UINT8(1u, entry.kind);
+    TEST_ASSERT_EQUAL_UINT8(condition, entry.condition);
+    TEST_ASSERT_EQUAL_UINT8(in_service ? FLAG_IN_SERVICE : 0u, entry.flags & FLAG_IN_SERVICE);
+    TEST_ASSERT_EQUAL_UINT8(load_power_commanded ? FLAG_LOAD_POWER : 0u,
+                            entry.flags & FLAG_LOAD_POWER);
+    TEST_ASSERT_EQUAL_UINT32(hw_fault_start_number(), entry.start);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_load_power_not_confirmed_writes_one_record_when_it_is_reported_and_not_at_each_retry(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(0u, fault_entries());
+    run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
+    run_ms(1000u);
+
+    assert_one_fault(CONDITION_NOT_CONFIRMED, false, true);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, logged(NV_STORE_FAULT_LOG, 0u).baseline);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_LOAD_POWER_NOT_CONFIRMED, machine.render.condition);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_checks_that_cannot_run_write_one_record_found_at_switch_on_with_no_reading(void)
+{
+    supply.reading_status = HW_READING_ABSENT;
+    press_power();
+    run_until(SWITCH_ON_CANNOT_RUN, 5000u);
+    run_ms(500u);
+
+    assert_one_fault(CONDITION_CANNOT_RUN, false, false);
+    TEST_ASSERT_EQUAL_INT32(INT32_MIN, logged(NV_STORE_FAULT_LOG, 0u).measured);
+    TEST_ASSERT_EQUAL_INT32(INT32_MIN, logged(NV_STORE_FAULT_LOG, 0u).baseline);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_checks_that_cannot_run_in_service_write_one_record_found_in_service(void)
+{
+    to_ready();
+    supply.reading_status = HW_READING_ABSENT;
+    run_ms(100u);
+    run_until(SWITCH_ON_CANNOT_RUN, 1000u);
+    run_ms(500u);
+
+    assert_one_fault(CONDITION_CANNOT_RUN, true, true);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, logged(NV_STORE_FAULT_LOG, 0u).baseline);
+    TEST_ASSERT_EQUAL_INT32(INT32_MIN, logged(NV_STORE_FAULT_LOG, 0u).measured);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_load_drawing_found_at_switch_on_writes_one_record_of_the_reading_and_the_baseline(void)
+{
+    supply.off_load_ma = 60;
+    press_power();
+    run_until(SWITCH_ON_LOAD_DRAWS, 5000u);
+    run_ms(500u);
+
+    assert_one_fault(CONDITION_LOAD_DRAWS, false, true);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA + 60, logged(NV_STORE_FAULT_LOG, 0u).measured);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, logged(NV_STORE_FAULT_LOG, 0u).baseline);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_draw_found_in_service_is_recorded_when_load_power_is_released_and_its_judgement_adds_none(void)
+{
+    to_ready();
+    supply.off_load_ma = 60;
+    run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+    /* Before the three windows are judged. */
+    assert_one_fault(CONDITION_LOAD_DRAWS, true, true);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA + 60, logged(NV_STORE_FAULT_LOG, 0u).measured);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, logged(NV_STORE_FAULT_LOG, 0u).baseline);
+
+    run_until(SWITCH_ON_LOAD_DRAWS, 2000u);
+    run_ms(500u);
+    assert_one_fault(CONDITION_LOAD_DRAWS, true, true);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_weld_found_by_the_switch_on_weld_check_writes_its_own_condition(void)
+{
+    supply.welded = true;
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    run_ms(500u);
+
+    assert_one_fault(CONDITION_SWITCH_ON_WELD, false, false);
+    TEST_ASSERT_TRUE(logged(NV_STORE_FAULT_LOG, 0u).measured >= STANDING_MA + 1000);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_welded_or_bypass_found_in_service_writes_its_own_record_after_the_draws(void)
+{
+    release_with_a_welded_contact();
+    run_out_the_judgement();
+    run_ms(500u);
+
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(2u, fault_entries());
+    const logged_t draw = logged(NV_STORE_FAULT_LOG, 0u);
+    const logged_t outcome = logged(NV_STORE_FAULT_LOG, 1u);
+    TEST_ASSERT_EQUAL_UINT8(CONDITION_LOAD_DRAWS, draw.condition);
+    TEST_ASSERT_EQUAL_UINT8(FLAG_IN_SERVICE | FLAG_LOAD_POWER, draw.flags & 0x03u);
+    TEST_ASSERT_EQUAL_UINT8(CONDITION_WELDED_OR_BYPASS, outcome.condition);
+    TEST_ASSERT_NOT_EQUAL(CONDITION_SWITCH_ON_WELD, outcome.condition);
+    TEST_ASSERT_EQUAL_UINT8(FLAG_IN_SERVICE, outcome.flags & 0x03u);
+    TEST_ASSERT_TRUE(outcome.measured >= STANDING_MA + 50);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, outcome.baseline);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_write_forced_to_fail_changes_neither_the_safe_state_nor_what_the_panel_shows(void)
+{
+    hw_sim_store_cut_after(0);
+    release_with_a_welded_contact();
+    run_out_the_judgement();
+    run_ms(500u);
+
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_FALSE(contact_closed() && !supply.welded);
+    TEST_ASSERT_EQUAL_UINT32(0u, fault_entries());
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 3u));
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_controller_reset_during_the_settle_or_the_judgement_leaves_the_draw_record_in_the_log(void)
+{
+    const switch_on_state_t states[] = { SWITCH_ON_DRAW_SETTLE, SWITCH_ON_DRAW_JUDGE };
+
+    for (size_t i = 0u; i < 2u; i++) {
+        setUp();
+        release_with_a_welded_contact();
+        run_until(states[i], 1000u);
+        hw_sim_restart();
+
+        const hw_fault_newest_t newest = hw_fault_newest();
+        TEST_ASSERT_TRUE(newest.verifies);
+        TEST_ASSERT_EQUAL_INT(HW_FAULT_LOAD_DRAWS, newest.condition);
+        TEST_ASSERT_TRUE(newest.in_service);
+        TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
+void test_a_start_that_restores_a_latched_fault_adds_no_entry(void)
+{
+    release_with_a_welded_contact();
+    run_out_the_judgement();
+    TEST_ASSERT_EQUAL_UINT32(2u, fault_entries());
+
+    hw_sim_restart();
+    come_up();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_UINT32(2u, fault_entries());
+    TEST_ASSERT_TRUE(hw_fault_newest().verifies);
+    TEST_ASSERT_EQUAL_INT(HW_FAULT_WELDED_OR_BYPASS, hw_fault_newest().condition);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_a_passing_switch_on_stores_the_baseline_it_accepted_and_it_is_the_last_accepted(void)
+{
+    int32_t baseline = 0;
+
+    TEST_ASSERT_FALSE(hw_fault_last_baseline(&baseline));
+    to_ready();
+    run_ms(500u);
+
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 3u));
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 4u));
+    const logged_t entry = logged(NV_STORE_START_LOG, 1u);
+    TEST_ASSERT_EQUAL_UINT8(4u, entry.kind);
+    TEST_ASSERT_EQUAL_UINT32(hw_fault_start_number(), entry.start);
+    /* The figure stored is the reading the switch-on took, which the supply
+     * injected, and the one the machine judges the draw against. */
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, entry.baseline);
+    TEST_ASSERT_EQUAL_INT32(machine.open_all_off_milli, entry.baseline);
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, baseline);
+
+    hw_sim_restart();
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, baseline);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_a_switch_on_that_fails_or_cannot_run_its_checks_adds_no_baseline(void)
+{
+    int32_t baseline = 0;
+
+    supply.welded = true;
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+
+    setUp();
+    supply.off_load_ma = 60;
+    press_power();
+    run_until(SWITCH_ON_LOAD_DRAWS, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+
+    setUp();
+    supply.reading_status = HW_READING_ABSENT;
+    press_power();
+    run_until(SWITCH_ON_CANNOT_RUN, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+
+    setUp();
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+    TEST_ASSERT_FALSE(hw_fault_last_baseline(&baseline));
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_two_passing_switch_ons_in_one_start_store_two_baselines_and_the_later_stands(void)
+{
+    int32_t baseline = 0;
+
+    to_ready();
+    press_power();
+    run_until(SWITCH_ON_STANDBY, 1000u);
+    supply.off_load_ma = 0;
+    to_ready();
+    run_ms(500u);
+
+    TEST_ASSERT_EQUAL_UINT32(2u, logged_count(NV_STORE_START_LOG, 4u));
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 3u));
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, baseline);
+}
+
+static uint32_t programs_with_a_load_on;
+static uint32_t programs_seen;
+static uint32_t programs_with_load_power_kept;
+
+static void note_program(void)
+{
+    programs_seen++;
+    programs_with_a_load_on += any_load_driven() ? 1u : 0u;
+    programs_with_load_power_kept += machine.load_power ? 1u : 0u;
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_no_start_log_entry_is_programmed_while_any_load_is_commanded_on_and_the_baseline_is_with_load_power_kept(void)
+{
+    programs_seen = 0u;
+    programs_with_a_load_on = 0u;
+    programs_with_load_power_kept = 0u;
+    hw_sim_store_on_program(note_program);
+    to_ready();
+    run_ms(500u);
+    hw_sim_store_on_program(NULL);
+
+    /* The start's own entry in standby, and the baseline at ready. */
+    TEST_ASSERT_EQUAL_UINT32(2u, programs_seen);
+    TEST_ASSERT_EQUAL_UINT32(0u, programs_with_a_load_on);
+    TEST_ASSERT_EQUAL_UINT32(1u, programs_with_load_power_kept);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_a_passing_switch_on_with_the_start_log_full_runs_on_and_the_baseline_is_written_when_the_erase_completes(void)
+{
+    int32_t baseline = 0;
+
+    hw_sim_store_erase_polls(2000u);
+    run_ms(100u);
+    while (logged(NV_STORE_START_LOG, 0u).blank ||
+           hw_sim_region(NV_STORE_START_LOG)[NV_STORE_SECTOR_BYTES + (LOG_SLOTS - 1u) * 32u] == 0xFFu) {
+        hw_fault_baseline_accept(777, HW_CALIBRATION_CALIBRATED);
+        /* Written at a pass, with load power kept so that no erase starts yet. */
+        hw_fault_service(true);
+    }
+    press_power();
+    run_ms(100u);
+    TEST_ASSERT_TRUE(hw_sim_store_erase_running());
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_store_accesses_during_erase());
+
+    /* The checks run to ready while the older sector is being erased. */
+    const uint32_t passes_before = supply.passes;
+    run_until(SWITCH_ON_READY, 5000u);
+    TEST_ASSERT_TRUE(supply.passes > passes_before);
+    TEST_ASSERT_TRUE(hw_sim_store_erase_running());
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(777, baseline);
+
+    run_ms(60000u);
+    TEST_ASSERT_FALSE(hw_sim_store_erase_running());
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, baseline);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_store_accesses_during_erase());
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_a_load_the_seam_could_not_command_off_blocks_the_start_log_whatever_the_switch_on_flags_say(void)
+{
+    /* A load is on and the seam refuses to command it off: the switch-on's own
+     * flags (no heater is being pulsed) would say every load is off. */
+    TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)0, 400u));
+    hw_sim_set_output_channel_refused((hw_output_channel_t)0, true);
+    run_ms(500u);
+    press_power();
+    run_ms(500u);
+
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 3u));
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+
+    hw_sim_set_output_channel_refused((hw_output_channel_t)0, false);
+    TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)0, 0u));
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 3u));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -2886,5 +3287,21 @@ int main(void)
     RUN_TEST(test_one_missed_edge_while_ready_is_not_a_lost_reference);
     RUN_TEST(test_a_lost_reference_is_left_by_the_power_key_only_and_the_next_press_cannot_pass);
     RUN_TEST(test_windows_showing_a_draw_short_of_three_then_a_lost_reference_are_not_a_load_drawing);
+    RUN_TEST(test_load_power_not_confirmed_writes_one_record_when_it_is_reported_and_not_at_each_retry);
+    RUN_TEST(test_checks_that_cannot_run_write_one_record_found_at_switch_on_with_no_reading);
+    RUN_TEST(test_checks_that_cannot_run_in_service_write_one_record_found_in_service);
+    RUN_TEST(test_a_load_drawing_found_at_switch_on_writes_one_record_of_the_reading_and_the_baseline);
+    RUN_TEST(test_a_draw_found_in_service_is_recorded_when_load_power_is_released_and_its_judgement_adds_none);
+    RUN_TEST(test_a_weld_found_by_the_switch_on_weld_check_writes_its_own_condition);
+    RUN_TEST(test_welded_or_bypass_found_in_service_writes_its_own_record_after_the_draws);
+    RUN_TEST(test_a_write_forced_to_fail_changes_neither_the_safe_state_nor_what_the_panel_shows);
+    RUN_TEST(test_a_controller_reset_during_the_settle_or_the_judgement_leaves_the_draw_record_in_the_log);
+    RUN_TEST(test_a_start_that_restores_a_latched_fault_adds_no_entry);
+    RUN_TEST(test_a_passing_switch_on_stores_the_baseline_it_accepted_and_it_is_the_last_accepted);
+    RUN_TEST(test_a_switch_on_that_fails_or_cannot_run_its_checks_adds_no_baseline);
+    RUN_TEST(test_two_passing_switch_ons_in_one_start_store_two_baselines_and_the_later_stands);
+    RUN_TEST(test_no_start_log_entry_is_programmed_while_any_load_is_commanded_on_and_the_baseline_is_with_load_power_kept);
+    RUN_TEST(test_a_passing_switch_on_with_the_start_log_full_runs_on_and_the_baseline_is_written_when_the_erase_completes);
+    RUN_TEST(test_a_load_the_seam_could_not_command_off_blocks_the_start_log_whatever_the_switch_on_flags_say);
     return UNITY_END();
 }

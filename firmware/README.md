@@ -644,11 +644,20 @@ non-volatile store is:
 python3 tools/check_store_sector.py --elf .pio/build/stm32/firmware.elf
 ```
 
-The hardware seam keeps its records, the mains channels' calibration first, in
-one 128 Kbyte flash sector the linker script `boards/stm32h743vit6_image_in_bank1.ld`
-holds back from the image, in the bank no part of the image is in, so erasing it
-never stalls the code the control step runs from. The check reads the store's
-bounds from the image's own symbols, fails when any allocated section or any
+The hardware seam keeps its records in flash sectors the linker script
+`boards/stm32h743vit6_image_in_bank1.ld` holds back from the image, in the bank
+no part of the image is in, so erasing one never stalls the code the control step
+runs from: the mains channels' calibration record in one 128 Kbyte sector, the
+fault log in two and the start log in two. The fault log and the start log are
+append-only logs of 32-byte entries (`src/hw/common/fault_log.c`), a sector of
+a log erased only when the other is full and only with load power released,
+started and polled over later passes. The builder reads them without the firmware
+source: `tools/decode_fault_log.py --help` gives the base address, the regions'
+offsets and an example read of the real board's bank 2 with a free tool, and the
+simulated machine's runner writes the same image with its `flash` command. The
+check reads each region's bounds from the image's own symbols, fails when any
+region is not the sectors it should be, or the regions overlap or lie in more
+than one bank, fails when any allocated section or any
 loadable segment, by run or by load address, lies in that bank, and fails when
 the image does not carry the calibration write function the builder calls over
 the debug probe. Exit status is 0 when the image passes, 1 when it does not, 2

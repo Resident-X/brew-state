@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG-C2-TEST-15
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T19:41:25.71127Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_fault_log/test_fault_log.c::test_a_start_that_finds_a_full_sector_and_the_remnant_of_a_cut_off_erase_appends_after_the_full_one
+  artifact_version: 7817b5d3226f51cc06cc8f3174019a0a461f0038
+attested_by: crun-f2a3a73efaa14d32
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2
+    type: satisfies

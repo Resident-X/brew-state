@@ -38,6 +38,7 @@
 
 #include "converter_scaling.h"
 #include "hw_interface.h"
+#include "fault_log.h"
 #include "mains_calibration.h"
 
 /*
@@ -1299,6 +1300,14 @@ bool hw_stm32_init(void)
     if (HAL_Init() != HAL_OK) {
         return false;
     }
+
+    /* The logs are read before any interrupt is enabled: reading every slot of
+     * four sectors takes long enough, at the core's clock, that a mains chip
+     * sampling by interrupt meanwhile would have its samples overlapped by the
+     * scan. The scan needs the flash and the tick HAL_Init sets up and nothing
+     * after it. */
+    fault_log_start();
+
     if (!init_analogue_inputs()) {
         return false;
     }
@@ -1401,6 +1410,16 @@ bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille)
         return true;
     }
     __HAL_TIM_SET_COMPARE(output_timer_of[channel], line->channel, level_permille);
+    return true;
+}
+
+bool hw_outputs_commanded_off(void)
+{
+    for (int channel = 0; channel < (int)ACTUATION_CHANNEL_COUNT; channel++) {
+        if (output_commanded_permille[channel] != 0u) {
+            return false;
+        }
+    }
     return true;
 }
 

@@ -33,6 +33,12 @@
  * drawing while commanded off. No key does anything meanwhile, and a supply or
  * reading lost then ends in the load drawing.
  *
+ * Every entry into a condition that needs the operator or tells them to
+ * disconnect writes one record of what was observed to the fault log
+ * (hw_interface.h), after load power is released, and a switch-on that passes its
+ * checks stores the contact-open all-off reading it accepted in the start log. A
+ * record that cannot be written never changes the state or what the panel shows.
+ *
  * The power key returns the machine to standby, load power released, from
  * ready, from the checks and the wait to retry them, from load power not
  * confirmed and from checks that cannot run. A load found drawing while off is
@@ -135,6 +141,16 @@ typedef struct {
     int32_t pulse_baseline_milli;
     int32_t open_all_off_milli;
     int32_t closed_all_off_milli;
+
+    /* Whether the contact-open all-off reading has been taken in this run, and
+     * the calibration state it carried. */
+    bool baseline_known;
+    hw_calibration_state_t baseline_calibration;
+
+    /* The reading taken in the pass being run, if one was, for whatever record
+     * the pass ends in. */
+    bool reading_valid;
+    int32_t reading_milli;
 
     /* The windows watched while ready that showed the trip, in a row, or of
      * those judged after release the number that showed it; how many have been

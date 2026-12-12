@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG-C4-TEST
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T19:41:22.8866Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_decode_fault_log.py::test_three_starts_with_faults_in_the_first_and_third_decode_in_order_with_start_and_seconds
+  artifact_version: 7817b5d3226f51cc06cc8f3174019a0a461f0038
+attested_by: crun-f2a3a73efaa14d32
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+    type: satisfies

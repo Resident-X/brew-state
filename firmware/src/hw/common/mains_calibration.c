@@ -51,7 +51,7 @@ static uint32_t get_word(const uint8_t *at)
 }
 
 /* The check value: CRC-32 as IEEE 802.3 defines it, reflected, over `length` bytes. */
-static uint32_t check_value(const uint8_t *data, size_t length)
+uint32_t mains_record_check_value(const uint8_t *data, size_t length)
 {
     uint32_t crc = 0xFFFFFFFFu;
 
@@ -97,7 +97,8 @@ bool mains_record_encode(const mains_correction_t corrections[MAINS_CHANNEL_COUN
         put_word(at, (uint32_t)corrections[channel].gain_ppm);
         put_word(at + 4u, (uint32_t)corrections[channel].offset_codes);
     }
-    put_word(&record[RECORD_AT_CHECK], check_value(record, MAINS_RECORD_WORD_BYTES));
+    put_word(&record[RECORD_AT_CHECK],
+             mains_record_check_value(record, MAINS_RECORD_WORD_BYTES));
     return true;
 }
 
@@ -115,7 +116,8 @@ mains_record_state_t mains_record_verify(const uint8_t record[MAINS_RECORD_BYTES
         return MAINS_RECORD_ABSENT;
     }
 
-    if (get_word(&record[RECORD_AT_CHECK]) != check_value(record, MAINS_RECORD_WORD_BYTES)) {
+    if (get_word(&record[RECORD_AT_CHECK]) !=
+        mains_record_check_value(record, MAINS_RECORD_WORD_BYTES)) {
         return MAINS_RECORD_FAILED;
     }
     /* The rest of the check value's word is written as zeros; a word left part
@@ -296,7 +298,7 @@ void mains_calibration_start(void)
     mains_correction_t stored[MAINS_CHANNEL_COUNT];
 
     take_into_use(drawn_scale, HW_CALIBRATION_UNCALIBRATED);
-    if (!nv_store_read(0u, record, sizeof record)) {
+    if (!nv_store_read(NV_STORE_CALIBRATION, 0u, record, sizeof record)) {
         store_state = HW_STORE_FAILED_VERIFICATION;
         return;
     }
@@ -348,12 +350,13 @@ bool mains_calibration_write(int32_t voltage_gain_ppm, int32_t voltage_offset_co
      * The values and their word first, the check value's word last. Each step
      * is attempted only if the one before it completed, and whatever happened,
      * what decides the outcome is the record read back. */
-    if (nv_store_erase() && nv_store_program(0u, record, MAINS_RECORD_WORD_BYTES)) {
-        (void)nv_store_program(MAINS_RECORD_WORD_BYTES, &record[MAINS_RECORD_WORD_BYTES],
-                               MAINS_RECORD_WORD_BYTES);
+    if (nv_store_erase(NV_STORE_CALIBRATION) &&
+        nv_store_program(NV_STORE_CALIBRATION, 0u, record, MAINS_RECORD_WORD_BYTES)) {
+        (void)nv_store_program(NV_STORE_CALIBRATION, MAINS_RECORD_WORD_BYTES,
+                               &record[MAINS_RECORD_WORD_BYTES], MAINS_RECORD_WORD_BYTES);
     }
 
-    if (!nv_store_read(0u, stored, sizeof stored) ||
+    if (!nv_store_read(NV_STORE_CALIBRATION, 0u, stored, sizeof stored) ||
         mains_record_verify(stored, read_back) != MAINS_RECORD_VERIFIED ||
         memcmp(stored, record, sizeof record) != 0) {
         store_state = HW_STORE_FAILED_VERIFICATION;

@@ -80,7 +80,8 @@ EDGE_STEPS = 200
 SYMBOLS = dict((name, bus.GetSymbolAddress(name)) for name in (
     "main", "hw_stm32_init", "hw_sensor_read", "hw_calibration_store_state",
     "mains_calibration_write", "nv_store_program", "nv_store_read", "uwTick",
-    "__calibration_store_start", "HAL_NVIC_EnableIRQ"))
+    "__calibration_store_start", "__fault_log_start", "__start_log_start",
+    "HAL_NVIC_EnableIRQ"))
 
 STORE = SYMBOLS["__calibration_store_start"]
 TICK = SYMBOLS["uwTick"]
@@ -271,11 +272,21 @@ def resume_write(label):
 
 
 def erase_store():
+    # Every sector the seam keeps records in: the calibration record's, the fault
+    # log's two and the start log's two, under one unlock of the bank as the
+    # part's reference sequence has it (the flash controller model refuses the
+    # firmware's own unlock after the bank has been unlocked and locked five times).
+    sectors = []
+    for symbol, count in (("__calibration_store_start", 1), ("__fault_log_start", 2),
+                          ("__start_log_start", 2)):
+        first = (SYMBOLS[symbol] - BANK2) // SECTOR_BYTES
+        sectors.extend(range(first, first + count))
     bus.WriteDoubleWord(KEYR2, FLASH_KEYS[0])
     bus.WriteDoubleWord(KEYR2, FLASH_KEYS[1])
-    sector = (STORE - BANK2) // SECTOR_BYTES
-    bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
-    bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+    for sector in sectors:
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+        bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
     bus.WriteDoubleWord(CR2, CR_LOCK)
     bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
 

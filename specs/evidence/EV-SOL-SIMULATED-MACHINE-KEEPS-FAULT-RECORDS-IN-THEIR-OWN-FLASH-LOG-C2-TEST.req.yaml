@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG-C2-TEST
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T19:41:21.367584Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_fault_log/test_fault_log.c::test_a_sector_filled_past_its_4096_slots_moves_to_the_other_and_the_older_is_erased_only_when_both_are_full
+  artifact_version: 7817b5d3226f51cc06cc8f3174019a0a461f0038
+attested_by: crun-f2a3a73efaa14d32
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2
+    type: satisfies

@@ -68,13 +68,68 @@ static bool heater_may_be_pulsed(uint32_t heater)
     return reading.status == HW_READING_VALID && (float)reading.value_milli < trip_c * 1000.0f;
 }
 
-/* Stop short of ready in `outcome`: load power released and every load off. */
+/* The record an entry into `to` from `from` writes, if it writes one: a
+ * condition of the needs-you or disconnect class, found at switch-on or in
+ * service. A draw found in service is recorded on entering its settle, and its
+ * judgement ending in a load drawing is no new entry. */
+static bool condition_entered(switch_on_state_t from, switch_on_state_t to,
+                              hw_fault_condition_t *condition, bool *in_service)
+{
+    *in_service = false;
+    switch (to) {
+    case SWITCH_ON_NOT_CONFIRMED:
+        *condition = HW_FAULT_NOT_CONFIRMED;
+        return true;
+    case SWITCH_ON_CANNOT_RUN:
+        *condition = HW_FAULT_CHECKS_CANNOT_RUN;
+        *in_service = from == SWITCH_ON_READY;
+        return true;
+    case SWITCH_ON_LOAD_DRAWS:
+        *condition = HW_FAULT_LOAD_DRAWS;
+        return from != SWITCH_ON_DRAW_SETTLE && from != SWITCH_ON_DRAW_JUDGE;
+    case SWITCH_ON_DRAW_SETTLE:
+        *condition = HW_FAULT_LOAD_DRAWS;
+        *in_service = true;
+        return true;
+    case SWITCH_ON_WELDED:
+        *condition = HW_FAULT_SWITCH_ON_WELD;
+        return true;
+    case SWITCH_ON_WELDED_OR_BYPASS:
+        *condition = HW_FAULT_WELDED_OR_BYPASS;
+        *in_service = true;
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* Stop short of ready in `outcome`: load power released and every load off, and
+ * what was observed recorded when this enters a condition that is recorded. */
 static void hold_off(switch_on_t *machine, switch_on_state_t outcome)
 {
+    const switch_on_state_t from = machine->state;
+    const bool commanded = machine->load_power;
+    hw_fault_condition_t condition = HW_FAULT_NOT_CONFIRMED;
+    bool in_service = false;
+
     machine->load_power = false;
     machine->heater_on = false;
     (void)all_loads_off();
     machine->state = outcome;
+    if (from != outcome && condition_entered(from, outcome, &condition, &in_service)) {
+        const hw_fault_observation_t observation = {
+            HW_FAULT_KIND_FAULT,
+            condition,
+            in_service,
+            machine->reading_valid ? machine->reading_milli : HW_FAULT_NO_READING,
+            machine->baseline_known ? machine->open_all_off_milli : HW_FAULT_NO_READING,
+            machine->reading_calibration,
+            /* Load power not confirmed is the finding that it was commanded and
+             * nothing confirmed it, whether the machine has since released it. */
+            commanded || outcome == SWITCH_ON_NOT_CONFIRMED
+        };
+        hw_fault_record(&observation);
+    }
 }
 
 /* No heater drew on confirmation: released, to be tried again, or reported once
@@ -110,6 +165,8 @@ static bool read_current_or(switch_on_t *machine, int32_t *milliamps, switch_on_
     }
     *milliamps = reading.value_milli;
     machine->reading_calibration = reading.calibration;
+    machine->reading_valid = true;
+    machine->reading_milli = reading.value_milli;
     return true;
 }
 
@@ -146,6 +203,9 @@ static void become_ready(switch_on_t *machine, uint32_t edges)
 {
     wait_from_here(machine, SWITCH_ON_READY, edges);
     machine->windows_drawing = 0u;
+    /* The checks passed: the contact-open reading they accepted is stored, with
+     * every load commanded off and load power kept. */
+    hw_fault_baseline_accept(machine->open_all_off_milli, machine->baseline_calibration);
 }
 
 static void start_pulse(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
@@ -303,6 +363,7 @@ static void begin(switch_on_t *machine, uint32_t now, uint32_t edges)
         machine->pulsed_open[i] = false;
     }
     machine->unchecked_pass = false;
+    machine->baseline_known = false;
     machine->last_edge_millis = now;
     if (!all_loads_off()) {
         hold_off(machine, SWITCH_ON_CANNOT_RUN);
@@ -360,6 +421,8 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     case SWITCH_ON_OPEN_ALL_OFF:
         if (edges - machine->mark_edges >= QUIET_EDGES &&
             read_current(machine, &machine->open_all_off_milli)) {
+            machine->baseline_known = true;
+            machine->baseline_calibration = machine->reading_calibration;
             machine->load_power = true;
             machine->state = SWITCH_ON_SETTLE;
         }
@@ -565,6 +628,7 @@ void switch_on_step(switch_on_t *machine)
         machine->last_edge_millis = now;
     }
 
+    machine->reading_valid = false;
     const switch_on_state_t entered = machine->state;
     /* Sampled in every state, so that a press is seen in whichever one it is
      * made in, and one that does nothing there is spent rather than kept. */
@@ -633,6 +697,10 @@ void switch_on_step(switch_on_t *machine)
     if (machine->load_power) {
         hw_proof_of_life_set(true);
     }
+    /* Held records are written and a full log's older sector is erased here,
+     * where load power is as the pass leaves it; which loads are commanded off
+     * is what the hardware seam holds, not a flag of this machine's. */
+    hw_fault_service(machine->load_power);
     /* The settle runs from the first of those edges, which is what commands
      * load power, so its start is read only once that edge has been produced:
      * the pass's own time is from before the reading it took. */
