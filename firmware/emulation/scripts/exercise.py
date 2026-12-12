@@ -95,8 +95,10 @@ FULL_SCALE_COUNTS = UNUSABLE_COUNTS - 1
 
 # One step budget for every call. It is far above what any of these functions
 # takes and is here so that a call that never returns is reported as such
-# rather than hanging the run.
-STEP_BUDGET = 2000000
+# rather than hanging the run. hw_stm32_init is the dearest call: it reads the
+# four fault-log sectors before any interrupt is enabled, 6,105,390
+# instructions on the target build, so the budget is four times that, rounded up.
+STEP_BUDGET = 25000000
 
 
 def fnv1a64(data):

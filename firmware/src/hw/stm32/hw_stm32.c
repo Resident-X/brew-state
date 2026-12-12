@@ -1300,6 +1300,14 @@ bool hw_stm32_init(void)
     if (HAL_Init() != HAL_OK) {
         return false;
     }
+
+    /* The logs are read before any interrupt is enabled: reading every slot of
+     * four sectors takes long enough, at the core's clock, that a mains chip
+     * sampling by interrupt meanwhile would have its samples overlapped by the
+     * scan. The scan needs the flash and the tick HAL_Init sets up and nothing
+     * after it. */
+    fault_log_start();
+
     if (!init_analogue_inputs()) {
         return false;
     }
@@ -1314,11 +1322,6 @@ bool hw_stm32_init(void)
      * every other channel and every output is still the machine's to use. */
     (void)init_mains_chip();
     init_switch_on_lines();
-
-    /* The logs are read last: reading every slot of four sectors takes long enough, at
-     * the core's clock, that the mains chip's samples, which are taken
-     * by interrupt from the moment it is set up, must not be raised unheard. */
-    fault_log_start();
 
     peripherals_ready = true;
     return true;
