@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND.C1
 type: criterion
-title: A working typed over a figure a row holds fails the check, naming the forms that settle it
+title: A live verdict is proven by the check, and a working typed over a figure a row holds is found
 status: active
 version: 1
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir machine folder with generic ids, tests show that a stated working with a typed result, one of whose operands is substituted from a row or computed figure or states a figure one holds, in a template, a note or a table text cell, fails the check naming the file, the line and the forms that settle it; that it passes once the result is a computed figure, once the working is declared worked outside the closed operations naming it, and when it stands inside a quoted passage, a marked dated reading or a declared dated record; that a working none of whose operands a row or computed figure holds is not named; and that a declaration of working outside the closed operations over a sum, product or larger-of of its operands is refused. Each failure prints in text and in JSON. Out of scope: the real record's workings, which the third criterion covers, and figures a row or computed figure holds restated without a working, which the restatement net covers.
+  Over a synthetic tempdir machine folder with generic ids, tests show that a verdict whose figure is computed over rows, bounded and carrying the judgement marker fails the check naming the sentence when an input row or the requirement row moves so the bound stops holding; that a verdict figure taken from a scripted analysis record fails the check when an input the record pins changes; that a stated working with a typed result, one of whose operands is a figure a row or computed figure holds, in a template, a note or a table text cell and outside a marked dated reading, a quoted passage or a declared dated record, fails naming the file, the line and the forms that settle it, and passes once structured as a live verdict or marked a dated reading; that a working none of whose operands a row or computed figure holds is not named; and that figures beside an operator sign that are not a working (a range, a part number, a ratio inside a quotation) are not named. Each failure prints in text and in JSON. Out of scope: the real record's verdicts, which the third criterion covers.
 links:
   - target: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND
     type: criterion-of
