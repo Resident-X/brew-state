@@ -268,7 +268,9 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
         # the start-up before it, the log scan among it, raises nothing.
         expected = stopped["sim_s"] / SAMPLE_PERIOD_S - stopped["mains_first_raised_periods"]
         self.assertGreater(stopped["mains_first_raised_periods"], 0)
-        self.assertLess(stopped["mains_first_raised_periods"] * SAMPLE_PERIOD_S, 1.0)
+        # The chip is up within half a second of simulated time: the start-up, the log
+        # scan included, takes about 0.2 s of it.
+        self.assertLess(stopped["mains_first_raised_periods"] * SAMPLE_PERIOD_S, 0.5)
         self.assertAlmostEqual(stopped["mains_samples_raised"], expected, delta=expected * 0.01)
         # The firmware takes them: all but those raised before it listens.
         self.assertGreater(stopped["mains_samples_read"],
@@ -2388,7 +2390,9 @@ class ThePaceIsHeld(unittest.TestCase):
         self.assertGreaterEqual(stopped["wall_s"], 60.0)
         self.assertEqual(stopped["plant_steps_refused"], 0)
         # Raised at the sample rate over the simulated time the run reached, from the
-        # period the firmware had brought the chip up by.
+        # period the firmware had brought the chip up by, which is within half a second.
+        self.assertGreater(stopped["mains_first_raised_periods"], 0)
+        self.assertLess(stopped["mains_first_raised_periods"] * SAMPLE_PERIOD_S, 0.5)
         expected = stopped["sim_s"] / SAMPLE_PERIOD_S - stopped["mains_first_raised_periods"]
         self.assertAlmostEqual(stopped["mains_samples_raised"], expected, delta=expected * 0.01)
         # And the firmware takes them, so the pace is that of a machine doing its work.
