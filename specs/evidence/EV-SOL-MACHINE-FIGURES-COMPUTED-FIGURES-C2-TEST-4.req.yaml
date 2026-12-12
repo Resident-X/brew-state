@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-COMPUTED-FIGURES-C2-TEST-4
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T08:01:40.687541Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_judgement_on_an_absent_or_unbounded_figure_and_a_lookup_without_both_ends_are_refused
+  artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
+attested_by: crun-3fdcd0edd6604bc9
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2
+    type: satisfies

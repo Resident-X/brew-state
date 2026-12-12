@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND.C3
+type: criterion
+title: Every live verdict on the real record is structured, its selection history is marked dated, and the check passes
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each verdict the live machine record states is read and is either structured, its inputs and the requirement it is judged against rows of the table of their kind with their provenance, its figure computed or taken from a scripted analysis record, bounded and its sentence marked, or shown to be selection history and marked a dated reading; every finding of the check on the real machine folder is settled; the regenerated documents differ from those committed before only where the evidence lists the line and the reason; and the check over the real machine folder passes. The readings are recorded per verdict and per document in the evidence. Out of scope: whether a source figure is right, and the board design records with their own proofs.
+links:
+  - target: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND
+    type: criterion-of

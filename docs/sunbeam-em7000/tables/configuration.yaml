@@ -1,0 +1,304 @@
+# The values the machine's record declares for the design to work to, one row each. The computed figures
+# increment creates this table holding only the rows its computed figures need as operands; the
+# configuration increment extends it. A value a firmware parameter declaration or firmware line already
+# holds is read from there (param or fw, with its unit), so the firmware stays its one owner.
+columns:
+  quantity: text
+  value: figure
+  count: count
+rows:
+  - id: supply-240-v
+    quantity: the upper end of the instruction manual's supply rating, at which the record converts the measured element resistances
+    value: 240 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "reference-machine.md § Supply, Supply voltage row: the instruction manual's 230–240 V installation instruction, its upper end; § Heating and load converts the measured cold resistances at it beside the 230 V nominal"
+  - id: supply-120-v
+    quantity: a supply of another region, at which the record works the same elements to show what a different supply asks of them
+    value: 120 V
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "reference-machine.md § What depends on these values: the 120 V supply the record works the same installed heating at, chosen to show an adopter on such a supply what changes"
+  - id: logic-rail
+    quantity: the logic supply rail the controller boards use, the logic-supply module's nominal output
+    value: 5 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Low-voltage supply, Logic supply row: 5 V within ±2.5 %, read from the IRM-10 sheet; hardware/sunbeam-em7000/main-board/circuit-proof.md gives the same for the fitted IRM-20-5"
+  - id: logic-rail-tolerance
+    quantity: the tolerance the logic-supply module's output is published within
+    value: 2.5 %
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Low-voltage supply, Logic supply row: 5 V within ±2.5 %, read from the IRM-10 sheet; hardware/sunbeam-em7000/main-board/circuit-proof.md gives the same for the fitted IRM-20-5"
+  - id: controller-five-volt-input-limit
+    quantity: the operating limit of the controller's five-volt-tolerant inputs at a 3.3 V supply
+    value: 5.5 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "STMicroelectronics DS12110, general operating conditions, the input voltage VIN row of an FT pin (Table 14 in the rev Y section, Table 112 in the rev V section), as component-specification.md § Five-volt tolerance reads it"
+  - id: control-step-interval
+    quantity: the control step the firmware sets
+    value: {fw: "firmware/src/control/control.h|CONTROL_STEP_INTERVAL_MS", unit: ms}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/control.h, CONTROL_STEP_INTERVAL_MS, declared step-interval-ms @estimated in firmware/params/cadence.declaration: chosen against the thermal time constants of the brew path, and not established as sufficient"
+  - id: draw-pressure-floor
+    quantity: the floor of the band the steam loop holds the block's pressure in during a draw
+    value: {param: "firmware/params/steam_control.declaration|draw-pressure-floor-bar", unit: milli-bar}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, draw-pressure-floor-bar, @estimated there: chosen as the least gauge pressure the design treats as a draw carrying steam, with no bench reading behind it"
+  - id: draw-pressure-ceiling
+    quantity: the ceiling of the band the steam loop holds the block's pressure in during a draw
+    value: {param: "firmware/params/steam_control.declaration|draw-pressure-ceiling-bar", unit: milli-bar}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, draw-pressure-ceiling-bar, @estimated there: derived from the orifice law and the floor, with nothing measured"
+  - id: ready-pressure
+    quantity: the threshold the shut block is judged against when the wand opens
+    value: {param: "firmware/params/steam_control.declaration|ready-pressure-bar", unit: milli-bar}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, ready-pressure-bar, @estimated there: derived from the ready temperature through the saturation relation, not established against a real transducer"
+  - id: half-cycles-per-supply-cycle
+    quantity: the half-cycles of one supply cycle, each between two zero crossings of the supply voltage
+    value: none
+    count: 2
+    provenance:
+      grade: published unverified
+      basis: "the supply is a sinusoid at its nominal frequency (AS 60038 Standard voltages, as reference-machine.md § Supply cites it), which crosses zero twice a cycle; controller-board-function-forms.md § Terms the entries use defines a half-cycle as the interval between two zero crossings"
+  - id: serial-exchange-address-bytes
+    quantity: the address bytes of the exchange assumed for a digital part on the I²C bus
+    value: none
+    count: 1
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: a one-byte address, the assumed bound for a digital part, no part being chosen"
+  - id: serial-exchange-data-bytes
+    quantity: the data bytes of the exchange assumed for a digital part on the I²C bus
+    value: none
+    count: 6
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: six data bytes, the assumed bound for a digital part, no part being chosen"
+  - id: serial-clocks-per-byte
+    quantity: the bit-times an I²C byte takes, eight data bits and the acknowledge
+    value: 9 bit
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "the I²C-bus specification's byte frame, eight data bits followed by the acknowledge, as component-specification.md § Where each function lands works it; the specification's text was not read for this entry"
+  - id: serial-start-and-stop
+    quantity: the bit-times of the start and stop conditions that open and close an I²C exchange
+    value: 2 bit
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "the I²C-bus specification's start and stop conditions, one bit-time each, as component-specification.md § Where each function lands works it; the specification's text was not read for this entry"
+  - id: serial-rate-standard
+    quantity: the I²C bus's standard-mode rate, the assumed rate of a digital part
+    value: 100 kbit/s
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: the rate the exchange is worked at, no part being chosen"
+  - id: serial-rate-fast
+    quantity: the I²C bus's fast-mode rate
+    value: 400 kbit/s
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: the faster rate the exchange is worked at, no part being chosen"
+  - id: load-cell-amplifier-pins
+    quantity: the digital pins of each HX711-class load-cell amplifier, data and clock
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Room for the channels the graph anticipates, Weight-based endpoint control: HX711-class amplifiers, each on two pins (data and clock); none is chosen"
+  - id: pt1000-at-0-c
+    quantity: the resistance of a PT1000 element at 0 °C
+    value: 1000 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's nominal resistance at 0 °C, for the PT1000 probes DEC-IN-STREAM-PROBES-ANTICIPATED anticipates; the standard's text was not read for this entry"
+  - id: pt1000-at-100-c
+    quantity: the resistance of a PT1000 element at 100 °C
+    value: 1385 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's resistance at 100 °C for its coefficient 0.00385 per kelvin; the standard's text was not read for this entry"
+  - id: pt100-at-0-c
+    quantity: the resistance of a PT100 element at 0 °C
+    value: 100 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's nominal resistance at 0 °C for the PT100 the record compares; the standard's text was not read for this entry"
+  - id: pt100-at-100-c
+    quantity: the resistance of a PT100 element at 100 °C
+    value: 138.5 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's resistance at 100 °C for its coefficient 0.00385 per kelvin; the standard's text was not read for this entry"
+  - id: rtd-reference-interval
+    quantity: the interval between the two reference temperatures the resistances are given at
+    value: 100 K
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751 gives the coefficient over 0 °C to 100 °C, an interval of 100 K; the standard's text was not read for this entry"
+  - id: prospective-fault-current
+    quantity: the prospective fault current at the outlet the protective devices are held against
+    value: 6 kA
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "reference-machine.md § Supply, Prospective fault current: the project's assumption until the installation's own is measured, to be replaced"
+  - id: whole-share
+    quantity: a rating taken whole (a share of 100 %, a ratio of 1), the most a share of a stand-off or a rated current may reach in service and the least a rating may be to a demand that it covers
+    value: 100 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "the definition of a share or ratio of a rating: a part held beyond its whole rating is outside it and a rating below its demand does not cover it; the bound the record's shares and cover ratios are judged against"
+  - id: controller-port-pins
+    quantity: the named port pins of the controller package, LQFP100
+    value: none
+    count: 80
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: Table 9, LQFP100 column (STMicroelectronics DS12110 Rev 11)"
+  - id: controller-reserved-pins
+    quantity: the controller package's pins taken by the serial-wire debug port (PA13, PA14) and the crystal oscillator (PH0, PH1)
+    value: none
+    count: 4
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: PA13 and PA14 are serial-wire debug, PH0 and PH1 the crystal oscillator the crystal-derived control period spends (STMicroelectronics DS12110 Rev 11, Table 9)"
+  - id: controller-digital-pins-not-five-volt-tolerant
+    quantity: the digital pins left unused that are not rated for five volts (PA4, PA5, PB1, PE7, PE8, PE9, PE10, PE11)
+    value: none
+    count: 8
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: the pins of Table 9 whose I/O structure is not five-volt tolerant, among the digital pins the machine leaves unused (STMicroelectronics DS12110 Rev 11)"
+  - id: controller-analogue-only-pads
+    quantity: the analogue-only pads of the controller package, which serve conversion only
+    value: none
+    count: 2
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: PC2_C and PC3_C (STMicroelectronics DS12110 Rev 11, Table 9)"
+  - id: controller-conversion-pins
+    quantity: the conversion inputs the controller package routes to its pins
+    value: none
+    count: 16
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, ADC row: Table 9 routes 16 conversion inputs to the LQFP100 pins (STMicroelectronics DS12110 Rev 11)"
+  - id: timer-io-channels-per-used-timer
+    quantity: the channels of each of the four timers that carry the machine's timer channels
+    value: none
+    count: 4
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, Timers row: TIM1 to TIM5 and TIM8 have four channels each (STMicroelectronics DS12110 Rev 11, Table 2)"
+  - id: timers-carrying-channels
+    quantity: the timers that carry the machine's timer channels
+    value: none
+    count: 4
+    provenance:
+      grade: inferred
+      inputs: [computed:timer-channel-uses]
+      basis: "component-specification.md § Where each function lands, Timers: TIM1, TIM2, TIM3 and TIM4 carry the channels"
+  - id: anticipated-display-link-pins
+    quantity: the digital pins the anticipated serial link to the display uses
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: the two pins a second I2C bus would have cost carry the display link"
+  - id: anticipated-clock-crystal-pins
+    quantity: the digital pins the anticipated real-time clock's crystal uses
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: the real-time clock row, 2 pins with the 32.768 kHz crystal"
+  - id: anticipated-brew-path-conversion-inputs
+    quantity: the conversion inputs the anticipated brew-path transducer takes
+    value: none
+    count: 1
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: brew-path pressure transducer row, 1 conversion input"
+  - id: anticipated-current-sensing-conversion-inputs
+    quantity: the most conversion inputs the anticipated current sensing takes
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: current sensing row, 1 to 2 conversion inputs"
+  - id: anticipated-group-head-conversion-inputs
+    quantity: the most conversion inputs the anticipated group-head instrumentation takes
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: direct group-head instrumentation row, 1 to 2 conversion inputs"
+  - id: coffee-thermal-mass-estimate
+    quantity: the coffee thermoblock's thermal mass, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|brew.thermal_mass_j_per_k, unit: J-per-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the brew.thermal_mass_j_per_k declaration, @estimated"
+  - id: steam-thermal-mass-estimate
+    quantity: the steam thermoblock's thermal mass, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|steam.thermal_mass_j_per_k, unit: J-per-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the steam.thermal_mass_j_per_k declaration, @estimated"
+  - id: thermal-mass-stated-error
+    quantity: the error stated on each thermal mass estimate, as a share of its value
+    value: 40 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the 0.4 stated beside brew.thermal_mass_j_per_k and steam.thermal_mass_j_per_k"
+  - id: coffee-casting-rise-to-trip
+    quantity: the rise of the coffee casting from its highest commanded temperature to its trip point
+    value: 7 K
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "controller-board-design-constraints.md § Heater trip time, the inputs the ceiling's derivation will use: the trip point less the highest commanded temperature, each declared in the firmware parameter descriptions"
+  - id: steam-casting-rise-to-trip
+    quantity: the rise of the steam casting from its highest commanded temperature to its trip point
+    value: 58 K
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "controller-board-design-constraints.md § Heater trip time, the inputs the ceiling's derivation will use: the trip point less the highest commanded temperature, each declared in the firmware parameter descriptions"
+  - id: converter-codes
+    quantity: the codes of the controller's converter at its resolution
+    value: none
+    count: 65536
+    provenance:
+      grade: published unverified
+      basis: "converter-resolution-and-settling.md, the converter's 16-bit resolution"

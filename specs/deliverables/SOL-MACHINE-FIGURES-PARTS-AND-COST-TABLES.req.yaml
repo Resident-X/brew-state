@@ -3,11 +3,13 @@ type: deliverable
 category: solution
 title: The parts and the cost figures weighed against the declared spend are tables, the headroom is computed and bounded, and the cost estimate is a dated record
 status: active
-version: 4
+version: 5
 text: |
   The fourth and last increment of DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE, on everything SOL-MACHINE-FIGURES-HARNESS-TABLE leaves in place, which it uses unchanged. It moves the parts and their catalogue readings into a table, holds the cost figures the record weighs against the declared spend as rows with the totals, remaining spend and headroom computed over them, keeps the cost estimate the dated record SOL-MACHINE-FIGURES-RESTATEMENT-NET declared it, and closes the family-by-family retirement: after it, no template anchors into the earlier design folder and no template or note of the machine folder restates a row or a computed figure.
 
   Parts table. tables/parts.yaml holds one row per part the record's documents name: its role in the machine, the board or assembly it belongs to, and either the board catalogue extract under hardware/ that holds its catalogue number, or a reading of its own. A row naming an extract holds the catalogue number and no reading: the generator reads the part's description, library class, stock, unit price with its currency and the date read (the entry's own reading date where it carries one, otherwise the extract's) from the extract, which stays their one owner, and those cells' provenance is computed from the extract (published unverified, the extract and that date as its basis) rather than written; a row naming an extract that also writes any of those columns is refused, so no row mixes an extract's reading with its own. A part no extract holds (one the owner fits by hand, a part of an off-board assembly, one not yet chosen) carries its own reading with its provenance and date. The extracts hold no price-break upper end, least placed quantity or loss quantity, and no live figure is computed from them, so the parts table holds none of them.
+
+  Where SOL-MACHINE-FIGURES-COMPUTED-FIGURES created tables/parts.yaml with price rows carrying their own reading as operands of its computed figures, this increment extends that table, and each such row whose part an extract holds becomes a row naming the extract.
 
   The cost estimate is a dated record. controller-board-cost-estimate.md says it is a dated reading whose figures are not re-derived: it was priced on 2026-10-24 to 2026-10-26 with parts some of which the extracts no longer hold, it has been amended since, and the quoted order cost each board's design task records before ordering replaces it. It stays declared a dated record in the register of dated records with its amendment trail, as SOL-MACHINE-FIGURES-RESTATEMENT-NET declared it, is neither re-priced nor made a template, and each of its verbatim matches is listed against its row by the report.
 

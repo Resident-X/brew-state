@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-COMPUTED-FIGURES-C1-TEST-9
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T08:01:40.249486Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_each_refusal_names_the_figure_in_text_and_json
+  artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
+attested_by: crun-3fdcd0edd6604bc9
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C1
+    type: satisfies

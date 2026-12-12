@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C7
 type: criterion
 title: The machine folder's procedure and the generator's marker reference cover computed figures and the number style
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  tables/README.md in the reference machine's folder gains, for a person holding only the repository and the task runner, how to add a computed figure with its operation, operands, unit, places and bound, how to mark a judgement that rests on a bounded figure, how to declare a stepped lookup and when to declare working outside the closed operations instead, the record's number style, and each refusal's message with the fix it names; the generator's top-of-file marker reference documents the judgement marker and the worked-outside reason. The statement is read against the generator and the task runner file, each step's command run once in a scratch copy, and the reading recorded in the evidence. Out of scope: the cites listing, which the configuration increment adds to the procedure.
+  tables/README.md in the reference machine's folder gains, for a person holding only the repository and the task runner, how to add a computed figure with its operation, operands, unit, places and bound, how to mark a judgement that rests on a bounded figure, how to declare a stepped lookup and when to declare working outside the closed operations instead, the record's number style, each table file this increment creates (tables/computed.yaml and any of the later increments' tables it starts with operand rows) with its head and what it holds, and each refusal's message with the fix it names; the generator's top-of-file marker reference documents the computed column, the shape of tables/computed.yaml and how a computed figure is substituted, the judgement marker, the stepped lookup and the worked-outside reason. The statement is read against the generator and the task runner file, each step's command run once in a scratch copy, and the reading recorded in the evidence. Out of scope: the cites listing, which the configuration increment adds to the procedure.
 links:
   - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
     type: criterion-of

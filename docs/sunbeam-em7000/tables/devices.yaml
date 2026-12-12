@@ -1,0 +1,14 @@
+# The devices the machine has fitted, one row each. The computed figures increment creates this table holding
+# only the device its computed figures need a demand of; the configuration and device increment extends it.
+columns:
+  name: text
+  role: text
+  safety: text
+rows:
+  - id: two-way-solenoid-valve
+    name: Two-way solenoid valve (2T0607W)
+    role: on a second outlet of the coffee block, switched by the board terminal COFVALVE
+    safety: No, as the channel table's row for it says
+    provenance:
+      grade: inspected
+      basis: "connector-pinouts.md § Solenoid valves: the two coils, Marking and Coil voltage rows: the two-way valve's coil, type 2T0607, read on this machine (item D1.v)"

@@ -1,0 +1,27 @@
+id: SOL-MACHINE-FIGURES-TYPED-WORKINGS-OVER-ROWS-ARE-FOUND
+type: deliverable
+category: solution
+title: Every verdict the live machine record relies on is a structure the check proves, and the record's selection history is marked dated
+status: active
+version: 1
+text: |
+  Makes every verdict the live machine record relies on a structure the check proves, and leaves prose only the reasoning, for the person maintaining a machine record from the repository alone. DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE already says a judgement that rests on arithmetic is marked as resting on the figure it judges and guarded by a bound that fails the check when it stops holding, and that arithmetic over rows is computed and never typed; no criterion yet requires it of every verdict, and a working typed in prose (inputs, arithmetic and verdict in one sentence) goes stale silently when an input or the requirement it is judged against changes. Found while building SOL-MACHINE-FIGURES-COMPUTED-FIGURES, whose review found such workings by hand sweep across four rounds.
+
+  A live verdict is a statement the current design relies on that a figure meets, exceeds or falls short of another: a margin, a derating, a fit, a budget share, a part qualifying or not against a requirement. Each is structured: its inputs are rows of the table of their kind with their provenance, the requirement it is judged against is a row, its figure is a computed figure or, where the working is outside the closed operations (a power law, a root, an exponential decay, a scale with an offset), the result of a scripted analysis record that pins the sha256 of each input it reads and fails when one changes, as the repository's existing analysis records do; the figure carries the bound that states the verdict, and the sentence carries the judgement marker naming it. Prose keeps why: the choice of worst case, the reading of a datasheet, the reason a term applies.
+
+  The history of how a choice was made, a candidate weighed and rejected or an earlier allocation superseded, is not live: it is marked a dated reading with its date, as the restatement net provides, and its workings stay as written.
+
+  The check finds the remainder: in the machine folder's templates, notes and table text cells, a stated working with a typed result one of whose operands is a figure a row or computed figure holds, outside a dated reading, a quoted passage or a declared dated record, fails naming the file, the line and the forms that settle it (structure it as a live verdict, or mark it a dated reading). What counts as a stated working, and how the check tells one from figures beside an operator sign (a range, a part number, a ratio inside a quotation), is settled at this leaf's readiness and stated in tables/README.md.
+
+  On the real record, every live verdict is structured and every finding of the check is settled; the later increments (the configuration and device tables, the harness table, the parts and cost tables) build on it, so each converts its own family's verdicts against a failing check rather than by hand.
+
+  Out of scope: the closed operations and the restatement net, which it uses unchanged; the board design records and their own proofs; the kept-history copies under controller-design/; whether a source figure is right.
+links:
+  - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
+    type: derives-from
+  - target: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE
+    type: justified-by
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
+    type: depends-on
+  - target: REQ-MACHINE-RECORD-001.C6
+    type: targets

@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-COMPUTED-FIGURES-C7-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C7
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-12T08:01:41.285281Z"
+artifact:
+  kind: external
+  reference: firmware/tools/record_tests/test_real_machine_record.py::test_the_tables_readme_states_the_procedure_the_kinds_the_provenances_the_mark_and_every_refusal
+  artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
+attested_by: crun-3fdcd0edd6604bc9
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C7
+    type: satisfies

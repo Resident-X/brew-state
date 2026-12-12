@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-COMPUTED-FIGURES-C6-TEST
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C6
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T08:01:41.064077Z"
+artifact:
+  kind: external
+  reference: firmware/tools/record_tests/test_real_machine_record.py::test_the_check_passes_over_the_computed_figures_and_the_reads_listing_names_the_computed_table
+  artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
+attested_by: crun-3fdcd0edd6604bc9
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C6
+    type: satisfies

@@ -24,7 +24,7 @@ Several rows below were first written against a declaration that had not been ch
 machine's own service manual. That document settles more than was assumed: the {{quote|machine|Already fitted|three|It settles the class: all three are NTC thermistors on two-wire leads, which is what the firmware's conversion path and the controller's analogue front end have to suit, and it replaces a type that until now was assumed rather than read.}} temperature
 sensors' element type, the {{quote|machine|Already fitted|two|Two solenoid valves — one on the coffee block, one three-way diverter.}} solenoid coils' voltage class, and the interface the {{quote|machine|Already fitted|two|Two stepper-driven analogue gauges (espresso "resistance to pour", milk temperature), both driven by a `VID66-08` two-channel stepper motor driver IC which sits on the **gauge assembly itself**, not on the main board: the machine has been opened and both that part and its decoupling capacitor were read off the gauge board directly, which also fits the nine-conductor harness closing only if the driver is local.}} gauges are
 actually driven through, each of which stood as *not established* here until
-`SOL-CHANNEL-ENUMERATION-CORRECTED` read the primary source. The same reading found three channels
+`SOL-CHANNEL-ENUMERATION-CORRECTED` read the primary source. The same reading found {{row|computed|rows-the-enumeration-correction-added|figure|words}} channels
 this enumeration never carried at all — a mains zero-cross detector, the operator panel's
 pushbuttons, and its indicator LEDs — which are added below on the same footing as every other row, because
 `{{path|reference-machine.md}}` now declares them. The operator-panel channels reach the main board over a
@@ -33,7 +33,7 @@ open whether a replacement could keep a panel board instead of driving those cha
 records that the question does not arise: the panel board is retained, but it carries no controller to speak to. They are enumerated here as
 channels a controller must serve directly, which is now the only way they can be served.
 
-Five rows have since been brought current with a decision that changed what they demand. Both heater
+{{row|computed|rows-the-actuation-decision-brought-current|figure|Words}} rows have since been brought current with a decision that changed what they demand. Both heater
 rows and both pump rows recorded the OEM device and left this design's drive scheme *not
 established*; the mains zero-cross row recorded a half-wave front end presenting one conduction
 window per cycle. With actuation settled as a per-half-cycle energise-or-idle decision below the
@@ -41,13 +41,13 @@ hardware seam (`DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM`), the heaters need a devi
 half-cycle, which a mechanical relay is not; the pumps keep the phase-capable arrangement they
 already have, which settles their rows the other way and leaves only the granularity of modulation to
 measurement; and the reference needs both crossings of each cycle, which a half-wave circuit does not
-give. `SOL-CONTROLLER-AND-MAINS-PARTS-DOWN-SELECT` updates those three
+give. `SOL-CONTROLLER-AND-MAINS-PARTS-DOWN-SELECT` updates those {{row|computed|rows-the-parts-down-select-updates|figure|words}}
 rows so a candidate is assessed against a live list rather than a stale one, and each records the
 OEM part as the capability floor a replacement has to clear rather than as a specification this
 design inherits. Those rows state their rate and resolution in supply half-cycles rather than in
 milliseconds, because the quantity belongs to the supply the machine is plugged into rather than to
-this design: the same rows read correctly on a {{row|channel-figures|mains-zero-cross-detection-update-rate-60-hz|figure}} supply, where a half-cycle is {{quote|file|controller-board-function-forms.md|Terms the entries use|8.33 ms|| Half-cycle | The interval between two zero crossings of the supply voltage: 10 ms at the 50 Hz nominal, 8.33 ms at 60 Hz |}} and {{authored|1.2|derived|controller-board-cost-estimate.md|\| C8852 \| Varistor 14D471K \| 2, ellipse \| 7.5 along x, staggered 3.0 along y \| 2.0 \| 1.2 \||controller-board-design-constraints.md|6 / 5 = **1.2 times short**; at 300 VAC 6 / 3 = 2.0 times short|controller-board-division.md|Corner at (58, 0); 47.5 mm along X; 20 mm of straight edge along Y, then a half circle of the 47.5 mm width, so it reaches Y = 43.75 (centre (81.75, 20), radius 23.75); 3.5 mm ±0.2 high, which leaves 0.5 mm nominal (−0.2 to 1.2) under a board on 4 mm standoffs|controller-board-function-forms.md|Its node then stands at the leakage times 52.7 Ω, far below the confirm's threshold at any snubber capacitance a board would fit: a 0.1 µF snubber passes 7.9 mA, a node voltage of 0.42 V, and the confirm's branch then carries 0.42 V / 120 kΩ = 3.5 µA, against (216 − about 1.2) V / 120 kΩ = 1.8 mA rms at the bottom of the span with mains present, a ratio over five hundred: leakage does not read as mains.|../../firmware/params/thermoblock-variant.params|brew.thermal_mass_j_per_k = 320.0 brew.heater_power_w = 1600.0 brew.loss_w_per_k = 1.2 brew.outlet_held_volume_ml = 4.0 brew.outlet_conduction_time_constant_s = 20.0|../../firmware/params/thermoblock.params|Both effects are spelled out in thermoblock.md. brew.loss_w_per_k = 1.2 ~ 0.6 @estimated From the casting's exposed area under still-air convection, with no allowance for conduction into the chassis.}}
-of them fall in each {{pin|10|fw|firmware/src/control/control.h|CONTROL_STEP_INTERVAL_MS|number}} ms control step. Nothing depends on that count being a whole number — the
+this design: the same rows read correctly on a {{row|channel-figures|mains-zero-cross-detection-update-rate-60-hz|figure}} supply, where a half-cycle is {{quote|file|controller-board-function-forms.md|Terms the entries use|8.33 ms|| Half-cycle | The interval between two zero crossings of the supply voltage: 10 ms at the 50 Hz nominal, 8.33 ms at 60 Hz |}} and {{row|computed|half-cycles-per-step-at-60-hz|figure}}
+of them fall in each {{row|configuration|control-step-interval|value}} control step. Nothing depends on that count being a whole number — the
 residual carried forward between half-cycles is what makes the fractional case behave as the integer
 one does, and it is not an optimisation to be tidied away on a {{row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure}} machine where the count happens
 to come out at one.
@@ -104,7 +104,7 @@ declared anywhere, and inventing one is the thing the ordering above rules out; 
 provisioned at one control step, which is the budget the compute section below already reasons
 against.
 
-Five channels are not provisioned that way, and each says so in its own cell. {{device|Mains zero-cross detection}} is paced by the supply, which produces crossings whether or not a control step has come round — not a figure invented here either, but the mains frequency `{{path|reference-machine.md}}` § {{section|Supply}} already declares, and the exception exists because the quantity is an external event rate rather than a rate this design chose. The {{count|coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm|words}} heater mains-presence confirms are paced by the interval a command's effect is judged over, which the confirmation requirement sets rather than this document. And the low-water indicator and the buzzer are paced by the operator rather than by the loop: each has to reach somebody before they act on a machine that is not ready, which no declared figure of this design fixes and which this document does not invent one for.
+{{row|computed|rows-not-paced-by-the-step|figure|Words}} channels are not provisioned that way, and each says so in its own cell. {{device|Mains zero-cross detection}} is paced by the supply, which produces crossings whether or not a control step has come round — not a figure invented here either, but the mains frequency `{{path|reference-machine.md}}` § {{section|Supply}} already declares, and the exception exists because the quantity is an external event rate rather than a rate this design chose. The {{count|coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm|words}} heater mains-presence confirms are paced by the interval a command's effect is judged over, which the confirmation requirement sets rather than this document. And the low-water indicator and the buzzer are paced by the operator rather than by the loop: each has to reach somebody before they act on a machine that is not ready, which no declared figure of this design fixes and which this document does not invent one for.
 
 ## What the retrofit keeps
 
@@ -179,7 +179,7 @@ document carries. Both are read off the meter on the bench by
 
 **On the schematic tags.** `{{path|reference-machine.md}}`'s parts list places the three-way valve
 (`3T0618W`) near the hot water arm and the two-way valve (`2T0607W`) on the thermoblock, while the
-circuit schematic drives two channels labelled `COF VALVE` and `HOT VALVE`. The board terminals
+circuit schematic drives {{row|computed|valve-rows|figure|words}} channels labelled `COF VALVE` and `HOT VALVE`. The board terminals
 are now inspected: `COFVALVE` is the two-way valve and `HOTVALVE` the three-way
 (`{{path|connector-pinouts.md}}` § Mains terminals), which is the pairing both valve rows above use. Which
 of the two is the brew-and-vent valve the Protection section's fail-safe-vent hypothesis turns on,
@@ -283,7 +283,7 @@ own wires.
 
 ## Allocated display and pressure channels
 
-Three channels have a header and controller pins on the main board, as the owner decided them. Each row states the channel's direction, signal kind, count and origin like every other channel, and the controller hardware that serves it.
+{{row|computed|allocated-rows|figure|Words}} channels have a header and controller pins on the main board, as the owner decided them. Each row states the channel's direction, signal kind, count and origin like every other channel, and the controller hardware that serves it.
 
 | Channel | Direction | Signal kind | Count | Header and controller pins | Controller hardware | Origin |
 |---|---|---|---|---|---|---|
@@ -319,5 +319,5 @@ re-reading.
 | Compute and operator-interface demand | `DEL-COMPONENT-SPECIFICATION.C4` (headroom on the interfaces chosen) |
 | Channels not enumerated | Any future decision that adds or fits a brew-side pressure channel, in-stream temperature probes, a weight channel, current sensing, or an RTC |
 | Every row's peripheral class, and the whole resource tally | [`{{path|component-specification.md}}`]({{path|component-specification.md}}), whose controller assessment counts capture channels, conversion inputs and interrupt lines straight off the peripheral-class column. A row changing its class moves that assessment, and a row added or removed moves the headroom argument with it |
-| The two heater rows, the two pump rows and the mains zero-cross row | [`{{path|component-specification.md}}`]({{path|component-specification.md}}) § What each switched load needs of its device, which specifies a switching part against each of them. These five rows are the ones `DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM` reached |
+| The {{row|computed|heater-rows|figure|words}} heater rows, the {{row|computed|pump-rows|figure|words}} pump rows and the mains zero-cross row | [`{{path|component-specification.md}}`]({{path|component-specification.md}}) § What each switched load needs of its device, which specifies a switching part against each of them. These {{row|computed|rows-the-actuation-decision-brought-current|figure|words}} rows are the ones `DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM` reached |
 | The derived views | [`{{path|controller-io-bom.csv}}`]({{path|controller-io-bom.csv}}) and [`{{path|control-board-electrical-requirements.csv}}`]({{path|control-board-electrical-requirements.csv}}) are cut from this enumeration and move with its rows; where they disagree with it, this enumeration governs |

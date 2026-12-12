@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-COMPUTED-FIGURES-C2-TEST-6
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T08:01:41.430484Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_stepped_lookup_whose_two_ends_are_the_operand_itself_or_one_row_or_inverted_is_refused
+  artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
+attested_by: crun-3fdcd0edd6604bc9
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2
+    type: satisfies
