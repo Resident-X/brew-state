@@ -295,6 +295,7 @@ class ControllerRig(object):
         values = runner.settings(channels.wiring(), provision.ensure(quiet=True)["svd"])
         figures = {values["SOURCE_RAISED"]: raised, values["SAMPLES_READ"]: read}
         values.update({"PORT": 0, "PERIPHERALS": base.PERIPHERALS, "STORE_SYMBOL": "store",
+                       "FAULT_LOG_SYMBOL": "fault_log", "START_LOG_SYMBOL": "start_log",
                        "IMAGE_BASE": 0, "IMAGE_LENGTH": 1})
         settings_file = os.path.join(directory, "settings.py")
         with open(settings_file, "w", encoding="utf-8") as handle:
