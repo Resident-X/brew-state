@@ -38,6 +38,7 @@
 
 #include "converter_scaling.h"
 #include "hw_interface.h"
+#include "fault_log.h"
 #include "mains_calibration.h"
 
 /*
@@ -1295,6 +1296,7 @@ bool hw_stm32_init(void)
      * report failed. The store is read from memory-mapped flash, which needs
      * nothing the start below sets up. */
     mains_calibration_start();
+    fault_log_start();
 
     if (HAL_Init() != HAL_OK) {
         return false;

@@ -76,6 +76,11 @@ typedef struct {
 #define MAINS_RECORD_TYPE 0x4C41434Du /* "MCAL", read as a little-endian word */
 #define MAINS_RECORD_LAYOUT_VERSION 1u
 
+/* The check value a stored record carries, and every other record kept in the
+ * store beside it: CRC-32 as IEEE 802.3 defines it, reflected, over `length`
+ * bytes. */
+uint32_t mains_record_check_value(const uint8_t *data, size_t length);
+
 /* What verifying a stored record found. */
 typedef enum {
     MAINS_RECORD_ABSENT = 0, /* every byte is erased: nothing was ever written */

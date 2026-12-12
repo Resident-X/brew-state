@@ -1,5 +1,6 @@
-"""The build-time check that the store sector shares no flash bank with the image,
-and that the image carries the calibration write function.
+"""The build-time check that the store's sectors -- the calibration record's, the
+fault log's two and the start log's two -- share no flash bank with the image, and
+that the image carries the calibration write function.
 
 The check reads a linked ELF image, so the cases here are synthetic images,
 written byte by byte into a temporary directory: one laid out as the target's
@@ -63,6 +64,10 @@ def image(sections=None, segments=None, symbols=None):
         symbols = [
             ("__calibration_store_start", BANK2, 0, STT_NOTYPE, "ABS"),
             ("__calibration_store_end", BANK2 + 0x20000, 0, STT_NOTYPE, "ABS"),
+            ("__fault_log_start", BANK2 + 0x20000, 0, STT_NOTYPE, "ABS"),
+            ("__fault_log_end", BANK2 + 0x60000, 0, STT_NOTYPE, "ABS"),
+            ("__start_log_start", BANK2 + 0x60000, 0, STT_NOTYPE, "ABS"),
+            ("__start_log_end", BANK2 + 0xA0000, 0, STT_NOTYPE, "ABS"),
             ("mains_calibration_write", BANK1 + 0x1000 + 1, 0x80, STT_FUNC, ".text"),
         ]
     return build(sections, segments, symbols)
@@ -115,6 +120,18 @@ def build(sections, segments, symbols):
     blob = header + program + body
     blob += b"\0" * (shoff - len(blob))
     return blob + table
+
+
+def regions(**replaced):
+    """The default image's symbols with the named ones replaced by (value) or dropped (None)."""
+    symbols = [
+        ("__calibration_store_start", BANK2), ("__calibration_store_end", BANK2 + 0x20000),
+        ("__fault_log_start", BANK2 + 0x20000), ("__fault_log_end", BANK2 + 0x60000),
+        ("__start_log_start", BANK2 + 0x60000), ("__start_log_end", BANK2 + 0xA0000),
+    ]
+    given = [(name, replaced.get(name, value)) for name, value in symbols]
+    return [(name, value, 0, STT_NOTYPE, "ABS") for name, value in given if value is not None] + [
+        ("mains_calibration_write", BANK1 + 0x1001, 0x80, STT_FUNC, ".text")]
 
 
 class StoreSectorCheck(unittest.TestCase):
@@ -196,6 +213,53 @@ class StoreSectorCheck(unittest.TestCase):
         result = self.check(image(symbols=half))
         self.assertEqual(1, result.returncode)
         self.assertIn("not one whole 128 Kbyte sector", result.stderr)
+
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log.
+    def test_a_log_symbol_the_image_does_not_give_fails_naming_it(self):
+        for name in ("__fault_log_start", "__fault_log_end", "__start_log_start",
+                     "__start_log_end"):
+            with self.subTest(name=name):
+                result = self.check(image(symbols=regions(**{name: None})))
+                self.assertEqual(1, result.returncode)
+                self.assertIn("gives no %s" % name, result.stderr)
+
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log.
+    def test_a_log_that_is_not_two_whole_sectors_fails(self):
+        for replaced, expected in (
+                ({"__fault_log_end": BANK2 + 0x40000}, "fault log 0x08120000..0x08140000 is not 2 whole 128 Kbyte sectors"),
+                ({"__start_log_end": BANK2 + 0xE0000}, "start log 0x08160000..0x081E0000 is not 2 whole 128 Kbyte sectors"),
+                ({"__fault_log_start": BANK2 + 0x30000, "__fault_log_end": BANK2 + 0x70000,
+                  "__start_log_start": BANK2 + 0x70000, "__start_log_end": BANK2 + 0xB0000},
+                 "is not 2 whole 128 Kbyte sectors")):
+            with self.subTest(expected=expected):
+                result = self.check(image(symbols=regions(**replaced)))
+                self.assertEqual(1, result.returncode)
+                self.assertIn(expected, result.stderr)
+
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log.
+    def test_regions_that_overlap_or_lie_in_different_banks_fail(self):
+        result = self.check(image(symbols=regions(__start_log_start=BANK2 + 0x40000,
+                                                  __start_log_end=BANK2 + 0x80000)))
+        self.assertEqual(1, result.returncode)
+        self.assertIn("start log 0x08140000..0x08180000 overlaps the fault log", result.stderr)
+
+        result = self.check(image(symbols=regions(__fault_log_start=BANK1 + 0xC0000,
+                                                  __fault_log_end=BANK1 + 0x100000)))
+        self.assertEqual(1, result.returncode)
+        self.assertIn("not all in one flash bank", result.stderr)
+
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C2: Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full and only with load power released, the erase started and completed over later passes without stalling the control step and an entry due meanwhile written when it completes; the erase starts at the first pass with load power released after the current sector fills, a start that finds the older sector partly erased erases it again before any write, and the slots of a partly erased sector are never read as entries, as the newest fault entry or as a baseline; a start counter uses a second such log over two more sectors. They are reached through the existing store seam with a region argument rather than a parallel flash path, the image's memory layout reserves the four sectors, and the host and emulation flash models cover them. The calibration record's sector is never written or erased by the log.
+    def test_a_section_inside_a_log_sector_fails(self):
+        for address in (BANK2 + 0x20000, BANK2 + 0x7F000, BANK2 + 0x9FFE0):
+            with self.subTest(address=hex(address)):
+                sections = [
+                    (".isr_vector", SHT_PROGBITS, SHF_ALLOC, BANK1, 0x298),
+                    (".text", SHT_PROGBITS, SHF_ALLOC | SHF_EXECINSTR, BANK1 + 0x298, 0xC000),
+                    (".rodata", SHT_PROGBITS, SHF_ALLOC, address, 0x20),
+                ]
+                result = self.check(image(sections=sections))
+                self.assertEqual(1, result.returncode)
+                self.assertIn("section .rodata at 0x%08X" % address, result.stderr)
 
     def test_a_file_that_is_not_an_elf_image_cannot_be_inspected(self):
         result = self.check(b"not an image")

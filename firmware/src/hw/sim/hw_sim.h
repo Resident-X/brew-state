@@ -18,6 +18,7 @@
 #include <stdint.h>
 
 #include "hw_interface.h"
+#include "nv_store.h"
 
 /*
  * Return every channel to its power-on condition: every sensor channel absent,
@@ -51,7 +52,12 @@ void hw_sim_restart(void);
  */
 #define HW_SIM_STORE_BYTES 4096u
 
+/* The calibration region's bytes, and any region's: the logs are two sectors of
+ * NV_STORE_SECTOR_BYTES each. */
 uint8_t *hw_sim_store(void);
+uint8_t *hw_sim_region(nv_store_region_t region);
+
+/* Return every region to the state it is in before anything was ever written. */
 void hw_sim_store_erase_all(void);
 
 /* Make every subsequent read of the store raise an error, as the target's flash
@@ -64,6 +70,24 @@ void hw_sim_store_inject_read_error(bool failing);
  * A negative count withdraws the cut.
  */
 void hw_sim_store_cut_after(int32_t programs);
+
+/*
+ * The program operation after `programs` more complete ones is cut off part-way:
+ * half its word is written, the flash reports a read of that word as an error,
+ * and the operation reports failure. A negative count withdraws it.
+ */
+void hw_sim_store_tear_after(int32_t programs);
+
+/*
+ * How many polls an erase started later reports as running before it ends; the
+ * default is one. A restart while an erase runs leaves its sector partly erased.
+ */
+void hw_sim_store_erase_polls(uint32_t polls);
+bool hw_sim_store_erase_running(void);
+
+/* The reads, programs and whole-region erases made on the store while an erase
+ * ran: the target's flash stalls them for as long as it runs. */
+uint32_t hw_sim_store_accesses_during_erase(void);
 
 /* Call `hook` after every program operation, so a suite can take a reading
  * while a write is in progress. NULL withdraws it. */
