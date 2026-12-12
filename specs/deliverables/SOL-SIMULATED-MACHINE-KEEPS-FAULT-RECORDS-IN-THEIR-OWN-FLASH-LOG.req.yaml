@@ -19,6 +19,10 @@ links:
     type: justified-by
   - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (fresh context)
+  fingerprint: f8790b84e13d2e68200ec42c6f35fb940730594553f2f7023a0dea24e2b08596
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1
     class: whole-set
