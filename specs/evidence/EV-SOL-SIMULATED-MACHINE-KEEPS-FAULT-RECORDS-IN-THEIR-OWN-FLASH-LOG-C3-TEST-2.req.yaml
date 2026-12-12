@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG-C3-TEST-2
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T19:41:22.452163Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_fault_log/test_fault_log.c::test_the_seconds_since_a_start_do_not_wrap_with_the_32_bit_millisecond_clock
+  artifact_version: 7817b5d3226f51cc06cc8f3174019a0a461f0038
+attested_by: crun-f2a3a73efaa14d32
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C3
+    type: satisfies

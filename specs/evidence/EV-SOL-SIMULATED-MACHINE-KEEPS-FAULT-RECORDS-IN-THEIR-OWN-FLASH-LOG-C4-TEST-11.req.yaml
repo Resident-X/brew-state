@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG-C4-TEST-11
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-12T19:41:23.611438Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_fault_log.py::test_a_draw_found_in_service_is_in_the_log_the_decoder_reads_from_the_emulated_flash
+  artifact_version: 7817b5d3226f51cc06cc8f3174019a0a461f0038
+attested_by: crun-f2a3a73efaa14d32
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+    type: satisfies
