@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-COMPUTED-FIGURES-C5-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C5
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-12T08:01:41.211309Z"
+artifact:
+  kind: external
+  reference: firmware/tools/record_tests/test_real_machine_record.py::test_a_count_of_channel_rows_is_a_computed_figure_and_what_stays_prose_counts_no_row
+  artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
+attested_by: crun-3fdcd0edd6604bc9
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C5
+    type: satisfies
