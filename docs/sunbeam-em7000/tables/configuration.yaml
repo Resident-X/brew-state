@@ -168,13 +168,27 @@ rows:
     provenance:
       grade: project assumption
       basis: "reference-machine.md § Supply, Prospective fault current: the project's assumption until the installation's own is measured, to be replaced"
-  - id: usable-controller-pins
-    quantity: the controller package's pins usable once the debug and crystal pins are taken
+  - id: controller-port-pins
+    quantity: the named port pins of the controller package, LQFP100
     value: none
-    count: 78
+    count: 80
     provenance:
       grade: published unverified
-      basis: "component-specification.md, resource assessment, General-purpose I/O row: 82 pins of the part (STMicroelectronics DS12110 Rev 11, Table 2 and Table 9) less PA13, PA14, PH0 and PH1"
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: Table 9, LQFP100 column (STMicroelectronics DS12110 Rev 11)"
+  - id: controller-reserved-pins
+    quantity: the controller package's pins taken by the serial-wire debug port (PA13, PA14) and the crystal oscillator (PH0, PH1)
+    value: none
+    count: 4
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: PA13 and PA14 are serial-wire debug, PH0 and PH1 the crystal oscillator the crystal-derived control period spends (STMicroelectronics DS12110 Rev 11, Table 9)"
+  - id: controller-digital-pins-not-five-volt-tolerant
+    quantity: the digital pins left unused that are not rated for five volts (PA4, PA5, PB1, PE7, PE8, PE9, PE10, PE11)
+    value: none
+    count: 8
+    provenance:
+      grade: published unverified
+      basis: "component-specification.md, resource assessment, General-purpose I/O row: the pins of Table 9 whose I/O structure is not five-volt tolerant, among the digital pins the machine leaves unused (STMicroelectronics DS12110 Rev 11)"
   - id: controller-analogue-only-pads
     quantity: the analogue-only pads of the controller package, which serve conversion only
     value: none
@@ -239,3 +253,45 @@ rows:
     provenance:
       grade: project assumption
       basis: "component-specification.md § What the selected part provides and § Room for the channels the graph anticipates: direct group-head instrumentation row, 1 to 2 conversion inputs"
+  - id: coffee-thermal-mass-estimate
+    quantity: the coffee thermoblock's thermal mass, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|brew.thermal_mass_j_per_k, unit: J-per-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the brew.thermal_mass_j_per_k declaration, @estimated"
+  - id: steam-thermal-mass-estimate
+    quantity: the steam thermoblock's thermal mass, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|steam.thermal_mass_j_per_k, unit: J-per-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the steam.thermal_mass_j_per_k declaration, @estimated"
+  - id: thermal-mass-stated-error
+    quantity: the error stated on each thermal mass estimate, as a share of its value
+    value: 40 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the 0.4 stated beside brew.thermal_mass_j_per_k and steam.thermal_mass_j_per_k"
+  - id: coffee-casting-rise-to-trip
+    quantity: the rise of the coffee casting from its highest commanded temperature to its trip point
+    value: 7 K
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "controller-board-design-constraints.md § Heater trip time, the inputs the ceiling's derivation will use: the trip point less the highest commanded temperature, each declared in the firmware parameter descriptions"
+  - id: steam-casting-rise-to-trip
+    quantity: the rise of the steam casting from its highest commanded temperature to its trip point
+    value: 58 K
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "controller-board-design-constraints.md § Heater trip time, the inputs the ceiling's derivation will use: the trip point less the highest commanded temperature, each declared in the firmware parameter descriptions"
+  - id: converter-codes
+    quantity: the codes of the controller's converter at its resolution
+    value: none
+    count: 65536
+    provenance:
+      grade: published unverified
+      basis: "converter-resolution-and-settling.md, the converter's 16-bit resolution"

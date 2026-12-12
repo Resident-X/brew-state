@@ -4328,6 +4328,33 @@ class ABoundGuardsAJudgement(Computing):
                 machine = json.loads(run(self.root, "check", "--format", "json").stdout)
                 self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
 
+    def test_a_capitalised_stepped_lookup_naming_no_table_row_column_is_refused(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.sheet("{{authored|7.10 USD|worked: Stepped lookup of the price bands}}")
+        error = self.assert_error("reason-working", template(SHEET), "names no operand")
+        self.assertIn("worked: stepped lookup of TABLE:ROW:COLUMN", error["message"])
+        self.assertIn("ERROR [reason-working]", run(self.root, "check").stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+
+    def test_a_stepped_lookup_spelt_with_a_doubled_space_and_no_operand_is_refused(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.sheet("{{authored|7.10 USD|worked: stepped  lookup of the price bands}}")
+        error = self.assert_error("reason-working", template(SHEET), "names no operand")
+        self.assertIn("worked: stepped lookup of TABLE:ROW:COLUMN", error["message"])
+        self.assertIn("ERROR [reason-working]", run(self.root, "check").stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+
+    def test_a_working_naming_a_lookup_without_the_of_form_is_refused(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
+        self.sheet("{{authored|7.10 USD|worked: a stepped lookup in the bands}}")
+        error = self.assert_error("reason-working", template(SHEET), "names no operand")
+        self.assertIn("worked: stepped lookup of TABLE:ROW:COLUMN", error["message"])
+        self.assertIn("ERROR [reason-working]", run(self.root, "check").stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(error["message"], [e["message"] for e in machine["errors"]])
+
 
 class TheWorkedOutsideReasonReplacesTheRemovedOnes(Computing):
     def test_the_closed_set_holds_the_worked_outside_reason_and_the_listing_prints_it(self):

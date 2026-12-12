@@ -345,7 +345,7 @@ deserve to lose their trust.
 The two reconcile, and the reconciliation is the useful part. The level shifter is *why* `VIH` does
 not scale with `VDD` — it decouples the threshold from the motor supply, which is exactly what lets
 `VDD` rise for torque while the driving logic stays put. What it does not do is move the guaranteed
-number. 3.15 V is where the DC table puts it, it is `0.7 × 4.5 V` and so was evidently taken at the
+number. 3.15 V is where the DC table puts it, it is `70 % × 4.5 V` and so was evidently taken at the
 bottom of the supply range, and nothing in the prose lowers it further.
 
 **So the honest reading is narrower than "this part needs 5 V logic".** Sub-`VDD` drive is intended
@@ -363,7 +363,7 @@ threshold outright and needs no argument. A 3.3 V part is admissible if its own 
 part: five level shifters, cheap but parts on the board and a line in the budget — or a bench
 measurement. Two different things can be measured, and the second is the more useful. Measuring the
 *controller's* `VOH` into a ~10 µA load turns a typical into a figure established for this design.
-Measuring the *driver's* actual switching threshold does more, because 3.15 V is `0.7 × 4.5 V` and was
+Measuring the *driver's* actual switching threshold does more, because 3.15 V is `70 % × 4.5 V` and was
 plainly taken at the bottom of the supply range: the real threshold is likely well below the
 guaranteed one, and establishing that would retire the question rather than work around it. This is a cost of retention rather than
 of the gauges: a replacement driving the movements directly sets its own thresholds.
@@ -559,8 +559,8 @@ Both coils together: at most 129 mA rms steady and 203 mA rms inrush, if both ar
 
 **The coil's resistance cannot be read**: both polarities read open or in the megohms, which is what a series diode does to a meter whose test voltage is below the junction's threshold, so a diode in series with the coil hides it (inferred from the two readings). The current is therefore worked from the nameplate power and a power-factor floor of 0.5, which is a **project assumption, to replace** with a measured figure when one exists; the nameplate powers are inspected figures. The nameplate states its power at its rated voltage, 230 V (coffee) and 220–240 V (steam; the 240 V end is taken). **This section is the one place the derivation is stated; other documents cite it.** Two figures follow, and neither is a measured or proven upper bound:
 
-- **Estimate under an assumed 0.5 power-factor floor**, taking the nameplate power at 253 V as the criterion for it directs: current = nameplate power ÷ (253 V × 0.5). Coffee: 48 ÷ (253 × 0.5) = 0.3794 A, taken as 0.38 A. Steam: 22 ÷ (253 × 0.5) = 0.174 A.
-- **Sizing value**, for a coil whose power rises with the square of its supply (current proportional to supply voltage): current = nameplate power ÷ (rated voltage × 0.5) × (253 V ÷ rated voltage). Coffee: 48 ÷ (230 × 0.5) × (253 ÷ 230) = 0.459 A, taken as **0.46 A**. Steam: 22 ÷ (240 × 0.5) × (253 ÷ 240) = 0.193 A, taken as **0.19 A**. It is the larger figure, so a fuse, a device rating or a "rated for the supply" statement takes this one.
+- **Estimate under an assumed 0.5 power-factor floor**, taking the nameplate power at 253 V as the criterion for it directs: current = nameplate power ÷ (253 V × 0.5). Coffee: 48 W ÷ (253 V × 0.5) = 0.3794 A, taken as 0.38 A. Steam: 22 W ÷ (253 V × 0.5) = 0.174 A.
+- **Sizing value**, for a coil whose power rises with the square of its supply (current proportional to supply voltage): current = nameplate power ÷ (rated voltage × 0.5) × (253 V ÷ rated voltage). Coffee: 48 W ÷ (230 V × 0.5) × (253 V ÷ 230 V) = 0.459 A, taken as **0.46 A**. Steam: 22 W ÷ (240 V × 0.5) × (253 V ÷ 240 V) = 0.193 A, taken as **0.19 A**. It is the larger figure, so a fuse, a device rating or a "rated for the supply" statement takes this one.
 
 Both rest on the assumed floor of 0.5, so a pump whose real power factor is below it would draw more than either figure. The working design's earlier figure of 0.1–0.22 A for both pumps is superseded.
 

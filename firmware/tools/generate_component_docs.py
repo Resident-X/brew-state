@@ -3826,12 +3826,17 @@ class Renderer:
                     f'the figure "{figure}" of {self.document} is declared worked outside the closed operations and '
                     f'names no working: write "{WORKED}" and what the working is',
                 )
-            if working.startswith(LOOKUP.split(" of")[0]) and not working.startswith(LOOKUP):
-                raise Problem(
-                    "reason-working", self.template,
-                    f'the figure "{figure}" of {self.document} is declared a stepped lookup and names no operand: '
-                    f'write "{WORKED}{LOOKUP}TABLE:ROW:COLUMN" and what it is read in',
-                )
+            spaced = " ".join(working.split())
+            if re.search(r"\blookups?\b", spaced, re.IGNORECASE):
+                head = spaced[:len(LOOKUP)]
+                operand = spaced[len(LOOKUP):].split()[0] if spaced[len(LOOKUP):].split() else ""
+                if head.lower() != LOOKUP or len(operand.split(":")) != 3 or not all(operand.split(":")):
+                    raise Problem(
+                        "reason-working", self.template,
+                        f'the figure "{figure}" of {self.document} is declared a stepped lookup and names no operand: '
+                        f'write "{WORKED}{LOOKUP}TABLE:ROW:COLUMN" and what it is read in',
+                    )
+                working = LOOKUP + spaced[len(LOOKUP):]
             if working.startswith(LOOKUP):
                 reference = working[len(LOOKUP):].split()[0] if working[len(LOOKUP):].split() else ""
                 problem = self.sources.tables().lookup_problem(

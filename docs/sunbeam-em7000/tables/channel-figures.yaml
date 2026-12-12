@@ -857,3 +857,21 @@ rows:
   provenance:
     grade: project assumption
     basis: the number of load-cell amplifiers (two HX711-class, or one two-channel converter) in component-specification.md § Room for the channels the graph anticipates; chosen, not read; replace when the weight channel is decided
+- id: coffee-thermoblock-element-switching-source-brew-heater-power
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: {param: firmware/params/thermoblock.params|brew.heater_power_w, unit: W}
+  count: none
+  token: none
+  provenance:
+    grade: measured
+    basis: 'firmware/params/thermoblock.params, the brew.heater_power_w declaration: the coffee element measured cold and converted to power at the 230 V reference, a figure the firmware declares and the record holds to it'
+- id: steam-thermoblock-element-switching-source-steam-heater-power
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: {param: firmware/params/thermoblock.params|steam.heater_power_w, unit: W}
+  count: none
+  token: none
+  provenance:
+    grade: measured
+    basis: 'firmware/params/thermoblock.params, the steam.heater_power_w declaration: the steam element measured cold and converted to power at the 230 V reference, a figure the firmware declares and the record holds to it'

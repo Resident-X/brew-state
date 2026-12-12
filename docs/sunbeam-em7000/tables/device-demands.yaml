@@ -27,3 +27,269 @@ rows:
     provenance:
       grade: published unverified
       basis: "controller-board-design-constraints.md § Conductors and protection, pump branch row: the SETfuse SCT520(P) cartridge fuse-link datasheet V1.0 2024-2026, Technical parameters table, read 2026-11-05"
+  - id: logic-supply-rated-output-power
+    device: none
+    demand: the logic supply module's rated output power
+    figure: 20 W
+    provenance:
+      grade: published unverified
+      basis: "Mean Well IRM-20 specification, file IRM-20-SPEC 2025-11-21, PROTECTION and OVERLOAD, read 2026-10-23 and again 2026-11-05"
+  - id: logic-supply-hiccup-onset
+    device: none
+    demand: the output power, as a share of the rated, at which the logic supply's overload protection starts
+    figure: 115 %
+    provenance:
+      grade: published unverified
+      basis: "Mean Well IRM-20 specification, file IRM-20-SPEC 2025-11-21, PROTECTION and OVERLOAD, read 2026-10-23 and again 2026-11-05"
+  - id: logic-supply-hiccup-upper
+    device: none
+    demand: the output power, as a share of the rated, by which the logic supply's overload protection has started
+    figure: 160 %
+    provenance:
+      grade: published unverified
+      basis: "Mean Well IRM-20 specification, file IRM-20-SPEC 2025-11-21, PROTECTION and OVERLOAD, read 2026-10-23 and again 2026-11-05"
+  - id: relay-coil-pull-in-share-max
+    device: none
+    demand: the interlock relay coil's pull-in voltage as a share of its rated coil voltage, at most
+    figure: 75 %
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Interlock relay, Output behaviour row: the relay maker's catalogue page, read at source"
+  - id: relay-coil-drop-out-share-min
+    device: none
+    demand: the interlock relay coil's drop-out voltage as a share of its rated coil voltage, at least
+    figure: 10 %
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Interlock relay, Output behaviour row: the relay maker's catalogue page, read at source"
+  - id: relay-coil-resistance-max
+    device: none
+    demand: the interlock relay coil's resistance at the top of its tolerance
+    figure: 68.2 Ω
+    provenance:
+      grade: published unverified
+      basis: "Hongfa HF115F-I, 2020 Rev. 1.00, coil data, 62 Ω ±10 %, read 2026-11-13"
+  - id: branch-fuse-second-test-voltage
+    device: none
+    demand: the second voltage the branch fuse sheets print a breaking capacity at
+    figure: 300 V
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-sct520-ul-250
+    device: none
+    demand: the plain SCT520 fuse's breaking capacity under UL 248-14 at the rated voltage, for 0.4 A to 10 A
+    figure: 10 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-sct520-cqc-tuv-250
+    device: none
+    demand: the plain SCT520 fuse's breaking capacity under the CQC and TUV approvals at the rated voltage, for 0.4 A to 10 A
+    figure: 2 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-sct520p-ul-250
+    device: none
+    demand: the leaded SCT520P fuse's breaking capacity under UL 248-14 at the rated voltage, for 0.4 A to 10 A
+    figure: 10 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-sct520p-cqc-tuv-250
+    device: none
+    demand: the leaded SCT520P fuse's breaking capacity under the CQC and TUV approvals at the rated voltage, for 0.4 A to 10 A
+    figure: 2 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-scf520-ul-300
+    device: none
+    demand: the fast-acting SCF520 and SCF520P fuses' breaking capacity under UL 248-14 at the second test voltage
+    figure: 1.5 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-scf520-cqc-tuv-300
+    device: none
+    demand: the fast-acting SCF520 and SCF520P fuses' breaking capacity under the CQC and TUV approvals at the second test voltage
+    figure: 3 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the SETfuse SCT520(P) and SCF520(P) cartridge fuse-link datasheets, Technical parameters tables, read 2026-11-05"
+  - id: branch-fuse-breaking-capacity-time-lag-5-2-by-20
+    device: none
+    demand: the Multicomp Pro time-lag 5.2 x 20 mm fuse's breaking capacity at the rated voltage
+    figure: 1.5 kA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, breaking-capacity table: the Farnell sheet V1.0 12/08/19, the division's source P8"
+  - id: coffee-pump-nameplate-voltage
+    device: none
+    demand: the coffee pump's nameplate voltage
+    figure: 230 V
+    provenance:
+      grade: inspected
+      basis: "reference-machine.md § Heating and load, Coffee pump row: the Ulka EP5 nameplate on this machine, 2026-10-19, inspection item D3.w"
+  - id: steam-pump-nameplate-voltage
+    device: none
+    demand: the steam pump's nameplate voltage
+    figure: 240 V
+    provenance:
+      grade: inspected
+      basis: "reference-machine.md § Heating and load, Steam pump row: the JYPC-4 nameplate on this machine, 2026-10-19, inspection item D4.w"
+  - id: pump-power-factor-floor
+    device: none
+    demand: the power factor a pump's running current is estimated under, a floor
+    figure: 50 %
+    provenance:
+      grade: project assumption
+      basis: "connector-pinouts.md § Pumps: running current, the estimate under an assumed 0.5 power-factor floor, to replace"
+  - id: entry-fuse-temperature-factor
+    device: none
+    demand: the entry fuse's current rating factor at 70 °C air, read off the maker's derating plot
+    figure: 92 %
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, F101 row: the SETfuse SCT520 datasheet's temperature derating plot, marked for reference only"
+  - id: led-forward-voltage-typical
+    device: none
+    demand: the opto-coupler emitter's forward voltage, typical, given at 30 mA
+    figure: 1.3 V
+    provenance:
+      grade: published unverified
+      basis: "controller-board-function-forms.md § the heater-state indicator interface, S16's figures, read at source"
+  - id: led-forward-voltage-maximum
+    device: none
+    demand: the opto-coupler emitter's forward voltage, at most, given at 30 mA
+    figure: 1.5 V
+    provenance:
+      grade: published unverified
+      basis: "controller-board-function-forms.md § the heater-state indicator interface, S16's figures, read at source"
+  - id: led-forward-current-maximum
+    device: none
+    demand: the opto-coupler emitter's forward current, at most
+    figure: 60 mA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-function-forms.md § the heater-state indicator interface, S16's figures, read at source"
+  - id: led-forward-current-minimum
+    device: none
+    demand: the opto-coupler emitter's forward current, at least
+    figure: 5 mA
+    provenance:
+      grade: published unverified
+      basis: "controller-board-function-forms.md § the heater-state indicator interface, S16's figures, read at source"
+  - id: steam-transducer-accuracy
+    device: none
+    demand: the steam-path pressure transducer's accuracy at its reference temperature, as a share of full scale
+    figure: 1 %
+    provenance:
+      grade: published unverified
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-transducer-drift-coefficient
+    device: none
+    demand: the steam-path pressure transducer's drift coefficient, as a share of full scale per kelvin away from its reference temperature
+    figure: 0.06 %-per-K
+    provenance:
+      grade: published unverified
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-transducer-rise-over-reference
+    device: none
+    demand: the temperature rise above the transducer's reference temperature the accuracy statement is held to
+    figure: 52.8 K
+    provenance:
+      grade: project assumption
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-transducer-full-scale
+    device: none
+    demand: the steam-path pressure transducer's full scale at the 6 bar variant
+    figure: 6 bar
+    provenance:
+      grade: published unverified
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-path-pressure-range
+    device: none
+    demand: the pressure range the steam-path tap is read over
+    figure: 17.2 bar
+    provenance:
+      grade: project assumption
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-path-signal-span-share
+    device: none
+    demand: the share of the logic supply the transducer's output spans
+    figure: 80 %
+    provenance:
+      grade: published unverified
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: steam-path-divider-ratio
+    device: none
+    demand: the ratio of the divider between the transducer output and the converter pin
+    figure: 66.67 %
+    provenance:
+      grade: project assumption
+      basis: "steam-path-assembly.md § the transducer candidates and the J524 route, the maker's sheet figures, read at source"
+  - id: converter-noise-rms
+    device: none
+    demand: the converter's noise on the steam-path input, RMS
+    figure: 232.8 µV
+    provenance:
+      grade: measured
+      basis: "converter-resolution-and-settling.md, the noise figure on PA6"
+  - id: converter-reference-voltage
+    device: none
+    demand: the converter's full-scale reference voltage
+    figure: 3.3 V
+    provenance:
+      grade: published unverified
+      basis: "converter-resolution-and-settling.md, the converter's reference and full scale"
+  - id: esd-clamp-reverse-standoff
+    device: none
+    demand: the connector ESD clamp's reverse stand-off voltage (VRWM)
+    figure: 5.5 V
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, the connector ESD clamp rows (D520, D529, D530, D531, D570, D571), PESD5V0F1BL sheet"
+  - id: esd-clamp-standoff-derating-share
+    device: none
+    demand: the share of the clamp's reverse stand-off the in-service voltage is held to
+    figure: 75 %
+    provenance:
+      grade: project assumption
+      basis: "controller-board-design-constraints.md § Conductors and protection, the connector ESD clamp rows (D520, D529, D530, D531, D570, D571), PESD5V0F1BL sheet"
+  - id: logic-rail-assumed-band
+    device: none
+    demand: the band the logic rail is assumed within where its own tolerance is not read
+    figure: 5 %
+    provenance:
+      grade: project assumption
+      basis: "controller-board-design-constraints.md § Relay coil rows, Coil current row: the rail's assumed ±5 % (4.75 to 5.25 V)"
+  - id: relay-gate-resistor
+    device: none
+    demand: the relay gate network's resistor, nominal
+    figure: 270 kΩ
+    provenance:
+      grade: schematic
+      basis: "controller-board-design-constraints.md § Relay coil clamp and gate, Gate decay row: the main board's gate network"
+  - id: relay-gate-resistor-tolerance
+    device: none
+    demand: the relay gate network's resistor tolerance
+    figure: 1 %
+    provenance:
+      grade: schematic
+      basis: "controller-board-design-constraints.md § Relay coil clamp and gate, Gate decay row: the main board's gate network"
+  - id: gauge-driver-supply-minimum
+    device: none
+    demand: the gauge driver's supply voltage, lowest
+    figure: 4.5 V
+    provenance:
+      grade: published unverified
+      basis: "connector-pinouts.md § the gauge driver's DC table, supply row"
+  - id: gauge-driver-input-high-share
+    device: none
+    demand: the gauge driver's input-high threshold as a share of its supply
+    figure: 70 %
+    provenance:
+      grade: published unverified
+      basis: "connector-pinouts.md § the gauge driver's DC table, input-high row"

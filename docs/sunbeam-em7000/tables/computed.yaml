@@ -462,7 +462,7 @@ rows:
     figure:
       operation: sum
       operands:
-        - cell: configuration:usable-controller-pins:count
+        - cell: computed:usable-controller-pins:figure
         - {cell: "computed:controller-pins-placed:figure", as: subtract}
       unit: none
       places: 0
@@ -506,3 +506,709 @@ rows:
         - {cell: "computed:timer-channel-uses:figure", as: subtract}
       unit: none
       places: 0
+  # Element and load powers, the supply's total draw with both pumps, and the budget against the outlet rating.
+  - id: coffee-element-power-at-230-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-230-v:figure
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-230-v:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: W
+      places: 0
+
+  - id: steam-element-power-at-230-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-230-v:figure
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-230-v:figure
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: W
+      places: 0
+
+  - id: element-power-at-230-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-power-at-230-v:figure
+        - cell: computed:steam-element-power-at-230-v:figure
+      unit: W
+      places: 0
+
+  - id: coffee-element-power-at-240-v
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:supply-240-v:value
+        - cell: configuration:supply-240-v:value
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: W
+      places: 0
+
+  - id: steam-element-power-at-240-v
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:supply-240-v:value
+        - cell: configuration:supply-240-v:value
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: W
+      places: 0
+
+  - id: element-power-at-240-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-power-at-240-v:figure
+        - cell: computed:steam-element-power-at-240-v:figure
+      unit: W
+      places: 0
+
+  - id: coffee-element-power-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: W
+      places: 0
+
+  - id: steam-element-power-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: W
+      places: 0
+
+  - id: element-power-at-253-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-power-at-253-v:figure
+        - cell: computed:steam-element-power-at-253-v:figure
+      unit: W
+      places: 0
+
+  - id: total-load-power-at-240-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:element-power-at-240-v:figure
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - cell: channel-figures:steam-pump-source-22-w:figure
+      unit: W
+      places: 0
+
+  - id: total-load-power-at-240-v-in-kilowatts
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:total-load-power-at-240-v:figure
+      unit: kW
+      places: 2
+
+  - id: total-load-current-at-240-v
+    figure:
+      operation: product
+      operands:
+        - cell: computed:total-load-power-at-240-v:figure
+        - {cell: "configuration:supply-240-v:value", as: divide}
+      unit: A
+      places: 2
+
+  - id: total-load-power-at-253-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:element-power-at-253-v:figure
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - cell: channel-figures:steam-pump-source-22-w:figure
+      unit: W
+      places: 0
+
+  - id: total-load-power-at-253-v-in-kilowatts
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:total-load-power-at-253-v:figure
+      unit: kW
+      places: 2
+
+  - id: total-load-current-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: computed:total-load-power-at-253-v:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+      unit: A
+      places: 2
+
+  - id: total-load-current-at-253-v-one-place
+    figure:
+      operation: product
+      operands:
+        - cell: computed:total-load-power-at-253-v:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+      unit: A
+      places: 1
+
+  - id: total-load-current-shortfall-at-253-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:total-load-current-at-253-v:figure
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-10-a:figure", as: subtract}
+      unit: A
+      places: 2
+
+  - id: outlet-budget-power-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-thermoblock-element-switching-signal-10-a:figure
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+      unit: W
+      places: 0
+
+  - id: logic-supply-hiccup-power-low
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:logic-supply-rated-output-power:figure
+        - cell: device-demands:logic-supply-hiccup-onset:figure
+      unit: W
+      places: 0
+
+  - id: logic-supply-hiccup-power-high
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:logic-supply-rated-output-power:figure
+        - cell: device-demands:logic-supply-hiccup-upper:figure
+      unit: W
+      places: 0
+
+  - id: logic-supply-hiccup-current-low
+    figure:
+      operation: product
+      operands:
+        - cell: computed:logic-supply-hiccup-power-low:figure
+        - {cell: "configuration:logic-rail:value", as: divide}
+      unit: A
+      places: 1
+
+  - id: logic-supply-hiccup-current-high
+    figure:
+      operation: product
+      operands:
+        - cell: computed:logic-supply-hiccup-power-high:figure
+        - {cell: "configuration:logic-rail:value", as: divide}
+      unit: A
+      places: 1
+
+  - id: relay-coil-pull-in-voltage-max
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: device-demands:relay-coil-pull-in-share-max:figure
+      unit: V
+      places: 2
+
+  - id: relay-coil-drop-out-voltage-min
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: device-demands:relay-coil-drop-out-share-min:figure
+      unit: V
+      places: 1
+
+  - id: relay-coil-drop-out-current
+    figure:
+      operation: product
+      operands:
+        - cell: computed:relay-coil-drop-out-voltage-min:figure
+        - {cell: "device-demands:relay-coil-resistance-max:figure", as: divide}
+      unit: mA
+      places: 1
+  - id: element-currents-at-230-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-current-at-230-v:figure
+        - cell: computed:steam-element-current-at-230-v:figure
+      unit: A
+      places: 1
+  - id: element-currents-at-240-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-current-at-240-v:figure
+        - cell: computed:steam-element-current-at-240-v:figure
+      unit: A
+      places: 1
+  - id: logic-rail-tolerance-voltage
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: configuration:logic-rail-tolerance:value
+      unit: V
+      places: 3
+  - id: logic-rail-worst-case
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: computed:logic-rail-tolerance-voltage:figure
+      unit: V
+      places: 3
+  - id: coffee-pump-sizing-current
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - {cell: "device-demands:coffee-pump-nameplate-voltage:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "device-demands:coffee-pump-nameplate-voltage:figure", as: divide}
+      unit: A
+      places: 2
+  - id: coffee-pump-sizing-current-worked
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - {cell: "device-demands:coffee-pump-nameplate-voltage:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "device-demands:coffee-pump-nameplate-voltage:figure", as: divide}
+      unit: A
+      places: 3
+  - id: coffee-pump-estimate-current
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+      unit: A
+      places: 2
+  - id: coffee-pump-estimate-current-worked
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+      unit: A
+      places: 4
+  - id: steam-pump-sizing-current
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-pump-source-22-w:figure
+        - {cell: "device-demands:steam-pump-nameplate-voltage:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "device-demands:steam-pump-nameplate-voltage:figure", as: divide}
+      unit: A
+      places: 2
+  - id: steam-pump-sizing-current-worked
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-pump-source-22-w:figure
+        - {cell: "device-demands:steam-pump-nameplate-voltage:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "device-demands:steam-pump-nameplate-voltage:figure", as: divide}
+      unit: A
+      places: 3
+  - id: steam-pump-estimate-current
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-pump-source-22-w:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+      unit: A
+      places: 3
+  - id: steam-pump-estimate-current-worked
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-pump-source-22-w:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure", as: divide}
+        - {cell: "device-demands:pump-power-factor-floor:figure", as: divide}
+      unit: A
+      places: 3
+  # The controller package's pins: what it has, what the debug port and the crystal take, and the split of what is left.
+  - id: controller-package-pins
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:controller-port-pins:count
+        - cell: configuration:controller-analogue-only-pads:count
+      unit: none
+      places: 0
+  - id: usable-controller-pins
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:controller-package-pins:figure
+        - {cell: "configuration:controller-reserved-pins:count", as: subtract}
+      unit: none
+      places: 0
+  - id: usable-digital-controller-pins
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:controller-port-pins:count
+        - {cell: "configuration:controller-reserved-pins:count", as: subtract}
+      unit: none
+      places: 0
+  - id: controller-digital-pins-five-volt-tolerant-unused
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:controller-digital-pins-unused:figure
+        - {cell: "configuration:controller-digital-pins-not-five-volt-tolerant:count", as: subtract}
+      unit: none
+      places: 0
+  # The branch fuses' breaking capacity against the project's fault level, one figure for each cell of the table.
+  - id: branch-fuse-cover-sct520-ul-250
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:branch-fuse-breaking-capacity-sct520-ul-250:figure
+        - {cell: "configuration:prospective-fault-current:value", as: divide}
+      unit: none
+      places: 2
+  - id: branch-fuse-shortfall-sct520-cqc-tuv-250
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:prospective-fault-current:value
+        - {cell: "device-demands:branch-fuse-breaking-capacity-sct520-cqc-tuv-250:figure", as: divide}
+      unit: none
+      places: 1
+  - id: branch-fuse-cover-sct520p-ul-250
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:branch-fuse-breaking-capacity-sct520p-ul-250:figure
+        - {cell: "configuration:prospective-fault-current:value", as: divide}
+      unit: none
+      places: 2
+  - id: branch-fuse-shortfall-sct520p-cqc-tuv-250
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:prospective-fault-current:value
+        - {cell: "device-demands:branch-fuse-breaking-capacity-sct520p-cqc-tuv-250:figure", as: divide}
+      unit: none
+      places: 1
+  - id: branch-fuse-shortfall-scf520-ul-300
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:prospective-fault-current:value
+        - {cell: "device-demands:branch-fuse-breaking-capacity-scf520-ul-300:figure", as: divide}
+      unit: none
+      places: 1
+  - id: branch-fuse-shortfall-scf520-cqc-tuv-300
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:prospective-fault-current:value
+        - {cell: "device-demands:branch-fuse-breaking-capacity-scf520-cqc-tuv-300:figure", as: divide}
+      unit: none
+      places: 1
+  - id: branch-fuse-shortfall-time-lag-5-2-by-20
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:prospective-fault-current:value
+        - {cell: "device-demands:branch-fuse-breaking-capacity-time-lag-5-2-by-20:figure", as: divide}
+      unit: none
+      places: 1
+  - id: entry-fuse-derated-current
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-thermoblock-element-switching-signal-10-a:figure
+        - cell: device-demands:entry-fuse-temperature-factor:figure
+      unit: A
+      places: 1
+  - id: entry-fuse-budget-share
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-thermoblock-element-switching-signal-10-a:figure
+        - {cell: "computed:entry-fuse-derated-current:figure", as: divide}
+      unit: '%'
+      places: 1
+  - id: both-elements-and-pumps-sized-current-at-253-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:element-currents-at-253-v:figure
+        - cell: computed:coffee-pump-sizing-current:figure
+        - cell: computed:steam-pump-sizing-current:figure
+      unit: A
+      places: 2
+  - id: coffee-thermal-mass-error
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:coffee-thermal-mass-estimate:value
+        - cell: configuration:thermal-mass-stated-error:value
+      unit: J/K
+      places: 0
+  - id: steam-thermal-mass-error
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:steam-thermal-mass-estimate:value
+        - cell: configuration:thermal-mass-stated-error:value
+      unit: J/K
+      places: 0
+  - id: coffee-thermal-mass-lower-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:coffee-thermal-mass-estimate:value
+        - {cell: "computed:coffee-thermal-mass-error:figure", as: subtract}
+      unit: J/K
+      places: 0
+  - id: steam-thermal-mass-lower-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:steam-thermal-mass-estimate:value
+        - {cell: "computed:steam-thermal-mass-error:figure", as: subtract}
+      unit: J/K
+      places: 0
+  - id: coffee-casting-energy-to-trip
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-thermal-mass-lower-bound:figure
+        - cell: configuration:coffee-casting-rise-to-trip:value
+      unit: J
+      places: 0
+  - id: steam-casting-energy-to-trip
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-thermal-mass-lower-bound:figure
+        - cell: configuration:steam-casting-rise-to-trip:value
+      unit: J
+      places: 0
+  - id: coffee-casting-time-to-trip
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-casting-energy-to-trip:figure
+        - {cell: "computed:coffee-element-power-at-253-v:figure", as: divide}
+      unit: s
+      places: 1
+  - id: steam-casting-time-to-trip
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-casting-energy-to-trip:figure
+        - {cell: "computed:steam-element-power-at-253-v:figure", as: divide}
+      unit: s
+      places: 1
+  - id: coffee-casting-time-per-kelvin
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-thermal-mass-lower-bound:figure
+        - {cell: "computed:coffee-element-power-at-253-v:figure", as: divide}
+      unit: s/K
+      places: 2
+  - id: led-headroom-typical
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:logic-rail:value
+        - {cell: "device-demands:led-forward-voltage-typical:figure", as: subtract}
+      unit: V
+      places: 1
+  - id: led-headroom-maximum
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:logic-rail:value
+        - {cell: "device-demands:led-forward-voltage-maximum:figure", as: subtract}
+      unit: V
+      places: 1
+  - id: led-series-resistance-low
+    figure:
+      operation: product
+      operands:
+        - cell: computed:led-headroom-typical:figure
+        - {cell: "device-demands:led-forward-current-maximum:figure", as: divide}
+      unit: Ω
+      places: 0
+  - id: led-series-resistance-high
+    figure:
+      operation: product
+      operands:
+        - cell: computed:led-headroom-maximum:figure
+        - {cell: "device-demands:led-forward-current-minimum:figure", as: divide}
+      unit: Ω
+      places: 0
+  - id: steam-transducer-drift-error-share
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:steam-transducer-drift-coefficient:figure
+        - cell: device-demands:steam-transducer-rise-over-reference:figure
+      unit: '%'
+      places: 2
+  - id: steam-transducer-total-error-share
+    figure:
+      operation: sum
+      operands:
+        - cell: device-demands:steam-transducer-accuracy:figure
+        - cell: computed:steam-transducer-drift-error-share:figure
+      unit: '%'
+      places: 2
+  - id: steam-path-signal-span
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: device-demands:steam-path-signal-span-share:figure
+      unit: V
+      places: 1
+  - id: steam-path-sensitivity-at-transducer
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-path-signal-span:figure
+        - {cell: "device-demands:steam-path-pressure-range:figure", as: divide}
+      unit: V/bar
+      places: 4
+  - id: steam-path-sensitivity-at-pin
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-path-sensitivity-at-transducer:figure
+        - cell: device-demands:steam-path-divider-ratio:figure
+      unit: mV/bar
+      places: 0
+  - id: converter-code-step
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:converter-reference-voltage:figure
+        - {cell: "configuration:converter-codes:count", as: divide}
+      unit: µV
+      places: 1
+  - id: converter-code-step-pressure
+    figure:
+      operation: product
+      operands:
+        - cell: computed:converter-code-step:figure
+        - {cell: "computed:steam-path-sensitivity-at-pin:figure", as: divide}
+      unit: mbar
+      places: 2
+  - id: converter-noise-pressure
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:converter-noise-rms:figure
+        - {cell: "computed:steam-path-sensitivity-at-pin:figure", as: divide}
+      unit: mbar
+      places: 1
+  - id: esd-clamp-derated-standoff
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:esd-clamp-reverse-standoff:figure
+        - cell: device-demands:esd-clamp-standoff-derating-share:figure
+      unit: V
+      places: 3
+  - id: esd-clamp-in-service-share
+    figure:
+      operation: product
+      operands:
+        - cell: computed:logic-rail-worst-case:figure
+        - {cell: "device-demands:esd-clamp-reverse-standoff:figure", as: divide}
+      unit: '%'
+      places: 0
+  - id: logic-rail-assumed-band-voltage
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: device-demands:logic-rail-assumed-band:figure
+      unit: V
+      places: 2
+  - id: logic-rail-assumed-top
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: computed:logic-rail-assumed-band-voltage:figure
+      unit: V
+      places: 2
+  - id: esd-clamp-rail-top-share
+    figure:
+      operation: product
+      operands:
+        - cell: computed:logic-rail-assumed-top:figure
+        - {cell: "device-demands:esd-clamp-reverse-standoff:figure", as: divide}
+      unit: '%'
+      places: 0
+  - id: esd-clamp-required-standoff
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:esd-clamp-reverse-standoff:figure
+        - {cell: "device-demands:esd-clamp-standoff-derating-share:figure", as: divide}
+      unit: V
+      places: 1
+  - id: relay-gate-resistor-spread
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:relay-gate-resistor:figure
+        - cell: device-demands:relay-gate-resistor-tolerance:figure
+      unit: kΩ
+      places: 1
+  - id: relay-gate-resistor-max
+    figure:
+      operation: sum
+      operands:
+        - cell: device-demands:relay-gate-resistor:figure
+        - cell: computed:relay-gate-resistor-spread:figure
+      unit: kΩ
+      places: 1
+  - id: relay-gate-resistor-min
+    figure:
+      operation: sum
+      operands:
+        - cell: device-demands:relay-gate-resistor:figure
+        - {cell: "computed:relay-gate-resistor-spread:figure", as: subtract}
+      unit: kΩ
+      places: 1
+  - id: gauge-driver-input-high
+    figure:
+      operation: product
+      operands:
+        - cell: device-demands:gauge-driver-supply-minimum:figure
+        - cell: device-demands:gauge-driver-input-high-share:figure
+      unit: V
+      places: 2
