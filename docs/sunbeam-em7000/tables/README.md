@@ -124,7 +124,7 @@ A computed figure's provenance is computed and never written: `inferred`, naming
 
 ### The record's number style
 
-A computed figure keeps its places, trailing zeros included (`4.80`, not `4.8`). An integer part of five digits or more is grouped in threes by a space (`12 500`); one of four digits or fewer is not grouped (`1004`). A count renders as its digits.
+A computed figure keeps its places, trailing zeros included (`4.80`, not `4.8`). An integer part of five digits or more is grouped in threes by a space (`12 500`); one of four digits or fewer is not grouped (`1004`). A count renders as its digits. This style is the style of rendered figures. Typed document text may predate it and keeps the grouping it was written with; it is brought to the style when its sentence is next edited, and the check does not read it.
 
 ### Mark a judgement that rests on a bounded figure
 
@@ -133,6 +133,8 @@ A sentence that judges a figure (a total inside a spend, a current over a rating
 ### Declare a stepped lookup
 
 A figure read off a step (the price band an area falls in, the shipping step a weight falls in) is no sum, product or larger-of. Declare it on the operand it reads: a row's figure cell written `{value: ..., lookup: TABLE:ROW:COLUMN}`, or a figure of a document declared `{{authored|FIGURE|worked: stepped lookup of TABLE:ROW:COLUMN in ...}}`. The operand carries a bound at each end of the step the result was read for, each naming a row, `at least: {cell: ...}` and `at most: {cell: ...}`; when the operand leaves the step the check fails, naming the lookup.
+
+The check does not judge whether a declared reason is true; inspection does. A stepped lookup must therefore be declared in this form, `worked: stepped lookup of TABLE:ROW:COLUMN`, with the bounds above on that operand. A step declared in any other words (a band, bracket or tier read off a quantity, with no operand named) is a defect that inspection finds and the producer corrects; the check cannot tell it from another working.
 
 ### Declare working outside the closed operations
 

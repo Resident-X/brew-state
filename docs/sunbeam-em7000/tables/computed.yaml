@@ -83,7 +83,7 @@ rows:
       places: 2
       # Both elements together are over the outlet rating, so the supply budget arbitrates between them.
       bounds:
-        - at least: {cell: "channel-figures:steam-thermoblock-element-switching-signal-10-a:figure"}
+        - at least: {cell: "configuration:supply-budget-cap:value"}
   # The two-way valve's coil: the marking's upper end scaled to the top of the span, and the inrush bound.
   - id: two-way-valve-steady-current-at-253-v
     figure:
@@ -163,6 +163,8 @@ rows:
         - {cell: "configuration:draw-pressure-ceiling:value", as: subtract}
       unit: milli-bar
       places: 0
+      bounds:
+        - at least: zero
   # The half-cycles that fall in one control step on a 60 Hz supply.
   - id: half-cycles-per-step-at-60-hz
     figure:
@@ -466,6 +468,8 @@ rows:
         - {cell: "computed:controller-pins-placed:figure", as: subtract}
       unit: none
       places: 0
+      bounds:
+        - at least: zero
   - id: controller-digital-pins-unused
     figure:
       operation: sum
@@ -474,6 +478,8 @@ rows:
         - {cell: "configuration:controller-analogue-only-pads:count", as: subtract}
       unit: none
       places: 0
+      bounds:
+        - at least: zero
   - id: conversion-pins-placed
     figure:
       operation: sum
@@ -490,6 +496,8 @@ rows:
         - {cell: "computed:conversion-pins-placed:figure", as: subtract}
       unit: none
       places: 0
+      bounds:
+        - at least: zero
   - id: timer-channel-capacity
     figure:
       operation: product
@@ -506,6 +514,8 @@ rows:
         - {cell: "computed:timer-channel-uses:figure", as: subtract}
       unit: none
       places: 0
+      bounds:
+        - at least: zero
   # Element and load powers, the supply's total draw with both pumps, and the budget against the outlet rating.
   - id: coffee-element-power-at-230-v
     figure:
@@ -662,15 +672,17 @@ rows:
       operation: sum
       operands:
         - cell: computed:total-load-current-at-253-v:figure
-        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-10-a:figure", as: subtract}
+        - {cell: "configuration:supply-budget-cap:value", as: subtract}
       unit: A
       places: 2
+      bounds:
+        - at least: zero
 
   - id: outlet-budget-power-at-253-v
     figure:
       operation: product
       operands:
-        - cell: channel-figures:steam-thermoblock-element-switching-signal-10-a:figure
+        - cell: configuration:supply-budget-cap:value
         - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
       unit: W
       places: 0
@@ -882,6 +894,8 @@ rows:
         - {cell: "configuration:controller-digital-pins-not-five-volt-tolerant:count", as: subtract}
       unit: none
       places: 0
+      bounds:
+        - at least: zero
   # The branch fuses' breaking capacity against the project's fault level, one figure for each cell of the table.
   - id: branch-fuse-cover-sct520-ul-250
     figure:
@@ -943,7 +957,7 @@ rows:
     figure:
       operation: product
       operands:
-        - cell: channel-figures:steam-thermoblock-element-switching-signal-10-a:figure
+        - cell: device-demands:entry-fuse-rated-current:figure
         - cell: device-demands:entry-fuse-temperature-factor:figure
       unit: A
       places: 1
@@ -951,10 +965,26 @@ rows:
     figure:
       operation: product
       operands:
-        - cell: channel-figures:steam-thermoblock-element-switching-signal-10-a:figure
+        - cell: configuration:supply-budget-cap:value
         - {cell: "computed:entry-fuse-derated-current:figure", as: divide}
       unit: '%'
       places: 1
+  - id: valve-coils-steady-current-at-253-v
+    figure:
+      operation: product
+      operands:
+        - {count: channels, rows: [two-way-solenoid-valve, three-way-diverter-solenoid-valve]}
+        - cell: computed:two-way-valve-steady-current-at-253-v:figure
+      unit: A
+      places: 3
+  - id: every-load-on-sized-current-at-253-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:both-elements-and-pumps-sized-current-at-253-v:figure
+        - cell: computed:valve-coils-steady-current-at-253-v:figure
+      unit: A
+      places: 2
   - id: both-elements-and-pumps-sized-current-at-253-v
     figure:
       operation: sum
@@ -1196,6 +1226,8 @@ rows:
         - {cell: "device-demands:esd-clamp-reverse-standoff:figure", as: divide}
       unit: '%'
       places: 0
+      bounds:
+        - at most: {cell: "configuration:whole-share:value"}
   - id: logic-rail-assumed-band-voltage
     figure:
       operation: product
@@ -1220,6 +1252,8 @@ rows:
         - {cell: "device-demands:esd-clamp-reverse-standoff:figure", as: divide}
       unit: '%'
       places: 0
+      bounds:
+        - at most: {cell: "configuration:whole-share:value"}
   - id: esd-clamp-required-standoff
     figure:
       operation: product

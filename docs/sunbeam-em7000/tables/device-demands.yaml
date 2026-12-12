@@ -146,6 +146,13 @@ rows:
     provenance:
       grade: project assumption
       basis: "connector-pinouts.md § Pumps: running current, the estimate under an assumed 0.5 power-factor floor, to replace"
+  - id: entry-fuse-rated-current
+    device: none
+    demand: the entry fuse's rated current, the SETfuse SCT520 slow-blow part fitted as F101
+    figure: 10 A
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Conductors and protection, F101 row: the SETfuse SCT520PT10A250V part, catalogue C22447834, rated 10 A at 250 V"
   - id: entry-fuse-temperature-factor
     device: none
     demand: the entry fuse's current rating factor at 70 °C air, read off the maker's derating plot
