@@ -18,9 +18,16 @@
  * whose write was cut off is skipped, and it is never read as an entry or as the
  * absence of one.
  *
+ * The start log's last accepted baseline is kept through the erase of the sector
+ * that holds it: when the log moves to a freshly erased sector the baseline is
+ * carried into it as that sector's first entry, with its own start number and
+ * milliamps and marked carried, so that the older sector can be erased whatever
+ * it held.
+ *
  * What the control logic calls is the hw_fault_* functions of hw_interface.h,
  * implemented here for every build; the one thing a build adds is to call
- * fault_log_start() once as the machine starts.
+ * fault_log_start() once as the machine starts. Entries are held by the writers
+ * and programmed only by hw_fault_service, at a pass whose state allows it.
  */
 #ifndef FAULT_LOG_H
 #define FAULT_LOG_H
@@ -67,6 +74,9 @@
 #define FAULT_LOG_FLAG_LOAD_POWER 0x02u
 #define FAULT_LOG_FLAG_CALIBRATION_SHIFT 2u
 #define FAULT_LOG_FLAG_CALIBRATION_MASK 0x03u
+/* A baseline entry carried forward from the sector before, as the first entry of a
+ * sector the start log has moved to. */
+#define FAULT_LOG_FLAG_CARRIED 0x10u
 
 /*
  * Read both logs as the machine comes up: find where each is to be appended and

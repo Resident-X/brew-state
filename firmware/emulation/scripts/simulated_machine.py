@@ -90,11 +90,15 @@ def now_us():
     return int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
 
 
-def erase_sector(sector):
+def erase_sectors(sectors):
+    """Erase the given sectors of bank 2 under one unlock, as the part's own
+    reference sequence does, and lock the bank again."""
     bus.WriteDoubleWord(KEYR2, FLASH_KEYS[0])
     bus.WriteDoubleWord(KEYR2, FLASH_KEYS[1])
-    bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
-    bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+    for sector in sectors:
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+        bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
     bus.WriteDoubleWord(CR2, CR_LOCK)
     bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
 
@@ -102,10 +106,11 @@ def erase_sector(sector):
 def erase_store():
     """The sectors the machine keeps its records in, as a new part ships them:
     the calibration record's, the fault log's two and the start log's two."""
+    sectors = []
     for symbol, count in ((STORE_SYMBOL, 1), (FAULT_LOG_SYMBOL, 2), (START_LOG_SYMBOL, 2)):
         first = (bus.GetSymbolAddress(symbol) - BANK2) // SECTOR_BYTES
-        for sector in range(first, first + count):
-            erase_sector(sector)
+        sectors.extend(range(first, first + count))
+    erase_sectors(sectors)
 
 
 client = TcpClient("127.0.0.1", PORT)

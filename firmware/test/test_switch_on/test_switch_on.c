@@ -3147,6 +3147,8 @@ void test_a_passing_switch_on_with_the_start_log_full_runs_on_and_the_baseline_i
     while (logged(NV_STORE_START_LOG, 0u).blank ||
            hw_sim_region(NV_STORE_START_LOG)[NV_STORE_SECTOR_BYTES + (LOG_SLOTS - 1u) * 32u] == 0xFFu) {
         hw_fault_baseline_accept(777, HW_CALIBRATION_CALIBRATED);
+        /* Written at a pass, with load power kept so that no erase starts yet. */
+        hw_fault_service(true);
     }
     press_power();
     run_ms(100u);
@@ -3167,6 +3169,26 @@ void test_a_passing_switch_on_with_the_start_log_full_runs_on_and_the_baseline_i
     TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
     TEST_ASSERT_EQUAL_INT32(STANDING_MA, baseline);
     TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_store_accesses_during_erase());
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_a_load_the_seam_could_not_command_off_blocks_the_start_log_whatever_the_switch_on_flags_say(void)
+{
+    /* A load is on and the seam refuses to command it off: the switch-on's own
+     * flags (no heater is being pulsed) would say every load is off. */
+    TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)0, 400u));
+    hw_sim_set_output_channel_refused((hw_output_channel_t)0, true);
+    run_ms(500u);
+    press_power();
+    run_ms(500u);
+
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 3u));
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_START_LOG, 4u));
+
+    hw_sim_set_output_channel_refused((hw_output_channel_t)0, false);
+    TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)0, 0u));
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 3u));
 }
 
 int main(void)
@@ -3280,5 +3302,6 @@ int main(void)
     RUN_TEST(test_two_passing_switch_ons_in_one_start_store_two_baselines_and_the_later_stands);
     RUN_TEST(test_no_start_log_entry_is_programmed_while_any_load_is_commanded_on_and_the_baseline_is_with_load_power_kept);
     RUN_TEST(test_a_passing_switch_on_with_the_start_log_full_runs_on_and_the_baseline_is_written_when_the_erase_completes);
+    RUN_TEST(test_a_load_the_seam_could_not_command_off_blocks_the_start_log_whatever_the_switch_on_flags_say);
     return UNITY_END();
 }

@@ -698,8 +698,9 @@ void switch_on_step(switch_on_t *machine)
         hw_proof_of_life_set(true);
     }
     /* Held records are written and a full log's older sector is erased here,
-     * where load power and the loads are as the pass leaves them. */
-    hw_fault_service(machine->load_power, !machine->heater_on);
+     * where load power is as the pass leaves it; which loads are commanded off
+     * is what the hardware seam holds, not a flag of this machine's. */
+    hw_fault_service(machine->load_power);
     /* The settle runs from the first of those edges, which is what commands
      * load power, so its start is read only once that edge has been produced:
      * the pass's own time is from before the reading it took. */

@@ -8,6 +8,8 @@
 #include "nv_store.h"
 
 #define LOG_COUNT 2u
+/* The slots a start reads in one call of the store. */
+#define FAULT_LOG_SCAN_CHUNK_SLOTS 8u
 #define FAULT 0u
 #define START 1u
 
@@ -39,7 +41,7 @@ typedef struct {
     bool start_any;
     uint32_t max_start;
     bool baseline_any;
-    int32_t baseline;
+    entry_t baseline;
     bool last_any;
     slot_t last;
 } sector_scan_t;
@@ -61,8 +63,11 @@ typedef struct {
     bool newest_present;
     bool newest_verifies;
     entry_t newest;
+    /* The newest accepted baseline: the whole entry, so that it can be carried
+     * forward, and whether the sector appended to holds it. */
     bool baseline_present;
-    int32_t baseline;
+    bool baseline_in_current;
+    entry_t baseline;
 } log_t;
 
 static log_t logs[LOG_COUNT];
@@ -127,32 +132,62 @@ static bool decode(uint32_t which, const uint8_t word[NV_STORE_WORD_BYTES], slot
     return true;
 }
 
-static bool all_erased(const uint8_t *word)
+/* A word of memory in whatever byte order the core has, for a test that every
+ * bit is set, which does not care which. */
+static uint32_t raw_word(const uint8_t *at)
 {
-    for (size_t i = 0u; i < NV_STORE_WORD_BYTES; i++) {
-        if (word[i] != 0xFFu) {
-            return false;
-        }
-    }
-    return true;
+    uint32_t word;
+
+    memcpy(&word, at, sizeof word);
+    return word;
 }
 
-static slot_t read_slot(uint32_t which, uint32_t sector, uint32_t slot_index)
+static bool all_erased(const uint8_t *word)
 {
-    uint8_t word[NV_STORE_WORD_BYTES];
+    uint32_t anded = 0xFFFFFFFFu;
+
+    /* Every word of the slot at once: the reads that follow a start scans are the
+     * long part of coming up, and a slot is blank more often than not. */
+    for (size_t i = 0u; i < NV_STORE_WORD_BYTES; i += sizeof(uint32_t)) {
+        anded &= raw_word(&word[i]);
+    }
+    return anded == 0xFFFFFFFFu;
+}
+
+static bool chunk_all_erased(const uint8_t *chunk)
+{
+    uint32_t anded = 0xFFFFFFFFu;
+
+    for (size_t i = 0u; i < FAULT_LOG_SCAN_CHUNK_SLOTS * NV_STORE_WORD_BYTES; i += sizeof(uint32_t)) {
+        anded &= raw_word(&chunk[i]);
+    }
+    return anded == 0xFFFFFFFFu;
+}
+
+/* What a word read from a slot is: erased, an entry that verifies, or neither. */
+static slot_t classify(uint32_t which, const uint8_t word[NV_STORE_WORD_BYTES])
+{
     slot_t slot = { SLOT_UNVERIFIED, 0u, { 0u, 0u, 0u, 0u, 0u, 0, 0 } };
 
-    if (!nv_store_read(logs[which].region,
-                     sector * NV_STORE_SECTOR_BYTES + slot_index * NV_STORE_WORD_BYTES, word,
-                     sizeof word)) {
-        return slot;
-    }
     if (all_erased(word)) {
         slot.state = SLOT_BLANK;
     } else if (decode(which, word, &slot)) {
         slot.state = SLOT_VERIFIED;
     }
     return slot;
+}
+
+static slot_t read_slot(uint32_t which, uint32_t sector, uint32_t slot_index)
+{
+    uint8_t word[NV_STORE_WORD_BYTES];
+    const slot_t unread = { SLOT_UNVERIFIED, 0u, { 0u, 0u, 0u, 0u, 0u, 0, 0 } };
+
+    if (!nv_store_read(logs[which].region,
+                     sector * NV_STORE_SECTOR_BYTES + slot_index * NV_STORE_WORD_BYTES, word,
+                     sizeof word)) {
+        return unread;
+    }
+    return classify(which, word);
 }
 
 /* Read a whole sector: how much of it is entries, whether they run from its
@@ -164,8 +199,29 @@ static sector_scan_t scan_sector(uint32_t which, uint32_t sector)
     bool prefix = true;
 
     memset(&scan, 0, sizeof scan);
+    uint8_t chunk[FAULT_LOG_SCAN_CHUNK_SLOTS * NV_STORE_WORD_BYTES];
+    bool chunk_read = false;
+
     for (uint32_t i = 0u; i < FAULT_LOG_SLOTS; i++) {
-        const slot_t slot = read_slot(which, sector, i);
+        /* The slots are read a chunk at a time, each read masking faults for as
+         * long as it lasts; a chunk that reads as an error is read again slot by
+         * slot, so that the error is found in the slot it belongs to. */
+        if (i % FAULT_LOG_SCAN_CHUNK_SLOTS == 0u) {
+            chunk_read = nv_store_read(logs[which].region,
+                                       sector * NV_STORE_SECTOR_BYTES + i * NV_STORE_WORD_BYTES,
+                                       chunk, sizeof chunk);
+            if (chunk_read && chunk_all_erased(chunk)) {
+                /* A chunk with nothing in it, which is most of a log's sectors. */
+                blank_seen = true;
+                i += FAULT_LOG_SCAN_CHUNK_SLOTS - 1u;
+                continue;
+            }
+        }
+        const slot_t slot = chunk_read
+                                ? classify(which,
+                                           &chunk[(i % FAULT_LOG_SCAN_CHUNK_SLOTS) *
+                                                  NV_STORE_WORD_BYTES])
+                                : read_slot(which, sector, i);
 
         if (slot.state == SLOT_BLANK) {
             blank_seen = true;
@@ -190,7 +246,7 @@ static sector_scan_t scan_sector(uint32_t which, uint32_t sector)
         scan.start_any = true;
         if (slot.entry.kind == FAULT_LOG_KIND_BASELINE) {
             scan.baseline_any = true;
-            scan.baseline = slot.entry.baseline;
+            scan.baseline = slot.entry;
         }
     }
     if (scan.occupied == 0u) {
@@ -234,6 +290,7 @@ static void recover(uint32_t which, bool *start_any, uint32_t *max_start)
     lg->newest_present = false;
     lg->newest_verifies = false;
     lg->baseline_present = false;
+    lg->baseline_in_current = false;
 
     if (scan[0].kind == SECTOR_BLANK && scan[1].kind == SECTOR_BLANK) {
         current = 0u;
@@ -304,6 +361,7 @@ static void recover(uint32_t which, bool *start_any, uint32_t *max_start)
     }
     if (readable[current] && scan[current].baseline_any) {
         lg->baseline_present = true;
+        lg->baseline_in_current = true;
         lg->baseline = scan[current].baseline;
     } else if (older_usable && scan[older].baseline_any) {
         lg->baseline_present = true;
@@ -335,16 +393,31 @@ static void hold(uint32_t which, const entry_t *entry)
     }
 }
 
+/* A baseline that the sector appended to does not hold is carried into it as its
+ * first entry, so that the sector holding the only copy can be erased: the same
+ * start number and milliamps, marked as carried. */
+static bool carry_due(uint32_t which)
+{
+    return which == START && logs[START].baseline_present && !logs[START].baseline_in_current;
+}
+
 static void write_front(uint32_t which)
 {
     log_t *lg = &logs[which];
-    const entry_t entry = lg->held[0];
+    const bool carrying = carry_due(which);
+    entry_t entry;
     uint8_t word[NV_STORE_WORD_BYTES];
 
-    for (uint32_t i = 1u; i < lg->held_count; i++) {
-        lg->held[i - 1u] = lg->held[i];
+    if (carrying) {
+        entry = lg->baseline;
+        entry.flags = (uint8_t)(entry.flags | FAULT_LOG_FLAG_CARRIED);
+    } else {
+        entry = lg->held[0];
+        for (uint32_t i = 1u; i < lg->held_count; i++) {
+            lg->held[i - 1u] = lg->held[i];
+        }
+        lg->held_count--;
     }
-    lg->held_count--;
 
     encode(&entry, lg->next_sequence, word);
     const bool written = nv_store_program(lg->region,
@@ -361,8 +434,19 @@ static void write_front(uint32_t which)
         lg->newest = entry;
     } else if (written && entry.kind == FAULT_LOG_KIND_BASELINE) {
         lg->baseline_present = true;
-        lg->baseline = entry.baseline;
+        lg->baseline_in_current = true;
+        if (!carrying) {
+            lg->baseline = entry;
+        }
     }
+}
+
+static void move_to_other_sector(log_t *lg)
+{
+    lg->current = 1u - lg->current;
+    lg->head = 0u;
+    lg->older_blank = false;
+    lg->baseline_in_current = false;
 }
 
 static void finish_erase(log_t *lg, bool erased)
@@ -372,9 +456,7 @@ static void finish_erase(log_t *lg, bool erased)
         return;
     }
     if (lg->head == FAULT_LOG_SLOTS) {
-        lg->current = 1u - lg->current;
-        lg->head = 0u;
-        lg->older_blank = false;
+        move_to_other_sector(lg);
     } else {
         lg->older_blank = true;
         lg->older_stale = false;
@@ -407,9 +489,7 @@ static void pump(uint32_t which, bool load_power_commanded, bool may_write)
         finish_erase(lg, state == NV_STORE_ERASE_DONE);
     }
     if (lg->head == FAULT_LOG_SLOTS && lg->older_blank) {
-        lg->current = 1u - lg->current;
-        lg->head = 0u;
-        lg->older_blank = false;
+        move_to_other_sector(lg);
     }
     if (lg->older_stale && !lg->erasing) {
         if (!load_power_commanded && nv_store_erase_start(lg->region, 1u - lg->current)) {
@@ -418,7 +498,8 @@ static void pump(uint32_t which, bool load_power_commanded, bool may_write)
         return;
     }
     if (may_write) {
-        while (lg->held_count > 0u && lg->head < FAULT_LOG_SLOTS && !lg->erasing) {
+        while ((lg->held_count > 0u || carry_due(which)) && lg->head < FAULT_LOG_SLOTS &&
+               !lg->erasing) {
             write_front(which);
         }
     }
@@ -469,7 +550,6 @@ void hw_fault_record(const hw_fault_observation_t *observation)
     entry.measured = observation->measured_milli;
     entry.baseline = observation->baseline_milli;
     hold(FAULT, &entry);
-    pump(FAULT, false, true);
 }
 
 void hw_fault_baseline_accept(int32_t baseline_milli, hw_calibration_state_t calibration)
@@ -488,14 +568,13 @@ void hw_fault_baseline_accept(int32_t baseline_milli, hw_calibration_state_t cal
     entry.measured = HW_FAULT_NO_READING;
     entry.baseline = baseline_milli;
     hold(START, &entry);
-    pump(START, true, true);
 }
 
-void hw_fault_service(bool load_power_commanded, bool loads_off)
+void hw_fault_service(bool load_power_commanded)
 {
     tick_clock();
     pump(FAULT, load_power_commanded, !load_power_commanded);
-    pump(START, load_power_commanded, loads_off);
+    pump(START, load_power_commanded, hw_outputs_commanded_off());
 }
 
 hw_fault_newest_t hw_fault_newest(void)
@@ -521,7 +600,7 @@ bool hw_fault_last_baseline(int32_t *baseline_milli)
         return false;
     }
     if (baseline_milli != NULL) {
-        *baseline_milli = logs[START].baseline;
+        *baseline_milli = logs[START].baseline.baseline;
     }
     return true;
 }

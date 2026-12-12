@@ -214,27 +214,29 @@ typedef struct {
 } hw_fault_observation_t;
 
 /*
- * Record an observation, for the caller that has already released load power. It
- * is written at once when the log can take it and held, in order, until it can
- * when a sector is being erased.
+ * Record an observation: it is held, in order, and written by hw_fault_service at
+ * the first pass with load power released, which is the only place a record is
+ * programmed. A caller that has just released load power is therefore written at
+ * its pass's own service; one that has not is written once it does.
  */
 void hw_fault_record(const hw_fault_observation_t *observation);
 
 /*
  * Store the contact-open all-off baseline a passing switch-on accepted, with the
- * channel's calibration state, as an entry of the start log. For a caller whose
- * every load is commanded off, load power kept. When the start log cannot take it
- * yet the entry is held and the previous verifying baseline stands meanwhile.
+ * channel's calibration state, as an entry of the start log. It is held, and
+ * hw_fault_service writes it at the first pass at which every output is held
+ * commanded off (hw_outputs_commanded_off), load power kept; until then, and
+ * while the start log cannot take it, the previous verifying baseline stands.
  */
 void hw_fault_baseline_accept(int32_t baseline_milli, hw_calibration_state_t calibration);
 
 /*
  * Run once every pass: finish or start the erase of a log's older sector, which
  * is started only with load power released, and write the entries held, fault
- * records with load power released and start-log entries with every load
- * commanded off. Never waits on the flash.
+ * records with load power released and start-log entries with every output held
+ * commanded off, as the hardware seam reports it. Never waits on the flash.
  */
-void hw_fault_service(bool load_power_commanded, bool loads_off);
+void hw_fault_service(bool load_power_commanded);
 
 /* The newest entry of the fault log, as the start-up latch reads it. */
 typedef struct {
@@ -296,6 +298,13 @@ hw_store_state_t hw_calibration_store_state(void);
  * whatever it was", not as "the channel is off".
  */
 bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille);
+
+/*
+ * Whether every output channel is held commanded off: the level each was last
+ * commanded at, as this layer holds it, is zero. A command that was refused
+ * leaves the channel at what it was, so a refused "off" does not count.
+ */
+bool hw_outputs_commanded_off(void);
 
 /*
  * Milliseconds since the implementation started. Monotonic: successive calls

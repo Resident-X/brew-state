@@ -486,6 +486,16 @@ bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille)
     return true;
 }
 
+bool hw_outputs_commanded_off(void)
+{
+    for (int channel = 0; channel < (int)ACTUATION_CHANNEL_COUNT; channel++) {
+        if (sim_outputs[channel] != 0u) {
+            return false;
+        }
+    }
+    return true;
+}
+
 uint32_t hw_monotonic_millis(void)
 {
     return sim_millis;

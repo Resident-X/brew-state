@@ -1296,7 +1296,6 @@ bool hw_stm32_init(void)
      * report failed. The store is read from memory-mapped flash, which needs
      * nothing the start below sets up. */
     mains_calibration_start();
-    fault_log_start();
 
     if (HAL_Init() != HAL_OK) {
         return false;
@@ -1315,6 +1314,11 @@ bool hw_stm32_init(void)
      * every other channel and every output is still the machine's to use. */
     (void)init_mains_chip();
     init_switch_on_lines();
+
+    /* The logs are read last: reading every slot of four sectors takes long enough, at
+     * the core's clock, that the mains chip's samples, which are taken
+     * by interrupt from the moment it is set up, must not be raised unheard. */
+    fault_log_start();
 
     peripherals_ready = true;
     return true;
@@ -1403,6 +1407,16 @@ bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille)
         return true;
     }
     __HAL_TIM_SET_COMPARE(output_timer_of[channel], line->channel, level_permille);
+    return true;
+}
+
+bool hw_outputs_commanded_off(void)
+{
+    for (int channel = 0; channel < (int)ACTUATION_CHANNEL_COUNT; channel++) {
+        if (output_commanded_permille[channel] != 0u) {
+            return false;
+        }
+    }
     return true;
 }
 

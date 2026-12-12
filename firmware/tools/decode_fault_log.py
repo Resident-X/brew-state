@@ -33,6 +33,12 @@ and from the machine simulated on the laptop with the runner's `flash` command,
 
     decode_fault_log.py bank2.bin [--format text|json]
 
+A baseline marked "carried forward" is the previous sector's last accepted baseline
+copied into a fresh sector so that the older one could be erased; it is the same
+baseline, not a further switch-on. A sector whose entries do not run from its start
+with nothing erased between is erase debris: its entries are shown and marked, never
+read as records, and it does not decide the order of the output.
+
 A bank-2 or mass erase while programming the board loses the records: read them
 first.
 
@@ -51,6 +57,9 @@ import zlib
 BANK2_BASE = 0x08100000
 SECTOR_BYTES = 0x20000
 ENTRY_BYTES = 32
+# An entry as the firmware lays it out: type, version, kind, condition, flags,
+# sequence, start, seconds, measured, baseline and check value.
+ENTRY_FORMAT = "<IBBBBIIIiiI"
 SLOTS = SECTOR_BYTES // ENTRY_BYTES
 FAULT_LOG_OFFSET = 0x20000
 START_LOG_OFFSET = 0x60000
@@ -79,6 +88,11 @@ CONDITIONS = {
 CANDIDATES = {
     4: ["a welded contact", "a draw path that does not pass through the contact"],
 }
+FLAG_IN_SERVICE = 0x01
+FLAG_LOAD_POWER = 0x02
+FLAG_CALIBRATION_SHIFT = 2
+FLAG_CALIBRATION_MASK = 0x03
+FLAG_CARRIED = 0x10
 CALIBRATION = {0: "not applicable", 1: "uncalibrated", 2: "calibrated"}
 
 
@@ -90,7 +104,7 @@ def decode_entry(word: bytes, kinds) -> dict:
     """One 32-byte entry as a dictionary; `verifies` is false when it does not."""
     entry = {"verifies": False, "bytes": word.hex()}
     type_, version, kind, condition, flags, sequence, start, seconds, measured, baseline, check = \
-        struct.unpack("<IBBBBIIIiiI", word)
+        struct.unpack(ENTRY_FORMAT, word)
     if type_ != TYPE:
         entry["problem"] = "its type word is not the log's"
         return entry
@@ -109,11 +123,14 @@ def decode_entry(word: bytes, kinds) -> dict:
     entry["sequence"] = sequence
     entry["start_number"] = start
     entry["seconds_since_start"] = seconds
-    entry["found"] = "in service" if flags & 0x01 else "at switch-on"
-    entry["load_power_commanded"] = bool(flags & 0x02)
-    entry["calibration_state"] = CALIBRATION.get((flags >> 2) & 0x03, "unknown")
+    entry["found"] = "in service" if flags & FLAG_IN_SERVICE else "at switch-on"
+    entry["load_power_commanded"] = bool(flags & FLAG_LOAD_POWER)
+    entry["calibration_state"] = CALIBRATION.get((flags >> FLAG_CALIBRATION_SHIFT) & FLAG_CALIBRATION_MASK,
+                                                  "unknown")
     entry["measured_ma"] = None if measured == NO_READING else measured
     entry["baseline_ma"] = None if baseline == NO_READING else baseline
+    if kind == 4:
+        entry["carried"] = bool(flags & FLAG_CARRIED)
     if kind in FAULT_LOG_KINDS:
         name, words = CONDITIONS.get(condition, ("unknown-%d" % condition,
                                                   "a condition value %d this does not know" % condition))
@@ -127,27 +144,49 @@ def decode_entry(word: bytes, kinds) -> dict:
     return entry
 
 
+DEBRIS = ("it lies in a sector whose entries do not run from its start with nothing erased "
+          "between, which is what a cut-off erase leaves: debris, not an entry")
+
+
 def decode_log(image: bytes, offset: int, kinds) -> list:
     """Every entry of a log's two sectors, the older sector first, with the slot
-    it is in. Blank slots are not entries."""
+    it is in. Blank slots are not entries. A sector that is not a run of entries
+    from its start (erase debris) is shown, its entries marked as debris and not
+    verifying, and it never decides the order of the output."""
     sectors = []
+    debris = []
     for sector in range(2):
         found = []
+        blank_seen = False
+        run_broken = False
         for slot in range(SLOTS):
             at = offset + sector * SECTOR_BYTES + slot * ENTRY_BYTES
             word = image[at:at + ENTRY_BYTES]
             if word == b"\xff" * ENTRY_BYTES:
+                blank_seen = True
                 continue
+            run_broken = run_broken or blank_seen
             entry = decode_entry(word, kinds)
             entry["sector"] = sector
             entry["slot"] = slot
             found.append(entry)
         sectors.append(found)
+        debris.append(run_broken)
+    for found, broken in zip(sectors, debris):
+        if broken:
+            for entry in found:
+                entry["verifies"] = False
+                entry["debris"] = True
+                entry["problem"] = DEBRIS
 
     def newest(found):
         return max((entry["sequence"] for entry in found if entry["verifies"]), default=-1)
 
-    if newest(sectors[1]) < newest(sectors[0]):
+    if debris[0] != debris[1]:
+        # The debris is placed first, ahead of the sector that holds entries.
+        if debris[1]:
+            sectors.reverse()
+    elif newest(sectors[1]) < newest(sectors[0]):
         sectors.reverse()
     return sectors[0] + sectors[1]
 
@@ -178,8 +217,10 @@ def describe(entry: dict) -> str:
         return "%s: the machine started" % head
     if entry["kind"] == "baseline":
         return "%s: a switch-on passed its checks; it accepted a contact-open all-off baseline of " \
-               "%s (calibration %s)" % (head, reading(entry["baseline_ma"]),
-                                        entry["calibration_state"])
+               "%s (calibration %s)%s" % (head, reading(entry["baseline_ma"]),
+                                          entry["calibration_state"],
+                                          "; carried forward from the sector before"
+                                          if entry["carried"] else "")
     lines = ["%s: %s" % (head, "acknowledged" if entry["kind"] == "acknowledgement" else "fault"),
              "    condition: %s (%s)" % (entry["condition"], entry["condition_text"]),
              "    found %s; load power was %s" % (

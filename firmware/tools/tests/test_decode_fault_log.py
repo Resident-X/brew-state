@@ -212,6 +212,43 @@ class Decoder(unittest.TestCase):
                 self.assertEqual([1, 1, 1, 2, 2],
                                  [record["start_number"] for record in decoded["fault_log"]])
 
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4: A host decoder reads the log sectors from emulated flash through a laptop-runner command and from a debug-probe (SWD) read of the real board's flash bank 2 as a raw image from its base address, whose address, region offsets and an example read using a freely available tool the decoder's help states, with a warning that a bank-2 or mass erase while programming the board loses the records, verifies each entry's check value, and prints every record in text and as JSON, naming the condition and every field in words a builder reads without the firmware source tree; it names the welded-or-bypass condition apart from the weld found by the switch-on weld check, and for a welded-or-bypass record names both candidates, a welded contact or a draw path that does not pass through the contact; an entry that does not verify is shown as such, not skipped. Tests decode a synthetic dump, an emulated run and a dump with a corrupted newest entry, in both output formats, including a welded-or-bypass record whose output names both candidates and a switch-on weld-check weld record named differently. Out of scope: reading the records over the controller's protocol and showing them on a display.
+    def test_a_baseline_carried_into_a_new_sector_is_named_as_carried_in_text_and_json(self):
+        data = image(start=[entry(START, 1, 7, 0), entry(BASELINE, 2, 7, 0, flags=LOAD_POWER,
+                                                           baseline=61, calibration=2)],
+                     start_second=[entry(BASELINE, 3, 7, 0, flags=LOAD_POWER | 0x10, baseline=61,
+                                         calibration=2),
+                                   entry(START, 4, 9, 0)])
+        result, decoded = self.as_json(data)
+
+        self.assertEqual([False, True],
+                         [record["carried"] for record in decoded["start_log"] if "carried" in record])
+        text = self.run_decoder(data).stdout
+        self.assertEqual(1, text.count("carried forward from the sector before"))
+        self.assertEqual(0, result.returncode)
+
+    # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4: A host decoder reads the log sectors from emulated flash through a laptop-runner command and from a debug-probe (SWD) read of the real board's flash bank 2 as a raw image from its base address, whose address, region offsets and an example read using a freely available tool the decoder's help states, with a warning that a bank-2 or mass erase while programming the board loses the records, verifies each entry's check value, and prints every record in text and as JSON, naming the condition and every field in words a builder reads without the firmware source tree; it names the welded-or-bypass condition apart from the weld found by the switch-on weld check, and for a welded-or-bypass record names both candidates, a welded contact or a draw path that does not pass through the contact; an entry that does not verify is shown as such, not skipped. Tests decode a synthetic dump, an emulated run and a dump with a corrupted newest entry, in both output formats, including a welded-or-bypass record whose output names both candidates and a switch-on weld-check weld record named differently. Out of scope: reading the records over the controller's protocol and showing them on a display.
+    def test_a_sector_of_erase_debris_is_marked_and_never_orders_the_output_or_verifies(self):
+        debris = {0: entry(FAULT, 90, 1, 1, LOAD_DRAWS, IN_SERVICE, 100, 55, 2),
+                  5: entry(FAULT, 91, 1, 2, LOAD_DRAWS, IN_SERVICE, 100, 55, 2)}
+        readable = [entry(FAULT, number, 2, number, LOAD_DRAWS, IN_SERVICE, 100, 55, 2)
+                    for number in (1, 2)]
+        for debris_in_sector in (0, 1):
+            with self.subTest(debris_in_sector=debris_in_sector):
+                spread = [debris.get(slot, b"\xff" * 32) for slot in range(6)]
+                data = image(fault=spread if debris_in_sector == 0 else readable,
+                             fault_second=readable if debris_in_sector == 0 else spread)
+                result, decoded = self.as_json(data)
+                faults = decoded["fault_log"]
+                # Whatever its sequence numbers say, the debris comes ahead of the entries.
+                self.assertEqual([True, True, False, False],
+                                 [record.get("debris", False) for record in faults][:2] + [False, False])
+                self.assertEqual([1, 2], [record["sequence"] for record in faults[2:]])
+                self.assertFalse(any(record["verifies"] for record in faults[:2]))
+                self.assertIn("debris", faults[0]["problem"])
+                self.assertEqual(1, result.returncode)
+                self.assertIn("debris", self.run_decoder(data).stdout)
+
     # SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4: Tests decode a synthetic dump. An image with nothing written to the logs decodes to no records.
     def test_an_erased_image_decodes_to_no_records_and_the_calibration_sector_is_not_read(self):
         data = bytearray(image())

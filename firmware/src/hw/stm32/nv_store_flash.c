@@ -107,6 +107,12 @@ bool nv_store_erase_start(nv_store_region_t region, uint32_t sector)
         (size_t)(sector + 1u) * SECTOR_BYTES > store_bytes(region)) {
         return false;
     }
+    /* No operation of the bank is under way: starting an erase over one would
+     * corrupt it, and waiting for it would stall the control step. The caller
+     * asks again at its next pass. */
+    if ((FLASH->SR2 & (FLASH_SR_BSY | FLASH_SR_QW)) != 0u) {
+        return false;
+    }
     if (HAL_FLASH_Unlock() != HAL_OK) {
         return false;
     }
@@ -176,8 +182,23 @@ bool nv_store_read(nv_store_region_t region, uint32_t offset, uint8_t *data, siz
     SCB->CCR = configuration | SCB_CCR_BFHFNMIGN_Msk;
     __DSB();
     __ISB();
-    const volatile uint8_t *from = (const volatile uint8_t *)(uintptr_t)(store_base(region) + offset);
-    for (size_t i = 0u; i < length; i++) {
+    /* A word at a time where the range allows, which keeps the time faults are
+     * masked for short: a double error is raised by any access to the flash word
+     * that holds it, whatever the access's width. */
+    const uintptr_t from_address = (uintptr_t)(store_base(region) + offset);
+    size_t i = 0u;
+
+    if (from_address % sizeof(uint32_t) == 0u) {
+        const volatile uint32_t *from_words = (const volatile uint32_t *)from_address;
+
+        for (; i + sizeof(uint32_t) <= length; i += sizeof(uint32_t)) {
+            const uint32_t word = from_words[i / sizeof(uint32_t)];
+
+            memcpy(&data[i], &word, sizeof word);
+        }
+    }
+    const volatile uint8_t *from = (const volatile uint8_t *)from_address;
+    for (; i < length; i++) {
         data[i] = from[i];
     }
     __DSB();

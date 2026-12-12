@@ -273,17 +273,22 @@ def resume_write(label):
 
 def erase_store():
     # Every sector the seam keeps records in: the calibration record's, the fault
-    # log's two and the start log's two.
+    # log's two and the start log's two, under one unlock of the bank as the
+    # part's reference sequence has it (the flash controller model refuses the
+    # firmware's own unlock after the bank has been unlocked and locked five times).
+    sectors = []
     for symbol, count in (("__calibration_store_start", 1), ("__fault_log_start", 2),
                           ("__start_log_start", 2)):
         first = (SYMBOLS[symbol] - BANK2) // SECTOR_BYTES
-        for sector in range(first, first + count):
-            bus.WriteDoubleWord(KEYR2, FLASH_KEYS[0])
-            bus.WriteDoubleWord(KEYR2, FLASH_KEYS[1])
-            bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
-            bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
-            bus.WriteDoubleWord(CR2, CR_LOCK)
-            bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
+        sectors.extend(range(first, first + count))
+    bus.WriteDoubleWord(KEYR2, FLASH_KEYS[0])
+    bus.WriteDoubleWord(KEYR2, FLASH_KEYS[1])
+    for sector in sectors:
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8))
+        bus.WriteDoubleWord(CR2, CR_SER | (sector << 8) | CR_START)
+        bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
+    bus.WriteDoubleWord(CR2, CR_LOCK)
+    bus.WriteDoubleWord(CCR2, 0xFFFFFFFF)
 
 
 def start(label, first=False):
