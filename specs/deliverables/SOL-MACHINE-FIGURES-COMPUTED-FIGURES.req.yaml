@@ -37,3 +37,7 @@ links:
     type: depends-on
   - target: REQ-MACHINE-RECORD-001.C6
     type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5-reviewer_review_brief
+  fingerprint: 2ad2116213574bd465543afc6b8e6684dc4710f804b4c741360d86480b873e71
+  gating_profile: ""
