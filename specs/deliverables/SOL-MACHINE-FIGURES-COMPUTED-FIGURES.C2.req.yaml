@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C2
 type: criterion
 title: A bound on a figure fails the check when it stops holding, naming every judgement that rests on it, and a stepped lookup is held inside its step
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir machine folder, tests show that a bound on a computed figure and a bound on a row's own figure cell each fail the check when they stop holding, naming the figure, the bound and each line whose judgement marker names the figure, a line stating the same words without the marker not being named, and the marker rendering nothing; and that a stepped lookup whose operand row is moved outside the step its two bounds hold fails the check naming the lookup. Refused, each with the figure named, in text and in JSON: a judgement marker naming an absent figure or one with no bound, and a stepped lookup whose operand lacks a bound at either end of its step. Out of scope: the computed operations themselves, which the preceding criterion covers.
+  Over a synthetic tempdir machine folder, tests show that a bound on a computed figure and a bound on a row's own figure cell each fail the check when they stop holding, naming the figure, the bound and each line whose judgement marker names the figure, a line stating the same words without the marker not being named, and the marker rendering nothing, each failure printed in text and in JSON; and that a stepped lookup whose operand row is moved outside the step its two bounds hold fails the check naming the lookup. Refused, each with the figure named, in text and in JSON: a judgement marker naming an absent figure or one with no bound, and a stepped lookup whose operand lacks a bound at either end of its step. Out of scope: the computed operations themselves, which the preceding criterion covers.
 links:
   - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
     type: criterion-of
