@@ -15,7 +15,7 @@
 # two and the start log's two), the IMAGE_BASE
 # and IMAGE_LENGTH the artefact occupies, the PERFORMANCE_MIPS and
 # GLOBAL_QUANTUM_S the emulator runs at, and the host-side windows SOURCE_RAISED,
-# SAMPLES_READ and CONVERTER_LOG.
+# SOURCE_FIRST_RAISED, SAMPLES_READ and CONVERTER_LOG.
 #
 # Messages to the runner are lines of "KIND name=value ...":
 #   ready    the SHA-256 of the image as the emulator holds it; the core has not
@@ -335,10 +335,12 @@ try:
 
         if "failed" not in finished:
             raised = bus.ReadDoubleWord(SOURCE_RAISED)
+            first_raised = bus.ReadDoubleWord(SOURCE_FIRST_RAISED)
             send("stopped", sim_us=finished["sim_us"], wall_us=finished["wall_us"],
                  plant_ms=bridge.plant_millis, plant_refused=bridge.refused_steps,
                  plant_lag_ms=bridge.largest_lag_millis,
-                 samples_raised=raised, samples_read=bus.ReadDoubleWord(SAMPLES_READ))
+                 samples_raised=raised, samples_first_raised=first_raised,
+                 samples_read=bus.ReadDoubleWord(SAMPLES_READ))
 except Exception as error:
     send("fail", message=repr(error).replace("\n", " "))
 

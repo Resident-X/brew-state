@@ -332,6 +332,9 @@ def stopped_record(fields, load_average):
         "plant_steps_refused": int(fields["plant_refused"]),
         "plant_lag_s": int(fields["plant_lag_ms"]) / 1000.0,
         "mains_samples_raised": int(fields["samples_raised"]),
+        # The sample periods that had passed when the chip, once the firmware had
+        # brought it up, first raised data-ready.
+        "mains_first_raised_periods": int(fields["samples_first_raised"]),
         "mains_samples_read": int(fields["samples_read"]),
     }
 
@@ -480,6 +483,7 @@ def settings(wiring, svd):
             "low_water": tuple(by_role["panel_low_water"]),
         },
         "SOURCE_RAISED": spi_base + spi["SOURCE_RAISED"],
+        "SOURCE_FIRST_RAISED": spi_base + spi["SOURCE_FIRST_RAISED"],
         "SAMPLES_READ": spi_base + spi["CHIP_SAMPLES_READ"],
         "CONVERTER_LOG": converter_base + converter["LOG_COUNT"],
         "PERFORMANCE_MIPS": PERFORMANCE_MIPS,

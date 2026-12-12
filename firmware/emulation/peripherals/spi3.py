@@ -100,6 +100,9 @@
 #           source; the other four are written first.
 #   0x3C4   how many samples the source has raised data-ready for. It raises none
 #           while the chip is held in reset or has the silent fault.
+#   0x3AC   how many sample periods had passed since the source started when it
+#           first raised data-ready: the time before the firmware brought the chip
+#           up, so the rate it raises at can be judged from then.
 
 # Everything outside the block below runs on every access to the port, and the
 # firmware makes tens of thousands of them for the mains samples of one second,
@@ -164,6 +167,7 @@ if request.IsInit:
     SOURCE_MILLIHERTZ = 0x3BC
     SOURCE_PERIOD_US = 0x3C0
     SOURCE_RAISED = 0x3C4
+    SOURCE_FIRST_RAISED = 0x3AC
 
     PROBE_PIN_BASE = 0x3C8
     PROBE_VALUE_BASE = 0x3D0
@@ -171,7 +175,7 @@ if request.IsInit:
     PROBES = 2
 
     SOURCE_WINDOWS = (SOURCE_DRDY_PIN, SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK,
-                      SOURCE_MILLIHERTZ, SOURCE_PERIOD_US, SOURCE_RAISED)
+                      SOURCE_MILLIHERTZ, SOURCE_PERIOD_US, SOURCE_RAISED, SOURCE_FIRST_RAISED)
 
     # Where the two sinusoids stand at the first sample, in radians: apart, so that a
     # reading taken through the wrong channel is not the other's by coincidence.
@@ -355,9 +359,12 @@ if request.IsInit:
                 source["ticks"] += 1
                 codes = supply.sample(source["ticks"] * period)
                 source["supply_faults"] = supply.chip_fault_bits()
+            source["periods"] += 1
             # A chip held in reset or silent converts nothing and pulses nothing.
             if not _chip_running():
                 return
+            if source["raised"] == 0 and source["first_raised"] is None:
+                source["first_raised"] = source["periods"] - 1
             faults = _faults()
             for channel in (0, 1):
                 code = codes[channel] if supply is not None else int(round(
@@ -409,7 +416,8 @@ if request.IsInit:
             "in": [], "samples": [0, 0], "ready": False, "carries_sample": False,
             "samples_read": 0, "frames": 0, "fault": 0, "select": 0, "select_pin": -1,
             "reset_pin": -1, "supply_fault_latched": True, "last_command": 0}
-    source = {"supply_faults": 0, "pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0, "ticks": 0}
+    source = {"supply_faults": 0, "pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0, "ticks": 0,
+              "periods": 0, "first_raised": None}
 
 elif request.IsWrite:
     offset = request.Offset
@@ -536,5 +544,7 @@ elif request.IsRead:
         request.Value = source["period"]
     elif offset == SOURCE_RAISED:
         request.Value = source["raised"]
+    elif offset == SOURCE_FIRST_RAISED:
+        request.Value = source["first_raised"] or 0
     else:
         request.Value = registers.get(offset, 0)

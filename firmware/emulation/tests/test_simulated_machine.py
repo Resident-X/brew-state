@@ -264,7 +264,11 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
         # date, the bring-up and the stop included.
         self.assertGreater(stopped["plant_lag_s"], 0.0)
         self.assertLessEqual(stopped["plant_lag_s"], 0.010 + 0.001)
-        expected = stopped["sim_s"] / SAMPLE_PERIOD_S
+        # At the sample rate from the period the firmware had brought the chip up by:
+        # the start-up before it, the log scan among it, raises nothing.
+        expected = stopped["sim_s"] / SAMPLE_PERIOD_S - stopped["mains_first_raised_periods"]
+        self.assertGreater(stopped["mains_first_raised_periods"], 0)
+        self.assertLess(stopped["mains_first_raised_periods"] * SAMPLE_PERIOD_S, 1.0)
         self.assertAlmostEqual(stopped["mains_samples_raised"], expected, delta=expected * 0.01)
         # The firmware takes them: all but those raised before it listens.
         self.assertGreater(stopped["mains_samples_read"],
@@ -868,7 +872,7 @@ class TheMainsChipSamplesTheSupply(unittest.TestCase):
         svd = provision.ensure(quiet=True)["svd"]
         spi = register_map.model_constants("spi3")
         occupied = register_map.declared_offsets(svd, "SPI3")
-        self.assertEqual(len(spi["SOURCE_WINDOWS"]), 6)
+        self.assertEqual(len(spi["SOURCE_WINDOWS"]), 7)
         for offset in spi["SOURCE_WINDOWS"]:
             self.assertFalse(set(range(offset, offset + 4)) & set(occupied), hex(offset))
         self.assertFalse(set(spi["SOURCE_WINDOWS"]) & set(spi["CHIP_WINDOWS"]))
@@ -1186,8 +1190,10 @@ class TheCouplingInventory(unittest.TestCase):
         def scenario(rig):
             rig.command("stop")
 
-        fields, _ = ControllerRig(self.bridge(), scenario, raised=7, read=6).message("stopped")
-        self.assertEqual((fields["samples_raised"], fields["samples_read"]), ("7", "6"))
+        fields, _ = ControllerRig(self.bridge(), scenario, raised=7, read=6,
+                                  first_raised=3).message("stopped")
+        self.assertEqual((fields["samples_raised"], fields["samples_first_raised"],
+                          fields["samples_read"]), ("7", "3", "6"))
 
     # --- what the runner hands the emulator so the models find the plant ---
 
@@ -1232,7 +1238,8 @@ class TheCouplingInventory(unittest.TestCase):
             ("SOURCE_CURRENT_PEAK",
              lambda: self.source_peak(mains.CHIP_CURRENT, 0.055)),
             ("SOURCE_MILLIHERTZ", self.source_frequency),
-            ("SOURCE_RAISED", self.source_counts))]
+            ("SOURCE_RAISED", self.source_counts),
+            ("SOURCE_FIRST_RAISED", self.source_counts))]
         rows += [(("environment", name), lambda n=name: self.environment(n))
                  for name in ("BREW_STATE_PLANT_LIBRARY", "BREW_STATE_PLANT_PARAMETERS",
                               "BREW_STATE_EMULATION_PERIPHERALS_DIR")]
@@ -2380,9 +2387,10 @@ class ThePaceIsHeld(unittest.TestCase):
         self.assertGreater(reasons.count("report"), 20)
         self.assertGreaterEqual(stopped["wall_s"], 60.0)
         self.assertEqual(stopped["plant_steps_refused"], 0)
-        # Raised at the sample rate over the simulated time the run reached.
-        self.assertAlmostEqual(stopped["mains_samples_raised"], stopped["sim_s"] / SAMPLE_PERIOD_S,
-                               delta=stopped["sim_s"] / SAMPLE_PERIOD_S * 0.01)
+        # Raised at the sample rate over the simulated time the run reached, from the
+        # period the firmware had brought the chip up by.
+        expected = stopped["sim_s"] / SAMPLE_PERIOD_S - stopped["mains_first_raised_periods"]
+        self.assertAlmostEqual(stopped["mains_samples_raised"], expected, delta=expected * 0.01)
         # And the firmware takes them, so the pace is that of a machine doing its work.
         self.assertGreater(stopped["mains_samples_read"],
                            stopped["mains_samples_raised"] * 0.98)
@@ -2419,7 +2427,7 @@ class ThePaceIsHeld(unittest.TestCase):
             runner.stopped_record(dict(sim_us="3000000", wall_us="6000000", plant_ms="2999",
                                        plant_lag_ms="10",
                                        plant_refused="0", samples_raised="1",
-                                       samples_read="1"), (1, 2, 3))["pace"], 0.5)
+                                       samples_first_raised="0", samples_read="1"), (1, 2, 3))["pace"], 0.5)
 
 
 if __name__ == "__main__":
