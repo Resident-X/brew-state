@@ -38,22 +38,22 @@ import unit_reads  # noqa: E402
 
 SCRIPT = os.path.join(TOOLS, "generate_component_docs.py")
 
-#: Each count of channels or rows stated in the wording of a template, as read: none is a count of the
-#: enumeration's channels that the table holds, so each stays prose until the computed figures substitute it.
+#: Each count of channels or rows left in the wording of a template, as read: none is a count of the channel
+#: table's rows. Those are computed figures over the row selection, substituted (READ_COUNTS_COMPUTED); these
+#: count a timer's channels, the earlier design's probes, the resource assessment's rows and the purchase rows.
 READ_COUNTS_OF_ROWS = [
-    ("controller-io.md", "three channels"), ("controller-io.md", "Five rows"), ("controller-io.md", "three rows"),
-    ("controller-io.md", "Five channels"), ("controller-io.md", "two channels"), ("controller-io.md", "Three channels"),
-    ("controller-io.md", "two heater rows"), ("controller-io.md", "two pump rows"), ("controller-io.md", "five rows"),
-    ("component-specification.md", "four channels"), ("component-specification.md", "four channels"),
-    ("component-specification.md", "two relay-switched valve channels"),
-    ("component-specification.md", "two heater channels"), ("component-specification.md", "two heater channels"),
-    ("component-specification.md", "7 channel"),
-    ("component-specification.md", "two channels"), ("component-specification.md", "seven timer channels"),
+    ("component-specification.md", "four channels"), ("component-specification.md", "two channels"),
     ("component-specification.md", "One row"), ("component-specification.md", "one is a channel"),
-    ("component-specification.md", "seven channels"), ("component-specification.md", "three of four channels"),
-    ("component-specification.md", "nine channels"), ("component-specification.md", "Three PT1000 channels"),
-    ("component-specification.md", "one row"), ("component-specification.md", "Two rows"),
+    ("component-specification.md", "three of four channels"), ("component-specification.md", "nine channels"),
+    ("component-specification.md", "Three PT1000 channels"), ("component-specification.md", "one row"),
+    ("component-specification.md", "Two rows"),
 ]
+#: The computed figures that state a count of the channel table's rows, each the number of rows selected.
+READ_COUNTS_COMPUTED = (
+    "rows-the-enumeration-correction-added", "rows-the-actuation-decision-brought-current",
+    "rows-the-parts-down-select-updates", "heater-rows", "pump-rows", "valve-rows", "opto-triac-switched-rows",
+    "rows-not-paced-by-the-step", "allocated-rows", "rows-with-a-declared-sensing-error",
+)
 
 MACHINE = generator.DEFAULT_MACHINE
 REAL_TABLES = f"{MACHINE}/tables"
@@ -114,6 +114,24 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         text = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY],
                               capture_output=True, text=True, check=False)
         self.assertIn("PASSED: 9 document(s) match regenerated output.", text.stdout)
+
+    def test_the_check_passes_over_the_computed_figures_and_the_reads_listing_names_the_computed_table(self):
+        # SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C6: The real machine record regenerates in agreement with the computed figures
+        report = generator.run(REPOSITORY, write=False)
+        self.assertEqual(("pass", []), (report["verdict"], report["errors"]), report)
+        tables = generator.Sources(REPOSITORY, generator.Machine()).tables()
+        places = tables.computed_places()
+        self.assertGreater(len(places), 40)
+        for place in places:
+            self.assertIsInstance(tables.results[place], generator.Computed, place)
+            self.assertEqual("value", tables.results[place].state, place)
+        self.assertEqual([], tables.broken)
+        listed, report = generator.reads(REPOSITORY)
+        self.assertEqual([], report["errors"])
+        for name in ("computed", "configuration", "parts", "devices", "device-demands"):
+            self.assertIn(f"{REAL_TABLES}/{name}.yaml", listed)
+        self.assertIn("firmware/src/control/control.h", listed)
+        self.assertIn("firmware/params/steam_control.declaration", listed)
 
     def test_the_reads_listing_names_the_tables(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
@@ -233,8 +251,15 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
                         self.assertNotIn(found.key, row_figures - {("10", "A")}, fields[4:5])
         self.assertEqual(9, kept)
 
-    def test_a_count_of_channel_rows_stated_in_prose_is_read_and_stays_prose(self):
+    def test_a_count_of_channel_rows_is_a_computed_figure_and_what_stays_prose_counts_no_row(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6: Each channel row's provenance and each channel count in the documents this increment changes is read against its source
+        computed = {row["id"]: row["figure"] for row in real_table("computed")["rows"]}
+        templates = "".join(real_text(f"{MACHINE}/templates/{name}.tmpl") for name in (
+            "controller-io.md", "component-specification.md")) + real_text(f"{REAL_TABLES}/channels.yaml")
+        for identifier in READ_COUNTS_COMPUTED:
+            self.assertEqual([{"count": "channels"}], [{"count": operand.get("count")} for operand in
+                                                       computed[identifier]["operands"]], identifier)
+            self.assertIn("{{row|computed|" + identifier + "|figure|", templates, identifier)
         words = "|".join(generator.NUMBER_WORDS)
         pattern = re.compile(rf"(?<![\w.\-])(?:{words}|\d{{1,2}})(?![\w.%\-])(?:\s+[\w\-]+){{0,2}}?\s+(?:channels?|rows?)\b",
                              re.IGNORECASE)
@@ -273,7 +298,7 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
             self.assertIn(row["channel"].split(":")[1], by_id, row["id"])
         graded = {row["id"]: row["provenance"].get("grade") for row in rows["channel-figures"]}
         self.assertEqual("measured", graded["coffee-thermoblock-element-switching-signal-52-7-ohm"])
-        self.assertEqual("inferred", graded["coffee-thermoblock-element-switching-signal-4-80-a"])
+        self.assertEqual("inferred", graded["steam-path-pressure-transducer-count-two"])
         self.assertEqual("schematic", graded["panel-buzzer-signal-1-kohm"])
         self.assertEqual("parts list", graded["steam-wand-temperature-sensor-signal-em70024"])
         self.assertNotEqual(by_id["coffee-thermoblock-element-switching"]["provenance"],

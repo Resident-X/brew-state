@@ -1,0 +1,398 @@
+# The figures of the machine's record that are arithmetic over rows, each computed once by the closed
+# operations (sum, product, larger-of) from the cells and figures it names, never typed. Substitute one with
+# {{row|computed|ROW|figure}}. Its provenance is computed from its inputs. tables/README.md, section
+# "Computed figures", states the form.
+columns:
+  figure: computed
+rows:
+  # The element currents: each element's supply over its measured cold resistance.
+  - id: coffee-element-current-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: A
+      places: 2
+  - id: coffee-element-current-at-230-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-thermoblock-element-switching-signal-230-v:figure
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: A
+      places: 1
+  - id: coffee-element-current-at-240-v
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:supply-240-v:value
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: A
+      places: 2
+  - id: coffee-element-current-at-120-v
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:supply-120-v:value
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: A
+      places: 1
+  - id: steam-element-current-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-thermoblock-element-switching-signal-253-v:figure
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: A
+      places: 2
+      # The steam element's current is the larger, so it sizes the switching part for both channels.
+      bounds:
+        - at least: {cell: "computed:coffee-element-current-at-253-v:figure"}
+  - id: steam-element-current-at-230-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-thermoblock-element-switching-signal-230-v:figure
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: A
+      places: 1
+  - id: steam-element-current-at-240-v
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:supply-240-v:value
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: A
+      places: 2
+  - id: steam-element-current-at-120-v
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:supply-120-v:value
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: A
+      places: 1
+  - id: element-currents-at-253-v
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-current-at-253-v:figure
+        - cell: computed:steam-element-current-at-253-v:figure
+      unit: A
+      places: 2
+      # Both elements together are over the outlet rating, so the supply budget arbitrates between them.
+      bounds:
+        - at least: {cell: "channel-figures:steam-thermoblock-element-switching-signal-10-a:figure"}
+  # The two-way valve's coil: the marking's upper end scaled to the top of the span, and the inrush bound.
+  - id: two-way-valve-steady-current-at-253-v
+    figure:
+      operation: product
+      operands:
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-9-13-5-va:figure", end: high}
+        - cell: channel-figures:two-way-solenoid-valve-signal-253-v:figure
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-230-v:figure", as: divide}
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-230-v:figure", as: divide}
+      unit: mA
+      places: 1
+  - id: two-way-valve-inrush-current-at-253-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:two-way-solenoid-valve-signal-253-v:figure
+        - {cell: "device-demands:two-way-solenoid-valve-coil-cold-resistance:figure", as: divide}
+      unit: mA
+      places: 1
+  # A closed panel key with a pull-up equal to the panel's: the line divided between two equal resistors.
+  - id: panel-key-equal-resistor-pair
+    figure:
+      operation: sum
+      operands:
+        - cell: channel-figures:operator-panel-keys-peripheral-class-1-kohm:figure
+        - cell: channel-figures:operator-panel-keys-peripheral-class-1-kohm:figure
+      unit: kΩ
+      places: 0
+  - id: panel-key-line-with-equal-pull-up
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: channel-figures:operator-panel-keys-peripheral-class-1-kohm:figure
+        - {cell: "computed:panel-key-equal-resistor-pair:figure", as: divide}
+      unit: V
+      places: 1
+  # The anticipated channels' pins.
+  - id: in-stream-probe-shared-bus-lines
+    figure:
+      operation: sum
+      operands:
+        - cell: channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-five:count
+        - {cell: "channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-two-2:count", as: subtract}
+      unit: none
+      places: 0
+  - id: load-cell-amplifier-pins
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:weight-based-endpoint-standing-two-2:count
+        - cell: configuration:load-cell-amplifier-pins:count
+      unit: none
+      places: 0
+  # The steam loop's draw band and the ready threshold above it.
+  - id: steam-draw-band
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:draw-pressure-ceiling:value
+        - {cell: "configuration:draw-pressure-floor:value", as: subtract}
+      unit: milli-bar
+      places: 0
+  - id: steam-draw-band-in-bar
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:draw-pressure-ceiling:value
+        - {cell: "configuration:draw-pressure-floor:value", as: subtract}
+      unit: bar
+      places: 2
+  - id: steam-ready-over-ceiling
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:ready-pressure:value
+        - {cell: "configuration:draw-pressure-ceiling:value", as: subtract}
+      unit: milli-bar
+      places: 0
+  # The half-cycles that fall in one control step on a 60 Hz supply.
+  - id: half-cycles-per-step-at-60-hz
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:control-step-interval:value
+        - cell: channel-figures:mains-zero-cross-detection-update-rate-60-hz:figure
+        - cell: configuration:half-cycles-per-supply-cycle:count
+      unit: none
+      places: 1
+  # An exchange of a digital part on the I²C bus, its time at each rate and its share of the control step.
+  - id: serial-exchange-bytes
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:serial-exchange-address-bytes:count
+        - cell: configuration:serial-exchange-data-bytes:count
+      unit: none
+      places: 0
+  - id: serial-exchange-byte-bit-times
+    figure:
+      operation: product
+      operands:
+        - cell: computed:serial-exchange-bytes:figure
+        - cell: configuration:serial-clocks-per-byte:value
+      unit: bit
+      places: 0
+  - id: serial-exchange-bit-times
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:serial-exchange-byte-bit-times:figure
+        - cell: configuration:serial-start-and-stop:value
+      unit: bit
+      places: 0
+  - id: serial-exchange-time-standard
+    figure:
+      operation: product
+      operands:
+        - cell: computed:serial-exchange-bit-times:figure
+        - {cell: "configuration:serial-rate-standard:value", as: divide}
+      unit: ms
+      places: 2
+  - id: serial-exchange-time-fast
+    figure:
+      operation: product
+      operands:
+        - cell: computed:serial-exchange-bit-times:figure
+        - {cell: "configuration:serial-rate-fast:value", as: divide}
+      unit: ms
+      places: 2
+  - id: serial-exchange-share-standard
+    figure:
+      operation: product
+      operands:
+        - cell: computed:serial-exchange-time-standard:figure
+        - {cell: "configuration:control-step-interval:value", as: divide}
+      unit: '%'
+      places: 1
+  - id: serial-exchange-share-fast
+    figure:
+      operation: product
+      operands:
+        - cell: computed:serial-exchange-time-fast:figure
+        - {cell: "configuration:control-step-interval:value", as: divide}
+      unit: '%'
+      places: 1
+  # The controller: the saving of the ball-grid package, and the part's price as the specification states it.
+  - id: controller-package-saving
+    figure:
+      operation: sum
+      operands:
+        - cell: parts:controller-lqfp100:price
+        - {cell: "parts:controller-tfbga100:price", as: subtract}
+      unit: USD
+      places: 2
+  - id: controller-price
+    figure:
+      operation: sum
+      operands:
+        - cell: parts:controller-lqfp100:price
+      unit: USD
+      places: 2
+  # The five-volt rail's worst case against the controller's five-volt-tolerant input limit.
+  - id: logic-rail-tolerance-volts
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:logic-rail:value
+        - cell: configuration:logic-rail-tolerance:value
+      unit: V
+      places: 3
+  - id: five-volt-input-margin
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:controller-five-volt-input-limit:value
+        - {cell: "configuration:logic-rail:value", as: subtract}
+        - {cell: "computed:logic-rail-tolerance-volts:figure", as: subtract}
+      unit: V
+      places: 3
+      # The worst case of the rail stays below the input limit, so no level conversion is needed.
+      bounds:
+        - at least: zero
+  # A platinum probe's change in reading for each ohm of lead resistance, PT1000 against PT100.
+  - id: pt1000-change-over-the-reference-interval
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:pt1000-at-100-c:value
+        - {cell: "configuration:pt1000-at-0-c:value", as: subtract}
+      unit: Ω
+      places: 0
+  - id: pt1000-reading-per-lead-ohm
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:rtd-reference-interval:value
+        - {cell: "computed:pt1000-change-over-the-reference-interval:figure", as: divide}
+      unit: K/Ω
+      places: 2
+      # The PT1000 moves its reading less per ohm of lead than the PT100, which is what makes two-wire leads viable.
+      bounds:
+        - at most: {cell: "computed:pt100-reading-per-lead-ohm:figure"}
+  - id: pt100-change-over-the-reference-interval
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:pt100-at-100-c:value
+        - {cell: "configuration:pt100-at-0-c:value", as: subtract}
+      unit: Ω
+      places: 1
+  - id: pt100-reading-per-lead-ohm
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:rtd-reference-interval:value
+        - {cell: "computed:pt100-change-over-the-reference-interval:figure", as: divide}
+      unit: K/Ω
+      places: 1
+  # The controller pins the current channels demand, the sum of the pin costs of the resource table.
+  - id: controller-pins-demanded
+    figure:
+      operation: sum
+      operands:
+        - {sum: "channels:count", rows: [coffee-thermoblock-temperature-sensor, steam-thermoblock-temperature-sensor, steam-wand-temperature-sensor, steam-path-pressure-transducer]}
+        - cell: channel-figures:steam-path-pressure-transducer-count-two:count
+        - {sum: "channels:count", rows: [flow-meter]}
+        - {sum: "channels:count", rows: [coffee-pump, steam-pump, indicator-anode-rail-gate, espresso-resistance-to-pour-gauge, milk-temperature-gauge]}
+        - {sum: "channels:count", rows: [mains-zero-cross-detection]}
+        - {sum: "channels:count", rows: [water-level-sensor, control-knob-microswitches, coffee-element-mains-presence-confirm, steam-element-mains-presence-confirm]}
+        - {sum: "channels:count", rows: [coffee-thermoblock-element-switching, steam-thermoblock-element-switching, two-way-solenoid-valve, three-way-diverter-solenoid-valve, panel-buzzer, low-water-indicator, operator-panel-keys, espresso-resistance-to-pour-gauge, milk-temperature-gauge, gauge-driver-reset]}
+      unit: none
+      places: 0
+  - id: timer-channel-uses
+    figure:
+      operation: sum
+      operands:
+        - {sum: "channels:count", rows: [flow-meter, mains-zero-cross-detection]}
+        - {sum: "channels:count", rows: [coffee-pump, steam-pump, indicator-anode-rail-gate, espresso-resistance-to-pour-gauge, milk-temperature-gauge]}
+      unit: none
+      places: 0
+  # Counts of the channel table's rows that the documents state.
+  - id: rows-the-enumeration-correction-added
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [mains-zero-cross-detection, operator-panel-keys, operator-panel-led-indicators]}
+      unit: none
+      places: 0
+  - id: rows-the-actuation-decision-brought-current
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [coffee-thermoblock-element-switching, steam-thermoblock-element-switching, coffee-pump, steam-pump, mains-zero-cross-detection]}
+      unit: none
+      places: 0
+  - id: rows-the-parts-down-select-updates
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [coffee-thermoblock-element-switching, steam-thermoblock-element-switching, mains-zero-cross-detection]}
+      unit: none
+      places: 0
+  - id: heater-rows
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [coffee-thermoblock-element-switching, steam-thermoblock-element-switching]}
+      unit: none
+      places: 0
+  - id: pump-rows
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [coffee-pump, steam-pump]}
+      unit: none
+      places: 0
+  - id: valve-rows
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [two-way-solenoid-valve, three-way-diverter-solenoid-valve]}
+      unit: none
+      places: 0
+  - id: opto-triac-switched-rows
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [coffee-thermoblock-element-switching, steam-thermoblock-element-switching, coffee-pump, steam-pump]}
+      unit: none
+      places: 0
+  - id: rows-not-paced-by-the-step
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [mains-zero-cross-detection, coffee-element-mains-presence-confirm, steam-element-mains-presence-confirm, low-water-indicator, panel-buzzer]}
+      unit: none
+      places: 0
+  - id: allocated-rows
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, where: {status: allocated}}
+      unit: none
+      places: 0
+  - id: rows-with-a-declared-sensing-error
+    figure:
+      operation: sum
+      operands:
+        - {count: channels, rows: [coffee-thermoblock-temperature-sensor, steam-thermoblock-temperature-sensor]}
+      unit: none
+      places: 0

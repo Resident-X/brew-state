@@ -80,18 +80,6 @@ rows:
   provenance:
     grade: parts list
     basis: 'reference-machine.md § Already fitted, third bullet: parts list, steam arm assembly, Steam Arm NTC WIRE L=780MM WHITE 2P/2C, Sunbeam part no. EM70024'
-- id: brew-outlet-and-steam-outlet-temperature-probes-standing-three
-  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
-  cell: standing
-  figure: none
-  count: 3
-  token: none
-  provenance:
-    grade: inferred
-    basis: 'the shared serial bus lines of the two converters: the decision''s about five digital pins on a shared bus with one chip select per converter, less the chip selects'
-    inputs:
-    - channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-five
-    - channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-two-2
 - id: brew-outlet-and-steam-outlet-temperature-probes-standing-two
   channel: channels:brew-outlet-and-steam-outlet-temperature-probes
   cell: standing
@@ -443,18 +431,6 @@ rows:
   provenance:
     grade: measured
     basis: 'reference-machine.md § Heating and load: 52.7 Ω cold, 20.3 °C ambient, coffee element (a second reading, 52.9 Ω at 25.4 °C on 2026-10-19, is recorded beside it; this figure is the first)'
-- id: coffee-thermoblock-element-switching-signal-4-80-a
-  channel: channels:coffee-thermoblock-element-switching
-  cell: signal
-  figure: 4.80 A
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: '253 V divided by the measured cold resistance: 253 / 52.7 = 4.80 A'
-    inputs:
-    - channel-figures:coffee-thermoblock-element-switching-signal-253-v
-    - channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm
 - id: coffee-thermoblock-element-switching-signal-253-v
   channel: channels:coffee-thermoblock-element-switching
   cell: signal
@@ -464,18 +440,6 @@ rows:
   provenance:
     grade: published unverified
     basis: 'reference-machine.md § Supply and § Heating and load: 253 V, the top of the declared span (230 V nominal, +10 %), AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
-- id: coffee-thermoblock-element-switching-signal-4-4-a
-  channel: channels:coffee-thermoblock-element-switching
-  cell: signal
-  figure: 4.4 A
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: '230 V divided by the measured cold resistance: 230 / 52.7 = 4.36, about 4.4 A'
-    inputs:
-    - channel-figures:coffee-thermoblock-element-switching-signal-230-v
-    - channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm
 - id: steam-thermoblock-element-switching-signal-230-v
   channel: channels:steam-thermoblock-element-switching
   cell: signal
@@ -503,18 +467,6 @@ rows:
   provenance:
     grade: measured
     basis: 'reference-machine.md § Heating and load: 47.0 Ω cold, 20.3 °C ambient, steam element; a lower bound, since a parallel path across it can only pull the reading down (second reading 47.2 Ω at 25.4 °C on 2026-10-19)'
-- id: steam-thermoblock-element-switching-signal-5-38-a
-  channel: channels:steam-thermoblock-element-switching
-  cell: signal
-  figure: 5.38 A
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: '253 V divided by the measured cold resistance: 253 / 47.0 = 5.38 A, a ceiling'
-    inputs:
-    - channel-figures:steam-thermoblock-element-switching-signal-253-v
-    - channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm
 - id: steam-thermoblock-element-switching-signal-253-v
   channel: channels:steam-thermoblock-element-switching
   cell: signal
@@ -524,30 +476,6 @@ rows:
   provenance:
     grade: published unverified
     basis: 'reference-machine.md § Supply and § Heating and load: 253 V, the top of the declared span, AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
-- id: steam-thermoblock-element-switching-signal-4-9-a
-  channel: channels:steam-thermoblock-element-switching
-  cell: signal
-  figure: 4.9 A
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: '230 V divided by the measured cold resistance: 230 / 47.0 = 4.89, about 4.9 A'
-    inputs:
-    - channel-figures:steam-thermoblock-element-switching-signal-230-v
-    - channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm
-- id: steam-thermoblock-element-switching-signal-10-18-a
-  channel: channels:steam-thermoblock-element-switching
-  cell: signal
-  figure: 10.18 A
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: 'both elements at 253 V: 4.80 A + 5.38 A = 10.18 A (stated in reference-machine.md § Heating and load as 10.18 A at 253 V)'
-    inputs:
-    - channel-figures:coffee-thermoblock-element-switching-signal-4-80-a
-    - channel-figures:steam-thermoblock-element-switching-signal-5-38-a
 - id: steam-thermoblock-element-switching-signal-253-v-2
   channel: channels:steam-thermoblock-element-switching
   cell: signal
@@ -638,30 +566,6 @@ rows:
   provenance:
     grade: inspected
     basis: 'connector-pinouts.md § Solenoid valves: the two coils, Marking and Coil voltage rows: the coil marked 9–13.5 VA, items D1.v and D2.v, 2026-10-19'
-- id: two-way-solenoid-valve-signal-64-6-ma
-  channel: channels:two-way-solenoid-valve
-  cell: signal
-  figure: 64.6 mA
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: 'the marking''s upper end, 13.5 VA / 230 V = 58.7 mA, scaled to 253 V: 58.7 x 253 / 230 = 64.6 mA, as connector-pinouts.md § Solenoid valves works it'
-    inputs:
-    - channel-figures:two-way-solenoid-valve-signal-9-13-5-va
-    - channel-figures:two-way-solenoid-valve-signal-230-v
-    - channel-figures:two-way-solenoid-valve-signal-253-v
-- id: two-way-solenoid-valve-signal-101-4-ma
-  channel: channels:two-way-solenoid-valve
-  cell: signal
-  figure: 101.4 mA
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: '253 V divided by the coil''s cold resistance, 2.496 kΩ at 25 °C (measured, items D1.r, D1.t): 253 / 2496 = 101.4 mA, a bound. Worked in connector-pinouts.md § Solenoid valves: the two coils, Cold resistance row and the inrush working beneath it, readings of 2026-10-19'
-    inputs:
-    - channel-figures:two-way-solenoid-valve-signal-253-v
 - id: two-way-solenoid-valve-signal-253-v
   channel: channels:two-way-solenoid-valve
   cell: signal
@@ -878,17 +782,6 @@ rows:
   provenance:
     grade: schematic
     basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: the 1 kΩ (R41 to R45) the panel puts in series with each key'
-- id: operator-panel-keys-peripheral-class-2-5-v
-  channel: channels:operator-panel-keys
-  cell: peripheral class
-  figure: 2.5 V
-  count: none
-  token: none
-  provenance:
-    grade: inferred
-    basis: a 1 kΩ pull-up equal to the panel's against the closed key's 1 kΩ plus 47 Ω on a 5 V line puts the line near 2.5 V (the divider, 5 V x 1 / (1 + 1)). Worked in connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet (VCC5 read as 5 V from the MC34063 feedback divider on sheet 3-1), worked 2026-10-12
-    inputs:
-    - channel-figures:operator-panel-keys-peripheral-class-1-kohm
 - id: operator-panel-led-indicators-update-rate-pending
   channel: channels:operator-panel-led-indicators
   cell: update rate
@@ -955,17 +848,6 @@ rows:
   provenance:
     grade: project assumption
     basis: 'the headroom sized for up to two load-cell channels: component-specification.md § Room for the channels the graph anticipates (weight-based endpoint control, not fitted, not decided, named in REQ-HARDWARE-HEADROOM-001); replace when the weight channel is decided'
-- id: weight-based-endpoint-standing-four
-  channel: channels:weight-based-endpoint
-  cell: standing
-  figure: none
-  count: 4
-  token: none
-  provenance:
-    grade: inferred
-    basis: 'two HX711-class amplifiers, each on two pins (data and clock): 2 x 2 = 4 digital pins, as component-specification.md § Room for the channels the graph anticipates gives it (about 4 digital pins)'
-    inputs:
-    - channel-figures:weight-based-endpoint-standing-two
 - id: weight-based-endpoint-standing-two-2
   channel: channels:weight-based-endpoint
   cell: standing

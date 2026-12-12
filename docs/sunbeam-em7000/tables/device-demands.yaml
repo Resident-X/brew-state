@@ -1,0 +1,15 @@
+# The demands each fitted device places on whatever drives or reads it, one row each. The computed figures
+# increment creates this table holding only the demand its computed figures need; the configuration and
+# device increment extends it.
+columns:
+  device: reference
+  demand: text
+  figure: figure
+rows:
+  - id: two-way-solenoid-valve-coil-cold-resistance
+    device: devices:two-way-solenoid-valve
+    demand: the coil's cold resistance, at 25 °C
+    figure: 2.496 kΩ
+    provenance:
+      grade: measured
+      basis: "connector-pinouts.md § Solenoid valves: the two coils, Cold resistance row, items D1.r and D1.t, read 2026-10-19"

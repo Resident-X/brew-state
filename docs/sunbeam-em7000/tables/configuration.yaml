@@ -1,0 +1,163 @@
+# The values the machine's record declares for the design to work to, one row each. The computed figures
+# increment creates this table holding only the rows its computed figures need as operands; the
+# configuration increment extends it. A value a firmware parameter declaration or firmware line already
+# holds is read from there (param or fw, with its unit), so the firmware stays its one owner.
+columns:
+  quantity: text
+  value: figure
+  count: count
+rows:
+  - id: supply-240-v
+    quantity: the upper end of the instruction manual's supply rating, at which the record converts the measured element resistances
+    value: 240 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "reference-machine.md § Supply, Supply voltage row: the instruction manual's 230–240 V installation instruction, its upper end; § Heating and load converts the measured cold resistances at it beside the 230 V nominal"
+  - id: supply-120-v
+    quantity: a supply of another region, at which the record works the same elements to show what a different supply asks of them
+    value: 120 V
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "reference-machine.md § What depends on these values: the 120 V supply the record works the same installed heating at, chosen to show an adopter on such a supply what changes"
+  - id: logic-rail
+    quantity: the logic supply rail the controller boards use, the logic-supply module's nominal output
+    value: 5 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Low-voltage supply, Logic supply row: 5 V within ±2.5 %, read from the IRM-10 sheet; hardware/sunbeam-em7000/main-board/circuit-proof.md gives the same for the fitted IRM-20-5"
+  - id: logic-rail-tolerance
+    quantity: the tolerance the logic-supply module's output is published within
+    value: 2.5 %
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "controller-board-design-constraints.md § Low-voltage supply, Logic supply row: 5 V within ±2.5 %, read from the IRM-10 sheet; hardware/sunbeam-em7000/main-board/circuit-proof.md gives the same for the fitted IRM-20-5"
+  - id: controller-five-volt-input-limit
+    quantity: the operating limit of the controller's five-volt-tolerant inputs at a 3.3 V supply
+    value: 5.5 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "STMicroelectronics DS12110, general operating conditions, the input voltage VIN row of an FT pin (Table 14 in the rev Y section, Table 112 in the rev V section), as component-specification.md § Five-volt tolerance reads it"
+  - id: control-step-interval
+    quantity: the control step the firmware sets
+    value: {fw: "firmware/src/control/control.h|CONTROL_STEP_INTERVAL_MS", unit: ms}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/control.h, CONTROL_STEP_INTERVAL_MS, declared step-interval-ms @estimated in firmware/params/cadence.declaration: chosen against the thermal time constants of the brew path, and not established as sufficient"
+  - id: draw-pressure-floor
+    quantity: the floor of the band the steam loop holds the block's pressure in during a draw
+    value: {param: "firmware/params/steam_control.declaration|draw-pressure-floor-bar", unit: milli-bar}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, draw-pressure-floor-bar, @estimated there: chosen as the least gauge pressure the design treats as a draw carrying steam, with no bench reading behind it"
+  - id: draw-pressure-ceiling
+    quantity: the ceiling of the band the steam loop holds the block's pressure in during a draw
+    value: {param: "firmware/params/steam_control.declaration|draw-pressure-ceiling-bar", unit: milli-bar}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, draw-pressure-ceiling-bar, @estimated there: derived from the orifice law and the floor, with nothing measured"
+  - id: ready-pressure
+    quantity: the threshold the shut block is judged against when the wand opens
+    value: {param: "firmware/params/steam_control.declaration|ready-pressure-bar", unit: milli-bar}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, ready-pressure-bar, @estimated there: derived from the ready temperature through the saturation relation, not established against a real transducer"
+  - id: half-cycles-per-supply-cycle
+    quantity: the half-cycles of one supply cycle, each between two zero crossings of the supply voltage
+    value: none
+    count: 2
+    provenance:
+      grade: published unverified
+      basis: "the supply is a sinusoid at its nominal frequency (AS 60038 Standard voltages, as reference-machine.md § Supply cites it), which crosses zero twice a cycle; controller-board-function-forms.md § Terms the entries use defines a half-cycle as the interval between two zero crossings"
+  - id: serial-exchange-address-bytes
+    quantity: the address bytes of the exchange assumed for a digital part on the I²C bus
+    value: none
+    count: 1
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: a one-byte address, the assumed bound for a digital part, no part being chosen"
+  - id: serial-exchange-data-bytes
+    quantity: the data bytes of the exchange assumed for a digital part on the I²C bus
+    value: none
+    count: 6
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: six data bytes, the assumed bound for a digital part, no part being chosen"
+  - id: serial-clocks-per-byte
+    quantity: the bit-times an I²C byte takes, eight data bits and the acknowledge
+    value: 9 bit
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "the I²C-bus specification's byte frame, eight data bits followed by the acknowledge, as component-specification.md § Where each function lands works it; the specification's text was not read for this entry"
+  - id: serial-start-and-stop
+    quantity: the bit-times of the start and stop conditions that open and close an I²C exchange
+    value: 2 bit
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "the I²C-bus specification's start and stop conditions, one bit-time each, as component-specification.md § Where each function lands works it; the specification's text was not read for this entry"
+  - id: serial-rate-standard
+    quantity: the I²C bus's standard-mode rate, the assumed rate of a digital part
+    value: 100 kbit/s
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: the rate the exchange is worked at, no part being chosen"
+  - id: serial-rate-fast
+    quantity: the I²C bus's fast-mode rate
+    value: 400 kbit/s
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Where each function lands, Serial buses: the faster rate the exchange is worked at, no part being chosen"
+  - id: load-cell-amplifier-pins
+    quantity: the digital pins of each HX711-class load-cell amplifier, data and clock
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "component-specification.md § Room for the channels the graph anticipates, Weight-based endpoint control: HX711-class amplifiers, each on two pins (data and clock); none is chosen"
+  - id: pt1000-at-0-c
+    quantity: the resistance of a PT1000 element at 0 °C
+    value: 1000 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's nominal resistance at 0 °C, for the PT1000 probes DEC-IN-STREAM-PROBES-ANTICIPATED anticipates; the standard's text was not read for this entry"
+  - id: pt1000-at-100-c
+    quantity: the resistance of a PT1000 element at 100 °C
+    value: 1385 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's resistance at 100 °C for its coefficient 0.00385 per kelvin; the standard's text was not read for this entry"
+  - id: pt100-at-0-c
+    quantity: the resistance of a PT100 element at 0 °C
+    value: 100 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's nominal resistance at 0 °C for the PT100 the record compares; the standard's text was not read for this entry"
+  - id: pt100-at-100-c
+    quantity: the resistance of a PT100 element at 100 °C
+    value: 138.5 Ω
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751, the platinum resistance thermometer's resistance at 100 °C for its coefficient 0.00385 per kelvin; the standard's text was not read for this entry"
+  - id: rtd-reference-interval
+    quantity: the interval between the two reference temperatures the resistances are given at
+    value: 100 K
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "IEC 60751 gives the coefficient over 0 °C to 100 °C, an interval of 100 K; the standard's text was not read for this entry"

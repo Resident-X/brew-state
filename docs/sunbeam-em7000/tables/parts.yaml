@@ -1,0 +1,40 @@
+# The parts the record's documents name, one row each. The computed figures increment creates this table
+# holding only the price rows its computed figures need, each a reading of its own; the parts and cost
+# increment extends it and turns a row whose part an extract holds into one naming the extract.
+columns:
+  part: text
+  role: text
+  board: text
+  extract: text
+  description: text
+  class: text
+  stock: count
+  price: figure
+  read: text
+rows:
+  - id: controller-lqfp100
+    part: C114409
+    role: the controller
+    board: the main board
+    extract: none
+    description: STM32H743VIT6, STMicroelectronics, LQFP-100 (14 × 14)
+    class: Extended
+    stock: 3287
+    price: 10.6814 USD
+    read: "2026-10-24"
+    provenance:
+      grade: published unverified
+      basis: "the JLCPCB parts catalogue at 1–9 pieces, read 2026-10-24 (stock on 2026-10-23), as controller-board-design-constraints.md § Controller records it"
+  - id: controller-tfbga100
+    part: C964146
+    role: the same chip in the 100-ball package, read for the package choice
+    board: the main board
+    extract: none
+    description: STM32H743VIH6, STMicroelectronics, TFBGA-100 (8 × 8)
+    class: Extended
+    stock: 2684
+    price: 8.8197 USD
+    read: "2026-10-23"
+    provenance:
+      grade: published unverified
+      basis: "the JLCPCB parts catalogue at 1–9 pieces, read 2026-10-23, as controller-board-design-constraints.md § Controller records it"
