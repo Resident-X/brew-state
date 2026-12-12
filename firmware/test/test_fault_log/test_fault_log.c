@@ -1049,6 +1049,62 @@ void test_a_carry_cut_off_by_a_reset_is_retried_after_the_restart_and_the_baseli
     TEST_ASSERT_EQUAL_INT32(61, baseline);
 }
 
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_a_baseline_written_with_the_entries_dropped_mark_is_carried_without_it(void)
+{
+    /* The original baseline bears the mark of entries dropped before it. */
+    fill_start_sector(0u, 1u, 1u, SLOTS, true, 61);
+    {
+        uint8_t *const at = &hw_sim_region(NV_STORE_START_LOG)[1u * WORD];
+        at[AT_FLAGS] |= 0x20u;
+        const uint32_t check = mains_record_check_value(at, AT_CHECK);
+        for (uint32_t i = 0u; i < 4u; i++) {
+            at[AT_CHECK + i] = (uint8_t)(check >> (8u * i));
+        }
+    }
+    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 0u, 1u).verifies);
+    hw_sim_restart();
+    pass(false);
+
+    /* The copy carried into the other sector says it is carried, not that anything
+     * was dropped before it, and the start's own entry after it carries no mark. */
+    const entry_t carried = entry_at(NV_STORE_START_LOG, 1u, 0u);
+    TEST_ASSERT_TRUE(carried.verifies);
+    TEST_ASSERT_EQUAL_UINT8(KIND_BASELINE, carried.kind);
+    TEST_ASSERT_EQUAL_UINT8(0x10u, carried.flags & 0x10u);
+    TEST_ASSERT_EQUAL_UINT8(0u, carried.flags & 0x20u);
+    TEST_ASSERT_EQUAL_UINT8(0u, entry_at(NV_STORE_START_LOG, 1u, 1u).flags & 0x20u);
+}
+
+/// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C5: Each switch-on that passes its checks appends to the start log an entry holding that start's number and the contact-open all-off baseline (mA) the switch-on accepted, as DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG states, written with every load commanded off and load power kept; when the start log has no free slot the entry waits for the older sector's erase at the next release of load power or the next start, and the previous verifying baseline stands meanwhile. A switch-on that fails or cannot run its checks adds none, and a stored baseline is only ever superseded by a later accepted one. The last accepted baseline, that of the newest entry that verifies and carries one, so that a torn or unverifiable entry is skipped, is readable after a controller reset, after a mains removal with flash retained and after the log has moved to its other sector. Tests cover a passing switch-on, a refused one and one whose checks cannot run, two passing switch-ons in one start, the sector change, a full start log at a passing switch-on, and a corrupted newest entry, which yields the previous verifying baseline, comparing the stored figure with the injected reading, and show no start-log entry programmed, the baseline or a held one written when an erase completes, while any load is commanded on.
+void test_baselines_accepted_while_held_beyond_the_queue_leave_the_newest_standing_and_drop_nothing(void)
+{
+    int32_t baseline = 0;
+
+    /* Held while a load is on: the start's own entry, then more accepted baselines
+     * than the queue has room for. */
+    TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)0, 400u));
+    for (int32_t i = 0; i < (int32_t)FAULT_LOG_HELD_MAX_FOR_TEST + 2; i++) {
+        hw_fault_baseline_accept(61 + i, HW_CALIBRATION_CALIBRATED);
+        pass(false);
+    }
+    TEST_ASSERT_EQUAL_UINT32(0u, occupied(NV_STORE_START_LOG, 0u));
+
+    TEST_ASSERT_TRUE(hw_output_set((hw_output_channel_t)0, 0u));
+    pass(false);
+    /* The newest supersedes the ones held before it: one baseline written, the
+     * newest, and nothing marked as dropped. */
+    TEST_ASSERT_EQUAL_UINT32(2u, occupied(NV_STORE_START_LOG, 0u));
+    TEST_ASSERT_EQUAL_UINT8(KIND_START, entry_at(NV_STORE_START_LOG, 0u, 0u).kind);
+    const entry_t written = entry_at(NV_STORE_START_LOG, 0u, 1u);
+    TEST_ASSERT_EQUAL_UINT8(KIND_BASELINE, written.kind);
+    TEST_ASSERT_EQUAL_INT32(61 + (int32_t)FAULT_LOG_HELD_MAX_FOR_TEST + 1, written.baseline);
+    TEST_ASSERT_EQUAL_UINT8(0u, written.flags & 0x20u);
+    TEST_ASSERT_EQUAL_UINT8(0u, entry_at(NV_STORE_START_LOG, 0u, 0u).flags & 0x20u);
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(61 + (int32_t)FAULT_LOG_HELD_MAX_FOR_TEST + 1, baseline);
+}
+
 /// SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1: Every entry into a condition of the needs-you or disconnect class in the indication table, found at switch-on or in service, writes one 32-byte record carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before the three-window judgement, and a welded-or-bypass judgement writes its own record as a further entry; restoring a latched fault at start writes no new record. The condition field distinguishes a welded-or-bypass outcome, whether found in service after a draw or refused at switch-on over the stored baseline or declared ceiling, from a weld found by the switch-on weld check: the two are different values, found-at-switch-on-or-in-service tells the two welded-or-bypass cases apart, and the start-up latch reads the condition value. Load power is removed before a record is written, and a failed write never changes the safe state or what the panel shows; the panel shows the condition as its indication-table entry declares. Tests cover each condition of those classes, a write forced to fail, and the record's fields against the injected observation, including the condition value for each of a welded-or-bypass outcome found in service, a switch-on refusal and a switch-on weld-check weld, the refusal's record written through the record writer with an injected observation since the refusal itself is built by SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD; a controller reset during the settle or the judgement leaves the draw record in the log; and a start that restores a latched fault adds no entry. Out of scope: reading the records over the controller's protocol.
 void test_a_failed_write_that_left_a_blank_slot_leaves_no_hole_for_the_next_start_to_read_as_debris(void)
 {
@@ -1119,7 +1175,7 @@ void test_an_erase_reported_done_that_left_a_slot_not_erased_is_taken_as_not_don
      * into the sector, and the erase is begun again. */
     TEST_ASSERT_FALSE(entry_at(NV_STORE_START_LOG, 0u, SLOTS - 1u).blank);
     TEST_ASSERT_EQUAL_UINT32(SLOTS, occupied(NV_STORE_START_LOG, 1u));
-    TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 0u, 0u).blank || hw_sim_store_erase_running());
+    TEST_ASSERT_TRUE(hw_sim_store_erase_running());
     passes(6u);
     TEST_ASSERT_FALSE(hw_sim_store_erase_running());
     TEST_ASSERT_TRUE(entry_at(NV_STORE_START_LOG, 0u, SLOTS - 1u).blank);
@@ -1189,6 +1245,8 @@ int main(void)
     RUN_TEST(test_the_baseline_survives_a_start_log_filled_by_starts_that_passed_nothing_by_being_carried_into_each_new_sector);
     RUN_TEST(test_a_carry_whose_program_keeps_failing_is_tried_once_a_pass_and_never_lets_the_older_sector_be_erased);
     RUN_TEST(test_a_carry_cut_off_by_a_reset_is_retried_after_the_restart_and_the_baseline_stays_readable);
+    RUN_TEST(test_a_baseline_written_with_the_entries_dropped_mark_is_carried_without_it);
+    RUN_TEST(test_baselines_accepted_while_held_beyond_the_queue_leave_the_newest_standing_and_drop_nothing);
     RUN_TEST(test_a_failed_write_that_left_a_blank_slot_leaves_no_hole_for_the_next_start_to_read_as_debris);
     RUN_TEST(test_a_start_that_finds_a_full_sector_and_the_remnant_of_a_cut_off_erase_appends_after_the_full_one);
     RUN_TEST(test_an_erase_reported_done_that_left_a_slot_not_erased_is_taken_as_not_done_and_is_started_again);

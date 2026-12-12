@@ -397,6 +397,30 @@ static void hold(uint32_t which, const entry_t *entry)
 {
     log_t *lg = &logs[which];
 
+    /* A newer accepted baseline supersedes one still held, so only the newest is
+     * kept: a run of passing switch-ons during an erase never drops the baseline
+     * that stands. A drop mark the superseded one bore passes to the newer. */
+    if (entry->kind == FAULT_LOG_KIND_BASELINE) {
+        for (uint32_t i = 0u; i < lg->held_count; i++) {
+            if (lg->held[i].kind == FAULT_LOG_KIND_BASELINE) {
+                const uint8_t mark = (uint8_t)(lg->held[i].flags & FAULT_LOG_FLAG_ENTRIES_DROPPED);
+
+                for (uint32_t j = i + 1u; j < lg->held_count; j++) {
+                    lg->held[j - 1u] = lg->held[j];
+                }
+                lg->held_count--;
+                lg->held[lg->held_count] = *entry;
+                lg->held[lg->held_count].flags |= mark;
+                if (lg->dropped) {
+                    lg->held[lg->held_count].flags |= FAULT_LOG_FLAG_ENTRIES_DROPPED;
+                    lg->dropped = false;
+                }
+                lg->held_count++;
+                return;
+            }
+        }
+    }
+
     if (lg->held_count < FAULT_LOG_HELD_MAX) {
         lg->held[lg->held_count] = *entry;
         /* The first entry that falls due after one was dropped says so. */
@@ -431,7 +455,9 @@ static bool write_front(uint32_t which)
     const uint32_t at = lg->current * NV_STORE_SECTOR_BYTES + lg->head * NV_STORE_WORD_BYTES;
 
     if (carrying) {
-        entry.flags = (uint8_t)(entry.flags | FAULT_LOG_FLAG_CARRIED);
+        /* A carried copy says only that it is carried: a drop mark belonged to the
+         * original's place in the log, not to the new sector's first slot. */
+        entry.flags = (uint8_t)((entry.flags & ~FAULT_LOG_FLAG_ENTRIES_DROPPED) | FAULT_LOG_FLAG_CARRIED);
     }
 
     encode(&entry, lg->next_sequence, word);

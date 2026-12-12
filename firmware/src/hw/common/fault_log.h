@@ -49,10 +49,13 @@
  * longest chain of one switch-on is a draw found in service and the welded-or-bypass
  * judgement that follows it, then the acknowledgement of the latch leaf, then the one
  * record a following press of the power key can add: four. The start log takes this
- * start's own entry and the baseline of a passing switch-on: two, within the same four. Beyond a chain the count is not bounded by the code: each further
- * press of the power key begins another switch-on that can record again, and an erase
- * lasts seconds. An entry past the bound is dropped, and the next one that falls due says so
- * in its flags (FAULT_LOG_FLAG_ENTRIES_DROPPED), so the gap is shown and not silent.
+ * start's own entry and the baseline of a passing switch-on: two, within the same
+ * four. Beyond a chain the count is not bounded by the code: each further press of
+ * the power key begins another switch-on that can record again, and an erase lasts
+ * seconds. A newer baseline replaces one still held, so the baseline that stands is
+ * never the one dropped. Any other entry past the bound is dropped, and the next one
+ * that falls due says so in its flags (FAULT_LOG_FLAG_ENTRIES_DROPPED), so the gap is
+ * shown and not silent.
  */
 #define FAULT_LOG_HELD_MAX 4u
 
