@@ -1,0 +1,24 @@
+id: EVD-REQ-ACTUATION-CONFIRMATION-001.C2-ATTEST-1
+type: evidence
+title: Attestation of REQ-ACTUATION-CONFIRMATION-001.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T22:29:19Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-ACTUATION-CONFIRMATION-001.C2","synthesised_at":"2026-12-13T22:29:19.440321Z","entries":[{"input_id":"SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS","kind":"solution","state":"satisfied","status":"active","artifact_version":"1becd440896c1e55bdc5a6cab2252877ae26d649"},{"input_id":"SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE","kind":"solution","state":"satisfied","status":"active","artifact_version":"docs/sunbeam-em7000/connector-pinouts.md"}]}'
+attested_by: claude-opus-5-5 (judge) with claude-sonnet-5-5 sceptic
+text: |-
+  Tier-2 attestation by analysis. Contributors: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS (satisfied) and SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE (satisfied). The judge's check of the delivered record (`docs/sunbeam-em7000/tables/confirmation-channels.yaml`, its computed figures, rendered in `controller-io.md` § What confirms each output) against each clause was put to a separate sceptic given only the criterion and the cited evidence; the sceptic re-derived the coffee thermal time (896 J over about 677 W net, 1.32 s) and returned ATTEST.
+
+  Clause by clause. Each output acting on the process (both element switchings, both pumps, both valves, the load-power contact) has its confirmation stated: an electrical channel on the aggregate mains current where its draw at the low supply corner clears the channel's 50 mA resolution, a thermal or hydraulic effect where one is sensed, or effect-only with the ambiguity it leaves. Electrical and thermal channels carry different times: electrical in whole mains cycles (8 cycles), thermal 1.32 s (coffee) and 2.29 s (steam), hydraulic 1.21 s (coffee pump), the load-power contact its own sequence; no one figure spans an electrical and a thermal channel. Each time is derived at the slowest corner of the declared span (supply 216-253 V, each element at the low end of its declared power fraction, mass and loss at the top of their stated errors, the room at its low end, the casting from cold and from its firmware trip point), not at nominal.
+
+  Scope boundary. (1) Every thermal time is the shortest the true time can be: the plant description carries no sensor or element lag, owned by DEL-BREW-PLANT-FIDELITY.C1. (2) The coffee pump's hydraulic time has no supply term and no recorded detection threshold, so it is not a worst-case bound; the pump-to-puck hydraulics are owned by DEL-BREW-PLANT-FIDELITY.C4. (3) Seconds given for electrical channels hold at the nominal 50 Hz only; no frequency bound is declared, and the cycle count is the figure. (4) Thermal and hydraulic operands are estimated, and the supply span is published, unverified. (5) The steam element's low fraction rests on a parallel path the bench could not quantify. (6) The two valves have no electrical channel (holding draw straddles the resolution) and the element mains-presence confirms are not fitted on the drawn boards, pending owner decision D2 of `controller-board-division.md`; the checks that assumed a larger valve draw are filed as SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT. (7) No confirmation time is claimed for an effect-only row, and none is measured on the built machine.
+links:
+  - target: REQ-ACTUATION-CONFIRMATION-001.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 3

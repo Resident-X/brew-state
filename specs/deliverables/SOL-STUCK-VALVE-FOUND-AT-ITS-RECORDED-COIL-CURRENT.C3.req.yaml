@@ -1,0 +1,12 @@
+id: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT.C3
+type: criterion
+title: With every load off and no valve drawing, neither check reports a draw
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  In the simulated machine, with every load commanded off and nothing drawing, the all-off reading moving by the baseline drift DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE states raises no finding at switch-on or in service.
+links:
+  - target: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT
+    type: criterion-of

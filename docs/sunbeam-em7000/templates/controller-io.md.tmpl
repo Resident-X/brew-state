@@ -304,6 +304,26 @@ anticipates:
 |---|---|---|
 {{rows|channels|status=anticipated,not fitted|channel;standing;source}}
 
+## What confirms each output
+
+For every output that acts on the process this section states which independent observation confirms it and how long confirmation takes, or states that it has none and gives the effect it is confirmed through and the ambiguity that leaves. It is generated from `{{path|tables/confirmation-channels.yaml}}`, a row for each output and for each channel the output has, and the times are computed figures of `{{path|tables/computed.yaml}}` with their operands. A control that judges an output against its confirmation time, or sets a fault timing from one, reads the row, not this prose.
+
+The outputs are the two element switches, the two pumps, the two-way solenoid valve, the three-way diverter valve and the load-power contact. The load-power contact is the interlock relay in the live feed; it is not a row of the channel table above, so its row here references its design record and the decision that confirms it. The outputs that only inform a person (the two gauges and the gauge-driver reset, the panel indicators, the buzzer, the low-water indicator and the display port) are out of scope and have no row.
+
+**The channels.** An *electrical* channel is the aggregate mains current, which the main board reads through its shunt, and it is the one prompt observation the drawn boards give. An output has an electrical channel only where its draw at the low end of the declared supply span, {{row|configuration|declared-supply-span|value}}, exceeds the resolution that channel is required to have, {{row|configuration|mains-current-resolution|value}}. It reads the total of every load on, so with several outputs on it cannot say which one drew. Its time is counted in whole mains cycles as the firmware's reading counts them, and is given in seconds only at the nominal frequency, {{row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure}}, which the record states as nominal because it declares no bound on the frequency. A *thermal* channel is the casting's temperature rising; its time is the time to the smallest rise the sensing can tell from its own declared error, and a *hydraulic* channel is the flow meter's reading of water drawn. An *effect-only* row is an output with no sensed observation: it states the effect the output has and the ambiguity that leaves, and no time.
+
+**The corners.** Each time is taken at the corner that makes confirmation slowest, which the row names. The span has three parts: the supply across {{row|configuration|declared-supply-span|value}}; what the load draws as it warms, which the plant description's element-power fractions already compound with the supply and with hot running, so the supply is not applied a second time to an element, and which is taken at the low end of the fraction the description declares for that element; and how cold the machine started, taken both at the room's low end, as at switch-on, and at the hottest the casting can run before its protection opens, the trip point the firmware declares for that side, where the loss to the room is greatest and the casting can overshoot a commanded working temperature up to. The plant description is estimated, and each row says where its figure rests on an estimate. It carries no sensor lag and no element lag, so each thermal time is the shortest the true time can be. How fast a response may be before it is excessive is the plant model's bound and is not stated here.
+
+**The mains current channel itself,** as the channel table records it:
+
+| Channel | Standing | Source |
+|---|---|---|
+{{rows|channels|status=fitted on the main board|channel;standing;source}}
+
+| Output | Observation | Kind, and how it was established | Effect | Ambiguity that remains | Time | Worst corner |
+|---|---|---|---|---|---|---|
+{{rows|confirmation-channels|channel kind=electrical,thermal,hydraulic,effect-only|output record;observation record;channel kind+how established;effect;ambiguity;time in words;worst corner}}
+
 ## What depends on this enumeration
 
 Mirrors the pattern `{{path|reference-machine.md}}` uses for its own declared values: if a row above

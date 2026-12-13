@@ -159,7 +159,7 @@ What can be judged is the source inventory, which is what the criterion establis
 
 ### Revisits of graded figures
 
-Parts whose maker states a maximum voltage below the top of the declared span, kept at the maker's rating (the rating is not stretched) on the owner's acceptance. The span is 216 V to 253 V rms (§ Supply), so the top is 253 V rms (357.8 V peak); a 250 VAC rating is 353.6 V peak. Each part is revisited when any of the conditions in the last column holds.
+Parts whose maker states a maximum voltage below the top of the declared span, kept at the maker's rating (the rating is not stretched) on the owner's acceptance. The span is 216–253 V rms (§ Supply), so the top is 253 V rms (357.8 V peak); a 250 VAC rating is 353.6 V peak. Each part is revisited when any of the conditions in the last column holds.
 
 | Part | Top of the declared span | The part's rating | Owner's acceptance | Revisit when |
 |---|---|---|---|---|

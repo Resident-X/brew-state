@@ -218,10 +218,10 @@ rows:
   direction: Input
   signal: Digital — an AC-input optocoupler (`{{row|channel-figures|coffee-element-mains-presence-confirm-signal-ltv814|token}}`) fed, as the circuit diagram draws it, from the switched side of the element's relay through a {{row|channel-figures|coffee-element-mains-presence-confirm-signal-120-kohm|figure}} {{row|channel-figures|coffee-element-mains-presence-confirm-signal-1-w|figure}} resistor (the board as built switches the neutral side of every load, `{{path|connector-pinouts.md}}` § The source of each live feed, *Which conductor of a load*, so where the tap meets the board is not recorded), reaching the controller on the signal tagged `CFSIG`
   signal kind: none
-  peripheral class: Plain digital level, isolated from the mains side by the opto-isolator the new boards provide
+  peripheral class: Plain digital level, from an isolated sense channel that the drawn boards do not fit (owner decision D2 pending); the input place is reserved on the main board
   count: 1
   count note: none
-  retention: '**Replaced** — the opto-isolator (`U4` for the coffee element) is on the main board being replaced, so the new boards provide this isolated sense channel (`DEC-DEVICE-RETENTION-BOUNDARY`, version 3; inspected, `{{path|reference-machine.md}}` § {{section|Already fitted}})'
+  retention: '**Replaced**, and not fitted on the drawn boards — the opto-isolator (`U4` for the coffee element) is on the main board being replaced. The drawn heater wall board leaves this isolated sense channel off, owner decision D2, pending (`{{path|controller-board-division.md}}` § Owner decisions pending), and the main board keeps the input reserved. While D2 is pending no mains-presence confirm exists on the drawn boards, and the firmware confirms the heater by the aggregate mains current alone (`DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON`, criterion C6) (`DEC-DEVICE-RETENTION-BOUNDARY`, version 3; inspected, `{{path|reference-machine.md}}` § {{section|Already fitted}})'
   safety-relevant: Yes — it is the channel that distinguishes a relay that did not close, a welded contact and an open thermal cutout from a command that was obeyed
   accuracy: Not applicable — this channel carries no figure of its own
   resolution: Not applicable — this channel carries no figure of its own
@@ -242,10 +242,10 @@ rows:
   direction: Input
   signal: Digital — an AC-input optocoupler (`{{row|channel-figures|steam-element-mains-presence-confirm-signal-ltv814|token}}`) fed, as the circuit diagram draws it, from the switched side of the element's relay through a {{row|channel-figures|steam-element-mains-presence-confirm-signal-120-kohm|figure}} {{row|channel-figures|steam-element-mains-presence-confirm-signal-1-w|figure}} resistor (the board as built switches the neutral side of every load, `{{path|connector-pinouts.md}}` § The source of each live feed, *Which conductor of a load*, so where the tap meets the board is not recorded), reaching the controller on the signal tagged `SMSIG`
   signal kind: none
-  peripheral class: Plain digital level, isolated from the mains side by the opto-isolator the new boards provide
+  peripheral class: Plain digital level, from an isolated sense channel that the drawn boards do not fit (owner decision D2 pending); the input place is reserved on the main board
   count: 1
   count note: none
-  retention: '**Replaced** — the opto-isolator (`U6` for the steam element) is on the main board being replaced, so the new boards provide this isolated sense channel (`DEC-DEVICE-RETENTION-BOUNDARY`, version 3; inspected, `{{path|reference-machine.md}}` § {{section|Already fitted}})'
+  retention: '**Replaced**, and not fitted on the drawn boards — the opto-isolator (`U6` for the steam element) is on the main board being replaced. The drawn heater wall board leaves this isolated sense channel off, owner decision D2, pending (`{{path|controller-board-division.md}}` § Owner decisions pending), and the main board keeps the input reserved. While D2 is pending no mains-presence confirm exists on the drawn boards, and the firmware confirms the heater by the aggregate mains current alone (`DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON`, criterion C6) (`DEC-DEVICE-RETENTION-BOUNDARY`, version 3; inspected, `{{path|reference-machine.md}}` § {{section|Already fitted}})'
   safety-relevant: Yes — it is the channel that distinguishes a relay that did not close, a welded contact and an open thermal cutout from a command that was obeyed
   accuracy: Not applicable — this channel carries no figure of its own
   resolution: Not applicable — this channel carries no figure of its own
@@ -734,30 +734,6 @@ rows:
   provenance:
     grade: project assumption
     basis: 'component-specification.md § Room for the channels the graph anticipates: anticipated and not decided, so the figures there are a design assumption to replace'
-- id: current-sensing
-  channel: Current sensing
-  status: not fitted
-  direction: none
-  signal: none
-  signal kind: none
-  peripheral class: none
-  count: none
-  count note: none
-  retention: none
-  safety-relevant: none
-  accuracy: none
-  resolution: none
-  update rate: none
-  source: '`{{path|reference-machine.md}}` § {{section|Already fitted}}'
-  header and controller pins: none
-  controller hardware: none
-  origin: none
-  standing: Not fitted, no decision has added it
-  harness: none
-  harness reason: none
-  provenance:
-    grade: owner statement
-    basis: 'reference-machine.md § Already fitted: "Not fitted: ... current sensing"; no decision has added it'
 - id: real-time-clock
   channel: Real-time clock
   status: not fitted
@@ -782,3 +758,26 @@ rows:
   provenance:
     grade: owner statement
     basis: 'reference-machine.md § Already fitted: "Not fitted: ... real-time clock"; no decision has added it'
+- id: current-sensing
+  channel: Mains current sensing, the main board's aggregate current channel
+  status: fitted on the main board
+  direction: none
+  signal: none
+  signal kind: none
+  peripheral class: none
+  count: none
+  count note: none
+  retention: none
+  safety-relevant: none
+  accuracy: none
+  resolution: none
+  update rate: none
+  source: '`SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT` (its criterion C19) and `DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE`; the shunt''s placement in `{{path|controller-board-division.md}}` § The anticipated channel kinds, *Voltage, frequency and total current*. The original machine carried none (`{{path|reference-machine.md}}` § {{section|Already fitted}})'
+  header and controller pins: none
+  controller hardware: none
+  origin: none
+  standing: 'Fitted on the main board: the second channel of the AMC131M02 converter reads the shunt in the neutral return, so it reads the total current of every load together and no one load alone. Its analysis resolves a leakage of {{row|configuration|mains-current-resolution|value}} through any output commanded off, against an idle current the record states as an estimate until bring-up measures it. Where the shunt sits is owner decision D3, pending (`{{path|controller-board-division.md}}` § Owner decisions pending). The firmware confirms a load by this reading alone, the mains-presence confirms not being fitted (`DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON`, criterion C6)'
+  harness: none
+  harness reason: none
+  provenance:
+    decision: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE

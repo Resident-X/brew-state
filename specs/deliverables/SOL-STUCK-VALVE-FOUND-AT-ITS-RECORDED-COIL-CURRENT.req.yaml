@@ -1,0 +1,21 @@
+id: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT
+type: deliverable
+category: solution
+title: A valve commanded off that draws is found at the current its coil is recorded to draw
+status: active
+version: 1
+text: |
+  The machine record gives each solenoid valve coil a marking of 9-13.5 VA at 230 V and a measured cold resistance of 2.496 kOhm (`docs/sunbeam-em7000/connector-pinouts.md` § Solenoid valves). That is a holding current of about 37-55 mA at the low end of the declared supply span, an inrush no more than the supply over the coil's resistance (about 87 mA at 216 V), and never more than about 92 mA at 230 V, whatever the coil's impedance.
+
+  The checks that find a load drawing while commanded off were set against an estimate of about 190 mA for a valve at 230 V and about 170 mA at ten percent under, and judge a single 50 mA step over the all-off reading: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE and DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS state a margin of about 3.4 times over that step for the valve, SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2 demonstrates a 170 mA valve, and SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON gives its simulated plant a stuck valve drawing about 190 mA. The recorded holding current lies partly below that step, and a current not in phase with the idle current raises the aggregate reading by less than its own size. A valve contact stuck closed may therefore not be found at switch-on or in service, and the simulated machine finds it only because its plant draws a current the coil cannot.
+
+  What has to hold once this is corrected: a valve commanded off that draws its recorded coil current, at either end of its marking and of the supply span, is found at switch-on and in service; with every load off and no valve drawing, nothing is reported; and every statement of the valve's draw and of the margin the checks have over it, in the decisions they rest on, the solutions that demonstrate them and the simulated machine's plant, is the record's figure. How the checks reach that is for this item's build to settle against the decisions above, which it amends where their figures or their single step no longer hold.
+rationale: |
+  Found while building SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS, whose record computes each load's draw at the low supply corner from the machine record and finds the valves' holding current straddling the mains current channel's 50 mA resolution, so it claims no electrical channel for them. The valve is the smallest load the checks for a draw while commanded off must find, and the figure they were set from conflicts with the measured coil resistance, so the off case REQ-ACTUATION-CONFIRMATION-001.C3 and .C6 require is not shown for the valve. The requirement says the right thing; the behaviour built against it rests on a wrong figure, which is the maintenance lane's case.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-ACTUATION-CONFIRMATION-001.C3
+    type: targets
+  - target: REQ-ACTUATION-CONFIRMATION-001.C6
+    type: targets

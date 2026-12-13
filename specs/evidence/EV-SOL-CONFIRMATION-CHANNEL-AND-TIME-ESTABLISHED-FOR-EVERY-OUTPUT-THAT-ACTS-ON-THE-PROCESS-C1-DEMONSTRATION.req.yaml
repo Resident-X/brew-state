@@ -1,0 +1,23 @@
+id: EV-SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS-C1-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C1
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-13T22:26:00.073772Z"
+artifact:
+  kind: inline
+  artifact_version: 1becd440896c1e55bdc5a6cab2252877ae26d649
+attested_by: crun-35fc343df8029b3c
+text: |-
+  ANALYSIS RECORD (a stated check of each clause of C1 against the delivered artefact; no blind demonstration was run).
+  Artefact: docs/sunbeam-em7000/tables/confirmation-channels.yaml (11 rows), rendered into docs/sunbeam-em7000/controller-io.md § What confirms each output.
+  Clause 1, the outputs and a row each: coffee element -> coffee-element-electrical, coffee-element-thermal; steam element -> steam-element-electrical, steam-element-thermal; coffee pump -> coffee-pump-electrical, coffee-pump-hydraulic; steam pump -> steam-pump-electrical, steam-pump-effect-only; two-way valve -> two-way-valve-effect-only; three-way diverter -> three-way-diverter-effect-only; load-power contact -> load-power-contact-electrical. Every one of the six channel-table outputs and the contact has at least one row; none of the eight informing outputs (two gauges, gauge-driver reset, LED indicators, anode-rail gate, buzzer, low-water indicator, display port) has one.
+  Clause 2, observation and how established: each channel row names its observation row (current-sensing, the two temperature sensors, the flow meter) and a 'how established' cell using read / traced / inferred; each effect-only row states the effect and the ambiguity, observation none. Steam pump decision: the steam-path pressure transducer is added by DEC-STEAM-PRESSURE-SENSOR-ADDED and not fitted; the flow meter is on the coffee pump's suction line (DEC-FLOW-SENSED-UPSTREAM-OF-PUMP); so no fitted sensed effect confirms it -> effect-only. Valves: coil draw at 216 V is 36.7 mA (lower marking) to 55.1 mA (upper marking), straddling the 50 mA resolution, and the marking does not say which end is the holding figure, so no electrical channel is claimed; the coil's inrush, 216 V / 2.496 kOhm = 86.5 mA (connector-pinouts.md § Solenoid valves), exceeds 50 mA but is an overstated bound lasting only the first half-cycles, so no channel is rested on it, and both valve rows say so; the brew-path pressure sensor is allocated but not fitted and the suction-side flow is the same either way -> effect-only.
+  Clause 3, references: each row's output is channels:ROW; the load-power contact has output none and states it is not a channel-table row, citing controller-board-design-constraints.md § Interlock removal time and drive (heading checked present) and DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS; no channel row was added for it.
+  Clause 4, facts corrected: channels.yaml current-sensing now status 'fitted on the main board' with source and standing (D3 named, 50 mA via the configuration row, provenance DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE); the two element mains-presence confirm rows' retention and peripheral class now say not fitted on the drawn boards, owner decision D2 pending; component-specification's Current sensing line corrected; all derived documents regenerated (task docs:regenerate, then task docs:check passes: 9 documents match); the component specification's two lines that described the mains-presence confirm as fitted or unassigned now say the drawn boards do not fit it, D2 pending.
+  Clause 5, out of scope respected: no row for a person-informing output; no new sensing chosen.
+links:
+  - target: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C1
+    type: satisfies

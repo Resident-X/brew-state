@@ -2,11 +2,11 @@ id: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-
 type: criterion
 title: Every output that acts on the process has its confirmation channel stated, or is stated to have none
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: analysis
-text: |-
-  For each heater, pump and valve the record names the independent observation that confirms it and how that was established (traced, read, inferred or observed), or states that no direct channel exists and the output is confirmed only through an effect, naming the effect and the ambiguity it leaves. Out of scope: outputs that only inform a person, the choice of new sensing for an output that has none, and the gauges, which are not outputs acting on the process.
+text: |
+  For each output that acts on the process the record names the independent observation that confirms it and how that was established (traced, read, inferred or observed), or states that no direct channel exists and the output is confirmed only through an effect, naming the effect and the ambiguity it leaves. The outputs are the coffee and steam element switching, the coffee and steam pumps, the two-way solenoid valve, the three-way diverter valve and the load-power contact; each has at least one row. Each row references its output by its row of the channel table, or, for the load-power contact, which the channel table does not carry, by its design record, and states that it is not a channel-table row. The facts the record rests on are corrected where the channel table states them otherwise: its `current-sensing` row states the main board's mains current channel as fitted, with its source, and its two element mains-presence confirm rows state that the drawn board does not carry them, with the pending owner decision D2 of `controller-board-division.md` named; every document derived from those rows is regenerated. Out of scope: outputs that only inform a person (the gauges and the gauge-driver reset, the panel indicators, the buzzer, the low-water indicator and the display port), and the choice of new sensing for an output that has none.
 links:
   - target: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS
     type: criterion-of
