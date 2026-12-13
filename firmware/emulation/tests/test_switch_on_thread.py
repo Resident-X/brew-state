@@ -2424,14 +2424,14 @@ def retry_interval_s():
 
 
 class InService(unittest.TestCase):
+    """A machine switched on to ready, and what is asserted of one that then
+    releases load power."""
 
     def did(self, machine, cue):
         """The simulated time, and the time since the last proof-of-life edge, at
         which the armed `cue` was done."""
         line = machine.acknowledged("did " + cue + " ")[-1].split()
         return int(line[-2]) / 1e6, int(line[-1]) / 1e6
-    """A machine switched on to ready, and what is asserted of one that then
-    releases load power."""
 
     def in_service(self, *before, artefact=None):
         """Switched on to ready with load power kept, `before` injected first."""
