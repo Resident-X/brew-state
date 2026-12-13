@@ -30,3 +30,7 @@ links:
     type: targets
   - target: SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (executor, run crun-16bc0a9b76d63be8)
+  fingerprint: 29d2edc921ab01f0e3557ff24250777f2c470e3ef3544ee618678023e68807dc
+  gating_profile: ""
