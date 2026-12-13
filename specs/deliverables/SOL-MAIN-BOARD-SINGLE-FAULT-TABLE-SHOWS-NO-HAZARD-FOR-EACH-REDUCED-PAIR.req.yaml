@@ -1,0 +1,29 @@
+id: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR
+type: deliverable
+category: solution
+title: The main board's single-fault table shows for each reduced pair that its fault creates no hazard, on the maker's figures
+status: active
+version: 1
+text: |-
+  Why this exists. REQ-ELECTRICAL-INSTALL-001.C15 allows a pair that reaches the full supply voltage only on a single fault to be held below the full creepage only where the record holds, for that listing, a single-fault analysis that names the fault, the voltage it puts across the gap and the current limit that bounds it, and shows that the fault creates no hazard. The main board's single-fault table in the separation basis record names the fault, the voltage and the current for each of its seven net-pair listings, but never states that the fault creates no hazard, and three of its grounds are short. Rows 3, 5 and 8 end by saying a breakdown that bypasses the surviving resistor is limited only by the entry fuse and leave that coincident second event to the owner to weigh, which is not a showing. Rows 10 and 11 bound the gate-net fault by the opto-triac's off-state leakage as "of the order of microamps by the independent review; the maker's figure is not yet read", an unsourced bound. The table was drafted with the seven listings and signed with them, so the shortfall is in delivered work.
+
+  What it does. Completes the table so that every row, both fault lines of rows 10 and 11 included, states in one place the fault, the voltage, the current limit, the arithmetic, and the conclusion that the fault creates no hazard with the ground for it; replaces the unsourced leakage figure with the maker's; and restates the bypass case of rows 3, 5 and 8 as what it is.
+
+  Settled before build.
+
+  - The ground for "no hazard" is the limiting element's fault current and dissipation set against that element's rated power and working voltage as its maker's sheet gives them, and the fault current set against what the touchable side of the board can pass to a person, which for these nets is nothing, as the nets are inside the enclosure and carry no touchable conductor. A row whose element is over its rating at the fault stated says so and does not conclude no hazard; that outcome returns to the owner as a decision and is not settled here.
+  - A breakdown across the gap that bypasses the surviving resistor after a resistor has shorted is a second fault, not part of the single fault the criterion judges. The row states it as such, names the entry fuse as the element that clears it and gives the fuse maker's figure for its clearing at the prospective current. The words that leave the coincident event to the owner to weigh are removed.
+  - The leakage figure of rows 10 and 11 is the peak blocking current the opto-triac's maker's sheet gives at the rated blocking voltage, at the temperature the sheet states, read from the revision of the sheet the record already cites for the part. The current and the arithmetic of both rows are recomputed from it.
+  - The table stays a comment the pre-order check does not read; making the check read it is a different change.
+  - A listing's text changes only where its reason cites a figure these rows replace. Any listing so changed goes back to the owner for signing; a listing whose text is unchanged keeps its signature.
+
+  Out of scope: the short-circuit analysis of excepted pairs required before the order, which the bring-up task holds; the heater wall board's record; moving copper or changing any part; and the pre-order check.
+rationale: |-
+  C15 holds a pair reachable at full voltage only on a single fault below the full creepage only where the record shows the fault creates no hazard. The main board's table gives fault, voltage and current for each listing but no hazard conclusion, leaves the bypass of the surviving resistor to the owner in rows 3, 5 and 8, and rests rows 10 and 11 on a leakage figure the record says is not yet read. Those listings were drafted and signed, so this is a shortfall in delivered work and sits in the maintenance lane, tracing to the criterion it restores. DEL-HW-BRING-UP.C18 (bridge analysis before the order) is a related open criterion; it is not the home because it analyses a bridge between nets, not the single-fault table's rows, and it is blocked on a later stage.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-ELECTRICAL-INSTALL-001.C15
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

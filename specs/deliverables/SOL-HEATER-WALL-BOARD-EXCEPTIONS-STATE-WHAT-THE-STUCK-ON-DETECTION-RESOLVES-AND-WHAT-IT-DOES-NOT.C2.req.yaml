@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT.C2
+type: criterion
+title: Each of the fifty exceptions states what the detection resolves and what it does not
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  In each of the fifty entries state what the detection resolves, a draw of 50 mA or more over the switch-on contact-open baseline with every load commanded off, held for three windows of four whole mains cycles, with load power released within the worst-case time the decision gives, and what it does not resolve: a draw below the trip, a draw present only while its own heater is commanded on, a draw that begins between power-ups and is not yet in a window, and the diagnosis of which part drew. State also that the trip level rests on the simulated machine and on no measurement of a built board. An inspection of each entry against DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE shows each figure and each non-resolved case agreeing with the decision, and the stale 2.0 A figure and the words saying no node delivers the requirement gone from every entry. Out of scope: changing the decision's figures and deciding how a draw while a heater is commanded on is detected.
+links:
+  - target: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE.C4
+type: criterion
+title: A quantity end the machine has no reading for is refused before the delivery begins, and a reading lost mid-delivery is reported as a departure
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  With no flow reading a hot water delivery asked to end on quantity is refused at admission; a reading lost while one runs ends the delivery and is reported as a departure from the course rather than absorbed. Out of scope: weight readings.
+links:
+  - target: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE
+    type: criterion-of

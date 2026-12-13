@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR.C2
+type: criterion
+title: The opto-triac off-state leakage of rows 10 and 11 is the maker's figure
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  Replace the leakage the table gives for rows 10 and 11 as of the order of microamps by the independent review with the peak blocking current the opto-triac's maker's sheet states at the rated blocking voltage and at the temperature the sheet gives, citing the sheet and its revision, and recompute the two rows' current and arithmetic from it. An analysis, with the arithmetic shown, shows that no row carries an unsourced or not-yet-read figure and that each recomputed value follows from the cited figure. Out of scope: any part of the gate network other than the leakage figure, and the choice of part.
+links:
+  - target: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR
+    type: criterion-of

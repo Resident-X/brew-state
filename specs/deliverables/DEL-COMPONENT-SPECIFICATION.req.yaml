@@ -4,7 +4,7 @@ category: task
 title: Every channel the machine needs is specified from the requirements, and the hardware that serves them is bought once with headroom
 status: active
 level: task
-version: 1
+version: 2
 text: |
   What the machine has to be built from stops being an option someone once costed and becomes a specification derived from what the control needs. Every channel the machine senses or drives is named with the signal it carries, the kind of peripheral that reads or writes it, and how many of it there are; alongside them sit the compute the control law and estimator demand and the way the operator reaches the machine, whether that is a colour panel driven directly or a separate display board reached over a serial link. That much is derivable today from the machine's declared configuration and the additions the graph has already ruled on, and it waits on nothing.
 
@@ -49,4 +49,6 @@ links:
   - target: REQ-MEASUREMENT-001.C8
     type: targets
   - target: REQ-MEASUREMENT-001.C11
+    type: targets
+  - target: OBL-PHYSICAL-CONFIGURATION-001.C4
     type: targets

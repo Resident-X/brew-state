@@ -1,0 +1,12 @@
+id: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS.C2
+type: criterion
+title: The headroom section's count of directly read channels is the converter resolution record's
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Change the template so that the section's count of the channels the controller reads with its own converters is drawn from the figure the converter resolution record holds for the main board, by the template's own figure mechanism, in place of the typed count of nine, then regenerate the document. An inspection of the regenerated section against the converter resolution record shows the same count and that the document check, which fails a figure restated outside its register, passes. Out of scope: the converter resolution record and the other counts in the specification.
+links:
+  - target: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS
+    type: criterion-of

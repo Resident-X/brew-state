@@ -1,0 +1,32 @@
+id: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS
+type: deliverable
+category: solution
+title: The component specification's headroom section agrees with the pin allocation and converter resolution records it rests on
+status: active
+version: 1
+text: |-
+  Why this exists. REQ-HARDWARE-HEADROOM-001.C5 requires that the controller's own converter leave resolution in hand beyond what a directly read channel is assumed to need today, and that a channel needing more than any converter of the controller offers be read by a dedicated converter with room reserved for it. The section of the component specification that argues this, "Resolution of the channels read directly", disagrees with the records it rests on. It places the dedicated in-stream converters on SPI2 with a free chip select, where the main board's pin allocation record puts them on SPI3, with PB12, the SPI2 select, driving a valve. It counts nine directly read channels where the converter resolution record counts eight. It states four bits in hand from the converter's 16 bits against the stand-in's 12, which counts ideal codes, where the converter resolution record gives a noise-limited 13.79 bits, typical, and notes that the datasheet prints 12 bits as effective resolution for the silicon revision it cites. And no document states the need the margin is judged against as a figure, so the claim of resolution in hand rests on nothing a reader can check.
+
+  What it does. Corrects the section in the component specification's template, from which the document is regenerated, so that the bus, the count and the margin are those of the records, the assumed need is stated as a figure with its source, and the reserved room for a dedicated converter is tied to the pin records.
+
+  Settled before build.
+
+  - The document is generated, so the change is made in its template and sources and the document regenerated with its own task; a hand edit of the document alone fails the document check.
+  - The bus and chip selects are those of the main board's pin allocation record: the converters and the mains measurement chip on SPI3, each with its own select pin. The room reserved for a further dedicated converter is stated as a select pin that no function holds and the bus that carries it, read from the pin allocation and pin table records and not typed. The SPI2 statement is removed.
+  - The count of directly read channels is the converter resolution record's figure for the main board, drawn from the record by the template's own figure mechanism and not typed in the prose.
+  - The resolution in hand is stated at the converter resolution record's noise-limited effective resolution, 13.79 bits typical, with the datasheet's printed 12 bits for the silicon revision and the record's own limits (typical not guaranteed, package and supply outside the maker's stated conditions) carried with it; the ideal 16 bits is stated as the count of codes and not as the margin.
+  - The assumed need is the 12 bits of the stand-in family that DEC-CONTROLLER-BASELINE-STM32H743 compares against, stated as a figure in codes and bits; the section states the margin of the effective resolution over it and states that the accuracy the control needs is not established and is out of this criterion's scope.
+  - Where the margin over the assumed need does not survive the datasheet's 12 bits, the section says so and does not claim a margin.
+
+  Out of scope: the choice of converter or resolution, the accuracy the control needs, the converter resolution record itself, and the pin allocation.
+rationale: |-
+  C5 asks that the controller's converter leave resolution in hand beyond the assumed need and that dedicated-converter room be reserved. The delivered argument is in the generated component specification (its template, docs/sunbeam-em7000/templates/component-specification.md.tmpl) and contradicts the records it cites: SPI2 versus the pin allocation's SPI3, nine channels versus the converter record's eight, four ideal bits versus 13.79 noise-limited effective bits (datasheet prints 12), and no stated need. Delivered, evidenced work fell short of the criterion, so a maintenance child; the fix lands in the template and the document is regenerated.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-HEADROOM-001.C5
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+  - target: DEC-CONTROLLER-BASELINE-STM32H743
+    type: justified-by

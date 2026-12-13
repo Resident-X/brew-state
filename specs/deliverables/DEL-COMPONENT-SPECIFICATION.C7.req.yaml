@@ -1,0 +1,13 @@
+id: DEL-COMPONENT-SPECIFICATION.C7
+type: criterion
+title: The build fails when the machine's as-built record and its design record disagree without a recorded divergence
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  Every device and part the machine's record designs against has an entry in the as-built record stating what was fitted, or that it is not yet fitted. Where what was fitted differs from what the design records, a divergence entry gives the date and the reason. The record's check fails the build when a designed device or part has no as-built entry, when an as-built entry differs from the design with no divergence entry, and when a divergence entry names an item the design no longer holds; each is shown failing on a synthetic record and passing on the committed one, and the check runs in the gates a change meets before it merges. Out of scope: judging whether a substitution is acceptable, and the board design records kept with each board design.
+links:
+  - target: DEL-COMPONENT-SPECIFICATION
+    type: criterion-of

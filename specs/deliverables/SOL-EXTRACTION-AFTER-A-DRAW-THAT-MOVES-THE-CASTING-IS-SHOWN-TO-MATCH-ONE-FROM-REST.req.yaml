@@ -1,0 +1,25 @@
+id: SOL-EXTRACTION-AFTER-A-DRAW-THAT-MOVES-THE-CASTING-IS-SHOWN-TO-MATCH-ONE-FROM-REST
+type: deliverable
+category: solution
+title: An extraction following a draw that materially moves the casting is shown to match one pulled from rest, by a test that can fail
+status: active
+version: 1
+text: |-
+  Restores REQ-BREW-TEMP-001.C4: "a hot water draw leaves the machine in a materially different state from rest; an extraction that follows without accounting for that will not match one that does not". The present match test draws at the largest steady rate admission accepts, which leaves the truth casting about 0.0005 C from rested against a match band of 0.5 C, so it passes for any implementation, including one that ignores the post-draw state. The disturbance search recorded in SOL-POST-DRAW-DISTURBANCE-PROOF-RESTORED found that shaped admitted courses reach 0.90 C of casting departure at the end of the course, above the match band, and no test follows such a course with an extraction. That 0.90 C departure is compared here with the 0.5 C match band. SOL-POST-DRAW-DISTURBANCE-PROOF-RESTORED frames the same figure against the 1.00 C brew band, in its paragraph beginning "No admitted course produces one either", where a search tops out at 0.90 C at the end of the course and 1.03 C during it and calls that noise beside the threshold; against the 0.5 C match band the same departure is a disturbance the extraction has to account for.
+
+  What has to hold once this is corrected: a draw that leaves the casting further from rest than the match band is followed by an extraction commanded after the operator's gap, every sample of that extraction is within the declared match band of the one pulled from rest and within the brew band, and a counterfactual that serves the same extraction as though the machine were rested is shown to fall outside the match band, so the comparison is shown capable of failing.
+
+  The disturbed state is produced by running a shaped admitted course through the closed loop, never by writing plant state, as SOL-BREW-RECOVERS-AFTER-DRAW.C7 already requires. The match band stays the declared figure with its recorded origin. Model error is out of scope: holding across the declared range of model error is the robustness verification's claim. Verified on the host tier in simulation.
+rationale: |-
+  Recorded as a maintenance item because the sealed slices targeting REQ-BREW-TEMP-001.C4 asserted a match whose precondition cannot fail: the draw they use moves the casting about a thousandth of the band they compare against, and the disturbance search that followed established the steady draw cannot do better. The search also measured that shaped admitted courses do, so the gap is a test that was never built, not a limit of the machine. Tracing is to the one criterion whose premise, a materially different state, the present test does not exercise.
+
+  The earlier sealed claim that the match holds with large margin is true only of the steady draw; this item makes the claim about the draws that can disturb.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-BREW-TEMP-001.C4
+    type: targets
+  - target: SOL-POST-DRAW-DISTURBANCE-PROOF-RESTORED
+    type: depends-on
+  - target: SOL-BREW-RECOVERS-AFTER-DRAW
+    type: depends-on

@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT.C1
+type: criterion
+title: Each of the heater wall board's fifty exceptions names the detection and the disconnection that follow its fault
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Amend each of the fifty accepted exceptions in the heater wall board's separation basis record, the creepage and clearance entry of each pair, so that its bounded_by names the firmware's watch for a draw while every load is commanded off and the power-up confirmation that an output commanded off draws nothing (REQ-ACTUATION-CONFIRMATION-001.C6) as the detection, and the release of load power, which stops the proof-of-life refresh so that the interlock relay opens, as the disconnection, and names the interlock relay as independent of the pair and of the mechanism that fails it without claiming it independent of the controller. An inspection of each of the fifty entries against these clauses shows each present. Out of scope: any pad spacing, accepted distance or part of the gate network, and any entry that names no such detection.
+links:
+  - target: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT
+    type: criterion-of

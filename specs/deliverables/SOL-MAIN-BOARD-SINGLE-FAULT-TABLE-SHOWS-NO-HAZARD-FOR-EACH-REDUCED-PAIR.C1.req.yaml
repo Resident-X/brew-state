@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR.C1
+type: criterion
+title: Every row of the main board's single-fault table concludes that its fault creates no hazard, with the ground stated
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  Complete each row of the single-fault table in the main board's separation basis record, rows 1, 2, 3, 5, 8, 10 and 11 and both fault lines of rows 10 and 11, so that it states the fault, the voltage across the gap, the current that bounds it and the arithmetic, and ends in the conclusion that the fault creates no hazard, with the ground set against the limiting element's fault current and dissipation and its rated power and working voltage as its maker's sheet gives them, and the current against what the touchable side can pass to a person. A row whose element is over its rating at the stated fault does not conclude no hazard and is returned to the owner as a decision. An analysis of the table against each row, with the arithmetic shown, shows the conclusion, the ground, and the rating read from a cited sheet. Out of scope: any row's fault current, which the table already derives from the schematic's part values, and any other part of the record.
+links:
+  - target: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR
+    type: criterion-of

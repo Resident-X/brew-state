@@ -1,0 +1,12 @@
+id: SOL-HOT-WATER-FOLLOW-ON-IS-SERVED-FROM-THE-STATE-A-HOT-WATER-DRAW-LEAVES.C2
+type: criterion
+title: A hot water delivery following a hot water draw stays within the declared post-draw distance of the same delivery from rest
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The follow-on delivery is run to its end after the first draw and again from rest, and every sample of the first is compared point by point with the second against the declared post-draw distance and held to the drinking window. The first draw's disturbance is asserted from the truth plant to have moved it, so the comparison is not vacuous. Out of scope: the distance's value, which stays declared data, and a disturbance produced by a shaped course, which REQ-BREW-TEMP-001.C4's item owns.
+links:
+  - target: SOL-HOT-WATER-FOLLOW-ON-IS-SERVED-FROM-THE-STATE-A-HOT-WATER-DRAW-LEAVES
+    type: criterion-of

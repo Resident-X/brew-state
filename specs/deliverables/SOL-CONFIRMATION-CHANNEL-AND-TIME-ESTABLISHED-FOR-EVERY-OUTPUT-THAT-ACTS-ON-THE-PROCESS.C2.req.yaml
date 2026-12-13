@@ -1,0 +1,12 @@
+id: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2
+type: criterion
+title: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
+status: active
+version: 1
+measurement_type: threshold
+verification: analysis
+text: |-
+  For each channel the figure is derived by analysis against the plant description and the machine record, with the arithmetic shown, at the corners of the declared span where the supply sits, what the load draws as it warms, and how cold the machine started, not at nominal. Each figure carries its origin and is marked estimated where it rests on an estimated description. Out of scope: measurement on the built machine.
+links:
+  - target: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS
+    type: criterion-of

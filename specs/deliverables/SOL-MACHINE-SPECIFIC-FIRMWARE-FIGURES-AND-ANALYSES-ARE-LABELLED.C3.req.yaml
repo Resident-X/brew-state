@@ -1,0 +1,12 @@
+id: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED.C3
+type: criterion
+title: Each generated analysis record states that it describes the reference machine and must be regenerated to fit another
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The tool that writes each of the protection-margin, casting-peak, parameter-dominance, stability and identifiability records under docs/ writes near the top a statement naming the machine whose description its figures were drawn from and saying that fitting another machine means regenerating the record from that machine's description; a test per record reads the generated text and fails when the statement is absent or names no machine. Each record is regenerated with its own tool in the same change, so the digests each pins agree with the files it names and the emulation test that fails on a stale digest passes. Out of scope: any figure, margin, ranking, corner count or verdict a record holds, which come out unchanged, and the analyses' methods.
+links:
+  - target: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED
+    type: criterion-of

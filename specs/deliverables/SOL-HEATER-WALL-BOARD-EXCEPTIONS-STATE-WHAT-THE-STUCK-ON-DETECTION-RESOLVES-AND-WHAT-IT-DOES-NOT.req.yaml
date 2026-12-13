@@ -1,0 +1,36 @@
+id: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT
+type: deliverable
+category: solution
+title: Each of the heater wall board's fifty exceptions names the stuck-on detection and the disconnection and states what the detection resolves and what it does not
+status: active
+version: 1
+text: |-
+  Why this exists. REQ-ELECTRICAL-INSTALL-001.C16 requires that, where the element bounding a spacing shortfall's fault acts only when the controller commands it, the owner's acceptance also names the detection of the fault and the disconnection that follows, which the machine's confirmation of its outputs provides, and states what that detection resolves and what it does not. The heater wall board's separation basis holds fifty accepted exceptions, a creepage and a clearance entry for each pair of pads of the gate-network resistors, floating pads and the like, and each bounds its fault by the interlock relay, which opens only when the controller stops refreshing it, together with the firmware's stuck-on current threshold. None states what that detection resolves and what it does not. Each also describes the detection as a threshold that "must trip at 2.0 A or less" of "a requirement no node delivers yet"; the detection is now decided and delivered in the simulated machine, as a 50 mA rise over the switch-on contact-open baseline held for three windows of four whole mains cycles, so the entries describe a figure and a state that are no longer the record's.
+
+  What it does. Amends each of the fifty entries to name the detection and the disconnection and to state what the detection resolves and what it does not, from the decided and delivered detection, so that the owner can accept each entry on what the machine actually does.
+
+  Settled before build.
+
+  - The detection named is the firmware's watch of the aggregate mains current while every load is commanded off, as DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE decides it, and the power-up confirmation that each output commanded off draws nothing (REQ-ACTUATION-CONFIRMATION-001.C6). The disconnection is the release of load power, which stops the proof-of-life refresh so that the interlock relay opens. The entries name the interlock relay as independent of the pair and of the mechanism that fails it, and do not claim it independent of the controller.
+  - What the detection resolves is stated at the figures the decision holds: a draw of 50 mA or more over the switch-on baseline with every load commanded off, persisting for three windows, with load power released within the decision's stated worst-case time.
+  - What it does not resolve is stated, at least: a draw below the trip; a draw present only while its own heater is commanded on, which the decision leaves to the confirmation-while-running increment; a draw that begins between two power-ups and is not yet in a window; and the diagnosis of which part drew, since the machine reaches the safe state without having diagnosed it and records a draw that persists after release as welded-or-bypass, unresolved.
+  - The simulated machine's delivery is the evidence that the detection exists in firmware; no measurement on a built board stands behind the trip level yet, and the entries say so; the bring-up task replaces the figure with the measured one.
+  - The stale 2.0 A figure and the words "a requirement no node delivers yet" are removed from every entry.
+  - Each amended entry goes back to the owner for signing, and the record's own rule for the date of acceptance is followed. The whole lands before the heater wall board is ordered.
+
+  Out of scope: any change to the pad spacings, the accepted distances or the gate network; the detection firmware and its figures; the main board's entries, which already name and bound the detection; and the bring-up measurement of the trip level.
+rationale: |-
+  C16 requires, where a bounding element acts only on the controller's command, that the acceptance name the detection and disconnection and state what the detection resolves and what it does not. All 50 wall-board entries (25 pairs, creepage and clearance each; verified by count in heater-wall-board/separation-basis.yaml, every one citing REQ-ACTUATION-CONFIRMATION-001.C10) bound the fault by the interlock relay and the firmware stuck-on threshold and state neither limit, and still cite a 2.0 A threshold and 'no node delivers yet'. The detection is now decided (DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE) and delivered in the simulated machine (SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE, finished; DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE still open with one leaf awaiting confirmation), so the material exists. The signed entries fell short of the criterion's wording, so this is remediation of delivered work.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-ELECTRICAL-INSTALL-001.C16
+    type: targets
+  - target: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    type: justified-by
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: depends-on
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C6
+    type: targets

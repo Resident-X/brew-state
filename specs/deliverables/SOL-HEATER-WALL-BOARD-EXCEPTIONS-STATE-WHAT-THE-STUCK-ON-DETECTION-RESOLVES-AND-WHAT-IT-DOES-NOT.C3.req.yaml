@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT.C3
+type: criterion
+title: The amended entries go to the owner unsigned and stand as signed only after he signs them
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Leave each of the fifty amended entries unsigned until the owner has signed it as amended, enter the signature and date by the record's own rule once he has, and show the record passes the pre-order check's signed-exception judgement on the heater wall board's committed layout with every amended entry signed before the board is ordered. An inspection of the record and the run of that judgement show that no amended entry stands as signed on the strength of its earlier signature and that the judgement passes. Out of scope: signing on the owner's behalf, and any entry the amendment does not touch.
+links:
+  - target: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT
+    type: criterion-of

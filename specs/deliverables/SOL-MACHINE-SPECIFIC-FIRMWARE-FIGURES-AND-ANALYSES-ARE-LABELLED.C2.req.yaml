@@ -1,0 +1,12 @@
+id: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED.C2
+type: criterion
+title: The reference machine's dependency table names every firmware figure and analysis record a replaced value reaches
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The row of docs/sunbeam-em7000/reference-machine.md's table of what depends on each declared value that covers the thermostat trip points names the two control declaration figures and each generated analysis record that states those trip points, beside the requirement criteria it lists today, so that someone fitting another machine finds every firmware figure and record to replace or regenerate from that table. The check over the component documents passes with the edit. Out of scope: rendering the table from criteria, adding rows for values other than the trip points, and the plant description's row text.
+links:
+  - target: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED
+    type: criterion-of

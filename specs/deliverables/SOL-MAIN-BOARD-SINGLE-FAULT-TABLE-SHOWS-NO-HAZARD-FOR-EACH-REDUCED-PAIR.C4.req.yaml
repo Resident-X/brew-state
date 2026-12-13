@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR.C4
+type: criterion
+title: The listings that rest on the table agree with it and carry a signature for what they say
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Read each of the seven net-pair listings that cite the table and bring a listing's reason into agreement with the amended rows where it cites a figure they replace; return each listing so changed to the owner for signing and leave the signature of each listing whose text is unchanged. An inspection of the seven listings against the amended table shows no listing citing a superseded figure and no changed listing standing as signed before the owner has signed it. Out of scope: the working voltages and accepted distances of the listings, which the table does not change.
+links:
+  - target: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR
+    type: criterion-of

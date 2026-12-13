@@ -1,0 +1,12 @@
+id: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C1
+type: criterion
+title: Every output that acts on the process has its confirmation channel stated, or is stated to have none
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  For each heater, pump and valve the record names the independent observation that confirms it and how that was established (traced, read, inferred or observed), or states that no direct channel exists and the output is confirmed only through an effect, naming the effect and the ambiguity it leaves. Out of scope: outputs that only inform a person, the choice of new sensing for an output that has none, and the gauges, which are not outputs acting on the process.
+links:
+  - target: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS
+    type: criterion-of

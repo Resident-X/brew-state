@@ -1,0 +1,12 @@
+id: SOL-EXTRACTION-AFTER-A-DRAW-THAT-MOVES-THE-CASTING-IS-SHOWN-TO-MATCH-ONE-FROM-REST.C3
+type: criterion
+title: The same extraction served as though the machine were rested falls outside the match band
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The counterfactual commands the extraction with the post-draw state discarded, and the test asserts it departs by more than the match band, so the comparison above is shown able to fail. If the counterfactual cannot be made to fail for any admitted course, that is a finding to author against the criterion, not a reason to loosen this one. Out of scope: any change to the control law, which is already the loop built.
+links:
+  - target: SOL-EXTRACTION-AFTER-A-DRAW-THAT-MOVES-THE-CASTING-IS-SHOWN-TO-MATCH-ONE-FROM-REST
+    type: criterion-of

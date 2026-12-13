@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR.C3
+type: criterion
+title: The bypass of the surviving resistor in rows 3, 5 and 8 is stated as a second fault cleared by the entry fuse
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  In rows 3, 5 and 8 state a breakdown across the gap that bypasses the surviving resistor as a second fault, outside the single fault the row judges, name the entry fuse as the element that clears it and give the fuse maker's figure for its clearing at the prospective current, and remove the words that leave the coincident event to the owner to weigh. An inspection of the three rows and of the header comment above the table shows the second fault named, the fuse figure cited and the sentence removed. Out of scope: showing that the fuse clears every conceivable breakdown path, and any change to the fuse.
+links:
+  - target: SOL-MAIN-BOARD-SINGLE-FAULT-TABLE-SHOWS-NO-HAZARD-FOR-EACH-REDUCED-PAIR
+    type: criterion-of
