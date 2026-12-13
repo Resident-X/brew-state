@@ -22,8 +22,10 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "peripherals"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
 sys.path.insert(0, HERE)
 
+import decode_fault_log as decoder  # noqa: E402
 import mains_plant  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
@@ -718,6 +720,29 @@ class TheSupplyCarriesTheNewInjections(unittest.TestCase):
                 bench.run(100000)
                 self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
 
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C2: A load-power contact found welded by the switch-on weld check is recorded and not latched: after a controller reset without removal of mains the machine drops to standby with load power removed, no key clears the weld indication while it shows, and the next switch-on's weld check finds it again. The welded-or-bypass outcome of a draw found in service is latched: it survives a controller reset and a loss of mains, shows the contact-welded indication again at start with load power not commanded, is not left by the power key, and is released only by holding PRG for 2 s, after which the next switch-on runs its full checks. Emulation tests inject a weld at switch-on, reset, and press the power key; and inject in service a bypass path, a draw that flows whatever the contact's state and is added to the failure-injection path, take it through a controller reset and through a mains removal with flash retained, and show it still latched until PRG is held. Out of scope: detecting a weld that appears after switch-on while every load is off.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    def test_a_bypass_draw_flows_whatever_the_contacts_state_and_a_closed_only_draw_does_not(self):
+        for name, amps in (("load-bypass-draw", 0.06), ("load-bypass-draw-below-trip", 0.04)):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.supply.inject(name)
+                bench.run(100000)
+                # The contact open, as it is without proof of life: the bypass
+                # alone draws, where a failed-closed load draws nothing.
+                self.assertFalse(bench.supply.contact_closed)
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
+                bench.alive = True
+                bench.run(100000)
+                self.assertTrue(bench.supply.contact_closed)
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
+                bench.supply.clear(name)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+        bench = Bench()
+        bench.supply.inject("load-draw-above-trip")
+        bench.run(100000)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+
 
 class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
 
@@ -907,7 +932,8 @@ class TheRunnersFailureCommands(unittest.TestCase):
         names = sorted(mains_plant.INJECTIONS)
         self.assertEqual(names, ["coffee-casting-temperature-not-established",
                                  "coffee-heater-open", "coffee-heater-switch-shorted",
-                                 "heater-chain-partly-failed", "load-draw-above-trip",
+                                 "heater-chain-partly-failed", "load-bypass-draw",
+                                 "load-bypass-draw-below-trip", "load-draw-above-trip",
                                  "load-draw-below-trip", "load-leak",
                                  "load-power-contact-welded", "load-power-slow-to-close",
                                  "load-power-will-not-make", "mains-current-offset",
@@ -1086,6 +1112,10 @@ def perform(entry):
     kind, figure, action = entry
     if action[0] in ("inject", "clear"):
         getattr(mains_plant.attached(), action[0])(action[1])
+    elif action[0] == "reset":
+        # Asked as from outside, for the thread that applies resets to pick up.
+        with open(r"%(cue)s", "a") as handle:
+            handle.write("reset\\n")
     else:
         import panel
         getattr(panel.get(), action[0])(action[1])
@@ -1200,6 +1230,10 @@ def watch():
             with open(r"%(dump)s", "w") as handle:
                 handle.write(" ".join(str(WATCH_BUS.ReadDoubleWord(int(a)))
                                       for a in cue.split()[1:]))
+        elif cue.startswith("poke "):
+            symbol, offset, value = cue.split()[1:]
+            WATCH_BUS.WriteDoubleWord(WATCH_BUS.GetSymbolAddress(symbol) + int(offset),
+                                      int(value))
         elif cue == "outputs":
             commanded = WATCH_BUS.GetSymbolAddress("output_commanded_permille")
             with open(r"%(dump)s", "w") as handle:
@@ -1420,6 +1454,14 @@ class Machine(object):
 
     def lines(self):
         return [json.loads(line) for line in self.session.output.all]
+
+
+def hold_service_key(machine, seconds=2.4):
+    """PRG pressed, held for `seconds` of simulated time and released."""
+    machine.session.send("press PRG")
+    record = machine.after(seconds)
+    machine.session.send("release PRG")
+    return record
 
 
 def drive_pulses(crossings):
@@ -2144,14 +2186,19 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
         self.assert_found(machine, ["pump-switch-shorted"])
         machine.cue_in("reset")
         record = machine.after(2.0)
-        self.assertIsNone(record["condition"])
+        # The fault comes back at start until PRG is held.
+        self.assertEqual(record["condition"], "load-draws-while-off")
         self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
         machine.tap()
         self.assert_found(machine, ["pump-switch-shorted"])
 
         machine.session.send("clear pump-switch-shorted")
         machine.cue_in("reset")
-        machine.after(2.0)
+        machine.after(1.0)
+        hold_service_key(machine)
+        machine.after(0.4)
         machine.tap()
         record = machine.after(4.0)
         self.assertEqual(record["condition"], "ready")
@@ -2380,6 +2427,12 @@ class InService(unittest.TestCase):
     """A machine switched on to ready, and what is asserted of one that then
     releases load power."""
 
+    def did(self, machine, cue):
+        """The simulated time, and the time since the last proof-of-life edge, at
+        which the armed `cue` was done."""
+        line = machine.acknowledged("did " + cue + " ")[-1].split()
+        return int(line[-2]) / 1e6, int(line[-1]) / 1e6
+
     def in_service(self, *before, artefact=None):
         """Switched on to ready with load power kept, `before` injected first."""
         machine = Machine(self, artefact=artefact)
@@ -2419,11 +2472,16 @@ class InService(unittest.TestCase):
 
     def back_to_ready(self, machine, *injected):
         """The next case on the same machine: `injected` cleared and the controller
-        reset, which no latched outcome survives, then switched on again."""
+        reset, the fault that comes back at start acknowledged, then switched on
+        again."""
         for name in injected:
             machine.session.send("clear " + name)
         machine.cue_in("reset")
         record = machine.after(0.4)
+        if record["condition"] is not None:
+            self.assertIn(record["condition"], ("load-draws-while-off", "contact-welded"))
+            hold_service_key(machine)
+            record = machine.after(0.4)
         self.assertIsNone(record["condition"])
         self.assertEqual(set(injected) & set(record["simulator_truth"]["injected"]), set())
         self.switch_on(machine)
@@ -2641,6 +2699,8 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         "valve-drawing-weakly": "load-draws-while-off",
         "load-draw-above-trip": "load-draws-while-off",
         "load-draw-below-trip": "ready",
+        "load-bypass-draw": "ready",
+        "load-bypass-draw-below-trip": "ready",
         "mains-current-offset": "ready",
         "mains-current-reading-absent": "checks-cannot-run",
         "mains-current-reading-stuck": "checks-cannot-run",
@@ -3261,12 +3321,6 @@ class ADrawFoundInServiceIsReleasedAndJudged(InService, ShownOnThePins):
     BASELINE_MA = 55
     TRIP_MA = 50
 
-    def did(self, machine, cue):
-        """The simulated time, and the time since the last proof-of-life edge, at
-        which the armed `cue` was done."""
-        line = machine.acknowledged("did " + cue + " ")[-1].split()
-        return int(line[-2]) / 1e6, int(line[-1]) / 1e6
-
     def judged_values(self, machine, last_edge_s):
         """The readings taken once load power had long been released, as the
         machine's mA, those that gave none left out."""
@@ -3766,6 +3820,406 @@ class AnEntryChangedInTheTableAloneChangesWhatThePinsShow(ShownOnThePins):
         changes = self.changes(machine)
         self.assert_lights(changes, changed, end - 4.0, end - WINDOW_S)
         self.assert_sound(changes, changed, end)
+
+
+class LatchHelpers(InService):
+    """What the latch's tests share: no test of its own."""
+
+    DRAWS = ("load-draws-while-off", {"PWR", "PRG"})
+    WELDED = ("contact-welded", {"PWR", "MAN", "ONE", "TWO", "PRG"})
+
+    def assert_latched(self, machine, condition, lit, last_edge=None, seconds=1.5):
+        """`condition` shown on the decoded pins, and only `lit` keys ever lit,
+        with load power not commanded since `last_edge`, the plant's last
+        proof-of-life edge before the restart, if there was one."""
+        start = machine.report()
+        record = machine.after(seconds)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], condition)
+        self.assertIn(truth["proof_of_life_last_edge_s"], (None, last_edge))
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        changes = [r for r in machine.lines()
+                   if r.get("reason") == "change" and r["sim_s"] > start["sim_s"]]
+        self.assertEqual({n for r in changes for n, on in r["indicators"].items() if on},
+                         set(lit))
+        return record
+
+    @staticmethod
+    def reset(machine):
+        machine.cue_in("reset")
+
+    @staticmethod
+    def lose_mains(machine):
+        machine.session.send("mains off")
+        machine.after(1.0)
+        machine.session.send("mains on")
+
+    def comes_back(self, machine, restart, shown):
+        """The restart, and the fault shown after it however the power key is
+        pressed and PRG is held short of 2 s."""
+        last_edge = machine.report()["simulator_truth"]["proof_of_life_last_edge_s"]
+        restart(machine)
+        machine.after(1.0)
+        record = self.assert_latched(machine, *shown, last_edge=last_edge)
+        machine.tap()
+        self.assert_latched(machine, *shown, last_edge=last_edge)
+        hold_service_key(machine, 1.4)
+        self.assert_latched(machine, *shown, last_edge=last_edge)
+        return record
+
+    def acknowledge(self, machine):
+        """PRG held 2 s: standby, and the next press runs the checks to ready."""
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
+        self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        machine.tap()
+        self.until_shown(machine, "ready", within_s=6.0)
+
+    def fault_log(self, machine):
+        """Both logs as the runner's flash command writes them, decoded."""
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        path = os.path.join(directory, "bank2.bin")
+        machine.session.send("flash " + path)
+        deadline = time.monotonic() + 120
+        while not (os.path.exists(path) and os.path.getsize(path) == decoder.IMAGE_BYTES):
+            self.assertLess(time.monotonic(), deadline, "the flash command wrote no image")
+            machine.report()
+            time.sleep(0.2)
+        machine.report()
+        with open(path, "rb") as handle:
+            return decoder.decode_image(handle.read())
+
+    def assert_latched_in_run(self, machine, condition, lit):
+        """The same, in the run that found it: shown, load power off."""
+        start = machine.report()
+        record = machine.after(1.0)
+        self.assertEqual(record["condition"], condition)
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        changes = [r for r in machine.lines()
+                   if r.get("reason") == "change" and r["sim_s"] > start["sim_s"]]
+        self.assertEqual({n for r in changes for n, on in r["indicators"].items() if on},
+                         set(lit))
+        return record
+
+
+class ALatchedFaultComesBackAtStart(LatchHelpers):
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1: Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4: While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a weld found by the switch-on weld check, and a welded-or-bypass outcome, found in service or refused at switch-on, instead light all five keys fast, the disconnect-at-the-wall act, and after a restart holding PRG for 2 s releases the welded-or-bypass outcome. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+    def test_a_load_drawing_found_at_switch_on_comes_back_after_a_reset_and_a_loss_of_mains(self):
+        machine = Machine(self)
+        machine.session.send("inject load-draw-above-trip")
+        machine.after(0.5)
+        machine.tap()
+        self.assert_supply_withdrawn(machine, machine.after(4.0), "load-draws-while-off")
+        # Its cause going away releases nothing, over either restart.
+        machine.session.send("clear load-draw-above-trip")
+        for restart in (self.reset, self.lose_mains):
+            record = self.comes_back(machine, restart, self.DRAWS)
+            self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.acknowledge(machine)
+        # Once acknowledged it is gone at the next start, and the log holds the
+        # fault once and its acknowledgement.
+        machine.cue_in("reset")
+        self.assertIsNone(machine.after(1.0)["condition"])
+        kinds = [(e["kind"], e["condition"]) for e in self.fault_log(machine)["fault_log"]]
+        self.assertEqual(kinds, [("fault", "load-draws-while-off"),
+                                 ("acknowledgement", "load-draws-while-off")])
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1: Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4: While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a weld found by the switch-on weld check, and a welded-or-bypass outcome, found in service or refused at switch-on, instead light all five keys fast, the disconnect-at-the-wall act, and after a restart holding PRG for 2 s releases the welded-or-bypass outcome. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+    def test_a_load_drawing_found_in_service_and_a_corrupted_newest_entry_come_back_at_start(self):
+        machine = self.in_service()
+        machine.session.send("inject load-draw-above-trip")
+        self.found(machine, "load-draws-while-off")
+        machine.session.send("clear load-draw-above-trip")
+        self.comes_back(machine, self.reset, self.DRAWS)
+        self.comes_back(machine, self.lose_mains, self.DRAWS)
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
+
+        # The acknowledgement is the newest entry: spoilt, it does not verify and
+        # the machine comes up showing a load drawing while commanded off.
+        machine.cue_in("reset")
+        self.assertIsNone(machine.after(1.0)["condition"])
+        fault_log = self.fault_log(machine)["fault_log"]
+        self.assertEqual([e["kind"] for e in fault_log], ["fault", "acknowledgement"])
+        machine.cue_in("poke __fault_log_start %d 0" % (fault_log[1]["slot"] * 32 + 20))
+        self.assertFalse(self.fault_log(machine)["fault_log"][1]["verifies"])
+        self.comes_back(machine, self.reset, self.DRAWS)
+        self.comes_back(machine, self.lose_mains, self.DRAWS)
+        self.acknowledge(machine)
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C2: A load-power contact found welded by the switch-on weld check is recorded and not latched: after a controller reset without removal of mains the machine drops to standby with load power removed, no key clears the weld indication while it shows, and the next switch-on's weld check finds it again. The welded-or-bypass outcome of a draw found in service is latched: it survives a controller reset and a loss of mains, shows the contact-welded indication again at start with load power not commanded, is not left by the power key, and is released only by holding PRG for 2 s, after which the next switch-on runs its full checks. Emulation tests inject a weld at switch-on, reset, and press the power key; and inject in service a bypass path, a draw that flows whatever the contact's state and is added to the failure-injection path, take it through a controller reset and through a mains removal with flash retained, and show it still latched until PRG is held. Out of scope: detecting a weld that appears after switch-on while every load is off.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4: While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a weld found by the switch-on weld check, and a welded-or-bypass outcome, found in service or refused at switch-on, instead light all five keys fast, the disconnect-at-the-wall act, and after a restart holding PRG for 2 s releases the welded-or-bypass outcome. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+    def test_a_weld_found_by_the_switch_on_check_is_not_latched_and_is_found_again(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-contact-welded")
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        # No key clears the indication while it shows.
+        hold_service_key(machine)
+        machine.tap()
+        record = machine.after(0.5)
+        self.assertEqual(record["condition"], "contact-welded")
+        changes = [r for r in machine.lines()
+                   if r.get("reason") == "change" and r["sim_s"] > record["sim_s"] - 2.0]
+        self.assertEqual({n for r in changes for n, on in r["indicators"].items() if on},
+                         set(self.WELDED[1]))
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+        # A controller reset drops to standby, load power removed, and the next
+        # switch-on's check finds it again.
+        machine.cue_in("reset")
+        record = machine.after(1.5)
+        self.assertIsNone(record["condition"])
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.tap()
+        self.assertEqual(machine.after(3.0)["condition"], "contact-welded")
+
+        # With the injection cleared, a controller reset and then a loss of
+        # mains each come up unlatched, in standby, and the next switch-on passes.
+        machine.session.send("clear load-power-contact-welded")
+        for restart in (self.reset, self.lose_mains):
+            restart(machine)
+            record = machine.after(2.0)
+            self.assertIsNone(record["condition"])
+            self.assertEqual(record["simulator_truth"]["injected"], [])
+            self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        machine.tap()
+        self.until_shown(machine, "ready", within_s=6.0)
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C2: A load-power contact found welded by the switch-on weld check is recorded and not latched: after a controller reset without removal of mains the machine drops to standby with load power removed, no key clears the weld indication while it shows, and the next switch-on's weld check finds it again. The welded-or-bypass outcome of a draw found in service is latched: it survives a controller reset and a loss of mains, shows the contact-welded indication again at start with load power not commanded, is not left by the power key, and is released only by holding PRG for 2 s, after which the next switch-on runs its full checks. Emulation tests inject a weld at switch-on, reset, and press the power key; and inject in service a bypass path, a draw that flows whatever the contact's state and is added to the failure-injection path, take it through a controller reset and through a mains removal with flash retained, and show it still latched until PRG is held. Out of scope: detecting a weld that appears after switch-on while every load is off.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4: While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a weld found by the switch-on weld check, and a welded-or-bypass outcome, found in service or refused at switch-on, instead light all five keys fast, the disconnect-at-the-wall act, and after a restart holding PRG for 2 s releases the welded-or-bypass outcome. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+    def test_a_bypass_found_in_service_stays_latched_through_a_reset_and_a_loss_of_mains(self):
+        machine = self.in_service()
+        machine.session.send("inject load-bypass-draw")
+        # The draw persists with the contact open, so the three judged windows end
+        # in the welded-or-bypass outcome; the draw fault shows only in the settle
+        # and judgement before it, and is not the settled outcome.
+        self.found(machine, "contact-welded")
+        record = machine.after(0.5)
+        self.assertEqual(record["condition"], "contact-welded")
+        # Before a restart no key releases it, PRG held 2 s included.
+        hold_service_key(machine)
+        record = self.assert_latched_in_run(machine, *self.WELDED)
+
+        machine.session.send("clear load-bypass-draw")
+        for restart in (self.reset, self.lose_mains):
+            self.comes_back(machine, restart, self.WELDED)
+        self.acknowledge(machine)
+        faults = self.fault_log(machine)["fault_log"]
+        self.assertEqual([(e["kind"], e["condition"]) for e in faults],
+                         [("fault", "load-draws-while-off"),
+                          ("fault", "welded-or-bypass"),
+                          ("acknowledgement", "welded-or-bypass")])
+
+
+class ASwitchOnOverTheStoredBaselineIsRefusedAndLatched(LatchHelpers):
+
+    def refused(self, machine):
+        """A press with the bypass drawing: refused with the disconnect
+        indication, load power never commanded, and a welded-or-bypass record
+        found at switch-on of the reading over the stored baseline."""
+        last_edge = machine.report()["simulator_truth"]["proof_of_life_last_edge_s"]
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIn(record["simulator_truth"]["proof_of_life_last_edge_s"], (None, last_edge))
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        faults = self.fault_log(machine)["fault_log"]
+        newest = faults[-1]
+        self.assertEqual((newest["kind"], newest["condition"], newest["found"]),
+                         ("fault", "welded-or-bypass", "at switch-on"))
+        self.assertAlmostEqual(newest["measured_ma"] - newest["baseline_ma"], 60, delta=3)
+        return faults
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4: While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a weld found by the switch-on weld check, and a welded-or-bypass outcome, found in service or refused at switch-on, instead light all five keys fast, the disconnect-at-the-wall act, and after a restart holding PRG for 2 s releases the welded-or-bypass outcome. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+    def test_a_bypass_present_at_switch_on_is_refused_and_stays_latched_through_a_reset_and_a_loss_of_mains(self):
+        machine = self.in_service()
+        machine.cue_in("reset")
+        self.assertIsNone(machine.after(0.5)["condition"])
+        machine.session.send("inject load-bypass-draw")
+        machine.after(0.5)
+        faults = self.refused(machine)
+        stored = [e for e in self.fault_log(machine)["start_log"] if e["kind"] == "baseline"]
+        self.assertEqual(len(stored), 1)
+
+        # PRG held 2 s on the refusal itself: the indication stays, nothing is
+        # acknowledged, load power is not commanded and the stored baseline is as
+        # it was.
+        hold_service_key(machine)
+        self.assert_latched_in_run(machine, *self.WELDED)
+        after = self.fault_log(machine)
+        self.assertEqual(after["fault_log"], faults)
+        self.assertEqual([e for e in after["start_log"] if e["kind"] == "baseline"], stored)
+
+        # The injection cleared, a controller reset and then a loss of mains with
+        # the flash kept each come up still latched, until PRG is held.
+        machine.session.send("clear load-bypass-draw")
+        for restart in (self.reset, self.lose_mains):
+            record = self.comes_back(machine, restart, self.WELDED)
+            self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.acknowledge(machine)
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    def test_a_reset_during_the_in_service_judgement_of_a_bypass_then_prg_held_and_the_power_key_is_refused(self):
+        machine = self.in_service()
+        # Reset 100 ms after the last proof-of-life edge: inside the settle that
+        # follows the draw being found in service, before any judgement.
+        cue = "when 100 reset"
+        machine.cue_in(cue)
+        machine.session.send("inject load-bypass-draw")
+        machine.after(0.5)
+        self.assertLess(self.did(machine, cue)[1], 0.12)
+        self.assert_latched(machine, *self.DRAWS,
+                            last_edge=machine.report()["simulator_truth"]
+                            ["proof_of_life_last_edge_s"])
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
+        faults = self.refused(machine)
+        self.assertEqual([(e["kind"], e["condition"]) for e in faults],
+                         [("fault", "load-draws-while-off"),
+                          ("acknowledgement", "load-draws-while-off"),
+                          ("fault", "welded-or-bypass")])
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    def test_a_refusal_through_a_reset_and_with_the_newest_baseline_corrupted_is_refused_again(self):
+        machine = self.in_service()
+        machine.cue_in("reset")
+        self.assertIsNone(machine.after(0.5)["condition"])
+        machine.session.send("inject load-bypass-draw")
+        machine.after(0.5)
+        self.refused(machine)
+
+        # A controller reset during the in-service judgement and one after the
+        # refusal both leave it latched; PRG held 2 s releases it and the press
+        # after it is refused again while the bypass stands.
+        machine.cue_in("reset")
+        machine.after(0.5)
+        self.assert_latched(machine, *self.WELDED,
+                            last_edge=machine.report()["simulator_truth"]
+                            ["proof_of_life_last_edge_s"])
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
+        faults = self.refused(machine)
+        self.assertEqual([e["kind"] for e in faults],
+                         ["fault", "acknowledgement", "fault"])
+
+        # A second accepted baseline, once the bypass is gone and the refusal
+        # acknowledged; with that newest one spoilt, the refusal stands against
+        # the one before it.
+        machine.session.send("clear load-bypass-draw")
+        machine.cue_in("reset")
+        machine.after(0.5)
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
+        machine.tap()
+        self.until_shown(machine, "ready", within_s=6.0)
+        machine.after(1.0)
+        baselines = [e for e in self.fault_log(machine)["start_log"] if e["kind"] == "baseline"]
+        self.assertEqual(len(baselines), 2)
+        self.assertEqual(baselines[-1]["sector"], 0)
+        machine.cue_in("poke __start_log_start %d 0" % (baselines[-1]["slot"] * 32 + 24))
+        machine.cue_in("reset")
+        machine.after(0.5)
+        machine.session.send("inject load-bypass-draw")
+        machine.after(0.5)
+        self.refused(machine)
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    def test_a_switch_on_within_the_trip_of_the_stored_baseline_and_a_first_start_with_a_bypass_switch_on(self):
+        # No stored baseline and no declared ceiling: no comparison is made.
+        with Machine(self) as machine:
+            machine.session.send("inject load-bypass-draw")
+            machine.after(0.5)
+            machine.tap()
+            self.until_shown(machine, "ready", within_s=6.0)
+
+        # A reading 40 mA over the stored baseline, within the trip, switches on.
+        machine = self.in_service()
+        machine.cue_in("reset")
+        machine.after(0.5)
+        machine.session.send("inject load-bypass-draw-below-trip")
+        machine.after(0.5)
+        machine.tap()
+        self.until_shown(machine, "ready", within_s=6.0)
+
+
+class ADeclaredBringUpCeilingRefusesAReadingAtOrAboveIt(LatchHelpers):
+
+    CEILING_MA = 90
+
+    def ceiling_build(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        copy = os.path.join(directory, "firmware")
+        shutil.copytree(base.FIRMWARE_DIR, copy,
+                        ignore=shutil.ignore_patterns(".pio", "__pycache__"))
+        path = os.path.join(copy, "params", "load_draw.declaration")
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write("load-draw-ceiling = %d milli-a @estimated Set at bring-up for this "
+                         "test.\n" % self.CEILING_MA)
+        built = subprocess.run([base.DEFAULT_PIO, "run", "-e", base.TARGET_ENVIRONMENT],
+                               cwd=copy, capture_output=True, text=True, timeout=600)
+        self.assertEqual(built.returncode, 0, built.stdout[-4000:] + built.stderr[-4000:])
+        built_path = os.path.join(copy, os.path.relpath(base.TARGET_ARTEFACT, base.FIRMWARE_DIR))
+        variant = {"path": built_path, "sha256": base.digest_of(built_path), "rebuilt": True}
+        self.assertNotEqual(variant["sha256"], base.digest_of(base.TARGET_ARTEFACT))
+        return variant
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    def test_a_reading_at_or_above_a_declared_ceiling_is_refused_with_or_without_a_stored_baseline(self):
+        artefact = self.ceiling_build()
+
+        # With no stored baseline, 95 mA is at or above the ceiling.
+        with Machine(self, artefact=artefact) as machine:
+            machine.session.send("inject load-bypass-draw-below-trip")
+            machine.after(0.5)
+            machine.tap()
+            record = machine.after(3.0)
+            self.assertEqual(record["condition"], "contact-welded")
+            self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+        # With an accepted baseline the same reading is under the trip over it
+        # and is still refused at the ceiling; the machine switched on without it.
+        with Machine(self, artefact=artefact) as machine:
+            machine.after(0.5)
+            machine.tap()
+            self.until_shown(machine, "ready", within_s=6.0)
+            machine.after(0.5)
+            machine.cue_in("reset")
+            machine.after(0.5)
+            machine.session.send("inject load-bypass-draw-below-trip")
+            machine.after(0.3)
+            faults = self.refused_below_trip(machine)
+            self.assertEqual(faults[-1]["condition"], "welded-or-bypass")
+
+    def refused_below_trip(self, machine):
+        last_edge = machine.report()["simulator_truth"]["proof_of_life_last_edge_s"]
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIn(record["simulator_truth"]["proof_of_life_last_edge_s"], (None, last_edge))
+        faults = self.fault_log(machine)["fault_log"]
+        self.assertEqual(faults[-1]["found"], "at switch-on")
+        self.assertLess(faults[-1]["measured_ma"] - faults[-1]["baseline_ma"], 50)
+        self.assertGreaterEqual(faults[-1]["measured_ma"], self.CEILING_MA)
+        return faults
+
 
 
 class ThePowerOnThreadKeepsPace(unittest.TestCase):

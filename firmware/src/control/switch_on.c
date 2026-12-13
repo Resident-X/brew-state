@@ -30,6 +30,10 @@ _Static_assert(LOAD_DRAW_TRIP_MILLIAMPS > 0 &&
                    LOAD_DRAW_TRIP_MILLIAMPS <= SWITCH_ON_TRIP_CEILING_MILLIAMPS,
                "the declared load-draw trip is above the ceiling");
 
+#ifdef LOAD_DRAW_CEILING_MILLIAMPS
+_Static_assert(LOAD_DRAW_CEILING_MILLIAMPS > 0, "the declared load-draw ceiling is not above zero");
+#endif
+
 #define SWITCH_ON_SETTLE_MS 200u
 #define SWITCH_ON_KEY_SETTLED_MS 20u
 #define SWITCH_ON_EDGE_LOST_MS 25u
@@ -96,7 +100,7 @@ static bool condition_entered(switch_on_state_t from, switch_on_state_t to,
         return true;
     case SWITCH_ON_WELDED_OR_BYPASS:
         *condition = HW_FAULT_WELDED_OR_BYPASS;
-        *in_service = true;
+        *in_service = from == SWITCH_ON_DRAW_JUDGE;
         return true;
     default:
         return false;
@@ -181,6 +185,28 @@ static void found_drawing(switch_on_t *machine)
 {
     machine->draw_calibration = machine->reading_calibration;
     hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+}
+
+/* Whether a contact-open all-off reading taken at switch-on, before load power
+ * is commanded, is a draw that does not pass through the contact: a rise of the
+ * trip over the last accepted baseline, or a reading at or above the ceiling
+ * declared at bring-up. With neither a stored baseline nor a declared ceiling no
+ * comparison is made. A refusal leaves the stored baseline as it was, and what
+ * it is recorded against is that baseline. */
+static bool refused_against_stored(switch_on_t *machine, int32_t milliamps)
+{
+    int32_t stored = 0;
+    const bool known = hw_fault_last_baseline(&stored);
+    bool refused = known && (int64_t)milliamps - (int64_t)stored >= LOAD_DRAW_TRIP_MILLIAMPS;
+
+#ifdef LOAD_DRAW_CEILING_MILLIAMPS
+    refused = refused || milliamps >= LOAD_DRAW_CEILING_MILLIAMPS;
+#endif
+    if (refused) {
+        machine->baseline_known = known;
+        machine->open_all_off_milli = stored;
+    }
+    return refused;
 }
 
 static bool draws_while_off(const switch_on_t *machine, int32_t milliamps)
@@ -304,6 +330,24 @@ static void to_standby(switch_on_t *machine)
     hold_off(machine, SWITCH_ON_STANDBY);
 }
 
+/* The service key held long enough: what it releases is recorded as
+ * acknowledged, and the machine returns to standby. */
+static void acknowledge(switch_on_t *machine)
+{
+    const hw_fault_observation_t observation = {
+        HW_FAULT_KIND_ACKNOWLEDGEMENT,
+        machine->state == SWITCH_ON_LOAD_DRAWS ? HW_FAULT_LOAD_DRAWS : HW_FAULT_WELDED_OR_BYPASS,
+        false,
+        HW_FAULT_NO_READING,
+        HW_FAULT_NO_READING,
+        HW_CALIBRATION_NOT_APPLICABLE,
+        false
+    };
+
+    hw_fault_record(&observation);
+    to_standby(machine);
+}
+
 /* Start timing the service key from the moment a fault to be acknowledged is
  * shown: a key already held then does not count until it has been released. */
 static void watch_service_key(switch_on_t *machine, uint32_t now)
@@ -421,6 +465,10 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     case SWITCH_ON_OPEN_ALL_OFF:
         if (edges - machine->mark_edges >= QUIET_EDGES &&
             read_current(machine, &machine->open_all_off_milli)) {
+            if (refused_against_stored(machine, machine->open_all_off_milli)) {
+                hold_off(machine, SWITCH_ON_WELDED_OR_BYPASS);
+                break;
+            }
             machine->baseline_known = true;
             machine->baseline_calibration = machine->reading_calibration;
             machine->load_power = true;
@@ -568,6 +616,7 @@ static void show(switch_on_t *machine, uint32_t now)
         break;
     case SWITCH_ON_WELDED:
     case SWITCH_ON_WELDED_OR_BYPASS:
+    case SWITCH_ON_WELDED_OR_BYPASS_RESTORED:
         active[INDICATION_CONDITION_CONTACT_WELDED] = true;
         break;
     case SWITCH_ON_DRAW_SETTLE:
@@ -585,6 +634,29 @@ static void show(switch_on_t *machine, uint32_t now)
     indication_render_step(&machine->render, machine->indication, active, now);
 }
 
+/* A fault that only an acknowledgement releases, found again at start from the
+ * newest entry of the fault log: the machine comes up showing it, with load
+ * power not commanded and nothing recorded, since it is the same fault. An entry
+ * that does not verify is shown as a load drawing while commanded off. */
+static void restore_latched_fault(switch_on_t *machine, uint32_t now)
+{
+    const hw_fault_newest_t newest = hw_fault_newest();
+
+    if (!newest.present) {
+        return;
+    }
+    if (!newest.verifies ||
+        (newest.kind == HW_FAULT_KIND_FAULT && newest.condition == HW_FAULT_LOAD_DRAWS)) {
+        machine->state = SWITCH_ON_LOAD_DRAWS;
+    } else if (newest.kind == HW_FAULT_KIND_FAULT &&
+               newest.condition == HW_FAULT_WELDED_OR_BYPASS) {
+        machine->state = SWITCH_ON_WELDED_OR_BYPASS_RESTORED;
+    } else {
+        return;
+    }
+    watch_service_key(machine, now);
+}
+
 void switch_on_init(switch_on_t *machine, const indication_table_t *table)
 {
     if (machine == NULL) {
@@ -599,6 +671,7 @@ void switch_on_init(switch_on_t *machine, const indication_table_t *table)
     machine->seen_edges = hw_zero_cross_count();
     machine->key_sample = hw_panel_key_down(HW_PANEL_KEY_POWER);
     machine->key_sample_millis = hw_monotonic_millis();
+    restore_latched_fault(machine, machine->key_sample_millis);
 }
 
 bool switch_on_due(const switch_on_t *machine)
@@ -646,6 +719,16 @@ void switch_on_step(switch_on_t *machine)
             indication_render_silence(&machine->render);
         }
         break;
+    case SWITCH_ON_WELDED_OR_BYPASS_RESTORED:
+        /* Found in an earlier run, so the service key held releases it; the
+         * power key only silences the buzzer. */
+        if (pressed) {
+            indication_render_silence(&machine->render);
+        }
+        if (service_held(machine, now)) {
+            acknowledge(machine);
+        }
+        break;
     case SWITCH_ON_DRAW_SETTLE:
     case SWITCH_ON_DRAW_JUDGE:
         /* No key does anything here. */
@@ -654,7 +737,7 @@ void switch_on_step(switch_on_t *machine)
     case SWITCH_ON_LOAD_DRAWS:
         /* Left only once acknowledged: the power key does nothing. */
         if (service_held(machine, now)) {
-            to_standby(machine);
+            acknowledge(machine);
         }
         break;
     case SWITCH_ON_READY:

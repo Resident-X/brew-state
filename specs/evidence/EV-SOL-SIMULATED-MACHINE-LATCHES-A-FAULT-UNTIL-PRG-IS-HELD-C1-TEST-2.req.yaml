@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD-C1-TEST-2
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-13T09:47:25.107578Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_load_drawing_found_in_service_comes_back_at_start_until_the_service_key_is_held
+  artifact_version: 781ca4ae885b95cf4d2b0189a9266862b76baa14
+attested_by: crun-e73fb927f789c7a5
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1
+    type: satisfies

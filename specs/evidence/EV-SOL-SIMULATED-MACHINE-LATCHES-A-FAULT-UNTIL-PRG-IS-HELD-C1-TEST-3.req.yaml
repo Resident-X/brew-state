@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD-C1-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-13T09:47:25.189617Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_newest_entry_that_does_not_verify_comes_up_as_a_load_drawing_and_one_that_is_no_such_fault_latches_nothing
+  artifact_version: 781ca4ae885b95cf4d2b0189a9266862b76baa14
+attested_by: crun-e73fb927f789c7a5
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1
+    type: satisfies

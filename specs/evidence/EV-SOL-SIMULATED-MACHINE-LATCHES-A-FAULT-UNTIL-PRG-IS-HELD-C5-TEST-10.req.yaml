@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD-C5-TEST-10
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-13T09:47:27.042764Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_load_draw_declaration.py::test_a_declared_ceiling_is_carried_into_the_header_and_none_declared_writes_none
+  artifact_version: 781ca4ae885b95cf4d2b0189a9266862b76baa14
+attested_by: crun-e73fb927f789c7a5
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5
+    type: satisfies

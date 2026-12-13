@@ -37,6 +37,8 @@ STEAM = 1
 # proof-of-life output does; `shorted` is the heater element whose switch has
 # failed closed, which conducts whenever the contact is closed whatever its
 # drive; `standing_amps` is a current drawn whenever the contact is closed;
+# `bypass_amps` is a current drawn whatever the contact's state, as a path that
+# does not pass through the contact would draw it;
 # `slow_close` makes the contact take the plant's `slow_operate_us` to close;
 # `chip_fault` is the bits of the mains chip model's fault word it sets, which
 # spi3.py names; `zero_cross_lost` stops the zero-crossing edges while the
@@ -55,7 +57,7 @@ CHIP_FAULT_CLIPPED = 4
 
 class Effect(object):
     def __init__(self, element=None, contact_open=False, contact_welded=False,
-                 shorted=None, standing_amps=0.0, slow_close=False, chip_fault=0,
+                 shorted=None, standing_amps=0.0, bypass_amps=0.0, slow_close=False, chip_fault=0,
                  zero_cross_lost=False, casting_unestablished=None, half_wave_amps=0.0,
                  offset_amps=0.0, zero_cross_level=None):
         self.element = element
@@ -63,6 +65,7 @@ class Effect(object):
         self.contact_welded = contact_welded
         self.shorted = shorted
         self.standing_amps = standing_amps
+        self.bypass_amps = bypass_amps
         self.slow_close = slow_close
         self.chip_fault = chip_fault
         self.zero_cross_lost = zero_cross_lost
@@ -103,6 +106,8 @@ INJECTIONS = {
     "valve-drawing-weakly": Effect(standing_amps=VALVE_WEAK_AMPS),
     "load-draw-above-trip": Effect(standing_amps=ABOVE_TRIP_AMPS),
     "load-draw-below-trip": Effect(standing_amps=BELOW_TRIP_AMPS),
+    "load-bypass-draw": Effect(bypass_amps=ABOVE_TRIP_AMPS),
+    "load-bypass-draw-below-trip": Effect(bypass_amps=BELOW_TRIP_AMPS),
     "mains-current-offset": Effect(offset_amps=CURRENT_OFFSET_AMPS),
     "load-power-slow-to-close": Effect(slow_close=True),
     "mains-current-reading-absent": Effect(chip_fault=CHIP_FAULT_SILENT),
@@ -346,6 +351,10 @@ class MainsPlant(object):
         is closed, apart from the elements."""
         return sum(INJECTIONS[name].standing_amps for name in self.injected)
 
+    def bypass_amps(self):
+        """What is drawn from the supply whatever the contact's state."""
+        return sum(INJECTIONS[name].bypass_amps for name in self.injected)
+
     def heats(self, element):
         """Whether a driven element heats its casting."""
         return self.mains and self.contact_closed and not self.is_open(element)
@@ -377,7 +386,7 @@ class MainsPlant(object):
     def _sine_amps(self):
         """What is drawn on both halves of each cycle, root-mean-square."""
         failed = self.failed_closed_amps() if self.contact_closed else 0.0
-        return (self.standing_amps + failed + self.element_amps(COFFEE)
+        return (self.standing_amps + failed + self.bypass_amps() + self.element_amps(COFFEE)
                 + self.element_amps(STEAM))
 
     # --- the supply, advanced sample by sample ----------------------------

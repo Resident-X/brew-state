@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD-C5-TEST-4
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-13T09:47:26.541767Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_reset_during_the_judgement_of_a_bypass_draw_is_refused_at_the_switch_on_after_the_service_key
+  artifact_version: 781ca4ae885b95cf4d2b0189a9266862b76baa14
+attested_by: crun-e73fb927f789c7a5
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5
+    type: satisfies
