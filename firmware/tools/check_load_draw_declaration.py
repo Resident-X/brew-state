@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when the declared load-draw trip is not usable, and carry it into a build.
+"""Fail when the declared load-draw figures are not usable, and carry them into a build.
 
 The trip is the rise in the aggregate mains current that counts as a load
 drawing while every load is commanded off. It is data rather than a constant in
@@ -10,9 +10,16 @@ written in another unit or not as a whole number, without an origin and an
 account behind it, not above zero, or above the 50 mA the detection is required
 to meet.
 
-With --header it also writes the figure as a C definition, which is how every
-build takes it in. The same ceiling is held again where the figure is compiled
-in, so a header written by anything but this is refused too.
+The declaration may also carry `load-draw-ceiling`, the absolute contact-open
+reading set when the built board is brought up, at or above which a switch-on is
+refused whatever the stored baseline says. It is optional: a declaration that
+does not carry it declares none, and the build then compiles no ceiling in. Where
+it is written it is held to the same rules as the trip, bar the 50 mA limit,
+which is a limit on a rise and not on a reading.
+
+With --header it also writes the figures as C definitions, which is how every
+build takes them in. The same limit on the trip is held again where it is
+compiled in, so a header written by anything but this is refused too.
 
 Usage: check_load_draw_declaration.py --include-dir <dir> --declaration <file>
                                       [--header <file>]
@@ -41,14 +48,22 @@ CEILING_MILLIAMPS = 50
 #: The definition the figure is compiled in as.
 MACRO = "LOAD_DRAW_TRIP_MILLIAMPS"
 
+#: The optional absolute threshold, and the definition it is compiled in as,
+#: which is written only where it is declared.
+CEILING_NAME = "load-draw-ceiling"
+CEILING_MACRO = "LOAD_DRAW_CEILING_MILLIAMPS"
+
 _WHOLE_NUMBER = re.compile(r"^[0-9]+$")
 
 
-def read_trip(path: str, origin_words: frozenset[str]) -> tuple[int | None, list[str]]:
-    """The declared trip, or None with everything wrong with the declaration."""
+def read_figures(
+    path: str, origin_words: frozenset[str]
+) -> tuple[tuple[int, int | None] | None, list[str]]:
+    """The declared trip and the declared ceiling (None where there is none), or
+    None with everything wrong with the declaration."""
     problems: list[str] = []
-    values: list[int] = []
-    lines_naming_it = 0
+    values: dict[str, list[int]] = {NAME: [], CEILING_NAME: []}
+    lines_naming: dict[str, int] = {NAME: 0, CEILING_NAME: 0}
 
     with open(path, "r", encoding="utf-8") as handle:
         lines = handle.read().splitlines()
@@ -59,15 +74,17 @@ def read_trip(path: str, origin_words: frozenset[str]) -> tuple[int | None, list
             continue
         name, equals, rest = line.partition("=")
         name = name.strip()
-        if not equals or name != NAME:
-            problems.append(f"{path}:{number}: '{line}' is not a '{NAME}' line")
+        if not equals or name not in values:
+            problems.append(
+                f"{path}:{number}: '{line}' is not a '{NAME}' or '{CEILING_NAME}' line"
+            )
             continue
-        lines_naming_it += 1
+        lines_naming[name] += 1
         value, marker, account = rest.partition("@")
         words = value.split()
         if len(words) != 2 or words[1] != UNIT:
             problems.append(
-                f"{path}:{number}: '{NAME}' is written '{value.strip()}', not a figure in {UNIT}"
+                f"{path}:{number}: '{name}' is written '{value.strip()}', not a figure in {UNIT}"
             )
             continue
         if not _WHOLE_NUMBER.match(words[0]):
@@ -76,37 +93,42 @@ def read_trip(path: str, origin_words: frozenset[str]) -> tuple[int | None, list
         origin = account.split()
         if not marker or not origin or origin[0] not in origin_words or not origin[1:]:
             problems.append(
-                f"{path}:{number}: '{NAME}' needs an origin, one of {sorted(origin_words)}, "
+                f"{path}:{number}: '{name}' needs an origin, one of {sorted(origin_words)}, "
                 "and an account of what the figure was arrived at from"
             )
             continue
         figure = int(words[0])
         if figure < 1:
-            problems.append(f"{path}:{number}: a trip of {figure} {UNIT} counts no rise at all")
-        elif figure > CEILING_MILLIAMPS:
+            what = "a trip" if name == NAME else "a ceiling"
+            problems.append(f"{path}:{number}: {what} of {figure} {UNIT} counts no rise at all")
+        elif name == NAME and figure > CEILING_MILLIAMPS:
             problems.append(
                 f"{path}:{number}: a trip of {figure} {UNIT} is above the {CEILING_MILLIAMPS} "
                 f"{UNIT} the detection is required to meet"
             )
         else:
-            values.append(figure)
+            values[name].append(figure)
 
-    if lines_naming_it == 0:
+    if lines_naming[NAME] == 0:
         problems.append(f"{path}: '{NAME}' is declared nowhere")
-    elif lines_naming_it > 1:
-        problems.append(f"{path}: '{NAME}' is declared {lines_naming_it} times")
+    for name, count in lines_naming.items():
+        if count > 1:
+            problems.append(f"{path}: '{name}' is declared {count} times")
 
     if problems:
         return None, problems
-    return values[0], []
+    ceiling = values[CEILING_NAME][0] if values[CEILING_NAME] else None
+    return (values[NAME][0], ceiling), []
 
 
-def write_header(path: str, figure: int, source: str) -> None:
+def write_header(path: str, figure: int, ceiling: int | None, source: str) -> None:
     text = (
         "/* Generated. Do not edit, and do not check in.\n"
         f" * From {os.path.basename(source)}. */\n"
         f"#define {MACRO} {figure}\n"
     )
+    if ceiling is not None:
+        text += f"#define {CEILING_MACRO} {ceiling}\n"
     existing = None
     if os.path.isfile(path):
         with open(path, "r", encoding="utf-8") as handle:
@@ -134,17 +156,20 @@ def main(argv: list[str]) -> int:
         print(f"{PREFIX}: there is no declaration at {args.declaration}", file=sys.stderr)
         return 2
 
-    figure, problems = read_trip(args.declaration, vocabulary.words)
-    if figure is None:
-        print(f"{PREFIX}: the load-draw trip is refused", file=sys.stderr)
+    figures, problems = read_figures(args.declaration, vocabulary.words)
+    if figures is None:
+        print(f"{PREFIX}: the load-draw declaration is refused", file=sys.stderr)
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
         return 1
 
+    figure, ceiling = figures
     if args.header:
-        write_header(args.header, figure, args.declaration)
+        write_header(args.header, figure, ceiling, args.declaration)
     else:
         print(f"{PREFIX}: the load-draw trip is {figure} {UNIT}")
+        if ceiling is not None:
+            print(f"{PREFIX}: the load-draw ceiling is {ceiling} {UNIT}")
     return 0
 
 

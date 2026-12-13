@@ -33,6 +33,18 @@
  * drawing while commanded off. No key does anything meanwhile, and a supply or
  * reading lost then ends in the load drawing.
  *
+ * A fault that only an acknowledgement releases survives a reset and a loss of
+ * mains: at start the newest entry of the fault log, if it is such a fault not
+ * yet acknowledged or does not verify, brings the machine up showing it with
+ * load power not commanded, and the service key held for 2 s writes the
+ * acknowledgement and returns it to standby. A welded-or-bypass outcome found in
+ * this run is left by no key; once restored at start it is left by that hold.
+ *
+ * At the contact-open all-off reading, before load power is commanded, a reading
+ * a trip over the last accepted baseline, or at or above a ceiling declared at
+ * bring-up, is refused as that outcome. A weld found by the weld check is
+ * recorded and not latched.
+ *
  * Every entry into a condition that needs the operator or tells them to
  * disconnect writes one record of what was observed to the fault log
  * (hw_interface.h), after load power is released, and a switch-on that passes its
@@ -42,7 +54,9 @@
  * The power key returns the machine to standby, load power released, from
  * ready, from the checks and the wait to retry them, from load power not
  * confirmed and from checks that cannot run. A load found drawing while off is
- * left only by holding the service key, and a welded contact by no key.
+ * left only by holding the service key, and a welded contact by no key; a
+ * welded-or-bypass outcome found in this run by none, and once restored at start
+ * by the service key held.
  */
 #ifndef SWITCH_ON_H
 #define SWITCH_ON_H
@@ -85,10 +99,14 @@ typedef enum {
      * power key, a load drawing by the service key held, a weld by neither. */
     SWITCH_ON_NOT_CONFIRMED,
     SWITCH_ON_WELDED,
-    /* Found in service: every window judged after release still showed the
+    /* Found in service, or at switch-on as a reading over the stored baseline or
+     * the declared ceiling: every window judged after release still showed the
      * draw, so the contact is welded or the draw passes round it. A restart is
      * the only way out of it. */
     SWITCH_ON_WELDED_OR_BYPASS,
+    /* The same outcome found again at start from the fault log: shown as it is,
+     * and released by the service key held. */
+    SWITCH_ON_WELDED_OR_BYPASS_RESTORED,
     SWITCH_ON_LOAD_DRAWS,
     SWITCH_ON_CANNOT_RUN
 } switch_on_state_t;

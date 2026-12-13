@@ -51,6 +51,8 @@ static struct {
     bool welded;
     bool never_makes;
     int32_t off_load_ma;
+    /* A draw that flows whatever the contact's state. */
+    int32_t bypass_ma;
     /* A load that draws only from the pulse this many have been started
      * (0: never), as a contact closing late behind one does. */
     int32_t late_load_ma;
@@ -135,7 +137,7 @@ static void crossing(void)
     supply.history[supply.halves % HISTORY] = supply.conducting_ma;
     supply.halves++;
 
-    int32_t current = STANDING_MA;
+    int32_t current = STANDING_MA + supply.bypass_ma;
     for (uint32_t heater = 0u; heater < 2u; heater++) {
         if (hw_sim_output((hw_output_channel_t)heater) != 0u) {
             if (contact_closed()) {
@@ -247,6 +249,8 @@ static void come_up(void)
 {
     switch_on_init(&machine, &table);
 }
+
+static void service_key(bool down);
 
 void setUp(void)
 {
@@ -756,10 +760,15 @@ void test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_
     TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
     TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
 
-    /* A reset drops to standby; the press then finds it again. */
+    /* A reset brings it back unacknowledged, and the service key held releases
+     * it; the press then finds it again. */
     come_up();
     run_ms(2000u);
-    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2100u);
+    service_key(false);
+    run_ms(100u);
     TEST_ASSERT_FALSE(any_load_driven());
     TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
     supply.late_load_after_pulses = 6u;
@@ -768,9 +777,15 @@ void test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
     TEST_ASSERT_EQUAL_UINT32(6u, supply.pulse_count);
 
-    /* With the failure gone the next switch-on runs to ready. */
+    /* With the failure gone, the fault acknowledged, the next switch-on runs to
+     * ready. */
     supply.late_load_ma = 0;
     come_up();
+    run_ms(100u);
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2100u);
+    service_key(false);
+    run_ms(100u);
     press_power();
     run_ms(2000u);
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
@@ -2559,10 +2574,10 @@ void test_welded_or_bypass_is_found_in_service_and_is_left_by_no_key_nor_by_what
     TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
     TEST_ASSERT_FALSE(any_load_driven());
 
-    /* A restart ends it. */
+    /* A restart does not end it: it is found again at start. */
     come_up();
     run_ms(100u);
-    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, machine.state);
 }
 
 /// SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
@@ -3191,6 +3206,563 @@ void test_a_load_the_seam_could_not_command_off_blocks_the_start_log_whatever_th
     TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 3u));
 }
 
+/* --- The latch: what a fault that only an acknowledgement releases does at start --- */
+
+/* The controller reset, or the supply removed with the flash kept: the seam comes
+ * up again over the same log, with the supply's failures as they stood and the
+ * service key held through the start when `service_held`. */
+static void restart_with(bool service_held)
+{
+    const int32_t off_load = supply.off_load_ma;
+    const int32_t bypass = supply.bypass_ma;
+    const bool welded = supply.welded;
+
+    hw_sim_restart();
+    hw_sim_on_cycles_read(answer_reading);
+    castings(20000, 20000);
+    start_supply(50.0);
+    supply.off_load_ma = off_load;
+    supply.bypass_ma = bypass;
+    supply.welded = welded;
+    if (service_held) {
+        service_key(true);
+    }
+    come_up();
+}
+
+static void restart(void)
+{
+    restart_with(false);
+}
+
+static void hold_service_key_until_standby(void)
+{
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2200u);
+    service_key(false);
+    run_ms(200u);
+}
+
+static void assert_latched(switch_on_state_t state, indication_condition_t condition)
+{
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+
+    run_ms(1u);
+    TEST_ASSERT_EQUAL_INT(state, machine.state);
+    TEST_ASSERT_EQUAL_INT(condition, machine.render.condition);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_INT(state, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulse_count);
+}
+
+/* The panel over the next second: only the entry's keys, flashing. */
+static void assert_flashing_as(indication_condition_t condition)
+{
+    const uint32_t keys = table.entries[condition].keys;
+    uint32_t lit = 0u, dark = 0u;
+
+    for (uint32_t i = 0u; i < 1000u; i++) {
+        run_ms(1u);
+        const uint32_t shown = hw_sim_indicators();
+        TEST_ASSERT_TRUE(shown == keys || shown == 0u);
+        lit += shown == keys ? 1u : 0u;
+        dark += shown == 0u ? 1u : 0u;
+    }
+    TEST_ASSERT_TRUE(lit > 100u && dark > 100u);
+}
+
+static logged_t newest_fault_entry(void)
+{
+    TEST_ASSERT_TRUE(fault_entries() > 0u);
+    return logged(NV_STORE_FAULT_LOG, fault_entries() - 1u);
+}
+
+static void assert_newest_acknowledgement_of(uint8_t condition)
+{
+    const logged_t entry = newest_fault_entry();
+
+    TEST_ASSERT_TRUE(entry.verifies);
+    TEST_ASSERT_EQUAL_UINT8(2u, entry.kind);
+    TEST_ASSERT_EQUAL_UINT8(condition, entry.condition);
+    TEST_ASSERT_EQUAL_UINT32(0u, entry.flags & FLAG_LOAD_POWER);
+}
+
+static void assert_comes_up_standby(void)
+{
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    run_ms(200u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+    TEST_ASSERT_FALSE(any_load_driven());
+}
+
+/* A bypass draw found in service and judged welded-or-bypass: the machine ready,
+ * its baseline stored, then a draw that flows whatever the contact does. */
+static void welded_or_bypass_found_in_service(void)
+{
+    to_ready();
+    run_ms(500u);
+    supply.bypass_ma = 60;
+    run_until(SWITCH_ON_DRAW_SETTLE, 1000u);
+    run_out_the_judgement();
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1: Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+void test_a_load_drawing_found_at_switch_on_comes_back_at_start_after_a_reset_and_a_loss_of_mains_whatever_became_of_its_cause(void)
+{
+    to_load_draws();
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+
+    /* The cause going away releases nothing, over the reset and over the mains
+     * removal alike, and the power key does nothing, however often pressed. */
+    supply.off_load_ma = 0;
+    for (int restarts = 0; restarts < 2; restarts++) {
+        restart();
+        assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+        tap_power();
+        tap_power();
+        run_ms(5000u);
+        assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+        /* Restoring it at start writes no new entry. */
+        TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    }
+
+    /* One acknowledgement covers it, and the next start is standby. */
+    hold_service_key_until_standby();
+    TEST_ASSERT_EQUAL_UINT32(2u, fault_entries());
+    restart();
+    assert_comes_up_standby();
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1: Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+void test_a_load_drawing_found_in_service_comes_back_at_start_until_the_service_key_is_held(void)
+{
+    release_on_script(60, 60, 0);
+    run_out_the_judgement();
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+
+    for (int restarts = 0; restarts < 2; restarts++) {
+        restart();
+        assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+        tap_power();
+        assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    }
+    hold_service_key_until_standby();
+    restart();
+    assert_comes_up_standby();
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1: Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+void test_a_newest_entry_that_does_not_verify_comes_up_as_a_load_drawing_and_one_that_is_no_such_fault_latches_nothing(void)
+{
+    /* A corrupted newest entry, after an acknowledged one. */
+    to_load_draws();
+    run_ms(500u);
+    hold_service_key_until_standby();
+    TEST_ASSERT_EQUAL_UINT32(2u, fault_entries());
+    hw_sim_region(NV_STORE_FAULT_LOG)[1u * 32u + 20u] ^= 0xFFu;
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    supply.off_load_ma = 0;
+    restart();
+    assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    hold_service_key_until_standby();
+    restart();
+    assert_comes_up_standby();
+
+    /* An empty log latches nothing. */
+    setUp();
+    restart();
+    assert_comes_up_standby();
+
+    /* Faults the power key leaves are not latched: only a draw and a
+     * welded-or-bypass outcome are. */
+    setUp();
+    supply.reading_status = HW_READING_ABSENT;
+    press_power();
+    run_until(SWITCH_ON_CANNOT_RUN, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    supply.reading_status = HW_READING_VALID;
+    restart();
+    assert_comes_up_standby();
+
+    setUp();
+    supply.never_makes = true;
+    press_power();
+    run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    restart();
+    assert_comes_up_standby();
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1: Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+void test_a_failed_acknowledgement_write_returns_to_standby_and_the_fault_comes_back_latched(void)
+{
+    to_load_draws();
+    run_ms(500u);
+    hw_sim_store_cut_after(0);
+    hold_service_key_until_standby();
+
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+
+    supply.off_load_ma = 0;
+    restart();
+    assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C2: A load-power contact found welded by the switch-on weld check is recorded and not latched: after a controller reset without removal of mains the machine drops to standby with load power removed, no key clears the weld indication while it shows, and the next switch-on's weld check finds it again. The welded-or-bypass outcome of a draw found in service is latched: it survives a controller reset and a loss of mains, shows the contact-welded indication again at start with load power not commanded, is not left by the power key, and is released only by holding PRG for 2 s, after which the next switch-on runs its full checks. Emulation tests inject a weld at switch-on, reset, and press the power key; and inject in service a bypass path, a draw that flows whatever the contact's state and is added to the failure-injection path, take it through a controller reset and through a mains removal with flash retained, and show it still latched until PRG is held. Out of scope: detecting a weld that appears after switch-on while every load is off.
+void test_a_weld_found_by_the_switch_on_weld_check_is_recorded_and_not_latched(void)
+{
+    supply.welded = true;
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(1u, fault_entries());
+    TEST_ASSERT_EQUAL_UINT8(CONDITION_SWITCH_ON_WELD, newest_fault_entry().condition);
+
+    /* The reset drops to standby with load power removed, whether the weld stands
+     * or not, and no key clears the indication before it. */
+    tap_power();
+    service_key(true);
+    run_ms(3000u);
+    service_key(false);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    restart();
+    assert_comes_up_standby();
+    TEST_ASSERT_FALSE(contact_closed() && !supply.welded);
+
+    /* The next switch-on's weld check finds it again. */
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+
+    /* And with the injection cleared, over a second restart, it comes up
+     * unlatched and the switch-on runs to ready. */
+    supply.welded = false;
+    restart();
+    assert_comes_up_standby();
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C2: A load-power contact found welded by the switch-on weld check is recorded and not latched: after a controller reset without removal of mains the machine drops to standby with load power removed, no key clears the weld indication while it shows, and the next switch-on's weld check finds it again. The welded-or-bypass outcome of a draw found in service is latched: it survives a controller reset and a loss of mains, shows the contact-welded indication again at start with load power not commanded, is not left by the power key, and is released only by holding PRG for 2 s, after which the next switch-on runs its full checks. Emulation tests inject a weld at switch-on, reset, and press the power key; and inject in service a bypass path, a draw that flows whatever the contact's state and is added to the failure-injection path, take it through a controller reset and through a mains removal with flash retained, and show it still latched until PRG is held. Out of scope: detecting a weld that appears after switch-on while every load is off.
+void test_a_welded_or_bypass_outcome_found_in_service_survives_restarts_and_is_released_only_by_the_service_key_held(void)
+{
+    welded_or_bypass_found_in_service();
+    const uint32_t entries = fault_entries();
+    TEST_ASSERT_EQUAL_UINT8(CONDITION_WELDED_OR_BYPASS, newest_fault_entry().condition);
+
+    /* Before a restart no key releases it, however long held. */
+    service_key(true);
+    run_ms(4000u);
+    service_key(false);
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(entries, fault_entries());
+
+    for (int restarts = 0; restarts < 2; restarts++) {
+        restart();
+        assert_latched(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, INDICATION_CONDITION_CONTACT_WELDED);
+        /* The power key only silences, and the restored outcome adds no entry. */
+        tap_power();
+        tap_power();
+        run_ms(1000u);
+        assert_latched(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, INDICATION_CONDITION_CONTACT_WELDED);
+        TEST_ASSERT_EQUAL_UINT32(entries, fault_entries());
+    }
+
+    supply.bypass_ma = 0;
+    hold_service_key_until_standby();
+    assert_newest_acknowledgement_of(CONDITION_WELDED_OR_BYPASS);
+    /* The next switch-on runs its full checks. */
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+void test_the_service_key_counts_only_from_a_release_and_only_at_2_s_and_nothing_else_acknowledges(void)
+{
+    const switch_on_state_t outcomes[] = { SWITCH_ON_LOAD_DRAWS,
+                                           SWITCH_ON_WELDED_OR_BYPASS_RESTORED };
+
+    for (size_t i = 0u; i < 2u; i++) {
+        setUp();
+        if (i == 0u) {
+            to_load_draws();
+        } else {
+            welded_or_bypass_found_in_service();
+        }
+        run_ms(500u);
+        supply.off_load_ma = 0;
+        supply.bypass_ma = 0;
+
+        /* Held through the start, which does not count however long it is held. */
+        restart_with(true);
+        run_ms(5000u);
+        TEST_ASSERT_EQUAL_INT(outcomes[i], machine.state);
+
+        /* Released, then held a little short of 2 s, twice; the power key and the
+         * other keys do nothing. */
+        service_key(false);
+        run_ms(100u);
+        for (int shorter = 0; shorter < 2; shorter++) {
+            service_key(true);
+            run_ms(1900u);
+            TEST_ASSERT_EQUAL_INT(outcomes[i], machine.state);
+            service_key(false);
+            run_ms(100u);
+        }
+        tap_power();
+        for (uint32_t key = 1u; key < HW_PANEL_KEY_COUNT; key++) {
+            if (key != (uint32_t)INDICATION_KEY_PRG) {
+                hw_sim_set_key(key, true);
+                run_ms(2500u);
+                hw_sim_set_key(key, false);
+                run_ms(100u);
+            }
+        }
+        TEST_ASSERT_EQUAL_INT(outcomes[i], machine.state);
+        const uint32_t before = fault_entries();
+
+        /* Held 2 s: acknowledged within two passes of it, load power removed
+         * and every load off, and the acknowledgement written. */
+        service_key(true);
+        const uint32_t pressed = supply.now_ms;
+        const uint32_t acknowledged = run_until(SWITCH_ON_STANDBY, 3000u);
+        TEST_ASSERT_TRUE(acknowledged - pressed >= 2000u);
+        TEST_ASSERT_TRUE(acknowledged - pressed <= 2000u + 2u * CONTROL_STEP_INTERVAL_MS);
+        run_ms(500u);
+        service_key(false);
+        TEST_ASSERT_EQUAL_UINT32(before + 1u, fault_entries());
+        assert_newest_acknowledgement_of(i == 0u ? CONDITION_LOAD_DRAWS : CONDITION_WELDED_OR_BYPASS);
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+        TEST_ASSERT_FALSE(any_load_driven());
+        TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+        assert_whole_sequence_runs_again();
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4: While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a weld found by the switch-on weld check, and a welded-or-bypass outcome, found in service or refused at switch-on, instead light all five keys fast, the disconnect-at-the-wall act, and after a restart holding PRG for 2 s releases the welded-or-bypass outcome. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+void test_a_restored_fault_shows_its_table_entry_and_names_the_key_to_hold(void)
+{
+    to_load_draws();
+    run_ms(500u);
+    supply.off_load_ma = 0;
+    restart();
+    const uint32_t draws = table.entries[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF].keys;
+    /* The key to hold flashes with the power key. */
+    TEST_ASSERT_EQUAL_UINT32((1u << INDICATION_KEY_PRG) | PWR_BIT, draws);
+    assert_flashing_as(INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+
+    /* A weld, and a welded-or-bypass outcome found in service or restored, light
+     * all five keys: the disconnect act. */
+    setUp();
+    supply.welded = true;
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(5u, keys_in(table.entries[INDICATION_CONDITION_CONTACT_WELDED].keys));
+    assert_flashing_as(INDICATION_CONDITION_CONTACT_WELDED);
+
+    setUp();
+    welded_or_bypass_found_in_service();
+    assert_flashing_as(INDICATION_CONDITION_CONTACT_WELDED);
+    restart();
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, machine.state);
+    assert_flashing_as(INDICATION_CONDITION_CONTACT_WELDED);
+    /* The restored outcome is released by the key held, which shows no lone
+     * indicator of its own. */
+    hold_service_key_until_standby();
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+}
+
+/* A passing switch-on that stores `supply.off_load_ma`'s baseline, back in standby. */
+static void store_a_baseline(void)
+{
+    to_ready();
+    run_ms(500u);
+    tap_power();
+    run_until(SWITCH_ON_STANDBY, 1000u);
+}
+
+static logged_t newest_baseline_entry(uint32_t *slot)
+{
+    logged_t newest = logged(NV_STORE_START_LOG, 0u);
+
+    *slot = 0u;
+    for (uint32_t i = 0u; i < LOG_SLOTS; i++) {
+        const logged_t entry = logged(NV_STORE_START_LOG, i);
+        if (!entry.blank && entry.verifies && entry.kind == 4u) {
+            newest = entry;
+            *slot = i;
+        }
+    }
+    return newest;
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+void test_a_contact_open_reading_over_the_stored_baseline_by_the_trip_is_refused_and_one_within_it_switches_on(void)
+{
+    store_a_baseline();
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 4u));
+
+    /* 49 mA over it, the near miss, switches on. */
+    restart();
+    supply.bypass_ma = 49;
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+
+    /* At the trip it is refused before load power is commanded. */
+    setUp();
+    store_a_baseline();
+    restart();
+    supply.bypass_ma = 50;
+    press_power();
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_EQUAL_UINT32(2u, supply.pulse_count);
+    TEST_ASSERT_FALSE(supply.pulses[0].contact_commanded);
+    TEST_ASSERT_FALSE(supply.pulses[1].contact_commanded);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+    TEST_ASSERT_EQUAL_UINT32(5u, keys_in(table.entries[INDICATION_CONDITION_CONTACT_WELDED].keys));
+
+    /* A welded-or-bypass record, found at switch-on, of the reading and the
+     * stored baseline; the stored baseline itself is as it was. */
+    const logged_t record = newest_fault_entry();
+    TEST_ASSERT_EQUAL_UINT8(1u, record.kind);
+    TEST_ASSERT_EQUAL_UINT8(CONDITION_WELDED_OR_BYPASS, record.condition);
+    TEST_ASSERT_EQUAL_UINT32(0u, record.flags & FLAG_IN_SERVICE);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA + 50, record.measured);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, record.baseline);
+    int32_t baseline = 0;
+    TEST_ASSERT_TRUE(hw_fault_last_baseline(&baseline));
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, baseline);
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 4u));
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+void test_a_refusal_before_any_restart_is_left_by_no_key_and_a_start_after_it_is_released_by_the_service_key_alone(void)
+{
+    store_a_baseline();
+    restart();
+    supply.bypass_ma = 60;
+    press_power();
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 5000u);
+    const uint32_t entries = fault_entries();
+    TEST_ASSERT_EQUAL_UINT32(1u, entries);
+
+    /* Held 2 s and more on the refusal itself before any restart: the indication
+     * stays, no acknowledgement is written and load power is not commanded. */
+    service_key(true);
+    run_ms(4000u);
+    service_key(false);
+    tap_power();
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED_OR_BYPASS, machine.state);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+    TEST_ASSERT_EQUAL_UINT32(entries, fault_entries());
+    TEST_ASSERT_EQUAL_UINT32(0u, logged_count(NV_STORE_FAULT_LOG, 2u));
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+
+    /* With the bypass cleared, a restart still comes up latched; held 2 s it is
+     * released, and the next switch-on runs its checks. */
+    supply.bypass_ma = 0;
+    restart();
+    assert_latched(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, INDICATION_CONDITION_CONTACT_WELDED);
+    restart();
+    assert_latched(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, INDICATION_CONDITION_CONTACT_WELDED);
+    hold_service_key_until_standby();
+    assert_newest_acknowledgement_of(CONDITION_WELDED_OR_BYPASS);
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+void test_a_bypass_present_through_a_restart_and_an_acknowledgement_is_refused_at_the_next_switch_on(void)
+{
+    store_a_baseline();
+    restart();
+    supply.bypass_ma = 60;
+    press_power();
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 5000u);
+
+    restart();
+    assert_latched(SWITCH_ON_WELDED_OR_BYPASS_RESTORED, INDICATION_CONDITION_CONTACT_WELDED);
+    hold_service_key_until_standby();
+    press_power();
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_UINT32(3u, fault_entries());
+    TEST_ASSERT_EQUAL_UINT8(CONDITION_WELDED_OR_BYPASS, newest_fault_entry().condition);
+    TEST_ASSERT_EQUAL_UINT32(0u, newest_fault_entry().flags & FLAG_IN_SERVICE);
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+void test_a_reset_during_the_judgement_of_a_bypass_draw_is_refused_at_the_switch_on_after_the_service_key(void)
+{
+    store_a_baseline();
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+    run_ms(500u);
+    supply.bypass_ma = 60;
+    run_until(SWITCH_ON_DRAW_JUDGE, 1000u);
+
+    restart();
+    assert_latched(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    hold_service_key_until_standby();
+    press_power();
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_UINT32(0u, newest_fault_entry().flags & FLAG_IN_SERVICE);
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+void test_a_corrupted_newest_baseline_is_skipped_and_the_previous_verifying_one_judges_the_refusal(void)
+{
+    /* Two accepted baselines: 65 mA, then 55. */
+    supply.bypass_ma = 10;
+    store_a_baseline();
+    supply.bypass_ma = 0;
+    store_a_baseline();
+    TEST_ASSERT_EQUAL_UINT32(2u, logged_count(NV_STORE_START_LOG, 4u));
+    uint32_t slot = 0u;
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA, newest_baseline_entry(&slot).baseline);
+    hw_sim_region(NV_STORE_START_LOG)[slot * 32u + 24u] ^= 0xFFu;
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 4u));
+
+    restart();
+    supply.bypass_ma = 60;
+    press_power();
+    run_until(SWITCH_ON_WELDED_OR_BYPASS, 5000u);
+    /* 115 mA over the 65 the earlier one holds is the trip, and it is the figure
+     * the record states. */
+    const logged_t record = newest_fault_entry();
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA + 60, record.measured);
+    TEST_ASSERT_EQUAL_INT32(STANDING_MA + 10, record.baseline);
+}
+
+/// SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+void test_with_no_stored_baseline_and_no_declared_ceiling_no_comparison_is_made(void)
+{
+    supply.bypass_ma = 400;
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+    run_ms(500u);
+    TEST_ASSERT_EQUAL_UINT32(0u, fault_entries());
+    TEST_ASSERT_EQUAL_UINT32(1u, logged_count(NV_STORE_START_LOG, 4u));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -3303,5 +3875,19 @@ int main(void)
     RUN_TEST(test_no_start_log_entry_is_programmed_while_any_load_is_commanded_on_and_the_baseline_is_with_load_power_kept);
     RUN_TEST(test_a_passing_switch_on_with_the_start_log_full_runs_on_and_the_baseline_is_written_when_the_erase_completes);
     RUN_TEST(test_a_load_the_seam_could_not_command_off_blocks_the_start_log_whatever_the_switch_on_flags_say);
+    RUN_TEST(test_a_load_drawing_found_at_switch_on_comes_back_at_start_after_a_reset_and_a_loss_of_mains_whatever_became_of_its_cause);
+    RUN_TEST(test_a_load_drawing_found_in_service_comes_back_at_start_until_the_service_key_is_held);
+    RUN_TEST(test_a_newest_entry_that_does_not_verify_comes_up_as_a_load_drawing_and_one_that_is_no_such_fault_latches_nothing);
+    RUN_TEST(test_a_failed_acknowledgement_write_returns_to_standby_and_the_fault_comes_back_latched);
+    RUN_TEST(test_a_weld_found_by_the_switch_on_weld_check_is_recorded_and_not_latched);
+    RUN_TEST(test_a_welded_or_bypass_outcome_found_in_service_survives_restarts_and_is_released_only_by_the_service_key_held);
+    RUN_TEST(test_the_service_key_counts_only_from_a_release_and_only_at_2_s_and_nothing_else_acknowledges);
+    RUN_TEST(test_a_restored_fault_shows_its_table_entry_and_names_the_key_to_hold);
+    RUN_TEST(test_a_contact_open_reading_over_the_stored_baseline_by_the_trip_is_refused_and_one_within_it_switches_on);
+    RUN_TEST(test_a_refusal_before_any_restart_is_left_by_no_key_and_a_start_after_it_is_released_by_the_service_key_alone);
+    RUN_TEST(test_a_bypass_present_through_a_restart_and_an_acknowledgement_is_refused_at_the_next_switch_on);
+    RUN_TEST(test_a_reset_during_the_judgement_of_a_bypass_draw_is_refused_at_the_switch_on_after_the_service_key);
+    RUN_TEST(test_a_corrupted_newest_baseline_is_skipped_and_the_previous_verifying_one_judges_the_refusal);
+    RUN_TEST(test_with_no_stored_baseline_and_no_declared_ceiling_no_comparison_is_made);
     return UNITY_END();
 }

@@ -8,6 +8,11 @@
 # code. It may be lowered and never raised: a value above 50 mA is refused at
 # build, by tools/check_load_draw_declaration.py and again by the compiler.
 #
+# A second, optional line, `load-draw-ceiling`, declares the absolute contact-open
+# reading set when the built board is brought up, at or above which a switch-on is
+# refused whatever the stored baseline says. It is written in the same form; with
+# no such line none is declared.
+#
 # One line, `name = figure unit @kind account`. The kinds are the ones every
 # description in this project accounts for its values in
 # (../include/plant_origin.h). A bring-up figure is written as the absolute
