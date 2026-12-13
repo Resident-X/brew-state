@@ -1,0 +1,12 @@
+id: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT.C2
+type: criterion
+title: A valve contact stuck closed is found at switch-on and in service at the current its coil is recorded to draw
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  In the simulated machine, a valve contact stuck closed and drawing the low and the high end of the recorded holding current, at the low and the high end of the supply span, over the recorded idle current, is found by the switch-on checks and by the in-service detection, and raises the existing condition for a load that draws while commanded off.
+links:
+  - target: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT
+    type: criterion-of

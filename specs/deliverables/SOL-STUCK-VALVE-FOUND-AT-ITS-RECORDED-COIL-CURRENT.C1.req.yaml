@@ -1,0 +1,12 @@
+id: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT.C1
+type: criterion
+title: Every figure for a valve's draw that the checks for a draw while commanded off rest on is the machine record's
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  The valve's draw stated in the decisions the switch-on and in-service checks rest on, in the solutions that demonstrate them and in the simulated machine's plant is the record's holding range at the ends of the supply span and its inrush bound, each recomputed from the record's marking and measured resistance with the arithmetic shown, and every margin those decisions state over a valve is recomputed from it.
+links:
+  - target: SOL-STUCK-VALVE-FOUND-AT-ITS-RECORDED-COIL-CURRENT
+    type: criterion-of
