@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-20T01:40:09.839556Z"
 artifact:
   kind: external
-  reference: firmware/test/test_steam_control/test_steam_control.c::test_a_wand_opened_at_ready_is_fed_and_one_just_below_is_starved
+  reference: firmware/test/test_steam_control/test_steam_control.c::test_a_wand_opened_at_ready_is_fed_and_one_just_below_is_starved,test_a_reopened_draw_is_judged_afresh,test_feed_enabled_the_same_step_pressure_reaches_threshold,test_a_draw_opened_below_ready_cannot_cross_it_while_the_wand_stays_open,test_the_opening_step_is_gated_on_the_last_trusted_pressure_when_the_reading_is_invalid
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

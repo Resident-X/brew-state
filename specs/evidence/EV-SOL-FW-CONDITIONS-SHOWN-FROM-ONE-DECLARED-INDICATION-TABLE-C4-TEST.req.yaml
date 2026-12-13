@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T21:33:53.782503Z"
 artifact:
   kind: external
-  reference: firmware/test/test_indication/test_indication.c::test_every_set_of_active_conditions_shows_its_highest_ranked_alone
+  reference: firmware/test/test_indication/test_indication.c::test_every_set_of_active_conditions_shows_its_highest_ranked_alone,test_two_active_conditions_are_not_blended,test_no_active_condition_shows_nothing,test_an_entry_changed_in_the_declaration_alone_changes_what_is_shown
   artifact_version: 762439279321fbf96757027618138a3724b1686a
 attested_by: crun-847646a3f6821608
 links:

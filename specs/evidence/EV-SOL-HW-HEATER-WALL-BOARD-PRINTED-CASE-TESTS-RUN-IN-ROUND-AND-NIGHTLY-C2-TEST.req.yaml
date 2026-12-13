@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-11T01:34:18.251635Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_case_units.py::test_the_nightly_runs_the_case_in_a_job_of_its_own_gated_like_the_other_heavy_jobs
+  references:
+    - firmware/tools/tests/test_case_units.py::test_the_nightly_runs_the_case_in_a_job_of_its_own_gated_like_the_other_heavy_jobs,test_each_case_instances_budget_follows_the_gates_jobs_rule_and_stays_under_the_hosted_limit
+    - firmware/tools/tests/test_verify_gate.py::test_no_gate_or_shard_in_the_night_can_fail_or_be_skipped_without_failing_it,test_the_nightly_runs_the_declaration_leaving_out_only_the_sweep_and_calls_the_shards
   artifact_version: 05cfb4a332008b8ac860fccc5da618359a96c599
 attested_by: crun-34331725e1dc8e44
 links:

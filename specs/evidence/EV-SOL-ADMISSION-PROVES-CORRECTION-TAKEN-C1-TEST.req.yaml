@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-18T01:26:43.886965Z"
 artifact:
   kind: external
-  reference: firmware/test/test_estimator_write_discarding_fixture/test_estimator_write_discarding_fixture.c::test_a_structure_that_accepts_the_write_and_keeps_nothing_is_refused
+  references:
+    - firmware/test/test_estimator_write_discarding_fixture/test_estimator_write_discarding_fixture.c::test_a_structure_that_accepts_the_write_and_keeps_nothing_is_refused,test_a_held_zero_does_not_let_a_discarded_write_pass,test_a_held_not_a_number_does_not_let_a_discarded_write_pass
+    - firmware/test/test_estimator/test_estimator.c::test_the_value_admission_writes_differs_from_the_held_one_bit_for_bit
   artifact_version: 3ef89e801c045cef078d2ff9986d2e3969032bfc
 attested_by: crun-87486c1132f49028
 links:

@@ -8,7 +8,9 @@ method: inspection
 observed_at: "2026-10-22T14:47:45.835469Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_minimums.py::test_each_rule_has_a_row_naming_what_fails_it_what_exempts_a_design_and_the_name_it_is_reported_under
+  references:
+    - hardware/tools/tests/test_board_minimums.py::test_each_rule_has_a_row_naming_what_fails_it_what_exempts_a_design_and_the_name_it_is_reported_under
+    - hardware/tools/tests/test_board_minimums.py::test_the_notes_state_the_form_of_the_limits_record_and_of_the_fabrication_mapping_and_that_the_declared_weight_is_the_one_ordered
   artifact_version: d352f50daff978bfe88264260ecf3a8c2424f680
 attested_by: crun-991cc497f044fb8d
 links:

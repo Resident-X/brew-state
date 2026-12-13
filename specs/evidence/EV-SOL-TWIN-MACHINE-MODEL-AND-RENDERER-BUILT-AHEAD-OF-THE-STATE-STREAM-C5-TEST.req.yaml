@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-06T15:43:04.723686Z"
 artifact:
   kind: external
-  reference: twin/web/test/twin-core.test.js::needleAngleFollowsTheGaugeValue
+  reference: twin/web/test/twin-core.test.js::needleAngleFollowsTheGaugeValue,standInCycleHeatsBrewsAndSoundsTheBuzzer,sceneIsTheSameWhateverTheConnection,standInHeatsBothBlocks,standInBrewRunsPumpAndValves,standInDialsSetTheirSwitches,standInFaultDemonstration,liveSourceAndStandInDriveTheViewIdentically,standInPublishesInLineValuesAndWeightOnRequest,needleClampsAndRestsWhenAbsent,indicatorLevelFollowsTheFrame,frameMapsToTheScene,emptyFrameDrawsTheMachineAtRest,sceneIsAFunctionOfTheFrameAlone,viewDrawsOneScenePerFrame,simulatedAndRealConnectionsDriveTheViewIdentically,mockFramesCarryNoMarkOfSimulation
   artifact_version: 61efac08ab7728c40528dc4ea161d66c7815466e
 attested_by: crun-710c58e0d8df93c3
 links:

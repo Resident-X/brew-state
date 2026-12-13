@@ -8,7 +8,11 @@ method: inspection
 observed_at: "2026-12-03T15:44:17.719055Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_order_shorting_jumpers.py::test_the_main_boards_full_list_carries_every_jumper_on_its_number_row_and_the_smd_list_none
+  references:
+    - hardware/tools/tests/test_order_shorting_jumpers.py::test_the_main_boards_full_list_carries_every_jumper_on_its_number_row_and_the_smd_list_none
+    - hardware/tools/tests/test_separation_basis_record.py::test_each_gate_resistor_has_one_signed_creepage_entry_and_one_clearance_entry_at_1_8_mm_bounded_by_the_interlock_relay
+    - hardware/tools/tests/test_derating_policy_record.py::test_the_thirteen_over_limit_positions_each_hold_one_owner_signed_exception_the_reader_accepts
+    - hardware/tools/tests/test_ordering_records.py::test_record_check_the_parts_list_of_both_real_boards_writes_with_one_comment_for_each_number
   artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
 attested_by: crun-9fd6512bdaa16a14
 links:

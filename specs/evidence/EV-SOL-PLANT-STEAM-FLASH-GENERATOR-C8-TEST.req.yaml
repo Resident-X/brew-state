@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-20T01:40:07.875061Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_steam_declaration_origins.py::test_a_figure_with_no_origin
+  reference: firmware/tools/tests/test_steam_declaration_origins.py::test_a_figure_with_no_origin,test_an_account_naming_the_retired_slope_coefficient,test_an_account_naming_the_retired_deficit_coefficient,test_an_account_using_the_old_words_for_the_retired_relations,test_passes_against_the_tree_it_ships_in
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

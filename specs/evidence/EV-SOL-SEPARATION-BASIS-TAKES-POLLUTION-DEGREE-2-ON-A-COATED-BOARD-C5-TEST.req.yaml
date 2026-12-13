@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-31T04:52:27.211545Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::MainsToMainsRecord.test_every_figure_rests_on_a_cited_row_and_a_figure_below_its_floor_fails
+  reference: hardware/tools/tests/test_separation_basis_record.py::MainsToMainsRecord.test_every_figure_rests_on_a_cited_row_and_a_figure_below_its_floor_fails,MainsToMainsReadings.test_the_readings_for_the_owner_to_check_are_marked_and_the_interpolation_permission_is_stated_from_the_2007_text
   artifact_version: d1144d2a03aaaca612dfca1d07d9554e1bd4f59c
 attested_by: crun-aeb7db10739b148b
 links:

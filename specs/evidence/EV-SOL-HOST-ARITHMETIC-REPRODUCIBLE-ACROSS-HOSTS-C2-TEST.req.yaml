@@ -8,7 +8,12 @@ method: test
 observed_at: "2026-10-16T23:13:25.083356Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_parameter_stability.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes
+  references:
+    - firmware/emulation/tests/test_parameter_stability.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes,test_the_record_claims_the_pin_and_the_staleness_check_and_not_an_outcome_on_every_host
+    - firmware/emulation/tests/test_protection_margin.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes,test_the_record_claims_the_pin_and_the_staleness_check_and_not_an_outcome_on_every_host
+    - firmware/emulation/tests/test_parameter_identifiability.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes
+    - firmware/emulation/tests/test_parameter_sweep.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes
+    - firmware/emulation/tests/test_casting_peak.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes
   artifact_version: 1ad5255de0cf21719c63c111543a076d99d7cf35
 attested_by: crun-9402d815d11fac9f
 links:

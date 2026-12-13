@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:05.994954Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c1_creepage_barrier_from_the_model
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c1_creepage_barrier_from_the_model,test_c1_negative_controls,test_cli_exits_non_zero_on_a_failing_check,test_cli_json_and_exit_status,test_separation_figures_are_read_from_the_basis_not_copied,test_text_output_lists_every_check_with_figures
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c1_the_record_points_at_the_film_barrier_with_the_models_figures,test_every_check_the_record_names_is_a_real_result_and_passed
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

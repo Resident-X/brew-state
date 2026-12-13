@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-30T09:23:48.922943Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad_marks.py::TheMainsToMainsRules.test_each_new_failure_is_caught_on_a_seeded_fault_under_the_rule_named_for_it
+  reference: hardware/tools/tests/test_board_check_kicad_marks.py::TheMainsToMainsRules.test_each_new_failure_is_caught_on_a_seeded_fault_under_the_rule_named_for_it,TheMainsToMainsRowsOfTheProof.test_the_proof_holds_a_row_for_each_of_the_eight_failures_and_for_no_rule_this_leaf_leaves_alone
   artifact_version: a599ca1ade58ee6b2f2350fb2efe9b23789487e2
 attested_by: crun-7fdf1fbb4d62fdab
 links:

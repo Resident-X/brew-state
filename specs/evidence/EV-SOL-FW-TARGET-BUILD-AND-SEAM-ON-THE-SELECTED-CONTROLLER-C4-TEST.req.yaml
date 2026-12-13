@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-04T03:05:55.506629Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_arithmetic_pin.py::test_an_object_built_for_the_selected_core_is_judged_as_target_code
+  reference: firmware/tools/tests/test_arithmetic_pin.py::test_an_object_built_for_the_selected_core_is_judged_as_target_code,test_an_object_built_for_the_stand_ins_core_is_not_judged_as_target_code,test_one_stand_in_object_among_selected_ones_is_named_and_the_others_are_still_scanned,test_an_object_naming_no_core_is_not_judged_as_target_code,test_an_object_whose_attributes_cannot_be_read_is_a_blocker_not_a_clean_result
   artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
 attested_by: crun-df7795278c688552
 links:

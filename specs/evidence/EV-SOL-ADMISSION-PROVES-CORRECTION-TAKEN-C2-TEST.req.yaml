@@ -8,7 +8,11 @@ method: test
 observed_at: "2026-10-18T01:26:44.225632Z"
 artifact:
   kind: external
-  reference: firmware/test/test_estimator/test_estimator.c::test_a_structure_that_keeps_the_state_is_accepted
+  references:
+    - firmware/test/test_estimator/test_estimator.c::test_a_structure_that_keeps_the_state_is_accepted
+    - firmware/test/test_estimator_write_discarding_fixture/test_estimator_write_discarding_fixture.c::test_a_structure_that_keeps_every_write_is_admitted_unchanged
+    - firmware/test/test_plant/test_plant.c::test_every_state_this_structure_keeps_reads_back_what_is_written_and_what_is_restored
+    - firmware/test/test_plant_boiler/test_plant_boiler.c::test_the_vessel_reads_back_what_is_written_and_what_is_restored
   artifact_version: 3ef89e801c045cef078d2ff9986d2e3969032bfc
 attested_by: crun-87486c1132f49028
 links:

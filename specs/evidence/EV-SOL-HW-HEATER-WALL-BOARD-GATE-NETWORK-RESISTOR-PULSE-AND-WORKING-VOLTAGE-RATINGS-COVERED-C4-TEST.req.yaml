@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-21T13:45:42.744163Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_derating_policy_record_heater_wall.py::test_the_derated_voltage_rule_passes_every_gate_resistor_on_the_committed_records_and_fails_on_an_entry_below_the_stress
+  reference: hardware/tools/tests/test_derating_policy_record_heater_wall.py::test_the_derated_voltage_rule_passes_every_gate_resistor_on_the_committed_records_and_fails_on_an_entry_below_the_stress,test_the_pass_depends_on_the_entry_for_each_resistor,test_an_entry_unsigned_or_for_no_gate_resistor_does_not_pass_the_board
   artifact_version: 2a9a41f45201bee3d57ff1424b7b7cfe14059bdb
 attested_by: crun-713387a0f69f1bd1
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-16T03:54:20.429475Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_parts.py::PartsAgainstTheRecord.test_a_different_value_fails_naming_the_position_property_and_both_values
+  reference: hardware/tools/tests/test_board_parts.py::PartsAgainstTheRecord.test_a_different_value_fails_naming_the_position_property_and_both_values,PartsAgainstTheRecord.test_a_different_lcsc_number_fails,PartsAgainstTheRecord.test_units_of_one_reference_disagreeing_on_a_property_fail_naming_it
   artifact_version: 349e016b236a396b3d0546e3f4c731a689eb3ab6
 attested_by: crun-680120347af84695
 links:

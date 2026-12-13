@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-12-11T15:04:15.418256Z"
 artifact:
   kind: external
-  reference: firmware/test/test_mains_calibration/test_mains_calibration.c::test_an_offset_is_removed_from_the_over_cycles_reading_and_not_from_the_100_ms_one
+  references:
+    - firmware/test/test_mains_calibration/test_mains_calibration.c::test_an_offset_is_removed_from_the_over_cycles_reading_and_not_from_the_100_ms_one,test_the_failed_paths_clear_the_trip_over_an_offset_of_330_ma,test_the_reading_about_the_mean_refuses_what_the_root_mean_square_refuses
+    - firmware/test/test_switch_on/test_switch_on.c::test_the_channels_calibration_state_at_the_detection_is_kept
+    - firmware/emulation/tests/test_switch_on_thread.py::test_uncalibrated_with_a_330_ma_offset_each_failed_path_is_still_found,test_uncalibrated_with_an_offset_a_stuck_valve_is_still_found_at_switch_on,test_the_offset_shifts_every_current_code_and_is_not_a_current_the_supply_carries
   artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
 attested_by: crun-22fe7c5cf72b9657
 links:

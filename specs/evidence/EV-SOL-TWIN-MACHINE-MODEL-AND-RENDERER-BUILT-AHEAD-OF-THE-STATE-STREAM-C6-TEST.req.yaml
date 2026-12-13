@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-06T15:43:05.380603Z"
 artifact:
   kind: external
-  reference: twin/web/test/twin-core.test.js::realPaneGivenAPanelInputIsRefused
+  reference: twin/web/test/twin-core.test.js::realPaneGivenAPanelInputIsRefused,pressedKeyTravelsAndReturns,realPaneControlsDeliverNothing,realPaneRefusesTheStandIn,realPaneIsOptIn,pageShowsLabelledPanesSideBySide,simulatedPaneDeliversPressesToItsPanelInput,paneWithoutUsableInputsIsRefused,paneLabelComesFromTheConnectionKind,labelDoesNotChangeWithTheStream
   artifact_version: 61efac08ab7728c40528dc4ea161d66c7815466e
 attested_by: crun-710c58e0d8df93c3
 links:

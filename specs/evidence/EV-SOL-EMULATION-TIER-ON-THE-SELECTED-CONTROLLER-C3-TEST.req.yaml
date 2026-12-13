@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-12-04T03:09:36.540034Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_selected_machine.py::test_the_converter_models_offsets_and_bits_are_the_parts
+  references:
+    - firmware/emulation/tests/test_selected_machine.py::test_the_converter_models_offsets_and_bits_are_the_parts,test_the_converters_data_is_the_width_the_part_declares_and_the_seam_scales_by,test_the_timer_models_compare_offsets_are_the_parts,test_no_peripheral_of_the_machine_escapes_the_access_check,test_each_sensor_is_read_on_the_converter_channel_its_pin_carries
+    - firmware/emulation/tests/test_closed_loop.py::test_every_access_of_the_draw_landed_on_a_declared_register
+    - firmware/emulation/tests/test_emulation_check.py::test_every_access_to_a_modelled_peripheral_is_to_a_declared_register,test_nothing_missed_the_machine_but_the_explained_read,test_a_full_scale_sixteen_bit_conversion_reads_as_the_seams_full_scale,test_a_store_where_the_selected_part_has_no_register_is_reported
   artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
 attested_by: crun-2c7968a1b6b463f2
 links:

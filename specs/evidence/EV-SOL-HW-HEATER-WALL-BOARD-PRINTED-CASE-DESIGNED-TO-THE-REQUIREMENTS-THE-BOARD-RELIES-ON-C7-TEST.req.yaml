@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:07.671488Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c7_negative_screw_on_a_pad
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c7_negative_screw_on_a_pad,test_c7_screws_clear_of_mains_copper
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c7_every_screw_row_is_the_checks_distance_and_figure
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

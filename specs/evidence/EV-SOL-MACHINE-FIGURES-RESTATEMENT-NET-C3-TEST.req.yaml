@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-08T21:07:25.686463Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_it_renders_as_written_passes_and_does_not_follow_the_row
+  reference: firmware/tools/tests/test_component_docs.py::test_it_renders_as_written_passes_and_does_not_follow_the_row,test_it_is_listed_against_its_rows_in_text_and_json,test_one_with_no_date_or_an_absent_row_is_refused_in_text_and_json
   artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
 attested_by: crun-4a6600ce9537f9c7
 links:

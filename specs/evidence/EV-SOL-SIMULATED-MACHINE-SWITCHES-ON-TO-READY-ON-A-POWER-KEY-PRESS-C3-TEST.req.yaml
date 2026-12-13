@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-09T06:04:33.428029Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_switch_on_thread.py::test_halting_the_loop_opens_the_contact_confirmed_and_during_a_pulse
+  references:
+    - firmware/emulation/tests/test_switch_on_thread.py::test_halting_the_loop_opens_the_contact_confirmed_and_during_a_pulse,test_the_contact_opens_within_100_ms_of_the_last_edge_and_a_level_holds_nothing,test_each_proof_of_life_phase_from_the_press_to_ready_is_long_enough
+    - firmware/test/test_switch_on/test_switch_on.c::test_each_pass_under_load_power_raises_the_proof_of_life_once,test_no_edge_is_produced_without_a_pass
   artifact_version: 4d0c869148d17b57ddfa21cd1bd12e68461449ac
 attested_by: crun-73e8926c2afe4cf2
 links:

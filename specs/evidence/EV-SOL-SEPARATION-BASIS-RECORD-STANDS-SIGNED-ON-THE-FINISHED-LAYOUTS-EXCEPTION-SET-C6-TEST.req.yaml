@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-18T02:31:48.470487Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_record_holds_no_mains_to_low_voltage_entry_and_names_none_of_the_bought_parts
+  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_record_holds_no_mains_to_low_voltage_entry_and_names_none_of_the_bought_parts,test_the_relays_and_the_unpublished_figures_are_left_to_the_owner_and_no_entry_names_them
   artifact_version: 4eaf4c9f
 attested_by: crun-0031785d43e1346b
 links:

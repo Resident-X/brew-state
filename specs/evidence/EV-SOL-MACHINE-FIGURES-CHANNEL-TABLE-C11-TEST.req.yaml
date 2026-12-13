@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T06:10:50.814588Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_the_tables_readme_states_the_procedure_the_kinds_the_provenances_the_mark_and_every_refusal
+  reference: firmware/tools/tests/test_component_docs.py::test_the_tables_readme_states_the_procedure_the_kinds_the_provenances_the_mark_and_every_refusal,test_the_markers_reference_documents_the_markers_this_increment_adds_and_changes,test_the_task_runner_describes_the_regeneration_as_reading_the_tables
   artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
 attested_by: crun-a47c24c58104b435
 links:

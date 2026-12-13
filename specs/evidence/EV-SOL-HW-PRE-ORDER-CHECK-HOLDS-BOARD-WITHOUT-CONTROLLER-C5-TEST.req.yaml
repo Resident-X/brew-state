@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-27T22:27:57.836076Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_no_controller.py::test_each_failing_case_names_the_rule_and_the_channel_or_the_part
+  references:
+    - hardware/tools/tests/test_board_check_no_controller.py::test_each_failing_case_names_the_rule_and_the_channel_or_the_part,test_a_passing_controller_less_design_reports_no_failure,test_the_check_has_no_machine_readable_report
+    - hardware/tools/tests/test_board_check_kicad_no_controller.py::test_the_check_reports_the_rule_and_the_part_in_its_text_report
   artifact_version: 09c6ab715b58f5b92e7b6f0b9981a7ed3cbc18ce
 attested_by: crun-bfc44219fd6f9469
 links:

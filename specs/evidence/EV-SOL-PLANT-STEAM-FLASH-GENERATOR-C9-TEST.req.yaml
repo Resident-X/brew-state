@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-20T01:40:08.322022Z"
 artifact:
   kind: external
-  reference: firmware/test/test_host_report/test_host_report.c::test_a_dry_steam_claim_names_its_superheat_and_pressure_and_carries_the_caveat
+  references:
+    - firmware/test/test_host_report/test_host_report.c::test_a_dry_steam_claim_names_its_superheat_and_pressure_and_carries_the_caveat,test_no_dryness_is_claimed_at_zero_superheat_or_with_no_steam,test_the_dryness_statement_reads_without_the_source,test_the_steam_draw_run_states_dryness_in_both_forms_with_the_caveat,test_a_steam_draw_run_that_never_opens_the_wand_claims_no_dryness,test_the_run_states_the_least_superheat_with_the_pressure_of_that_step
+    - firmware/test/test_steam_control/test_steam_control.c::test_a_closed_loop_draw_is_stated_dry_with_its_figures_and_the_caveat
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

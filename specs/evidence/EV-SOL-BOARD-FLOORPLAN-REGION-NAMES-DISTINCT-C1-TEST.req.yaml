@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-16T13:17:47.395661Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_placement.py::test_a_repeated_region_name_stops_the_command_naming_the_region_and_distinct_names_read_as_before
+  references:
+    - hardware/tools/tests/test_board_placement.py::test_a_repeated_region_name_stops_the_command_naming_the_region_and_distinct_names_read_as_before
+    - hardware/tools/tests/test_board_history.py::test_a_repeated_region_name_stops_the_plan_check_rather_than_comparing_a_plan_with_its_own_copy,test_region_names_differing_only_in_case_or_spacing_are_distinct_regions_and_pass
   artifact_version: 0d51ba7d44f0d60576924180849c65fa713b0e78
 attested_by: crun-135179e6aedb5194
 links:

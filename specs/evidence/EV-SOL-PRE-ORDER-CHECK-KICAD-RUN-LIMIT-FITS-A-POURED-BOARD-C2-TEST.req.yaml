@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-30T18:53:47.76175Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check.py::KiCadRunsWithAConfigurationOfTheChecksOwn.test_a_kicad_run_that_outlives_the_limit_is_reported_naming_the_limit_in_force
+  references:
+    - hardware/tools/tests/test_board_check.py::KiCadRunsWithAConfigurationOfTheChecksOwn.test_a_kicad_run_that_outlives_the_limit_is_reported_naming_the_limit_in_force,KiCadRunsWithAConfigurationOfTheChecksOwn.test_a_design_whose_kicad_runs_outlive_the_limit_fails_naming_the_limit
+    - hardware/tools/tests/test_board_views_commands.py::AKiCadRunPastTheLimitFailsByName.test_the_views_tool_names_the_limit_in_force_and_does_not_wait_unbounded
   artifact_version: cbf31805701210bb96838c81eede1c5fef22e671
 attested_by: crun-382ce10ba5e5cae0
 links:

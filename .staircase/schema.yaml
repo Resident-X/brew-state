@@ -229,8 +229,10 @@ types:
         variants:
           external:
             required: [reference]
+            exactly_one_of: [reference, references]
             fields:
               reference:        { type: string }
+              references:       { type: list, item_type: string }
               artifact_version: { type: string }
               verifier:         { type: string }
               retrieval_at:     { type: string, format: datetime }
@@ -240,11 +242,13 @@ types:
               cites: { type: list, item_type: string }
           inline:
             required_parent_field: text
+            fields:
+              artifact_version: { type: string }
         legacy_scalar_synthesis:
           variant: external
           slot: reference
         comparison_field:
-          precedence: [artifact_version, reference]
+          precedence: [artifact_version, reference, references]
 
       # Supersession forward reference — the distinct, additive, NON-DEPRECATING
       # record a superseding evidence submission carries to name the prior

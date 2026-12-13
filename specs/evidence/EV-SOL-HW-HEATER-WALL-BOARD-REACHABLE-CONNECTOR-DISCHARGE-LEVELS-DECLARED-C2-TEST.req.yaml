@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-21T13:45:55.075486Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_heater_wall_connector_discharge_record.py::test_levels_absence_and_owner_acceptance_are_recorded
+  reference: hardware/tools/tests/test_heater_wall_connector_discharge_record.py::test_levels_absence_and_owner_acceptance_are_recorded,test_acceptance_fails_when_the_entry_loses_a_connector_date_or_level_statement
   artifact_version: 2a9a41f45201bee3d57ff1424b7b7cfe14059bdb
 attested_by: crun-a6b46ea122e5ed5f
 links:

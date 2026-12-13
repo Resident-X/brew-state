@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-05T12:21:16.661968Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_converter.py::test_a_crystal_that_does_not_start_fails_initialisation_and_reads
+  references:
+    - firmware/emulation/tests/test_converter.py::test_a_crystal_that_does_not_start_fails_initialisation_and_reads,test_a_read_before_any_calibration_reads_as_failed,test_an_error_or_a_calibration_that_never_completes_fails_initialisation_and_reads
+    - firmware/emulation/tests/test_selected_machine.py::test_a_converter_made_to_refuse_disabling_stays_enabled,test_each_calibration_kind_can_be_made_never_to_complete
   artifact_version: 5eb555b295cac5c340775378fe34fb183cdcc51d
 attested_by: crun-0243082e8ea31aed
 links:

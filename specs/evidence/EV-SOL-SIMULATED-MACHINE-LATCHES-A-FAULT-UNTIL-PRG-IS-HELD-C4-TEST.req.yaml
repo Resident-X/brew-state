@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-13T09:47:26.123391Z"
 artifact:
   kind: external
-  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_restored_fault_shows_its_table_entry_and_names_the_key_to_hold
+  references:
+    - firmware/test/test_switch_on/test_switch_on.c::test_a_restored_fault_shows_its_table_entry_and_names_the_key_to_hold
+    - firmware/emulation/tests/test_switch_on_thread.py::test_a_bypass_found_in_service_stays_latched_through_a_reset_and_a_loss_of_mains
   artifact_version: 781ca4ae885b95cf4d2b0189a9266862b76baa14
 attested_by: crun-e73fb927f789c7a5
 links:

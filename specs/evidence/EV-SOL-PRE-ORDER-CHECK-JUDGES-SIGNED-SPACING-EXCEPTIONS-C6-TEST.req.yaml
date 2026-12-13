@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-30T10:27:43.709042Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_spacing_exceptions.py::TheHardwareNotesStateTheExceptions.test_the_record_key_list_the_checks_table_and_the_adopter_section_state_the_exceptions
+  references:
+    - hardware/tools/tests/test_board_spacing_exceptions.py::TheHardwareNotesStateTheExceptions.test_the_record_key_list_the_checks_table_and_the_adopter_section_state_the_exceptions,TheHardwareNotesStateTheExceptions.test_every_rule_name_the_judgement_reports_is_in_the_checks_table
+    - hardware/tools/tests/test_board_check_kicad_spacing_exceptions.py::TheExceptionsKeepTheTrackedDesignsPassing.test_every_tracked_design_passes_and_none_of_them_holds_an_exception
   artifact_version: 2e2c833d8f5f3def9b91e65a33ab331c447b027f
 attested_by: crun-5fb8d83729c3d082
 links:

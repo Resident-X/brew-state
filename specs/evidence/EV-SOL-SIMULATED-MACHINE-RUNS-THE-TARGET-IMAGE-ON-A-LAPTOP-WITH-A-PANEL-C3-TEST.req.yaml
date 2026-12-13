@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-08T09:55:13.485099Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_simulated_machine.py::test_the_task_writes_text_when_asked
+  reference: firmware/emulation/tests/test_simulated_machine.py::test_the_task_writes_text_when_asked,test_driving_the_ports_emits_a_state_line_for_each_change,test_a_report_carries_its_members_with_the_truth_apart,test_the_text_form_says_what_the_json_line_does,test_every_bad_command_is_refused_by_name_and_sends_nothing,test_every_command_and_line_field_is_documented,test_the_machine_models_no_port_a_protocol_could_carry_a_command_over
   artifact_version: fe0c4932e1cc938465c722598637bc00da7f86a0
 attested_by: crun-59e1d04ab1e0a6c0
 links:

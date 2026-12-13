@@ -8,7 +8,9 @@ method: analysis
 observed_at: "2026-10-16T23:13:25.428745Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_parameter_stability.py::test_the_committed_record_carries_the_figures_the_measurement_produced
+  references:
+    - firmware/emulation/tests/test_parameter_stability.py::test_the_committed_record_carries_the_figures_the_measurement_produced
+    - firmware/emulation/tests/test_protection_margin.py::test_the_committed_record_carries_the_figures_the_measurement_produced
   artifact_version: 1ad5255de0cf21719c63c111543a076d99d7cf35
 attested_by: crun-9402d815d11fac9f
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-31T04:52:26.702223Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::PollutionDegreeTwoRecord.test_the_header_holds_the_six_conditions_in_order_the_sources_the_readings_and_the_carrying_nodes
+  reference: hardware/tools/tests/test_separation_basis_record.py::PollutionDegreeTwoRecord.test_the_header_holds_the_six_conditions_in_order_the_sources_the_readings_and_the_carrying_nodes,PollutionDegreeTwoRecord.test_the_enclosure_credit_the_unread_standards_and_the_single_fault_basis_are_stated
   artifact_version: d1144d2a03aaaca612dfca1d07d9554e1bd4f59c
 attested_by: crun-aeb7db10739b148b
 links:

@@ -8,7 +8,9 @@ method: analysis
 observed_at: "2026-11-28T17:40:28.817059Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c3_the_insert_allowance_the_window_and_the_two_directions_are_recomputed_from_the_params
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c3_the_insert_allowance_the_window_and_the_two_directions_are_recomputed_from_the_params
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c3_an_allowance_below_the_load_fails_in_each_direction_it_is_exceeded
   artifact_version: 0e210fdef76a9d79d5026bb2603d5ddc11659272
 attested_by: crun-a801f0d2ebe28256
 links:

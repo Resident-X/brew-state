@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:06.80244Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c2_c3_negative_short_plate
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c2_c3_negative_short_plate,test_c3_plate_length_arithmetic
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c3_the_plate_length_arithmetic_is_the_models_wherever_the_record_states_it
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

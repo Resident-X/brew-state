@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-21T13:45:54.858002Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_heater_wall_connector_discharge_record.py::test_connector_list_is_closed_over_the_parts_record
+  reference: hardware/tools/tests/test_heater_wall_connector_discharge_record.py::test_connector_list_is_closed_over_the_parts_record,test_list_fails_when_a_connector_is_dropped_or_declassed,test_list_follows_a_connector_added_to_the_parts_record
   artifact_version: 2a9a41f45201bee3d57ff1424b7b7cfe14059bdb
 attested_by: crun-a6b46ea122e5ed5f
 links:

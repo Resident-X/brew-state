@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:12.606881Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c16_negative_seat_does_not_follow_the_lean
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c16_negative_seat_does_not_follow_the_lean,test_c16_opposite_corners_of_the_seating_range,test_c16_seating_range_every_extreme,test_every_parameter_has_a_source_and_the_seating_range_is_unconfirmed_with_its_bounds
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c16_range_with_sources_unconfirmed_and_the_eight_extremes_result,test_the_intro_counts_are_the_nominal_and_range_runs
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

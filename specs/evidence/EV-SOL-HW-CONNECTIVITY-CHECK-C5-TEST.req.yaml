@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-16T03:23:11.768889Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad.py::test_every_design_the_repository_tracks_is_held_to_a_record_and_passes
+  references:
+    - hardware/tools/tests/test_board_check_kicad.py::test_every_design_the_repository_tracks_is_held_to_a_record_and_passes
+    - firmware/tools/tests/test_round_gate.py::test_a_change_to_a_pin_allocation_record_runs_the_tier_wherever_the_record_sits
   artifact_version: 3d2babcc5fc514a52508d793d05e4a151b1a97d1
 attested_by: crun-dc09b66dbd50aa3c
 links:

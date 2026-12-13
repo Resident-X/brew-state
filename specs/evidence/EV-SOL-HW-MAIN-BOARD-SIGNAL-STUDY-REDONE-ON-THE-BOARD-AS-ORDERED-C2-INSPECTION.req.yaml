@@ -8,7 +8,23 @@ method: inspection
 observed_at: "2026-12-07T18:14:46.176019Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_signal_study_manifest_current.py::test_the_firmware_sets_the_low_speed_and_a_clock_the_redone_figures_allow
+  references:
+    - hardware/tools/tests/test_signal_study_manifest_current.py::test_the_firmware_sets_the_low_speed_and_a_clock_the_redone_figures_allow
+    - hardware/tools/tests/test_signal_study_ibis_corner.py::test_the_pads_before_the_series_parts_have_figures_at_every_swept_corner
+    - firmware/tools/tests/test_serial_bus_settings.py::test_the_low_setting_at_2_mhz_and_at_4_mhz_passes
+    - firmware/tools/tests/test_serial_bus_settings.py::test_every_other_speed_setting_on_the_clock_or_data_output_fails
+    - firmware/tools/tests/test_serial_bus_settings.py::test_the_verdict_does_not_move_with_the_published_edge_figures
+    - firmware/tools/tests/test_serial_bus_settings.py::test_the_high_speed_at_low_voltage_option_and_a_clock_above_4_mhz_fail
+    - firmware/emulation/tests/test_serial_bus.py::test_the_port_as_the_artefact_leaves_it_has_no_finding
+    - firmware/emulation/tests/test_serial_bus.py::test_a_faster_speed_setting_on_the_clock_or_data_output_fails
+    - hardware/tools/tests/test_signal_study_manifest_current.py::test_the_circuit_proofs_crystal_script_takes_the_studys_board_strays_to_one_decimal
+    - hardware/tools/tests/test_signal_study_citers.py::test_a_reintroduced_old_figure_in_a_live_file_fails_naming_file_line_and_figure
+    - hardware/tools/tests/test_signal_study_citers.py::test_the_same_figure_in_another_written_form_is_still_found
+    - hardware/tools/tests/test_signal_study_citers.py::test_a_dated_record_and_the_citers_record_itself_may_keep_the_old_figure
+    - hardware/tools/tests/test_signal_study_citers.py::test_a_record_with_no_amended_text_or_no_dated_section_is_refused
+    - hardware/tools/tests/test_signal_study_citers.py::test_no_amended_figure_of_the_earlier_study_stands_in_a_live_file_of_this_repository
+    - hardware/tools/tests/test_signal_study_ibis_corner.py::test_the_converters_pins_stay_inside_the_limit_at_the_corner_the_study_closes_on
+    - hardware/tools/tests/test_signal_study_ibis_corner.py::test_the_study_quotes_the_corners_pin_and_pad_figures
   artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
 attested_by: crun-979083bf0329ceea
 rationale: |

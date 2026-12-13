@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-29T11:21:52.946321Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad_records.py::Parts.test_every_none_convention_failure_fails_and_is_named
+  reference: hardware/tools/tests/test_board_check_kicad_records.py::Parts.test_every_none_convention_failure_fails_and_is_named,Parts.test_the_unmodified_throwaway_design_passes_the_parts_check
   artifact_version: a79ea1bc6ccba049131160ebd5b6aa668a788c6b
 attested_by: crun-b2df985d1aaa155c
 links:

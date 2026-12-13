@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T06:10:49.477722Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_a_count_of_channel_rows_stated_in_prose_is_read_and_stays_prose
+  reference: firmware/tools/tests/test_component_docs.py::test_a_count_of_channel_rows_stated_in_prose_is_read_and_stays_prose,test_each_rows_provenance_is_one_the_row_names_and_a_decision_is_the_rows_own,test_the_all_capital_words_field_renders_a_count_and_a_sum_and_is_refused_where_the_words_field_is
   artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
 attested_by: crun-a47c24c58104b435
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-10T04:14:28.890073Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_press_to_ready_and_a_minute_beyond_keeps_within_two_percent
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_press_to_ready_and_a_minute_beyond_keeps_within_two_percent,test_the_load_a_run_is_judged_at_is_the_count_of_cores_the_emulator_keeps_pace_on
   artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
 attested_by: crun-0aaba4104348d20c
 links:

@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-07T21:33:53.278855Z"
 artifact:
   kind: external
-  reference: firmware/test/test_indication/test_indication.c::test_two_entries_with_the_same_keys_and_rhythm_fail_naming_the_pair
+  references:
+    - firmware/test/test_indication/test_indication.c::test_two_entries_with_the_same_keys_and_rhythm_fail_naming_the_pair,test_differently_named_rhythms_with_equal_timings_fail_naming_the_pair,test_entries_differing_only_in_timing_are_told_apart,test_an_entry_outside_disconnect_lighting_every_key_fails_naming_it,test_every_two_shipped_entries_differ_on_the_keys
+    - firmware/tools/tests/test_target_model_checks.py::test_a_refused_indication_table_stops_the_build_printing_the_loaders_reason,test_a_refused_table_fails_printing_the_loaders_reason
   artifact_version: 762439279321fbf96757027618138a3724b1686a
 attested_by: crun-847646a3f6821608
 links:

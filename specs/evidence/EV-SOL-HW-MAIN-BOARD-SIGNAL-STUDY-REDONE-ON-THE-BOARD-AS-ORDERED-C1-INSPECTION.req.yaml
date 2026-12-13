@@ -8,7 +8,14 @@ method: inspection
 observed_at: "2026-12-07T18:14:45.801199Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_signal_study_check.py::test_the_task_runs_the_check_with_the_ngspice_and_compiler_the_repository_names
+  references:
+    - hardware/tools/tests/test_signal_study_check.py::test_the_task_runs_the_check_with_the_ngspice_and_compiler_the_repository_names
+    - hardware/tools/tests/test_signal_study_check.py::test_the_complete_verification_declares_the_check_and_the_build_round_does_not_run_it
+    - hardware/tools/tests/test_signal_study_check.py::test_the_hosted_runner_already_builds_ngspice_47_and_a_compiler_comes_with_the_runner_image
+    - hardware/tools/tests/test_signal_study_manifest_current.py::test_the_manifest_names_a_commit_whose_board_files_are_the_ones_it_pins
+    - hardware/tools/tests/test_signal_study_manifest_current.py::test_the_studys_text_names_its_commit_and_quotes_the_figures_the_nodes_restate
+    - hardware/tools/tests/test_signal_study_ibis_corner.py::test_the_driver_corner_follows_from_the_figures_read_from_the_makers_model
+    - hardware/tools/tests/test_signal_study_ibis_corner.py::test_the_record_is_a_declared_input_and_the_committed_decks_drive_the_corner_it_gives
   artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
 attested_by: crun-979083bf0329ceea
 rationale: |

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-22T05:41:33.461059Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_review_caller_schematic.py::test_a_session_that_reports_a_different_tool_set_fails_naming_the_unit
+  reference: hardware/tools/tests/test_review_caller_schematic.py::test_a_session_that_reports_a_different_tool_set_fails_naming_the_unit,test_a_session_that_reports_an_mcp_server_or_another_working_directory_fails_naming_the_unit,test_every_reviewer_is_started_with_the_four_tools_and_no_other
   artifact_version: 92fbd6b7ca87447b9b1bb00e141b4431127954f9
 attested_by: crun-16b6127099732cfb
 links:

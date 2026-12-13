@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-21T13:45:42.599936Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_derating_policy_record_heater_wall.py::test_each_entry_states_the_stress_the_missing_rating_the_owners_acceptance_and_the_bounding_element
+  reference: hardware/tools/tests/test_derating_policy_record_heater_wall.py::test_each_entry_states_the_stress_the_missing_rating_the_owners_acceptance_and_the_bounding_element,test_the_checks_own_reader_accepts_the_committed_policy_and_refuses_a_broken_entry
   artifact_version: 2a9a41f45201bee3d57ff1424b7b7cfe14059bdb
 attested_by: crun-713387a0f69f1bd1
 links:

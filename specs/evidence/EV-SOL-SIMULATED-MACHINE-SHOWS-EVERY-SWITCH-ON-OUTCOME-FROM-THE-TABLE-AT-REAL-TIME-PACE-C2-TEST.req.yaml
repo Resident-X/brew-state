@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-10T04:14:28.672309Z"
 artifact:
   kind: external
-  reference: firmware/test/test_switch_on/test_switch_on.c::test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer
+  references:
+    - firmware/test/test_switch_on/test_switch_on.c::test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer,test_a_higher_ranked_condition_arriving_takes_over_whatever_its_place_in_the_list
+    - firmware/emulation/tests/test_switch_on_thread.py::test_an_image_built_with_the_ready_entry_changed_shows_the_changed_lights_and_sound
   artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
 attested_by: crun-0aaba4104348d20c
 links:

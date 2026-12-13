@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-10-19T11:02:10.126103Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad.py::test_the_rule_fails_on_its_seeded_fault_and_names_the_test_point_the_part_and_the_distances
+  references:
+    - hardware/tools/tests/test_board_check_kicad.py::test_the_rule_fails_on_its_seeded_fault_and_names_the_test_point_the_part_and_the_distances
+    - hardware/tools/tests/test_review_proof_rules.py::test_a_test_point_moved_into_a_courtyard_fails_and_the_clean_design_passes
+    - hardware/tools/tests/test_board_check.py::test_the_item_is_a_rule_kind_item_in_the_item_form_with_a_published_source,test_test_1_defers_spacing_from_part_outlines_to_the_rule
   artifact_version: e4de5406b35e66cd75cb7900ab1cce38fdae63d2
 attested_by: crun-82bd0773e986be84
 links:

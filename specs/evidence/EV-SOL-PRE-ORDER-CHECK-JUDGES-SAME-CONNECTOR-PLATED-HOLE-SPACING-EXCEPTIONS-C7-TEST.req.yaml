@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-30T14:34:37.51257Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_spacing_exceptions.py::TheHardwareNotesStateTheExceptions.test_the_item_ground_5_states_the_exception_beside_its_passing_condition_and_keeps_its_figure
+  reference: hardware/tools/tests/test_board_spacing_exceptions.py::TheHardwareNotesStateTheExceptions.test_the_item_ground_5_states_the_exception_beside_its_passing_condition_and_keeps_its_figure,TheHardwareNotesStateTheExceptions.test_the_notes_state_the_same_connector_form_its_rule_name_its_report_line_and_who_signs_it
   artifact_version: 0d81a2bb8909fa87f20d39299622419605289c88
 attested_by: crun-3a91a698bf08c83d
 links:

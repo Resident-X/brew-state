@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-09T05:24:05.241333Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad_marks.py::test_each_silk_rule_fails_on_its_seeded_fault_and_names_where
+  references:
+    - hardware/tools/tests/test_board_check_kicad_marks.py::test_each_silk_rule_fails_on_its_seeded_fault_and_names_where
+    - hardware/tools/tests/test_board_check_kicad_procedure.py::test_every_rule_the_check_reports_of_its_own_has_a_seeded_fault
   artifact_version: efec31420b4f961e1992bb19469015da9e155378
 attested_by: crun-84813a8413075baa
 links:

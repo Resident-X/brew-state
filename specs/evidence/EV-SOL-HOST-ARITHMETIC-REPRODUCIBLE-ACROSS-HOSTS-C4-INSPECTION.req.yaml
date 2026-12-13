@@ -8,7 +8,9 @@ method: inspection
 observed_at: "2026-10-16T23:13:25.775105Z"
 artifact:
   kind: external
-  reference: firmware/test/test_plant/test_plant.c::test_the_trajectory_is_what_it_was_before_the_vocabulary_was_unified
+  references:
+    - firmware/test/test_plant/test_plant.c::test_the_trajectory_is_what_it_was_before_the_vocabulary_was_unified
+    - firmware/emulation/tests/test_parameter_stability.py::test_the_committed_record_is_byte_for_byte_what_the_tool_presently_writes
   artifact_version: 1ad5255de0cf21719c63c111543a076d99d7cf35
 attested_by: crun-9402d815d11fac9f
 links:

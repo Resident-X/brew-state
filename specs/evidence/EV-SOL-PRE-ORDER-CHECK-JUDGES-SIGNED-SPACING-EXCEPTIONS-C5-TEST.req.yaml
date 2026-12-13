@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-30T10:27:44.930939Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad_spacing_exceptions.py::TheSpacingExceptionRules.test_each_new_failure_is_caught_on_a_seeded_fault_under_spacing_exception
+  reference: hardware/tools/tests/test_board_check_kicad_spacing_exceptions.py::TheSpacingExceptionRules.test_each_new_failure_is_caught_on_a_seeded_fault_under_spacing_exception,TheSpacingExceptionRowsOfTheProof.test_the_proof_holds_a_row_for_each_of_the_three_failures_and_for_no_rule_this_leaf_leaves_alone
   artifact_version: 2e2c833d8f5f3def9b91e65a33ab331c447b027f
 attested_by: crun-5fb8d83729c3d082
 links:

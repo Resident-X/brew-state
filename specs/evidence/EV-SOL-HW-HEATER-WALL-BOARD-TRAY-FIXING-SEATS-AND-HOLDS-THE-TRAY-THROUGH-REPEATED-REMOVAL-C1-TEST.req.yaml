@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-28T17:40:28.344824Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c1_every_pair_of_tray_screws_keeps_its_heads_and_countersinks_apart
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c1_every_pair_of_tray_screws_keeps_its_heads_and_countersinks_apart,test_c1_two_countersunk_heads_4_5_mm_apart_are_refused,test_c1_the_distance_is_a_function_of_the_record_figures_and_the_pair_is_judged_both_ways
   artifact_version: 0e210fdef76a9d79d5026bb2603d5ddc11659272
 attested_by: crun-a801f0d2ebe28256
 links:

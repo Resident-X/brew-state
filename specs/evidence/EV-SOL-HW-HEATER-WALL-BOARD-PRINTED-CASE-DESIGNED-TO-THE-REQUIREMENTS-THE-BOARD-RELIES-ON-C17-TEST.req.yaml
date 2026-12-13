@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-26T15:02:13.045355Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c17_owner_acceptance_does_not_claim_a_bring_up_measurement_and_the_flame_rating_item_is_recorded
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c17_owner_acceptance_does_not_claim_a_bring_up_measurement_and_the_flame_rating_item_is_recorded,test_c17_plate_temperatures_are_recomputed_from_the_thermal_figures_and_graded
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

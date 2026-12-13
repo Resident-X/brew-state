@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-22T14:47:45.546857Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad.py::test_no_design_the_repository_tracks_fails_either_rule_and_each_carries_the_records_they_read
+  references:
+    - hardware/tools/tests/test_board_check_kicad.py::test_no_design_the_repository_tracks_fails_either_rule_and_each_carries_the_records_they_read,test_the_round_learns_a_change_to_the_limits_record_reaches_a_design_through_the_reads_listing,test_the_reads_listings_description_names_the_manufacturer_limits_record
+    - hardware/tools/tests/test_board_minimums.py::test_a_designs_reads_include_its_manufacturer_limits_record_wherever_it_sits
   artifact_version: d352f50daff978bfe88264260ecf3a8c2424f680
 attested_by: crun-991cc497f044fb8d
 links:

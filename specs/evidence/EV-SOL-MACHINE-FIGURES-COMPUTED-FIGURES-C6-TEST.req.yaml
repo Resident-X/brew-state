@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-12T08:01:41.064077Z"
 artifact:
   kind: external
-  reference: firmware/tools/record_tests/test_real_machine_record.py::test_the_check_passes_over_the_computed_figures_and_the_reads_listing_names_the_computed_table
+  references:
+    - firmware/tools/record_tests/test_real_machine_record.py::test_the_check_passes_over_the_computed_figures_and_the_reads_listing_names_the_computed_table
+    - firmware/tools/tests/test_component_docs.py::test_a_change_to_the_computed_table_selects_the_check_and_a_change_to_no_listed_file_skips_it
   artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
 attested_by: crun-3fdcd0edd6604bc9
 links:

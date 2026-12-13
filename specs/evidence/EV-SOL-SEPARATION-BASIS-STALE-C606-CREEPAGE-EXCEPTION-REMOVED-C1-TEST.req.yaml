@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-17T08:49:05.658004Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_c606_scan_catches_the_pair_in_between_nets_a_and_nets_b
+  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_c606_scan_catches_the_pair_in_between_nets_a_and_nets_b,test_the_record_holds_no_c606_entry_keeps_every_day_and_the_header_states_the_removal
   artifact_version: a5ad8e938b7fb02a008aaa5a0c84f9117d7fc912
 attested_by: crun-00b786698461a95e
 links:

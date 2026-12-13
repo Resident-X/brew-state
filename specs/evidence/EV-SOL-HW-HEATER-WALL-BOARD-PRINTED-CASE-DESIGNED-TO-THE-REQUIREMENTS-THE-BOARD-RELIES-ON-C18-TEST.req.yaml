@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:13.189047Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c18_boots_sweep_clear_of_lid_tray_and_film
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c18_boots_sweep_clear_of_lid_tray_and_film,test_c18_negative_a_bay_too_small_for_the_boot_and_a_boot_too_big_for_the_far_wall
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c18_boot_envelopes_clearances_bend_room_and_lid_removal_match_the_model,test_c18_no_dimension_another_criterion_fixes_was_reduced
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

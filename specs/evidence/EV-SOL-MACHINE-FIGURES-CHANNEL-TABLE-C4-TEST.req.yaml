@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T06:10:48.945379Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_no_template_anchors_a_channel_figure_or_reads_a_count_from_a_prose_cell
+  reference: firmware/tools/tests/test_component_docs.py::test_no_template_anchors_a_channel_figure_or_reads_a_count_from_a_prose_cell,test_the_anchors_into_the_earlier_design_folder_that_stand_hold_no_channel_figure,test_a_count_read_by_channel_name_is_refused_naming_the_row_id_to_use,test_a_quote_from_a_row_anchor_naming_the_count_column_is_refused
   artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
 attested_by: crun-a47c24c58104b435
 links:

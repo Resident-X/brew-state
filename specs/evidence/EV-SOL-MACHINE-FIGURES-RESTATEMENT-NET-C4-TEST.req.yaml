@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-08T21:07:26.089317Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_registered_notes_are_exempt_and_listed_with_their_matches_and_tool
+  reference: firmware/tools/tests/test_component_docs.py::test_registered_notes_are_exempt_and_listed_with_their_matches_and_tool,test_each_bad_row_is_refused_naming_the_register_row,test_a_row_without_a_unique_id_or_one_provenance_is_refused_as_in_any_table,test_an_inferred_input_names_a_dated_record_with_its_section_and_date
   artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
 attested_by: crun-4a6600ce9537f9c7
 links:

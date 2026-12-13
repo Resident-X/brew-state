@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-16T03:20:54.229951Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_review_history.py::test_the_method_runs_the_command_in_place_of_the_hand_run_checks
+  reference: hardware/tools/tests/test_board_review_history.py::test_the_method_runs_the_command_in_place_of_the_hand_run_checks,Documentation.test_the_task_and_the_hardware_notes_describe_the_command
   artifact_version: c16094980479bcb73a0282b5293c87756ce19cb0
 attested_by: crun-ff370f8599b8e335
 links:

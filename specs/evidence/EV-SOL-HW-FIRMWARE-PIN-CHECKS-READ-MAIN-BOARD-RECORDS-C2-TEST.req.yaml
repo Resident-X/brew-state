@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-08T04:42:06.803461Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_round_gate.py::test_a_change_to_either_main_board_pin_record_alone_runs_the_host_tier
+  reference: firmware/tools/tests/test_round_gate.py::test_a_change_to_either_main_board_pin_record_alone_runs_the_host_tier,test_the_firmware_notes_rows_for_the_pin_checks_state_the_records_the_check_target_gives_them
   artifact_version: 281577ac02cf79e6c190a6c7670bc411719d7e8c
 attested_by: crun-3dd301b016c1e3f5
 links:

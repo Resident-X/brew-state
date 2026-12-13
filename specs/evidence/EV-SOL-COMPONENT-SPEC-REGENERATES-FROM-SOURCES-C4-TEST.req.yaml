@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-05T10:08:02.59169Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_a_figure_changed_in_the_prose_file_fails
+  reference: firmware/tools/tests/test_component_docs.py::test_a_figure_changed_in_the_prose_file_fails,test_a_difference_is_reported_in_text_and_json_with_its_document_source_and_command,test_regeneration_reports_in_text_and_json_what_it_rewrote_and_from_where,test_a_failing_anchor_names_every_document_line_that_relies_on_it,test_a_failing_row_anchor_names_every_view_line_that_relies_on_it,test_a_failing_pin_names_every_document_line_that_relies_on_it
   artifact_version: 701e824b949632cf0aecced1a0893b19e686fb24
 attested_by: crun-7522653636fa3bb9
 links:

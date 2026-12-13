@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-10-18T00:54:04.994376Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check.py::TheInputsOfTheFiguresAreRead.test_a_record_carrying_every_key_is_accepted_and_gives_its_figures
+  references:
+    - hardware/tools/tests/test_board_check.py::TheInputsOfTheFiguresAreRead.test_a_record_carrying_every_key_is_accepted_and_gives_its_figures,TheInputsOfTheFiguresAreRead.test_a_key_the_decision_does_not_name_is_refused_by_name_at_every_depth,TheDeratingPolicyRecordIsRead.test_a_share_must_be_above_zero_and_at_most_one,ThePinLimitRecordIsRead.test_a_pin_must_name_a_domain_the_record_lists
+    - hardware/tools/tests/test_board_parts.py::CatalogueLifecycle.test_a_misspelt_lifecycle_key_fails_naming_it
+    - hardware/tools/tests/test_board_check_kicad.py::TheRecordKeysProofDesignPasses.test_the_record_keys_proof_design_with_every_key_passes_the_check,RecordKeys.test_a_misspelt_key_in_each_kind_of_record_fails_and_is_named
   artifact_version: b6b1e06fa1840b1cf65376ce88e1d3ad20df6a89
 attested_by: crun-bf98b59db9a0c23a
 links:

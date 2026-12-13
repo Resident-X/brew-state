@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:07.88867Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c8_negative_rib_across_the_mouth_and_near_wall
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c8_negative_rib_across_the_mouth_and_near_wall,test_c8_slot_mouths_clear,test_frame_offsets_are_read_from_edge_cuts
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c8_both_slot_rows_are_the_checks_gaps
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

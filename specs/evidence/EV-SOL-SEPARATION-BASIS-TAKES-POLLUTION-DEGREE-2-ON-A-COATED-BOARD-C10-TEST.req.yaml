@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-31T04:52:27.957242Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::MainsToMainsReadings.test_the_division_record_restates_the_signed_figures_and_holds_no_old_bound
+  reference: hardware/tools/tests/test_separation_basis_record.py::MainsToMainsReadings.test_the_division_record_restates_the_signed_figures_and_holds_no_old_bound,PollutionDegreeTwoRecord.test_the_division_record_states_no_old_figure_unexplained_and_its_script_passes
   artifact_version: d1144d2a03aaaca612dfca1d07d9554e1bd4f59c
 attested_by: crun-aeb7db10739b148b
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-04T03:05:54.408123Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_target_part.py::test_every_target_environment_builds_for_a_tracked_definition_of_the_selected_part
+  reference: firmware/tools/tests/test_target_part.py::test_every_target_environment_builds_for_a_tracked_definition_of_the_selected_part,test_the_seam_implementation_includes_only_the_selected_familys_device_header,test_the_vector_source_names_the_selected_parts_startup_file_and_vectors,test_the_target_configuration_no_longer_calls_the_family_nominated
   artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
 attested_by: crun-df7795278c688552
 links:
