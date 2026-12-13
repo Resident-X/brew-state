@@ -1,0 +1,30 @@
+id: EVD-REQ-MACHINE-CONFIGURATION-001.C2-ATTEST-2
+type: evidence
+title: Attestation of REQ-MACHINE-CONFIGURATION-001.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:05:54Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-MACHINE-CONFIGURATION-001.C2","synthesised_at":"2026-12-13T00:05:54.070502Z","entries":[{"input_id":"DEL-HW-DESIGN-CONSTRAINTS","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-MODEL-ERROR","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/test/test_control/test_control.c::test_the_margin_widens_monotonically_with_each_declared_coefficients_error"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-MACHINE-CONFIGURATION-001.C2 (re-attestation).
+
+  Final-state intent: the trip points of the protective devices the design relies on are declared, so the margin between what is commanded and where protection acts can be reasoned about and a substituted device changes something the graph notices.
+
+  Composition: DEL-HW-DESIGN-CONSTRAINTS (finished, 34/34 covered) and SOL-SIM-ROBUSTNESS-MARGIN-WIDENS-WITH-MODEL-ERROR (satisfied; test_control.c::test_the_margin_widens_monotonically_with_each_declared_coefficients_error, present). The prior EVD-REQ-MACHINE-CONFIGURATION-001.C2-ATTEST (2026-08-29) relied on the margin solution alone; the composition has since gained the constraints deliverable, so it was re-read afresh.
+
+  Intent fit: reference-machine.md section Protection declares the coffee thermostat (110 C nominal, +/-3), steam thermostat (200 C, +/-5) and pump thermostat (110 C), each with provenance (the table also records the 5 A control-supply fuse F1 and the upstream breaker, which are not the devices this margin relies on and are not offered here as satisfying the criterion); DEC-PROTECTION-TRIP-POINTS-FROM-PARTS-LIST-LOW-TOLERANCE-END fixes the operative values (107 C, 195 C); those are carried in firmware/params/control.declaration (CONTROL_PROTECTION_TRIP_C, STEAM_CONTROL_PROTECTION_TRIP_C) and consumed by control.c, so a substituted device surfaces through the declaration and the 'What depends on these values' table (thermostat trip points -> REQ-MEASUREMENT-001.C1, REQ-BREW-TEMP-001, REQ-SAFETY-CHAIN-001.C3). DEL-HW-DESIGN-CONSTRAINTS adds the upstream protection and the heater-removal interval to the board constraints. The evidence is inspection of the declaration plus a margin-monotonicity test; that test does not itself test the declaration.
+
+  Acknowledged scope boundary: over-pressure relief settings, thermal-fuse rating and one-shot/resettable type are recorded as 'not established' in reference-machine.md; no device is yet relied on for them (the pressure answer is the open OBL-ELECTRICAL-THERMAL-SAFETY-001.C5 matter). When the design starts to rely on a relief device or thermal fuse its trip point must be declared.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-MACHINE-CONFIGURATION-001.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

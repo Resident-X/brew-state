@@ -1,0 +1,32 @@
+id: EVD-REQ-PREENERGISATION-VERIFICATION-001.C2-ATTEST-2
+type: evidence
+title: Attestation of REQ-PREENERGISATION-VERIFICATION-001.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:10:46Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-PREENERGISATION-VERIFICATION-001.C2","synthesised_at":"2026-12-13T00:10:46.511434Z","entries":[{"input_id":"DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"DEL-SIM-EMULATION-TIER","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-CROSS-TIER-CONVERTER-MARGIN-RECURS","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/emulation/tests/test_cross_tier.py::ADeliberateDivergenceFailsTheComparison::test_the_reading_the_converter_reports_changes_what_the_draw_does"},{"input_id":"SOL-CROSS-TIER-CONVERTER-MARGIN-WIDENED","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/emulation/tests/test_cross_tier.py::ADeliberateDivergenceFailsTheComparison.test_the_reading_the_converter_reports_changes_what_the_draw_does"},{"input_id":"SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/emulation/tests/test_closed_loop.py::PlantModelIsTheHostTiersOwnImplementation"},{"input_id":"SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER","kind":"solution","state":"satisfied","status":"active","artifact_version":"1e1e15c6cd0ece41b86deec99654d577d4194d79"},{"input_id":"SOL-PLANT-MODEL-AGREES-ACROSS-TIERS","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/emulation/tests/test_cross_tier.py::TheTwoLoopsReportTheSamePlantTrajectory (task fw:emulate, 70 tests OK)"}]}'
+attested_by: david
+text: |-
+  Tier 2 re-attestation of REQ-PREENERGISATION-VERIFICATION-001.C2.
+
+  Prior attestation EVD-...-C2-ATTEST (2026-08-25) relied on DEL-SIM-EMULATION-TIER, SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT and SOL-PLANT-MODEL-AGREES-ACROSS-TIERS; the composition now also holds DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER, SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER, SOL-CROSS-TIER-CONVERTER-MARGIN-WIDENED and -RECURS (converter-margin fragility fixes), so the old attestation's inputs changed.
+
+  Final-state intent: the compiled implementation is exercised against the same plant model as the design it came from, so a divergence is attributable to the port alone, the places the comparison runs in being known to agree.
+
+  Composition: the seven solutions/deliverables above, all satisfied with active passing evidence.
+
+  Intent fit: firmware/emulation/tests/test_closed_loop.py::PlantModelIsTheHostTiersOwnImplementation (source list equals the common and thermoblock plant sources the build compiles; bridge library compiled fresh from the sources on disk, sha256 marker) shows the same model; test_cross_tier.py::TheTwoLoopsReportTheSamePlantTrajectory shows host and emulated loops report the same trajectory, and ADeliberateDivergenceFailsTheComparison (test_the_reading_the_converter_reports_changes_what_the_draw_does) shows the comparison is sensitive; the retarget to the STM32H743 leaves the control logic unchanged and the cross-tier agreement holding, with the converter margin widened to a robust figure. All cited classes and functions exist in the current tree.
+
+  Acknowledged scope boundary: the cross-tier trajectory comparison runs a brew draw, which moves neither steam quantity, so agreement of the places is shown on the brew path only; the single-implementation test covers sharing of the model for every quantity. The few-counts converter subcase was reworked to compare converter_milli after two margin erosions, so its sensitivity is weaker than the plant-trajectory comparison for that finest case.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-PREENERGISATION-VERIFICATION-001.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 2

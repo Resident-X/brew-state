@@ -1,0 +1,30 @@
+id: EVD-REQ-MACHINE-RECORD-001.C1-ATTEST
+type: evidence
+title: Attestation of REQ-MACHINE-RECORD-001.C1
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:06:30Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-MACHINE-RECORD-001.C1","synthesised_at":"2026-12-13T00:06:30.967697Z","entries":[{"input_id":"SOL-MACHINE-FIGURES-CHANNEL-TABLE","kind":"solution","state":"satisfied","status":"active","artifact_version":"152a8adb6be264500c0463a7d2d09b08a6e5b9e1"},{"input_id":"SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE","kind":"solution","state":"satisfied","status":"active","artifact_version":"docs/sunbeam-em7000/connector-pinouts.md"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-MACHINE-RECORD-001.C1.
+
+  Final-state intent: the record names each channel the machine senses or drives, its signal kind and its count, so a controller can be specified from the list and someone who has never seen the machine can enumerate what a replacement owes it.
+
+  Composition: SOL-MACHINE-FIGURES-CHANNEL-TABLE and SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE, both satisfied, with active evidence on every criterion (EV-SOL-MACHINE-FIGURES-CHANNEL-TABLE-C*-TEST*, EVD-SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE.C1-.C6-INSPECTION).
+
+  Intent fit: docs/sunbeam-em7000/tables/channels.yaml holds one row per channel (direction, signal, signal kind, peripheral class, count, count note, retention, safety relevance, source) and docs/sunbeam-em7000/controller-io.md and the two derived spreadsheets render from it; the generator and docs:check (firmware/tools/tests/test_component_docs.py) fail a changed unregenerated row or a restated figure. The wiring solution adds the channels tracing found that the manual never drew (heater mains-presence senses, buzzer, low-water indicator, zero-cross, panel keys and LEDs), and connector-pinouts.md records the physical harness allocations. Read against the tree, the enumeration is complete to a reader holding only the repository.
+
+  Acknowledged scope boundary: none against this criterion. (Channels a requirement wants but nothing has fitted or decided are called out as open in controller-io.md rather than invented as rows, which is the intended behaviour.)
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-MACHINE-RECORD-001.C1
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

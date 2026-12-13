@@ -1,0 +1,30 @@
+id: EVD-REQ-MACHINE-RECORD-001.C2-ATTEST
+type: evidence
+title: Attestation of REQ-MACHINE-RECORD-001.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:06:32Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-MACHINE-RECORD-001.C2","synthesised_at":"2026-12-13T00:06:32.550602Z","entries":[{"input_id":"SOL-HW-MACHINE-AS-FOUND-FIT-RECORD","kind":"solution","state":"satisfied","status":"active","artifact_version":"db18d747d35341f8d5b7ae77025f9ed9fd2cfe98"},{"input_id":"SOL-HW-RETAINED-DEVICE-REMAINING-CHARACTERISTICS-RECORDED","kind":"solution","state":"satisfied","status":"active","artifact_version":"6f519f4a054daa33c78cc9d4cc8da0033c6b5587"},{"input_id":"SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE","kind":"solution","state":"satisfied","status":"active","artifact_version":"docs/sunbeam-em7000/connector-pinouts.md"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-MACHINE-RECORD-001.C2.
+
+  Final-state intent: every claim in the record carries the kind of evidence behind it, kinds are kept distinct rather than levelled, and a reader can tell measured from drawing-read from inferred and can see which claims depend on a premise.
+
+  Composition: SOL-HW-MACHINE-AS-FOUND-FIT-RECORD, SOL-HW-RETAINED-DEVICE-REMAINING-CHARACTERISTICS-RECORDED and SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE, all satisfied, evidence EV-SOL-HW-MACHINE-AS-FOUND-FIT-RECORD-C1..C4-INSPECTION, EV-SOL-HW-RETAINED-DEVICE-REMAINING-CHARACTERISTICS-RECORDED-C1-INSPECTION, EVD-SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE.C1-.C6-INSPECTION.
+
+  Intent fit: connector-pinouts.md defines Traced/Read/Observed/Inferred, states they are not ranked in strength order, explains each grade's failure mode, and maps them to the shared vocabulary (measured, inspected, schematic, parts list, published unverified, owner statement, inferred) in controller-board-design-constraints.md section Evidence grades, which keeps measured and inspected distinct. Every row carries its provenance; reference-machine.md carries a Provenance column on every table and inline parentheticals; inferred rows name the rows they follow from ('as strong as the rows beneath it'); the tables carry grade plus basis per row and the cites listing reaches dependents. Facts still unsettled are marked pending or 'not established' rather than levelled.
+
+  Acknowledged scope boundary: the retained devices' remaining characteristics (buzzer drive, indicator forward voltages, contact ratings, etc.) are recorded by each board's design task, not here (named in SOL-HW-RETAINED-DEVICE-REMAINING-CHARACTERISTICS-RECORDED); the criterion concerns how each claim that is made is graded, which those later records inherit.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-MACHINE-RECORD-001.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 1
