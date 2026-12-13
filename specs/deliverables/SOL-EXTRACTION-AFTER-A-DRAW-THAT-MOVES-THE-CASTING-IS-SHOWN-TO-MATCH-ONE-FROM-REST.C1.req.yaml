@@ -1,0 +1,12 @@
+id: SOL-EXTRACTION-AFTER-A-DRAW-THAT-MOVES-THE-CASTING-IS-SHOWN-TO-MATCH-ONE-FROM-REST.C1
+type: criterion
+title: A shaped admitted draw is run through the closed loop and leaves the casting further from rest than the declared match band
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The course is a shaped one admission accepts, chosen from those the disturbance search found to reach the largest departure, and the departure is read from the truth plant after the draw, not from the estimator. The test fails if the draw leaves the casting within the match band, so a change that removes the disturbance is noticed rather than passed. Out of scope: any draw admission refuses, and any state written into the plant.
+links:
+  - target: SOL-EXTRACTION-AFTER-A-DRAW-THAT-MOVES-THE-CASTING-IS-SHOWN-TO-MATCH-ONE-FROM-REST
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS.C1
+type: criterion
+title: The component specification's headroom section places the dedicated converters and their room where the pin records place them
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Change the template of the component specification so that its section on the resolution of the channels read directly names the bus that carries the dedicated in-stream converters and the mains measurement chip as the main board's pin allocation record gives it, drops the statement that they sit on SPI2, and states the room reserved for a further dedicated converter as a select pin no function holds, read from the pin allocation and pin table records, then regenerate the document. An inspection of the regenerated section against the pin allocation record shows the bus, the select pins and the reserved room agreeing, and the document check passes. Out of scope: the pin allocation and any other section of the specification.
+links:
+  - target: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS
+    type: criterion-of

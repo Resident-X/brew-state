@@ -1,0 +1,21 @@
+id: SOL-HOT-WATER-FOLLOW-ON-IS-SERVED-FROM-THE-STATE-A-HOT-WATER-DRAW-LEAVES
+type: deliverable
+category: solution
+title: A hot water delivery commanded straight after a hot water draw is served from the state that draw left, not from a restarted one
+status: active
+version: 1
+text: |-
+  Restores REQ-HOT-WATER-001.C3 for the half of its sentence nothing asserts: "whatever follows, not only espresso". The behaviour already shipped is that a draw's state is carried into the next delivery and that recovery is the loop already built; what has been shown is only that an extraction following a hot water draw carries it. A hot water delivery following a hot water draw reaches the same carrying code by the same path and nothing in the suite would notice if it stopped doing so, for example if a later change reseeded the reconstruction for deliveries served at the hot water spout.
+
+  What has to hold once this is corrected: a hot water delivery commanded after a hot water draw inherits the reconstruction that draw left, and its output stays within the declared distance of the same hot water delivery from rest. The demand is served at the hot water spout, so it is the drinking window and the declared post-draw distance that judge it, not the brew band.
+
+  The disturbed state is produced the way the sibling slice for extractions produces it: by running the first draw through the closed loop, never by writing plant state. Two criteria carry this: the first for the state carried, the second for the output matching a delivery from rest. A steam demand following a hot water draw runs on its own heated mass and is out of scope. An extraction following a draw is already asserted and is not repeated. Verified on the host tier in simulation; no target-build or machine measurement.
+rationale: |-
+  Recorded as a maintenance item because the sealed work that targeted REQ-HOT-WATER-001.C3 satisfied the clause for espresso only, so the criterion's "not only espresso" sentence has no test that would catch a regression. The behaviour is not known to be wrong; it is unasserted, which is what an open requirement criterion needs closed before it can be attested. Placement: a defect-shaped gap in already-sealed work, so the maintenance lane, tracing to the one criterion whose sentence it restores. It is not folded into the extraction-following slice because that slice's own criteria are fully met as written.
+
+  Two findings from the homework are kept out so the item stays no wider than the criterion: the statement elsewhere that two recovery tests remain ignored is not true of the present tree (no test is ignored), and the weakness of the extraction-after-draw match test belongs to REQ-BREW-TEMP-001.C4 and has its own item.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HOT-WATER-001.C3
+    type: targets

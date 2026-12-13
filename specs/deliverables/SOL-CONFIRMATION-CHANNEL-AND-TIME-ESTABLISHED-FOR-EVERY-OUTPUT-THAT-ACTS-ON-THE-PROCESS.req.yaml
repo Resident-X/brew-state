@@ -1,0 +1,23 @@
+id: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS
+type: deliverable
+category: solution
+title: The confirmation channel and the time it takes are established for every output that acts on the process, across the declared span of the conditions that move them
+status: active
+version: 1
+text: |-
+  Restores REQ-ACTUATION-CONFIRMATION-001.C2 for what its one contributing solution says it leaves undone. SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE establishes the availability half for two outputs, the two heater elements, whose mains-presence channels are prompt and electrical. It states that how long confirmation takes is measurement work not done, and that the pumps, the valves and the gauges have no confirmation channel, which it surfaces and does not close. The criterion asks for each output acting on the process, and for the time to follow the declared span of supply, load draw and starting temperature rather than a nominal.
+
+  What has to hold once this is corrected: a single record states, for every output that acts on the process, which independent observation confirms it, or that none exists and confirmation is available only through an effect with the ambiguity that leaves, and for each channel the time confirmation takes at the worst of the declared span. The record is an analysis against the machine record and the plant description, and each figure carries how it was established and, where it comes from the estimated plant description, says so, in the same way the other declared figures do. Outputs that only inform a person are out of scope, as the requirement scopes them out. Fitting any new sensing is a hardware decision and is out of scope; where a channel is missing the record says so.
+
+  The confirmation-while-running increment's checks for a response that is absent or excessive read their expected time from this record per channel, so one figure is no longer applied across an electrical channel and a thermal one.
+rationale: |-
+  Recorded as a maintenance item because the only work that claimed REQ-ACTUATION-CONFIRMATION-001.C2 says in its own text that it serves the criterion in part, and nothing else in the graph carries the rest: the confirmation-while-running increment depends on the wiring record for it and does not target the criterion again, and no bring-up criterion measures confirmation time. The shortfall is in sealed work against a criterion that says the right thing, which is the maintenance lane's case, not a new requirement.
+
+  It is an analysis, matching the criterion's verification, so it does not wait on the built machine; a measured confirmation time is not required by the criterion and is not claimed. If the owner wants the thermal figures measured, that needs a bring-up criterion of its own. The text of the confirmation-while-running increment names this item beside the wiring record as owner of this criterion.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-ACTUATION-CONFIRMATION-001.C2
+    type: targets
+  - target: SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE
+    type: depends-on

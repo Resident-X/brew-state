@@ -1,0 +1,15 @@
+id: DEL-HW-BRING-UP.C28
+type: criterion
+title: Mains-referenced parts of the built installation are unreachable without tools
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |-
+  On the finished installation, with the machine closed as an operator uses it, every mains-referenced part of both boards, the retained mains tabs and the mains entry is unreachable without tools: the main board's enclosure and the heater wall board's printed case each need a tool to open, no opening lets a test finger, as the installation standard's test finger is gauged, reach a mains conductor, and everything a person contacts in normal use and routine cleaning sits at low voltage. Each part is checked by inspection of the built machine and the result recorded part by part, the heater wall board's printed case by the demonstration its own solution holds and the rest here.
+
+  Out of scope: the protective continuity and touch current of touchable parts, which are measured in their own criteria, and the design of the printed case, which its solution holds.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of

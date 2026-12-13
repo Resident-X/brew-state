@@ -1,0 +1,12 @@
+id: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE.C2
+type: criterion
+title: A hot water delivery ends when the quantity asked for has left the machine, within a declared tolerance
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  The end is on the accumulated quantity within the tolerance, not on elapsed time, and the tolerance is declared data with a recorded origin beside the other declared bands. Asserted at both edges of the tolerance. Out of scope: the value of the tolerance, which the requirement leaves with the declared bands.
+links:
+  - target: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE
+    type: criterion-of

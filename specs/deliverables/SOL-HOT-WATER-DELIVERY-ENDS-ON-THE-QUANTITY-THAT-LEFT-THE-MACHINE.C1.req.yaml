@@ -1,0 +1,12 @@
+id: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE.C1
+type: criterion
+title: The quantity that has left the machine during a hot water delivery is accumulated from the flow the machine measures
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The running total comes from the flow reading, not from commanded rate or elapsed time, and is available to the delivery as it proceeds. Asserted against a plant whose true flow differs from the commanded rate. Out of scope: brew segments' delivered-volume tracking, and weight.
+links:
+  - target: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE
+    type: criterion-of

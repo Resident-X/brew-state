@@ -1,0 +1,12 @@
+id: SOL-HOT-WATER-FOLLOW-ON-IS-SERVED-FROM-THE-STATE-A-HOT-WATER-DRAW-LEAVES.C1
+type: criterion
+title: The reconstruction a hot water draw leaves is the one a hot water delivery commanded straight after it starts from
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A hot water draw is run through the closed loop and a second hot water delivery is then commanded at the hot water spout. Asserted: the estimator's state is identical before and after the command is accepted, and the first step of the second delivery does not reseed it. The test fails if the carrying is dropped for the hot water spout while still holding for the group. Out of scope: deliveries served at the group, and any state written directly into the plant.
+links:
+  - target: SOL-HOT-WATER-FOLLOW-ON-IS-SERVED-FROM-THE-STATE-A-HOT-WATER-DRAW-LEAVES
+    type: criterion-of

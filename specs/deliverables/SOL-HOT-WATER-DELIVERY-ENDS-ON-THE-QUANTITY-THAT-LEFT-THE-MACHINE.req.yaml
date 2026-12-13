@@ -1,0 +1,25 @@
+id: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE
+type: deliverable
+category: solution
+title: A hot water delivery that has given up rate still ends on the quantity asked for, measured as it leaves the machine
+status: active
+version: 1
+text: |-
+  Restores REQ-HOT-WATER-001.C5, and with it the wait the long-black journey promises when temperature and rate cannot both be met (JRN-SERVE-LONG-BLACK-001.C1). SOL-HOT-WATER-BAND-HOLDS-RATE-YIELDS holds the drinking window by cutting rate, and its own text records that a yielded delivery still ends on elapsed time, so it delivers less water in the same wait instead of the same water after a longer one. The cup arrives short, which is exactly what the criterion forbids. What was missing is a delivered quantity: no state accumulates the flow reading into a running total of what has left the machine, and the profile surface refuses a quantity end for that reason.
+
+  What has to hold once this is corrected: a hot water delivery accumulates the flow the machine measures into the quantity delivered, ends when that quantity reaches what was asked for within a declared tolerance, and a delivery that yielded rate ends later than the same course would have ended on time, with the quantity asked for delivered. The tolerance is declared data with a recorded origin, beside the other declared bands. A delivery asked to end on a quantity when the machine has no flow reading is refused before it begins, and a reading lost while it runs is reported as a departure rather than absorbed.
+
+  This solution owns accumulating the delivered quantity for hot water; the brew segments (DEL-DELIVERY-PROFILE-SEGMENTS.C2) settle their own when sliced and may reuse it. The brew segments' exit conditions (DEL-DELIVERY-PROFILE-SEGMENTS) are out of scope, as is the real machine: that stays with DEL-BREW-STATE-DELIVERY.C5. Verified on the host tier in simulation against a plant the estimator does not share.
+rationale: |-
+  Recorded as a maintenance item because the sealed aggregation that targeted REQ-HOT-WATER-001.C5 has no solution asserting a delivered quantity, so the criterion was claimed and never built. It also leaves the first criterion of the long-black journey open: temperature wins, the operator waits, and the cup must not arrive short. The real-machine demonstration is not duplicated here; DEL-BREW-STATE-DELIVERY.C5 is the phase criterion that closes when its child work delivering the served journeys on hardware completes.
+
+  Settled: this solution owns accumulating the delivered quantity for hot water. The brew segments (DEL-DELIVERY-PROFILE-SEGMENTS.C2, which also says the machine tracks delivered volume) settle their own when they are sliced and may reuse the accumulation built here. The choice of ending a delivery whose reading is lost is the safe one the precedent for segments gives, and is confirmed there.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HOT-WATER-001.C5
+    type: targets
+  - target: JRN-SERVE-LONG-BLACK-001.C1
+    type: targets
+  - target: SOL-HOT-WATER-BAND-HOLDS-RATE-YIELDS
+    type: depends-on

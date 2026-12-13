@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C16
+type: criterion
+title: A delivery held for the heated mass another delivery is using tells the operator it is waiting, in terms of the drink
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The simulated panel shows the held delivery as waiting for the drink in progress, not as a fault and not as nothing, and stops showing it when the delivery starts. The operator is offered no choice and asked for no action. This holds for the half of a long black composed as one request that is held while the other half runs on the same heated mass (JRN-SERVE-LONG-BLACK-001 extension 2b), as it does for a delivery held behind another drink. Out of scope: a machine held off by its own checks, which the sibling criterion on held-off messages covers.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of

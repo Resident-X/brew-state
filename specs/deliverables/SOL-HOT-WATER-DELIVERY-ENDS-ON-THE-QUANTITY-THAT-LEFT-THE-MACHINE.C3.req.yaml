@@ -1,0 +1,12 @@
+id: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE.C3
+type: criterion
+title: A delivery that gave up rate delivers the quantity asked for, ending later than it would have on time
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  A draw above what the machine sustains at its target, from a state the machine did not start settled in, ends with the quantity asked for within tolerance and with every sample in the drinking window, and its duration exceeds the elapsed time the course stated. Fails if the delivery ends on time with less water. Out of scope: model error across the declared range.
+links:
+  - target: SOL-HOT-WATER-DELIVERY-ENDS-ON-THE-QUANTITY-THAT-LEFT-THE-MACHINE
+    type: criterion-of

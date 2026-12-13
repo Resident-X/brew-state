@@ -1,0 +1,12 @@
+id: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED.C1
+type: criterion
+title: The control declaration labels the two figures it takes from this machine and no longer says every figure is machine-independent
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  firmware/params/control.declaration states in its header which of its figures are the control law's own choices, the same on every machine, and which two, the coffee side's and the steam side's earliest thermostat trip points, are read from the parts list of the machine named in the reference machine declaration and must be replaced when fitting another. The header sentence claiming all its figures are the same on every machine is corrected to match, and each of the two figures' accounts opens by saying it describes the reference machine. No figure, origin or account reasoning is changed. Out of scope: moving either figure out of the declaration, changing its value, and the other declaration files.
+links:
+  - target: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED
+    type: criterion-of

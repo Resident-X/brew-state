@@ -1,0 +1,21 @@
+id: SOL-MACHINE-SPECIFIC-FIRMWARE-FIGURES-AND-ANALYSES-ARE-LABELLED
+type: deliverable
+category: solution
+title: The firmware figures and generated analyses that describe the reference machine are labelled as its own and listed among what a substitution reaches
+status: active
+version: 1
+text: |
+  Two figures in the control declaration, the earliest trip points of the coffee side's and the steam side's thermostats, are read from the parts list of the one machine the design was built against, while the declaration's own header says its figures are the same on every machine. The reference machine's table of what depends on each declared value names only the thermoblock plant description among the firmware files a substitution reaches, so someone fitting a different machine cannot tell from the record that these two figures are theirs to replace. The generated analyses at the top of the documentation folder, the protection margin, the casting peak, the parameter dominance, the stability and the identifiability records, state this machine's trip points and its unmeasured protective devices in their results without saying that they describe one machine, and their positioning outside the machine's folder reads as holding for any machine.
+
+  This labels the two figures and the analyses and enumerates them in the dependency table; it does not move a figure. A figure a parameter declaration holds stays there with the declaration as its one owner, as the machine record's tables treat every such figure, and the analyses keep regenerating from whatever description they are given. The declaration's header is corrected to separate the control law's own choices from the two figures it takes from the machine. Each analysis record states, in the text its generator writes, which machine's description its figures were drawn from and that fitting another machine means regenerating it from that machine's description. The dependency row for the trip points names the two declaration figures and the analysis records. Because the records pin the digest of each firmware parameter file they were generated from, and a comment edit to a pinned file moves its digest, every record whose pinned inputs change is regenerated with its own tool in the same change.
+
+  Out of scope: moving a figure out of its parameter declaration, changing any figure, coefficient, margin or verdict, the dependency table's rendering from criteria (which the configuration and device tables solution delivers), the plant description's own header, and the board design records.
+rationale: |
+  The machine-record solution that anchored the folder is sealed and its inspection looked at the folder, not at the firmware parameter declarations or the generated analyses that sit beside it and carry figures read off this machine's parts list. The criterion says a reader can tell machine-specific material from general material without reading the content, and someone fitting another machine can identify everything to replace; a declaration header claiming the opposite of two of its own figures, a dependency table that omits them and analyses that state this machine's results unlabelled fall short of it. The behaviour needs correcting, not the criterion, so it is maintenance of sealed work.
+
+  Labelling and enumerating rather than relocating is the narrowest remedy that meets the criterion. Relocating a figure out of its declaration would contradict the one-owner treatment the machine record's tables give a figure a parameter declaration holds, and would widen the change into the declaration checker and the control logic. Searched the graph first: the configuration and device tables solution lets a row name a declaration and renders the dependency table from criteria, which helps a reader once built, but it does not label the declaration's header, does not reach the generated analyses, and leaves the plant model's parameter files out of scope, so no open node covers this.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-MACHINE-RECORD-001.C5
+    type: targets

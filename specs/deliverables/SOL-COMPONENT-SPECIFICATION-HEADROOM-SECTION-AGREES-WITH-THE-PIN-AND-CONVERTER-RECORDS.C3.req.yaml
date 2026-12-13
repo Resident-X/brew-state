@@ -1,0 +1,12 @@
+id: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS.C3
+type: criterion
+title: The headroom section states its assumed need and its margin at the effective resolution
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  Change the template so that the section states the assumed need of a directly read channel as 12 bits, 4096 codes, the resolution of the stand-in family the controller baseline decision compares against, and the resolution in hand as the converter resolution record's noise-limited effective resolution of 13.79 bits typical with the datasheet's printed 12 bits and the record's stated limits beside it, gives the margin over the assumed need at each figure, and presents the 16-bit code count as a count of codes and not as the margin, then regenerate the document. Where the margin over the assumed need does not survive the datasheet's 12 bits the section says so. An analysis of the section's arithmetic against the converter resolution record shows each figure agreeing and each margin following from the figures stated. Out of scope: the accuracy the control needs and the choice of converter, which measurement on the built machine establishes.
+links:
+  - target: SOL-COMPONENT-SPECIFICATION-HEADROOM-SECTION-AGREES-WITH-THE-PIN-AND-CONVERTER-RECORDS
+    type: criterion-of
