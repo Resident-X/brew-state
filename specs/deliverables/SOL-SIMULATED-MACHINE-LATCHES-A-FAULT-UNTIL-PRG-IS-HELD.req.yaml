@@ -31,6 +31,10 @@ links:
     type: uses-term
   - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (executor crun-5ddab130fba4e502)
+  fingerprint: 0086becc8f6f68fcbb497d7e9388c7d31724a85a279a71b09494246fb3fa8f72
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
     class: new-condition
