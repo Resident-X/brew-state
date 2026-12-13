@@ -1,0 +1,30 @@
+id: EVD-REQ-MACHINE-RECORD-001.C3-ATTEST
+type: evidence
+title: Attestation of REQ-MACHINE-RECORD-001.C3
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:06:33Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-MACHINE-RECORD-001.C3","synthesised_at":"2026-12-13T00:06:33.472059Z","entries":[{"input_id":"SOL-CONTROLLER-DESIGN-FOLDER-MARKED-SUPERSEDED","kind":"solution","state":"satisfied","status":"active","artifact_version":"04518648833c335fd2b4c11467e63c204321e66e"},{"input_id":"SOL-CONTROLLER-DESIGN-FOLDER-RECONCILED-WITH-RECORD","kind":"solution","state":"satisfied","status":"active","artifact_version":"6e74607e373883c4d9d7b22a88a069b3a74aa5aa"},{"input_id":"SOL-MACHINE-RECORD-FOLDERED-AND-ANCHORED","kind":"solution","state":"satisfied","status":"active","artifact_version":"docs/sunbeam-em7000/"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-MACHINE-RECORD-001.C3.
+
+  Final-state intent: the record states, inside itself, which of its documents governs when they conflict, and marks any document derived from another for a particular use as derived.
+
+  Composition: SOL-MACHINE-RECORD-FOLDERED-AND-ANCHORED, SOL-CONTROLLER-DESIGN-FOLDER-MARKED-SUPERSEDED and SOL-CONTROLLER-DESIGN-FOLDER-RECONCILED-WITH-RECORD, all satisfied with inspection evidence on every criterion, plus DEC-MACHINE-RECORD-FOLDER-PER-MACHINE (addresses the criterion).
+
+  Intent fit: connector-pinouts.md section 'What this record is, and which part of it wins' tabulates each document's role, marks controller-io-bom.csv and control-board-electrical-requirements.csv as Derived, and states the source wins and the spreadsheet is corrected. The board wins over the manual (with the one named exception for U8). controller-design/README.md marks the earlier bought-module folder as superseded history and points to where the design now is; generated documents carry 'Generated ... do not edit' headers.
+
+  Acknowledged scope boundary: the precedence table covers the declaration, wiring record, enumeration and the two spreadsheets cut from them; the two CSVs are marked derived in the pinouts document and the folder README, not in the files themselves; the component specification, cost estimate, function-forms and design-constraints documents are derived or decided from the enumeration and constraints, with their own local-file statements, but are not named in the precedence table.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-MACHINE-RECORD-001.C3
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

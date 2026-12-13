@@ -1,0 +1,30 @@
+id: EVD-REQ-MACHINE-CONFIGURATION-001.C1-ATTEST
+type: evidence
+title: Attestation of REQ-MACHINE-CONFIGURATION-001.C1
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:41:01Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-MACHINE-CONFIGURATION-001.C1","synthesised_at":"2026-12-13T00:41:01.557588Z","entries":[{"input_id":"SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN","kind":"solution","state":"satisfied","status":"active","artifact_version":"95e3336d7e5214b3e39b1ed7ae541eecfb736fb7"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-MACHINE-CONFIGURATION-001.C1.
+
+  Final-state intent: the supply (voltage, frequency, protecting-circuit rating) is declared as the span the machine occupies, not a nominal, so what is downstream bounds its error against the span rather than the midpoint; whether the machine observes its supply is separate.
+
+  Composition: SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN (satisfied), evidence EV-SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN-C1-TEST, -C1-TEST-2, -C1-TEST-3, -C1-INSPECTION, -C2-TEST, -C2-TEST-2, -C2-TEST-3 and -C2-TEST-4 (ids prefixed EV-SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN); it depends on SOL-HW-REQUIREMENT-FIGURES-SOURCED (not in the composition) which sourced the span.
+
+  Intent fit: reference-machine.md declares the supply voltage as the span 216-253 V (AS 60038 +10/-6 percent about 230 V, published, unverified); frequency is declared as a 50 Hz nominal with the permitted band acknowledged and not relied on, because timing is read live from the zero crossing; the protecting circuit is declared as a 10 A outlet behind a breaker of up to 20 A (project assumption); each with provenance. The criterion's force (span, not midpoint, for what the design bounds error against) is met for voltage, the quantity the delivered power depends on. The solution re-sizes the plant model's element-power uncertainty to cover the span: (216/230)^2 x 0.98 = 0.864 low, (253/230)^2 = 1.210 high, fraction 0.21, in firmware/params/thermoblock.params (brew.heater_power_w and steam.heater_power_w ~0.21), and re-obtains the dependent simulation results; test_parameter_identifiability::test_the_committed_record_states_the_span_the_description_declares and test_parameter_stability prose-fact test guard it. The guards check that the committed record states the span and that the fraction is 0.21; they do not recompute 0.21 from 216 and 253, so the tie between a changed span and the fraction is held by inspection. This is exactly the clause about bounding against a condition the machine passes through.
+
+  Acknowledged scope boundary: only the voltage is declared as a span; the frequency is declared as a 50 Hz nominal (nothing relies on it, timing being read live from the zero crossing) and the protecting circuit as a stated range (a 10 A outlet behind a breaker of up to 20 A). Whether the machine observes its own supply is explicitly not settled by the criterion.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-MACHINE-CONFIGURATION-001.C1
+    type: satisfies
+attributes:
+  attested_criterion_version: 2

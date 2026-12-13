@@ -1,0 +1,30 @@
+id: EVD-REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C4-ATTEST
+type: evidence
+title: Attestation of REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C4
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:10:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C4","synthesised_at":"2026-12-13T00:10:44.494446Z","entries":[{"input_id":"SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER","kind":"solution","state":"satisfied","status":"active","artifact_version":"f4239834b54bea1d8aafa36137041c5a40ecfb57"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C4.
+
+  Final-state intent: an error-finding review of the finished design by reviewers independent of the designer, told the design contains errors, working from the makers' published data and the design's own sources, sharing no working context with the designers, covering every position whoever fits it, beside and not replacing the deterministic checks.
+
+  Composition: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER with 18 active passing inspection evidence nodes.
+
+  Intent fit: both boards' review records (pinned commit 4e8d3a38, re-reviewed at cdb3629e) show reviewer sessions run as confined fresh agents (read-only tools, folder outside the repo, no CLAUDE.md/memory; 472 session outputs scanned, no reads outside), told the design contains errors, given allow-listed inputs only (production files, layout, schematic, netlist, datasheets fetched fresh, data-only extracts) and not the design's own verdict records; six passes (pinout, block, power/mains, production, fit, cross-block); per-position coverage rows (459 positions on the main board incl. owner- and assembler-fitted and a judgement on each left empty); every finding verified by a second reviewer; the review sits beside the pre-order check.
+
+  Acknowledged scope boundary: none beyond the criterion; the reviewers are the same model family as the designers but share no context, which is all the criterion requires.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C4
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

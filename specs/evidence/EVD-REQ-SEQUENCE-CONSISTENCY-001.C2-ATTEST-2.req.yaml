@@ -1,0 +1,32 @@
+id: EVD-REQ-SEQUENCE-CONSISTENCY-001.C2-ATTEST-2
+type: evidence
+title: Attestation of REQ-SEQUENCE-CONSISTENCY-001.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:04:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-SEQUENCE-CONSISTENCY-001.C2","synthesised_at":"2026-12-13T00:04:44.795563Z","entries":[{"input_id":"DEL-SIM-BREW-LOOP","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-COMMANDED-COURSE-ACTED-ON-AHEAD-OF-EFFECT","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/test/test_control/test_control.c::test_reading_ahead_stops_at_the_end_condition"},{"input_id":"SOL-READ-AHEAD-END-TEST-STILL-NEEDS-SAFE-SAMPLE","kind":"solution","state":"satisfied","status":"active","artifact_version":"firmware/test/test_control/test_control.c::test_reading_ahead_stops_at_the_end_condition"}]}'
+attested_by: david
+text: |-
+  Tier 2 re-attestation of REQ-SEQUENCE-CONSISTENCY-001.C2.
+
+  Final-state intent: demand that is known in advance is acted on before its effect appears, rather than responded to when the error shows.
+
+  Composition: SOL-COMMANDED-COURSE-ACTED-ON-AHEAD-OF-EFFECT with active evidence EVD-...C1-TEST through C4-TEST, C5-TEST-2 (replaces superseded C5-TEST) and C6-TEST, SOL-READ-AHEAD-END-TEST-STILL-NEEDS-SAFE-SAMPLE with EVD-...C1-TEST, and DEL-SIM-BREW-LOOP (now all nine criteria satisfied, including C9 acting on the commanded course before its effect reaches the water).
+
+  What changed since EVD-REQ-SEQUENCE-CONSISTENCY-001.C2-ATTEST: that attestation relied on C5-TEST of the first solution, now superseded by C5-TEST-2, and on DEL-SIM-BREW-LOOP while partial; the end-condition test's sample point was reworked (ENDS[0]/2, with an asserted precondition instead of a wrapping unsigned subtraction). The mechanism the criterion rests on is unchanged: the drawn-load term reads the course a lead ahead, the lead derived from the machine description's water-transport lag, clamped at the delivery's end. Verified against the current tree: test_the_lead_is_read_from_the_machines_description, test_a_rising_course_droops_less_when_the_law_is_led (led trajectory closer to target at a fixed early instant than present-instant), test_reading_ahead_stops_at_the_end_condition (near-ending vs never-bending baseline within 2 counts and heater[0]<heater[1]) and test_a_hot_water_shaped_course_is_led_by_the_same_term_an_extraction_is all exist and run in test_control.c.
+
+  Intent fit: the commanded flow course is the dominant known-in-advance disturbance and the heater now answers it ahead of the water's arrival, with the yield reduction of SOL-HOT-WATER-BAND carried into the read-ahead.
+
+  Acknowledged scope boundary: host-simulation tier only against the estimated plant model (DEC-SIMULATION-FIDELITY-ASSUMED-UNTIL-MEASURED; DEL-BREW-STATE-DELIVERY.C3/C4 own measured validation and target verification); the lead probe omits puck, pump curve and pressure cap; a lead that moves as the course runs, and withdrawing already-fed-forward heat when a commanded draw departs, remain out of scope as the first solution names; a caller naming a new target temperature is still answered through the P/I and standing terms only.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-SEQUENCE-CONSISTENCY-001.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

@@ -1,0 +1,30 @@
+id: EVD-REQ-ROBUST-CONTROL-001.C4-ATTEST-2
+type: evidence
+title: Attestation of REQ-ROBUST-CONTROL-001.C4
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:06:36Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-ROBUST-CONTROL-001.C4","synthesised_at":"2026-12-13T00:06:36.408349Z","entries":[{"input_id":"DEL-SIM-ROBUSTNESS-VERIFICATION","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-SIM-ROBUSTNESS-ACTUATOR-LIMIT-BEHAVIOUR-DESIGNED","kind":"solution","state":"satisfied","status":"active","artifact_version":"SOL-SIM-ROBUSTNESS-ACTUATOR-LIMIT-BEHAVIOUR-DESIGNED (text field) and firmware/src/control/steam_control.c (heater_command comment block, ~line 229-235)"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-ROBUST-CONTROL-001.C4 (re-attestation).
+
+  Final-state intent: behaviour at the actuator limit is a designed condition - accumulated intent does not outlive the limit and arrive as overshoot once the disturbance has passed - for the controller as a whole, on a machine that spends much of its life at full duty.
+
+  Composition: DEL-SIM-ROBUSTNESS-VERIFICATION (now satisfied; it was 'partial' at the prior attestation) and SOL-SIM-ROBUSTNESS-ACTUATOR-LIMIT-BEHAVIOUR-DESIGNED (EVD C1-TEST, C2-INSPECTION). Re-judged against the current tree: the steam control loop has since been rewritten (flash-generator law) and now has three integrators, heater ready-state, superheat and feed; each withholds integration when the issued command would push past full scale or zero in the direction of the error (steam_control.c heater_command and feed_command), and the code comment names control.c's loop as the same discipline. Cited tests test_a_longer_saturated_interval_does_not_deepen_the_overshoot and test_intent_is_surrendered_at_the_limit_and_not_afterwards exist and are registered in test_steam_control.c and test_control.c (brew); the steam loop's additional integrators carry their own tests (test_the_superheat_loop_accumulates_nothing_while_the_heater_is_full; the feed's held-integral test), and the pump trim has test_pump_trim_intent_is_surrendered_at_the_limit_and_not_afterwards.
+
+  Intent fit: both closed loops with saturation state are shown by test to not deepen overshoot with time spent at the limit and to resume integration on leaving it, so the discriminating property of the criterion (intent does not outlive the limit) is asserted rather than assumed.
+
+  Acknowledged scope boundary: the property is established by the structural test used for brew, not by sweeping the declared error range; redesign of saturation handling is excluded. Host-tier simulation only.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-ROBUST-CONTROL-001.C4
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

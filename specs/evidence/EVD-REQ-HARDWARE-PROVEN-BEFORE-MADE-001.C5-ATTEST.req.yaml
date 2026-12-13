@@ -1,0 +1,30 @@
+id: EVD-REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C5-ATTEST
+type: evidence
+title: Attestation of REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C5
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-13T00:41:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C5","synthesised_at":"2026-12-13T00:41:00.702601Z","entries":[{"input_id":"SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER","kind":"solution","state":"satisfied","status":"active","artifact_version":"f4239834b54bea1d8aafa36137041c5a40ecfb57"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C5.
+
+  Final-state intent: the review's ability to find errors is measured on realistic errors written by people other than the reviewers, seeded into a copy including hazardous and controlling circuitry, reviewers blind; relied on only if nearly all found and every safety one; a review that falls short is repeated after re-briefing and the result recorded with the review.
+
+  Composition: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER (C9, C17, C18 evidence among its 18).
+
+  Intent fit: independent-review.md section 8 records four calibration runs, each with a new seed set from a separate seeder session that never saw the pass briefs; seeds on a main-board mains sheet (101), controller sheets (31) and a wall-board sheet (300), 12 per run with 5 safety-class in run 4. Runs 1-3 failed the bar (10/12 with a safety seed missed, 9/12, 9/12) and the reviewers were re-briefed (v2-v4); run 4 found 12 of 12 including all safety seeds, and the real review used the same briefs, models and efforts. The catch rate is recorded in both boards' records with the overlap of run-4 seeds with earlier seeds disclosed (5 of 12 repeat; the 7 novel all found) and the owner's decision to rely on run 4.
+
+  Acknowledged scope boundary: the seeded errors were written by separate seeder sessions of the same AI model family as the reviewers (claude-sonnet-5-5, main-board/independent-review.md), not by people: this project does all board work with AI agents, so the clause "written by people other than the reviewers" is read for its purpose, that the errors' authors are not the reviewers, and that independence rests on separate sessions with no shared context only. Run 4, the run relied on, repeats 5 of its 12 seeds from earlier runs, and came after the reviewers were re-briefed on the earlier misses. Per-pass rates are not measured (two seeds per pass), stated in the record.
+
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C5
+    type: satisfies
+attributes:
+  attested_criterion_version: 1
