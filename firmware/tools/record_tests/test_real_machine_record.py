@@ -730,6 +730,20 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
         self.assertIn("the drawn boards do not fit", " ".join(enumeration.split()))
         self.assertNotIn("recorded in `controller-io.md` § Channels not enumerated as not fitted and not decided",
                          real_text(f"{MACHINE}/component-specification.md"))
+        # No document of the machine folder, generated or written, still says the new boards provide the confirm or
+        # that its time is unestablished measurement work; the CSV rows for the confirm name D2 and point to the record.
+        folder = os.path.join(REPOSITORY, MACHINE)
+        for name in sorted(os.listdir(folder)):
+            if name.endswith((".md", ".csv")):
+                text = " ".join(real_text(f"{MACHINE}/{name}").split())
+                self.assertNotIn("new boards provide this isolated sense", text, name)
+                self.assertNotIn("The time it takes is not established here and is measurement work", text, name)
+        bom = real_text(f"{MACHINE}/controller-io-bom.csv").split("\n")
+        requirements = real_text(f"{MACHINE}/control-board-electrical-requirements.csv").split("\n")
+        for line in [l for l in bom if l.startswith(("D6,", "D7,"))] + [l for l in requirements if l.startswith("E13,")]:
+            self.assertIn("owner decision D2", line)
+            self.assertIn("What confirms each output", line)
+        self.assertEqual(3, len([l for l in bom if l.startswith(("D6,", "D7,"))] + [l for l in requirements if l.startswith("E13,")]))
 
     def test_every_row_with_a_channel_has_a_time_that_resolves_to_a_computed_figure_with_a_unit_and_names_its_corner(self):
         # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
