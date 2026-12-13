@@ -1112,6 +1112,10 @@ def perform(entry):
     kind, figure, action = entry
     if action[0] in ("inject", "clear"):
         getattr(mains_plant.attached(), action[0])(action[1])
+    elif action[0] == "reset":
+        # Asked as from outside, for the thread that applies resets to pick up.
+        with open(r"%(cue)s", "a") as handle:
+            handle.write("reset\\n")
     else:
         import panel
         getattr(panel.get(), action[0])(action[1])
@@ -3993,7 +3997,8 @@ class ALatchedFaultComesBackAtStart(LatchHelpers):
         machine = self.in_service()
         machine.session.send("inject load-bypass-draw")
         # The draw persists with the contact open, so the three judged windows end
-        # in the welded-or-bypass outcome and the draw fault is never the one shown.
+        # in the welded-or-bypass outcome; the draw fault shows only in the settle
+        # and judgement before it, and is not the settled outcome.
         self.found(machine, "contact-welded")
         record = machine.after(0.5)
         self.assertEqual(record["condition"], "contact-welded")
@@ -4059,6 +4064,26 @@ class ASwitchOnOverTheStoredBaselineIsRefusedAndLatched(LatchHelpers):
         machine.session.send("clear load-bypass-draw")
         self.comes_back(machine, self.lose_mains, self.WELDED)
         self.acknowledge(machine)
+
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
+    # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
+    def test_a_reset_during_the_in_service_judgement_of_a_bypass_then_prg_held_and_the_power_key_is_refused(self):
+        machine = self.in_service()
+        # Reset 100 ms after the last proof-of-life edge: inside the settle that
+        # follows the draw being found in service, before any judgement.
+        machine.cue_in("when 100 reset")
+        machine.session.send("inject load-bypass-draw")
+        machine.after(0.5)
+        self.assert_latched(machine, *self.DRAWS,
+                            last_edge=machine.report()["simulator_truth"]
+                            ["proof_of_life_last_edge_s"])
+        hold_service_key(machine)
+        self.assertIsNone(machine.after(0.4)["condition"])
+        faults = self.refused(machine)
+        self.assertEqual([(e["kind"], e["condition"]) for e in faults],
+                         [("fault", "load-draws-while-off"),
+                          ("acknowledgement", "load-draws-while-off"),
+                          ("fault", "welded-or-bypass")])
 
     # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5: At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the stored baseline, that of the newest start-log entry that verifies and carries an accepted one (a torn or unverifiable entry is skipped), is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. Where the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) is declared, a reading at or above it is refused the same way, whatever the stored baseline says, and the stored-baseline comparison applies in addition. With no stored baseline and no declared ceiling, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; with the newest start-log entry corrupted and the bypass injection present, the switch-on is still refused against the previous verifying baseline; holding PRG for 2 s on a refusal before any restart leaves the indication showing, writes no acknowledgement record and does not command load power; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; with a declared ceiling and an accepted stored baseline, a reading under the trip over that baseline but at or above the ceiling is refused; a refusal followed by the injection being cleared and then, in separate runs, a controller reset and a mains removal with flash retained comes up still latched, with load power not commanded, until PRG is held for 2 s, whereas a weld found by the switch-on weld check, taken through the same two restarts with its injection cleared, comes up unlatched; and a first start with no stored baseline and no declared ceiling switches on.
     # SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3: Holding PRG for 2 s, counted only once PRG has been seen released since the fault was shown, acknowledges every acknowledgeable fault whether found at switch-on or in service, including a welded-or-bypass outcome, found in service or refused at switch-on, once the controller has restarted since it was found, reusing the existing acknowledgement of a load drawing while commanded off: it writes an acknowledgement record, returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole switch-on sequence. A shorter press, a held PRG carried over from before the fault, or the power key does not acknowledge. Out of scope: acknowledging over a connected interface.
