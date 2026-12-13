@@ -574,10 +574,54 @@ INFORMING_OUTPUTS = {
 KINDS = {"electrical", "thermal", "hydraulic", "effect-only"}
 
 
+def section_in(text: str) -> str:
+    """The generated section of an enumeration's text that states what confirms each output."""
+    return text[text.index("## What confirms each output"):text.index("## What depends on this enumeration")]
+
+
 def section_of(document: str) -> str:
     """The generated section of the enumeration that states what confirms each output."""
-    text = real_text(f"{MACHINE}/{document}")
-    return text[text.index("## What confirms each output"):text.index("## What depends on this enumeration")]
+    return section_in(real_text(f"{MACHINE}/{document}"))
+
+
+#: Marker syntax the generator reads: a single-brace marker or a stray brace pair left in rendered text is unresolved.
+UNRESOLVED_MARKER = re.compile(r"\{\{|\}\}|\{[a-z]+\|")
+
+
+def unresolved_markers(text: str) -> list[str]:
+    """Every marker the rendered text still holds unresolved."""
+    return UNRESOLVED_MARKER.findall(text)
+
+
+def rendered_rows(section: str) -> list[list[str]]:
+    """The cells of each row of the section's table of outputs, in the order of the table's rows."""
+    lines = section.split("\n")
+    start = next(index for index, line in enumerate(lines) if line.startswith("| Output | Observation |"))
+    rows = []
+    for line in lines[start + 2:]:
+        if not line.startswith("| "):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split(" | ")])
+    return rows
+
+
+def numbers_in(text: str) -> list[float]:
+    """The numbers a figure cell writes, a range's two ends included."""
+    return [float(found) for found in re.findall(r"[0-9]+(?:\.[0-9]+)?", text)]
+
+
+def copy_record(root: str) -> list[str]:
+    """Copy what the generator reads of the real record into root, for a test to change a copy of."""
+    listed, _ = generator.reads(REPOSITORY)
+    for path in listed:
+        source = os.path.join(REPOSITORY, path)
+        if os.path.isdir(source):
+            shutil.copytree(source, os.path.join(root, path), ignore=shutil.ignore_patterns("photos"),
+                            dirs_exist_ok=True)
+        elif os.path.exists(source):
+            os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+            shutil.copy(source, os.path.join(root, path))
+    return listed
 
 
 def declared_number(path: str, pattern: str) -> float:
@@ -710,7 +754,7 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
             figure = computed[f"{side}-thermal-confirmation-time"]
             self.assertEqual("larger-of", figure["operation"], side)
             self.assertEqual({f"computed:{side}-sensing-rise-time-from-cold:figure",
-                              f"computed:{side}-sensing-rise-time-from-working:figure"},
+                              f"computed:{side}-sensing-rise-time-from-trip:figure"},
                              {operand["cell"] for operand in figure["operands"]}, side)
 
     def test_an_electrical_channel_is_claimed_only_where_the_draw_at_the_low_supply_corner_exceeds_the_resolution(self):
@@ -718,7 +762,7 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
         computed = {row["id"]: row["figure"] for row in real_table("computed")["rows"]}
         resolution = "configuration:mains-current-resolution:value"
         for draw in ("coffee-element-current-at-216-v", "steam-element-current-at-216-v", "coffee-pump-current-at-216-v",
-                     "steam-pump-current-at-216-v"):
+                     "steam-pump-current-at-216-v", "valve-coil-inrush-current-at-216-v"):
             self.assertIn({"at least": {"cell": resolution}}, computed[draw]["bounds"], draw)
         # The valves' draw at the low end, at the lower end of the marking, does not exceed it, and the bound says so.
         self.assertIn({"at most": {"cell": resolution}}, computed["valve-coil-current-at-216-v-lower-marking"]["bounds"])
@@ -730,66 +774,247 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
             self.assertIn("effect-only", by_output[valve], valve)
         self.assertNotIn("electrical", by_output["channels:two-way-solenoid-valve"])
         self.assertNotIn("electrical", by_output["channels:three-way-diverter-solenoid-valve"])
-        # The low corner is the supply span's low end, read from the one row that holds the span.
+        # The low corner is the supply span's low end, read from the one row that holds the span, for every draw.
         span = real_table("configuration")["rows"]
         (span_row,) = [row for row in span if row["id"] == "declared-supply-span"]
         self.assertEqual("216–253 V", span_row["value"])
-        for draw in ("coffee-element-current-at-216-v", "coffee-pump-current-at-216-v"):
-            self.assertIn({"cell": "configuration:declared-supply-span:value", "end": "low"}, computed[draw]["operands"], draw)
+        for draw in computed:
+            if draw.endswith("-at-216-v") or "-at-216-v-" in draw:
+                self.assertIn({"cell": "configuration:declared-supply-span:value", "end": "low"},
+                              computed[draw]["operands"], draw)
         # The aggregate cannot say which output drew, in the enumeration's own words.
         self.assertIn("cannot say which one drew", " ".join(section_of("controller-io.md").split()))
 
-    def test_each_time_in_the_enumeration_is_the_arithmetic_of_the_declared_operands_at_the_slowest_corner(self):
+    def test_each_load_draw_at_the_low_supply_corner_is_recomputed_from_its_cited_figures(self):
+        # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
+        figures = {row["id"]: row["figure"] for row in real_table("channel-figures")["rows"]}
+        demands = {row["id"]: row["figure"] for row in real_table("device-demands")["rows"]}
+        configuration = {row["id"]: row["value"] for row in real_table("configuration")["rows"]}
+        computed = {row["id"]: row["figure"] for row in real_table("computed")["rows"]}
+        low = numbers_in(configuration["declared-supply-span"])[0]
+        resolution = numbers_in(configuration["mains-current-resolution"])[0]
+        valve_va = numbers_in(figures["two-way-solenoid-valve-signal-9-13-5-va"])
+        valve_volts = numbers_in(figures["two-way-solenoid-valve-signal-230-v"])[0]
+        coil_kilohm = numbers_in(demands["two-way-solenoid-valve-coil-cold-resistance"])[0]
+        # Every draw in the unit its computed figure states: amperes for an element, milliamperes for the rest.
+        expected = {
+            "coffee-element-current-at-216-v": low / numbers_in(figures["coffee-thermoblock-element-switching-signal-52-7-ohm"])[0],
+            "steam-element-current-at-216-v": low / numbers_in(figures["steam-thermoblock-element-switching-signal-47-0-ohm"])[0],
+            "coffee-pump-current-at-216-v": 1000 * numbers_in(figures["coffee-pump-source-48-w"])[0]
+            / numbers_in(demands["coffee-pump-nameplate-voltage"])[0] * low / numbers_in(demands["coffee-pump-nameplate-voltage"])[0],
+            "steam-pump-current-at-216-v": 1000 * numbers_in(figures["steam-pump-source-22-w"])[0]
+            / numbers_in(demands["steam-pump-nameplate-voltage"])[0] * low / numbers_in(demands["steam-pump-nameplate-voltage"])[0],
+            "valve-coil-current-at-216-v-lower-marking": 1000 * valve_va[0] * low / valve_volts / valve_volts,
+            "valve-coil-current-at-216-v-upper-marking": 1000 * valve_va[1] * low / valve_volts / valve_volts,
+            "valve-coil-inrush-current-at-216-v": 1000 * low / (coil_kilohm * 1000),
+        }
+        by_id = {row["id"]: cells for row, cells in zip(self.rows(), rendered_rows(section_of("controller-io.md")))}
+        where = {
+            "coffee-element-current-at-216-v": "coffee-element-electrical",
+            "steam-element-current-at-216-v": "steam-element-electrical",
+            "coffee-pump-current-at-216-v": "coffee-pump-electrical",
+            "steam-pump-current-at-216-v": "steam-pump-electrical",
+            "valve-coil-current-at-216-v-lower-marking": "two-way-valve-effect-only",
+            "valve-coil-current-at-216-v-upper-marking": "two-way-valve-effect-only",
+            "valve-coil-inrush-current-at-216-v": "three-way-diverter-effect-only",
+        }
+        for figure, value in expected.items():
+            unit = computed[figure]["unit"]
+            stated = f"{value:.{computed[figure]['places']}f} {unit}"
+            self.assertIn(stated, by_id[where[figure]][3], figure)
+            milliamps = value * 1000 if unit == "A" else value
+            if figure.endswith("lower-marking"):
+                self.assertLess(milliamps, resolution, figure)
+            else:
+                self.assertGreater(milliamps, resolution, figure)
+        # The valve coil's upper marking straddles the resolution with the lower, and both rows say so.
+        self.assertLess(expected["valve-coil-current-at-216-v-lower-marking"], resolution)
+        self.assertGreater(expected["valve-coil-current-at-216-v-upper-marking"], resolution)
+        for name in ("two-way-valve-effect-only", "three-way-diverter-effect-only"):
+            effect = " ".join(by_id[name][3].split())
+            self.assertIn("straddles the channel's resolution", effect, name)
+            self.assertIn("inrush", effect, name)
+            self.assertIn("so no channel is rested on it", effect, name)
+            self.assertIn("connector-pinouts.md", effect, name)
+        # The two valve rows share every figure: one coil model, so the three-way row's draw is the two-way row's.
+        self.assertEqual(by_id["two-way-valve-effect-only"][3].split("The aggregate")[1],
+                         by_id["three-way-diverter-effect-only"][3].split("The aggregate")[1])
+        # The source figures a draw is worked from are the record's own, whose coil resistance the pinout record states.
+        self.assertIn("2.496 kΩ", real_text(f"{MACHINE}/connector-pinouts.md"))
+
+    def test_no_marker_is_left_unresolved_in_the_rendered_table_and_each_electrical_time_states_the_nominal_frequency(self):
+        # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
+        section = section_of("controller-io.md")
+        self.assertEqual([], unresolved_markers(section))
+        rows = self.rows()
+        rendered = rendered_rows(section)
+        self.assertEqual(len(rows), len(rendered))
+        frequency = real_table("channel-figures")["rows"]
+        (hertz,) = [row["figure"] for row in frequency if row["id"] == "mains-zero-cross-detection-update-rate-50-hz"]
+        for row, cells in zip(rows, rendered):
+            self.assertEqual(7, len(cells), row["id"])
+            self.assertEqual([], unresolved_markers(" ".join(cells)), row["id"])
+            if row["channel kind"] == "electrical":
+                self.assertIn(hertz, cells[5], row["id"])
+                self.assertIn("nominal, not a declared bound", cells[5], row["id"])
+
+    def test_a_row_carrying_a_single_brace_marker_leaves_text_the_unresolved_marker_check_catches(self):
+        # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
+        marker = "{{row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure}}"
+        with tempfile.TemporaryDirectory() as root:
+            copy_record(root)
+            table = os.path.join(root, CONFIRMATION)
+            with open(table, encoding="utf-8") as handle:
+                data = yaml.safe_load(handle)
+            electrical = [row for row in data["rows"] if row["channel kind"] == "electrical"]
+            self.assertGreater(len(electrical), 1)
+            for row in electrical[:2]:
+                self.assertIn(marker, row["time in words"])
+                row["time in words"] = row["time in words"].replace(marker, marker[1:-1])
+            with open(table, "w", encoding="utf-8") as handle:
+                yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True, width=10**9)
+            generator.run(root, write=True)
+            with open(os.path.join(root, f"{MACHINE}/controller-io.md"), encoding="utf-8") as handle:
+                section = section_in(handle.read())
+            # The check the real section passes refuses this one: two markers unresolved, and the frequency absent.
+            self.assertEqual(["{row|", "{row|"], unresolved_markers(section))
+            rendered = rendered_rows(section)
+            self.assertNotIn("50 Hz", rendered[0][5])
+            self.assertIn("{row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure}", rendered[0][5])
+            # And the same text with the marker written as the table convention has it renders the frequency.
+            self.assertIn("50 Hz", section_of("controller-io.md"))
+
+    def test_each_row_states_only_comparisons_that_hold_for_it(self):
+        # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C1: Every output that acts on the process has its confirmation channel stated, or is stated to have none
+        for row in self.rows():
+            for column in ("effect", "ambiguity", "worst corner"):
+                words = " ".join(row[column].split())
+                self.assertNotIn("largest of any", words, (row["id"], column))
+                self.assertNotIn("the least it can be", words, (row["id"], column))
+        # The pump rows say the draw is the least while the pump delivers its nameplate power, and that a pump
+        # without its prime may draw less, which the ambiguity states.
+        for name in ("coffee-pump-electrical", "steam-pump-electrical"):
+            (row,) = [row for row in self.rows() if row["id"] == name]
+            self.assertIn("while it delivers its nameplate power", " ".join(row["effect"].split()), name)
+            self.assertIn("lost its prime", " ".join(row["ambiguity"].split()), name)
+            self.assertIn("may draw less than its nameplate power", " ".join(row["ambiguity"].split()), name)
+        # A row that does call its draw the largest says it of the load whose draw is the largest of the six.
+        draws = {row["id"]: row["figure"] for row in real_table("computed")["rows"]}
+        self.assertEqual("A", draws["steam-element-current-at-216-v"]["unit"])
+        figures = {row["id"]: row["figure"] for row in real_table("channel-figures")["rows"]}
+        coffee_amps = 216 / numbers_in(figures["coffee-thermoblock-element-switching-signal-52-7-ohm"])[0]
+        steam_amps = 216 / numbers_in(figures["steam-thermoblock-element-switching-signal-47-0-ohm"])[0]
+        for row in self.rows():
+            if "largest" in row["effect"]:
+                self.assertEqual("steam-element-electrical", row["id"])
+                self.assertGreater(steam_amps, coffee_amps)
+
+    def test_the_load_power_time_is_the_firmware_half_cycle_count_and_waits_the_settle_strictly(self):
+        # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
+        source = "firmware/src/control/switch_on.c"
+        text = real_text(source)
+        edges = int(declared_number(source, r"#define SWITCH_ON_EDGES_PER_CYCLE ([0-9]+)u"))
+        reading = int(declared_number(source, r"#define SWITCH_ON_READING_CYCLES ([0-9]+)u")) * edges
+        pulse = int(declared_number(source, r"#define SWITCH_ON_PULSE_CYCLES ([0-9]+)u")) * edges
+        # The firmware's own path: CLOSED_ALL_OFF waits QUIET_EDGES, then CONFIRM_PULSE waits PULSE_EDGES plus the one
+        # more edge pulse_finished waits before it reads.
+        (quiet_extra,) = re.findall(r"#define QUIET_EDGES \(READING_EDGES \+ ([0-9]+)u\)", text)
+        (after_pulse,) = re.findall(r"if \(counted < PULSE_EDGES \+ ([0-9]+)u\)", text)
+        self.assertIn("#define PULSE_EDGES (SWITCH_ON_PULSE_CYCLES * SWITCH_ON_EDGES_PER_CYCLE)", text)
+        self.assertIn("#define READING_EDGES (SWITCH_ON_READING_CYCLES * SWITCH_ON_EDGES_PER_CYCLE)", text)
+        self.assertRegex(text, r"case SWITCH_ON_CLOSED_ALL_OFF:\s+if \(edges - machine->mark_edges >= QUIET_EDGES")
+        self.assertRegex(text, r"case SWITCH_ON_CONFIRM_PULSE:\s+if \(pulse_finished\(")
+        firmware_half_cycles = (reading + int(quiet_extra)) + (pulse + int(after_pulse))
+        rows = {row["id"]: row for row in real_table("configuration")["rows"]}
+        record_half_cycles = (rows["current-reading-window-cycles"]["count"] * rows["half-cycles-per-supply-cycle"]["count"]
+                              + rows["quiet-half-cycles-before-a-reading"]["count"]
+                              + rows["heater-pulse-cycles"]["count"] * rows["half-cycles-per-supply-cycle"]["count"]
+                              + rows["reading-half-cycles-after-a-pulse"]["count"])
+        self.assertEqual(firmware_half_cycles, record_half_cycles)
+        self.assertEqual(int(after_pulse), rows["reading-half-cycles-after-a-pulse"]["count"])
+        self.assertEqual(int(quiet_extra), rows["quiet-half-cycles-before-a-reading"]["count"])
+        # The record states that count and the time it makes with the settle at the nominal frequency.
+        hertz = numbers_in(next(row["figure"] for row in real_table("channel-figures")["rows"]
+                                if row["id"] == "mains-zero-cross-detection-update-rate-50-hz"))[0]
+        settle = declared_number(source, r"#define SWITCH_ON_SETTLE_MS ([0-9]+)u") / 1000
+        section = " ".join(section_of("controller-io.md").split())
+        self.assertIn(f"{firmware_half_cycles} half-cycles of the supply, which is {firmware_half_cycles / 2 / hertz:.2f} s", section)
+        self.assertIn(f"{settle + firmware_half_cycles / 2 / hertz:.2f} s at the nominal frequency", section)
+        # The firmware waits the settle strictly, so the record says the time is a little over its figure, and says
+        # nothing that the settle is waited exactly.
+        waits = re.findall(r"mark_millis (>=|>) SWITCH_ON_SETTLE_MS", text)
+        self.assertTrue(waits)
+        self.assertEqual({">"}, set(waits))
+        self.assertIn("and a little more: the firmware waits out its settle", section)
+        self.assertIn("moving on only once more than the settle has passed", section)
+
+    def test_each_thermal_time_is_the_arithmetic_of_the_sources_at_the_slowest_corner_and_each_held_figure_equals_its_source(self):
         # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
         section = " ".join(section_of("controller-io.md").split())
-        low = 216.0
-        derate = 0.98
-        room = 10.0
         params = "firmware/params/thermoblock.params"
+        description = real_text(params)
+        rows = {row["id"]: row for row in real_table("configuration")["rows"]}
 
-        def parameter(name: str) -> float:
-            return declared_number(params, rf"(?m)^{re.escape(name)} = ([0-9.]+) ~")
+        def declaration(name: str) -> tuple[float, float, str]:
+            (found,) = re.findall(rf"(?m)^{re.escape(name)} = ([0-9.]+) ~ ([0-9.]+) @\w+ (.*)$", description)
+            return float(found[0]), float(found[1]), found[2]
 
-        def thermal(side: str, resistance: float, error: float, working: float) -> tuple[float, float]:
-            mass = parameter(f"{side}.thermal_mass_j_per_k") * (1 + 0.4)
-            loss = parameter(f"{side}.loss_w_per_k") * (1 + 0.6)
-            power = low * low / resistance * derate
-            energy = mass * error
-            cold = energy / (power - loss * error)
-            hot = energy / (power - loss * (working - room + error))
-            return cold, hot
+        def share(row: str) -> float:
+            return float(rows[row]["value"].split()[0]) / 100
 
-        coffee_error = declared_number("firmware/src/control/control.c", r"#define CONTROL_SENSING_ERROR_C ([0-9.]+)f")
-        steam_error = declared_number("firmware/src/control/steam_control.c", r"#define STEAM_CONTROL_SENSING_ERROR_C ([0-9.]+)f")
-        trip = declared_number("firmware/src/control/control.h", r"#define CONTROL_PROTECTION_TRIP_C ([0-9.]+)f")
-        (rise,) = [row for row in real_table("configuration")["rows"] if row["id"] == "coffee-casting-rise-to-trip"]
-        coffee_working = trip - float(rise["value"].split()[0])
-        steam_working = declared_number("firmware/params/steam_control.declaration", r"(?m)^ready-temperature-c = ([0-9]+) milli-c") / 1000
-        cold, hot = thermal("brew", 52.7, coffee_error, coffee_working)
-        self.assertGreater(hot, cold)
-        self.assertIn(f"{max(cold, hot):.2f} s, the longer of {cold:.2f} s from a cold start", section)
-        self.assertIn(f"{hot:.2f} s from the highest temperature the coffee loop commands", section)
-        cold, hot = thermal("steam", 47.0, steam_error, steam_working)
-        self.assertGreater(hot, cold)
-        self.assertIn(f"{max(cold, hot):.2f} s, the longer of {cold:.2f} s from a cold start", section)
-        # The electrical time: two whole reading windows of the firmware's own cycle count, at the nominal frequency.
-        cycles = declared_number("firmware/src/control/switch_on.c", r"#define SWITCH_ON_READING_CYCLES ([0-9]+)u")
-        (windows,) = [row for row in real_table("configuration")["rows"] if row["id"] == "windows-to-first-whole-window"]
-        self.assertEqual(2, windows["count"])
-        self.assertEqual(8, windows["count"] * int(cycles))
-        self.assertIn(f"{windows['count'] * int(cycles)} whole mains cycles", section)
-        self.assertIn(f"{windows['count'] * cycles / 50:.2f} s", section)
-        self.assertIn("nominal, not a declared bound", section)
-        # The hydraulic time: the time constant at the top of its stated error, and one control step.
-        constant = parameter("brew.pressure_time_constant_s") * (1 + 0.5)
-        step = declared_number("firmware/src/control/control.h", r"#define CONTROL_STEP_INTERVAL_MS ([0-9]+)u") / 1000
-        self.assertIn(f"{constant + step:.2f} s: the pressure time constant at the top of its stated error", section)
-        # The load-power contact: the firmware's settle, a reading window, the half-cycle to stop and the pulse.
-        settle = declared_number("firmware/src/control/switch_on.c", r"#define SWITCH_ON_SETTLE_MS ([0-9]+)u") / 1000
-        pulse = declared_number("firmware/src/control/switch_on.c", r"#define SWITCH_ON_PULSE_CYCLES ([0-9]+)u")
-        half_cycles = cycles * 2 + 1 + pulse * 2
-        self.assertEqual(19, half_cycles)
-        self.assertIn(f"{settle + half_cycles / 2 / 50:.2f} s at the nominal frequency", section)
+        # The stated errors the record holds are the plant description's own, each read from its declaration.
+        for row, name in (("thermal-mass-stated-error", "brew.thermal_mass_j_per_k"),
+                          ("thermal-mass-stated-error", "steam.thermal_mass_j_per_k"),
+                          ("loss-stated-error", "brew.loss_w_per_k"), ("loss-stated-error", "steam.loss_w_per_k"),
+                          ("pressure-time-constant-stated-error", "brew.pressure_time_constant_s")):
+            self.assertAlmostEqual(declaration(name)[1], share(row), msg=(row, name))
+        self.assertNotIn("element-hot-running-derate", rows)
+        # The element's rated power is cited from its declaration, and its low fraction equals the declaration's account.
+        for side, key in (("coffee", "brew"), ("steam", "steam")):
+            self.assertEqual({"param": f"{params}|{key}.heater_power_w", "unit": "W"},
+                             rows[f"{side}-element-rated-power"]["value"], side)
+        supply_low = numbers_in(rows["declared-supply-span"]["value"])[0]
+        _, _, coffee_account = declaration("brew.heater_power_w")
+        (reference, derate, written) = re.search(
+            r"low side is the low supply, \(([0-9]+)/([0-9]+)\)\^2 = [0-9.]+, times the roughly two percent an element gives "
+            r"up as it runs hot, ([0-9.]+): ([0-9.]+)", coffee_account).group(2, 3, 4)
+        self.assertEqual(supply_low, float(re.search(r"\(([0-9]+)/", coffee_account).group(1)))
+        low_fraction = round((supply_low / float(reference)) ** 2 * float(derate), 3)
+        self.assertEqual(float(written), low_fraction)
+        self.assertAlmostEqual(low_fraction, share("coffee-element-power-low-fraction"))
+        # The steam element's low end is the declared fraction below its value, which its account names against the
+        # supply and hot-running low side.
+        steam_value, steam_spread, steam_account = declaration("steam.heater_power_w")
+        self.assertAlmostEqual(1 - steam_spread, share("steam-element-power-low-fraction"))
+        self.assertIn(f"{1 - steam_spread:.2f} against {low_fraction}", steam_account)
+        # The trip points the starts are taken at are the firmware's, cited, and the sensing errors likewise.
+        trips = {"coffee": declared_number("firmware/src/control/control.h", r"#define CONTROL_PROTECTION_TRIP_C ([0-9.]+)f"),
+                 "steam": declared_number("firmware/src/control/steam_control.h",
+                                          r"#define STEAM_CONTROL_PROTECTION_TRIP_C ([0-9.]+)f")}
+        errors = {"coffee": declared_number("firmware/src/control/control.c", r"#define CONTROL_SENSING_ERROR_C ([0-9.]+)f"),
+                  "steam": declared_number("firmware/src/control/steam_control.c",
+                                           r"#define STEAM_CONTROL_SENSING_ERROR_C ([0-9.]+)f")}
+        self.assertEqual({"fw": "firmware/src/control/control.h|CONTROL_PROTECTION_TRIP_C", "unit": "K"},
+                         rows["coffee-protection-trip"]["value"])
+        self.assertEqual({"fw": "firmware/src/control/steam_control.h|STEAM_CONTROL_PROTECTION_TRIP_C", "unit": "K"},
+                         rows["steam-protection-trip"]["value"])
+        room = numbers_in(rows["room-temperature-lowest"]["value"])[0]
+        for side, key, rated, fraction in (("coffee", "brew", declaration("brew.heater_power_w")[0], low_fraction),
+                                           ("steam", "steam", steam_value, 1 - steam_spread)):
+            power = rated * fraction
+            mass, mass_error, _ = declaration(f"{key}.thermal_mass_j_per_k")
+            loss, loss_error, _ = declaration(f"{key}.loss_w_per_k")
+            energy = mass * (1 + mass_error) * errors[side]
+            cold = energy / (power - loss * (1 + loss_error) * errors[side])
+            from_trip = energy / (power - loss * (1 + loss_error) * (trips[side] - room + errors[side]))
+            # The start at the trip point is the slower one, and the record names it and states the longer time.
+            self.assertGreater(from_trip, cold, side)
+            self.assertIn(f"{from_trip:.2f} s, the longer of {cold:.2f} s from a cold start at the room's low end and "
+                          f"{from_trip:.2f} s from the casting at its protection's trip point", section, side)
+            self.assertIn(f"{power:.1f} W (its rated power {rated:.0f} W times {fraction * 100:g} %)", section, side)
+        (row,) = [row for row in self.rows() if row["id"] == "coffee-element-thermal"]
+        self.assertIn("protection opens", " ".join(row["worst corner"].split()))
+        self.assertIn("overshoot a commanded working temperature", " ".join(row["worst corner"].split()))
 
     def test_the_cycle_counts_the_record_holds_equal_the_firmware_symbols_they_are_read_from(self):
         # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
@@ -804,10 +1029,30 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
         self.assertEqual(1, rows["quiet-half-cycles-before-a-reading"]["count"])
         self.assertIn("SWITCH_ON_EDGES_PER_CYCLE 2u", text)
         self.assertEqual(2, rows["half-cycles-per-supply-cycle"]["count"])
-        for name in ("load-power-settle", "coffee-sensing-error", "steam-sensing-error", "coffee-protection-trip"):
+        for name in ("load-power-settle", "coffee-sensing-error", "steam-sensing-error", "coffee-protection-trip",
+                     "steam-protection-trip"):
             self.assertIn("fw", rows[name]["value"], name)
-        for name in ("coffee-loss-estimate", "steam-loss-estimate", "pressure-time-constant-estimate", "steam-ready-temperature"):
+        for name in ("coffee-loss-estimate", "steam-loss-estimate", "pressure-time-constant-estimate",
+                     "coffee-element-rated-power", "steam-element-rated-power"):
             self.assertIn("param", rows[name]["value"], name)
+
+    def test_the_electrical_and_hydraulic_times_are_the_arithmetic_of_the_declared_operands(self):
+        # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
+        section = " ".join(section_of("controller-io.md").split())
+        rows = {row["id"]: row for row in real_table("configuration")["rows"]}
+        hertz = numbers_in(next(row["figure"] for row in real_table("channel-figures")["rows"]
+                                if row["id"] == "mains-zero-cross-detection-update-rate-50-hz"))[0]
+        # The electrical time: two whole reading windows of the firmware's own cycle count, at the nominal frequency.
+        cycles = declared_number("firmware/src/control/switch_on.c", r"#define SWITCH_ON_READING_CYCLES ([0-9]+)u")
+        self.assertEqual(2, rows["windows-to-first-whole-window"]["count"])
+        total = rows["windows-to-first-whole-window"]["count"] * int(cycles)
+        self.assertIn(f"{total} whole mains cycles", section)
+        self.assertIn(f"that is {total / hertz:.2f} s", section)
+        # The hydraulic time: the time constant at the top of its stated error, and one control step.
+        (found,) = re.findall(r"(?m)^brew\.pressure_time_constant_s = ([0-9.]+) ~ ([0-9.]+) ", real_text("firmware/params/thermoblock.params"))
+        step = declared_number("firmware/src/control/control.h", r"#define CONTROL_STEP_INTERVAL_MS ([0-9]+)u") / 1000
+        constant = float(found[0]) * (1 + float(found[1]))
+        self.assertIn(f"{constant + step:.2f} s: the pressure time constant at the top of its stated error", section)
 
     def test_each_thermal_row_states_the_estimate_and_that_the_plant_description_carries_no_lag(self):
         # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
@@ -836,23 +1081,16 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
         self.assertIn("firmware/src/control/switch_on.c", UNIT_READS["paths"])
         listed_text = "\n".join(listed)
         self.assertIn("firmware/src/control/switch_on.c", listed_text)
-        # A changed operand reaches the rendered time: the hot-running share of an element lengthens the heating times.
+        # A changed operand reaches the rendered time: the share of its rated power an element delivers moves the heating times.
         with tempfile.TemporaryDirectory() as root:
-            for path in listed:
-                source = os.path.join(REPOSITORY, path)
-                if os.path.isdir(source):
-                    shutil.copytree(source, os.path.join(root, path), ignore=shutil.ignore_patterns("photos"),
-                                    dirs_exist_ok=True)
-                elif os.path.exists(source):
-                    os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
-                    shutil.copy(source, os.path.join(root, path))
+            copy_record(root)
             self.assertEqual("pass", generator.run(root, write=False)["verdict"])
             configuration = os.path.join(root, f"{REAL_TABLES}/configuration.yaml")
             with open(configuration, encoding="utf-8") as handle:
                 data = yaml.safe_load(handle)
-            (derate,) = [row for row in data["rows"] if row["id"] == "element-hot-running-derate"]
-            self.assertEqual("98 %", derate["value"])
-            derate["value"] = "90 %"
+            (fraction,) = [row for row in data["rows"] if row["id"] == "coffee-element-power-low-fraction"]
+            self.assertEqual("86.4 %", fraction["value"])
+            fraction["value"] = "50 %"
             with open(configuration, "w", encoding="utf-8") as handle:
                 yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True, width=10**9)
             report = generator.run(root, write=False)
@@ -867,16 +1105,8 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
 
     def test_a_row_of_the_table_with_no_provenance_or_a_time_naming_no_figure_is_refused(self):
         # SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2: The time confirmation takes is stated for each channel at the worst of the declared supply, load and starting-temperature span
-        listed, _ = generator.reads(REPOSITORY)
         with tempfile.TemporaryDirectory() as root:
-            for path in listed:
-                source = os.path.join(REPOSITORY, path)
-                if os.path.isdir(source):
-                    shutil.copytree(source, os.path.join(root, path), ignore=shutil.ignore_patterns("photos"),
-                                    dirs_exist_ok=True)
-                elif os.path.exists(source):
-                    os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
-                    shutil.copy(source, os.path.join(root, path))
+            copy_record(root)
             table = os.path.join(root, CONFIRMATION)
             with open(table, encoding="utf-8") as handle:
                 original = handle.read()

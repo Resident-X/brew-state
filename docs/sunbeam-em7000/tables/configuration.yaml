@@ -317,13 +317,34 @@ rows:
     provenance:
       grade: owner statement
       basis: "reference-machine.md § Ambient, Room temperature, lowest row: owner statement, 2026-10-22, declared and not measured"
-  - id: element-hot-running-derate
-    quantity: the share of its cold power an element delivers once it runs hot, taken for both elements
-    value: 98 %
+  - id: coffee-element-rated-power
+    quantity: the coffee element's power at the plant description's 230 V reference, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|brew.heater_power_w, unit: W}
+    count: none
+    provenance:
+      grade: measured
+      basis: "firmware/params/thermoblock.params, the brew.heater_power_w declaration, @measured: the element's cold resistance, 52.7 ohm, converted to power at the 230 V reference"
+  - id: steam-element-rated-power
+    quantity: the steam element's power at the plant description's 230 V reference, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|steam.heater_power_w, unit: W}
+    count: none
+    provenance:
+      grade: measured
+      basis: "firmware/params/thermoblock.params, the steam.heater_power_w declaration, @measured: the element's cold resistance, 47.0 ohm, read with a possible parallel path across it, converted to power at the 230 V reference"
+  - id: coffee-element-power-low-fraction
+    quantity: the low end of the share of its rated power the coffee element delivers across the declared supply span and hot running, the plant description's stated low side
+    value: 86.4 %
     count: none
     provenance:
       grade: project assumption
-      basis: "firmware/params/thermoblock.params, the account of brew.heater_power_w: the roughly two percent an element gives up as it runs hot, 0.98, taken for the steam element in the same way"
+      basis: "firmware/params/thermoblock.params, the account of brew.heater_power_w: the low side, (216/230)^2 = 0.882 times the hot-running 0.98, 0.864; the figure sits in the description's prose and not in a value a citation can read, so a record test holds it equal to that account"
+  - id: steam-element-power-low-fraction
+    quantity: the low end of the share of its rated power the steam element delivers, the plant description's declared low end, below the supply and hot-running low side by what the description leaves for a parallel path the bench could not rule out
+    value: 79 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, steam.heater_power_w: the value less its stated fraction of 0.21, 0.79, the description's account naming 0.79 against the supply and hot-running 0.864; a record test holds it equal to one less the stated fraction"
   - id: coffee-loss-estimate
     quantity: the coffee casting's loss to the room per kelvin above it, as the firmware declares it
     value: {param: firmware/params/thermoblock.params|brew.loss_w_per_k, unit: W-per-K}
@@ -380,13 +401,13 @@ rows:
     provenance:
       grade: project assumption
       basis: "firmware/src/control/control.h, CONTROL_PROTECTION_TRIP_C, the earliest the fitted device may open"
-  - id: steam-ready-temperature
-    quantity: the temperature the steam loop holds the steam casting at, written as kelvin above 0 °C
-    value: {param: "firmware/params/steam_control.declaration|ready-temperature-c", unit: milli-K}
+  - id: steam-protection-trip
+    quantity: the temperature at which the steam thermoblock's retained protection opens at the earliest, written as kelvin above 0 °C
+    value: {fw: "firmware/src/control/steam_control.h|STEAM_CONTROL_PROTECTION_TRIP_C", unit: K}
     count: none
     provenance:
       grade: project assumption
-      basis: "firmware/params/steam_control.declaration, ready-temperature-c, @estimated there"
+      basis: "firmware/src/control/steam_control.h, STEAM_CONTROL_PROTECTION_TRIP_C, the earliest the fitted device may open"
   - id: mains-current-resolution
     quantity: the smallest change in the load current the main board's mains current channel is required to resolve
     value: 50 mA
@@ -422,6 +443,13 @@ rows:
     provenance:
       grade: project assumption
       basis: "firmware/src/control/switch_on.c, QUIET_EDGES, one supply edge more than the reading's own edges, a heater switched off stopping at the next crossing; a record test holds this count equal to the difference"
+  - id: reading-half-cycles-after-a-pulse
+    quantity: the half-cycles after a heater pulse ends that the firmware waits before it reads the current for the pulse
+    value: none
+    count: 1
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/switch_on.c, pulse_finished, which reads at PULSE_EDGES + 1u, one edge after the pulse's own edges; a record test holds this count equal to the difference"
   - id: load-power-settle
     quantity: the settle the firmware waits after commanding load power before it reads the current
     value: {fw: "firmware/src/control/switch_on.c|SWITCH_ON_SETTLE_MS", unit: ms}
