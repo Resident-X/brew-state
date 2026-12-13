@@ -1315,3 +1315,411 @@ rows:
         - cell: device-demands:gauge-driver-input-high-share:figure
       unit: V
       places: 2
+  # The confirmation channels' times (confirmation-channels.yaml), each at the corner that makes confirmation slowest.
+  # A heater's draw and a pump's at the supply span's low end: a draw an output has a channel for only where it exceeds the
+  # mains current channel's resolution.
+  - id: coffee-element-current-at-216-v
+    figure:
+      operation: product
+      operands:
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+      unit: A
+      places: 2
+      bounds:
+        - at least: {cell: "configuration:mains-current-resolution:value"}
+  - id: steam-element-current-at-216-v
+    figure:
+      operation: product
+      operands:
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+      unit: A
+      places: 2
+      bounds:
+        - at least: {cell: "configuration:mains-current-resolution:value"}
+  # A pump's current at the low end is its nameplate power over its nameplate voltage, scaled by the supply as a fixed
+  # impedance: a power factor below one only raises it, so this is the least it can be.
+  - id: coffee-pump-current-at-216-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:coffee-pump-source-48-w:figure
+        - {cell: "device-demands:coffee-pump-nameplate-voltage:figure", as: divide}
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "device-demands:coffee-pump-nameplate-voltage:figure", as: divide}
+      unit: mA
+      places: 0
+      bounds:
+        - at least: {cell: "configuration:mains-current-resolution:value"}
+  - id: steam-pump-current-at-216-v
+    figure:
+      operation: product
+      operands:
+        - cell: channel-figures:steam-pump-source-22-w:figure
+        - {cell: "device-demands:steam-pump-nameplate-voltage:figure", as: divide}
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "device-demands:steam-pump-nameplate-voltage:figure", as: divide}
+      unit: mA
+      places: 1
+      bounds:
+        - at least: {cell: "configuration:mains-current-resolution:value"}
+  # A valve coil's steady current at the low end, at each end of the marking's range, the marking not saying which end is
+  # the holding figure.
+  - id: valve-coil-current-at-216-v-lower-marking
+    figure:
+      operation: product
+      operands:
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-9-13-5-va:figure", end: low}
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-230-v:figure", as: divide}
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-230-v:figure", as: divide}
+      unit: mA
+      places: 1
+      bounds:
+        - at most: {cell: "configuration:mains-current-resolution:value"}
+  - id: valve-coil-current-at-216-v-upper-marking
+    figure:
+      operation: product
+      operands:
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-9-13-5-va:figure", end: high}
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-230-v:figure", as: divide}
+        - {cell: "channel-figures:two-way-solenoid-valve-signal-230-v:figure", as: divide}
+      unit: mA
+      places: 1
+  # The electrical channel's time, in whole cycles of the firmware's aggregate current reading, and at the nominal frequency.
+  - id: current-reading-cycles-to-confirm-a-load
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:windows-to-first-whole-window:count
+        - cell: configuration:current-reading-window-cycles:count
+      unit: none
+      places: 0
+  - id: current-reading-time-to-confirm-a-load-at-nominal
+    figure:
+      operation: product
+      operands:
+        - cell: computed:current-reading-cycles-to-confirm-a-load:figure
+        - {cell: "channel-figures:mains-zero-cross-detection-update-rate-50-hz:figure", as: divide}
+      unit: s
+      places: 2
+  # Load power: the settle, then one all-off reading (its window and the half-cycle a heater takes to stop), then the pulse.
+  - id: current-reading-window-half-cycles
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:current-reading-window-cycles:count
+        - cell: configuration:half-cycles-per-supply-cycle:count
+      unit: none
+      places: 0
+  - id: heater-pulse-half-cycles
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:heater-pulse-cycles:count
+        - cell: configuration:half-cycles-per-supply-cycle:count
+      unit: none
+      places: 0
+  - id: load-power-reading-and-pulse-half-cycles
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:current-reading-window-half-cycles:figure
+        - cell: configuration:quiet-half-cycles-before-a-reading:count
+        - cell: computed:heater-pulse-half-cycles:figure
+      unit: none
+      places: 0
+  - id: load-power-reading-and-pulse-time-at-nominal
+    figure:
+      operation: product
+      operands:
+        - cell: computed:load-power-reading-and-pulse-half-cycles:figure
+        - {cell: "configuration:half-cycles-per-supply-cycle:count", as: divide}
+        - {cell: "channel-figures:mains-zero-cross-detection-update-rate-50-hz:figure", as: divide}
+      unit: s
+      places: 2
+  - id: load-power-confirmation-time-at-nominal
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:load-power-settle:value
+        - cell: computed:load-power-reading-and-pulse-time-at-nominal:figure
+      unit: s
+      places: 2
+  # A heater's thermal confirmation: the time to heat the casting through the sensing's own error. At the slowest corner:
+  # the supply's low end with the element hot, the thermal mass and the loss at the top of their stated errors, the
+  # room at its lowest. The loss is taken at the end of the rise, where it is greatest, so the time is not shortened by it.
+  - id: coffee-element-power-at-216-v-hot
+    figure:
+      operation: product
+      operands:
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm:figure", as: divide}
+        - cell: configuration:element-hot-running-derate:value
+      unit: W
+      places: 1
+  - id: steam-element-power-at-216-v-hot
+    figure:
+      operation: product
+      operands:
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "configuration:declared-supply-span:value", end: low}
+        - {cell: "channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm:figure", as: divide}
+        - cell: configuration:element-hot-running-derate:value
+      unit: W
+      places: 1
+  - id: coffee-thermal-mass-upper-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:coffee-thermal-mass-estimate:value
+        - cell: computed:coffee-thermal-mass-error:figure
+      unit: J/K
+      places: 0
+  - id: steam-thermal-mass-upper-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:steam-thermal-mass-estimate:value
+        - cell: computed:steam-thermal-mass-error:figure
+      unit: J/K
+      places: 0
+  - id: coffee-loss-error
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:coffee-loss-estimate:value
+        - cell: configuration:loss-stated-error:value
+      unit: W/K
+      places: 2
+  - id: steam-loss-error
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:steam-loss-estimate:value
+        - cell: configuration:loss-stated-error:value
+      unit: W/K
+      places: 2
+  - id: coffee-loss-upper-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:coffee-loss-estimate:value
+        - cell: computed:coffee-loss-error:figure
+      unit: W/K
+      places: 2
+  - id: steam-loss-upper-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:steam-loss-estimate:value
+        - cell: computed:steam-loss-error:figure
+      unit: W/K
+      places: 2
+  - id: coffee-highest-commanded-temperature
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:coffee-protection-trip:value
+        - {cell: "configuration:coffee-casting-rise-to-trip:value", as: subtract}
+      unit: K
+      places: 0
+  - id: coffee-working-above-room-low
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-highest-commanded-temperature:figure
+        - {cell: "configuration:room-temperature-lowest:value", as: subtract}
+      unit: K
+      places: 0
+  - id: steam-working-above-room-low
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:steam-ready-temperature:value
+        - {cell: "configuration:room-temperature-lowest:value", as: subtract}
+      unit: K
+      places: 0
+  - id: coffee-above-room-at-end-of-rise-from-working
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-working-above-room-low:figure
+        - cell: configuration:coffee-sensing-error:value
+      unit: K
+      places: 0
+  - id: steam-above-room-at-end-of-rise-from-working
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:steam-working-above-room-low:figure
+        - cell: configuration:steam-sensing-error:value
+      unit: K
+      places: 0
+  - id: coffee-loss-at-end-of-rise-from-cold
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-loss-upper-bound:figure
+        - cell: configuration:coffee-sensing-error:value
+      unit: W
+      places: 2
+  - id: steam-loss-at-end-of-rise-from-cold
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-loss-upper-bound:figure
+        - cell: configuration:steam-sensing-error:value
+      unit: W
+      places: 2
+  - id: coffee-loss-at-end-of-rise-from-working
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-loss-upper-bound:figure
+        - cell: computed:coffee-above-room-at-end-of-rise-from-working:figure
+      unit: W
+      places: 1
+  - id: steam-loss-at-end-of-rise-from-working
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-loss-upper-bound:figure
+        - cell: computed:steam-above-room-at-end-of-rise-from-working:figure
+      unit: W
+      places: 1
+  - id: coffee-net-power-from-cold
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-power-at-216-v-hot:figure
+        - {cell: "computed:coffee-loss-at-end-of-rise-from-cold:figure", as: subtract}
+      unit: W
+      places: 2
+      bounds:
+        - at least: zero
+  - id: steam-net-power-from-cold
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:steam-element-power-at-216-v-hot:figure
+        - {cell: "computed:steam-loss-at-end-of-rise-from-cold:figure", as: subtract}
+      unit: W
+      places: 2
+      bounds:
+        - at least: zero
+  - id: coffee-net-power-from-working
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:coffee-element-power-at-216-v-hot:figure
+        - {cell: "computed:coffee-loss-at-end-of-rise-from-working:figure", as: subtract}
+      unit: W
+      places: 1
+      bounds:
+        - at least: zero
+  - id: steam-net-power-from-working
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:steam-element-power-at-216-v-hot:figure
+        - {cell: "computed:steam-loss-at-end-of-rise-from-working:figure", as: subtract}
+      unit: W
+      places: 1
+      bounds:
+        - at least: zero
+  - id: coffee-energy-for-the-sensing-rise
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-thermal-mass-upper-bound:figure
+        - cell: configuration:coffee-sensing-error:value
+      unit: J
+      places: 0
+  - id: steam-energy-for-the-sensing-rise
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-thermal-mass-upper-bound:figure
+        - cell: configuration:steam-sensing-error:value
+      unit: J
+      places: 0
+  - id: coffee-sensing-rise-time-from-cold
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-energy-for-the-sensing-rise:figure
+        - {cell: "computed:coffee-net-power-from-cold:figure", as: divide}
+      unit: s
+      places: 2
+  - id: steam-sensing-rise-time-from-cold
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-energy-for-the-sensing-rise:figure
+        - {cell: "computed:steam-net-power-from-cold:figure", as: divide}
+      unit: s
+      places: 2
+  - id: coffee-sensing-rise-time-from-working
+    figure:
+      operation: product
+      operands:
+        - cell: computed:coffee-energy-for-the-sensing-rise:figure
+        - {cell: "computed:coffee-net-power-from-working:figure", as: divide}
+      unit: s
+      places: 2
+  - id: steam-sensing-rise-time-from-working
+    figure:
+      operation: product
+      operands:
+        - cell: computed:steam-energy-for-the-sensing-rise:figure
+        - {cell: "computed:steam-net-power-from-working:figure", as: divide}
+      unit: s
+      places: 2
+  - id: coffee-thermal-confirmation-time
+    figure:
+      operation: larger-of
+      operands:
+        - cell: computed:coffee-sensing-rise-time-from-cold:figure
+        - cell: computed:coffee-sensing-rise-time-from-working:figure
+      unit: s
+      places: 2
+      bounds:
+        - at least: {cell: "computed:coffee-sensing-rise-time-from-cold:figure"}
+  - id: steam-thermal-confirmation-time
+    figure:
+      operation: larger-of
+      operands:
+        - cell: computed:steam-sensing-rise-time-from-cold:figure
+        - cell: computed:steam-sensing-rise-time-from-working:figure
+      unit: s
+      places: 2
+  # The coffee pump's hydraulic confirmation: the pressure time constant at the top of its stated error, and the control
+  # step the flow reading is taken at.
+  - id: pressure-time-constant-error
+    figure:
+      operation: product
+      operands:
+        - cell: configuration:pressure-time-constant-estimate:value
+        - cell: configuration:pressure-time-constant-stated-error:value
+      unit: s
+      places: 2
+  - id: pressure-time-constant-upper-bound
+    figure:
+      operation: sum
+      operands:
+        - cell: configuration:pressure-time-constant-estimate:value
+        - cell: computed:pressure-time-constant-error:figure
+      unit: s
+      places: 2
+  - id: coffee-pump-hydraulic-confirmation-time
+    figure:
+      operation: sum
+      operands:
+        - cell: computed:pressure-time-constant-upper-bound:figure
+        - cell: configuration:control-step-interval:value
+      unit: s
+      places: 2

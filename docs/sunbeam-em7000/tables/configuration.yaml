@@ -302,3 +302,130 @@ rows:
     provenance:
       grade: published unverified
       basis: "converter-resolution-and-settling.md, the converter's 16-bit resolution"
+  # The figures the confirmation channels' times are worked from (confirmation-channels.yaml).
+  - id: declared-supply-span
+    quantity: the declared supply span, the low end of which each confirmation's weakest draw and slowest heating are worked at
+    value: 216–253 V
+    count: none
+    provenance:
+      grade: published unverified
+      basis: "reference-machine.md § Supply, Supply voltage row: 216–253 V AC, the standard tolerance about the 230 V nominal in AS 60038, the standard's text not read at that source"
+  - id: room-temperature-lowest
+    quantity: the lowest room temperature of the ambient span, written as kelvin above 0 °C so that the difference of two temperatures is a figure in kelvin
+    value: 10 K
+    count: none
+    provenance:
+      grade: owner statement
+      basis: "reference-machine.md § Ambient, Room temperature, lowest row: owner statement, 2026-10-22, declared and not measured"
+  - id: element-hot-running-derate
+    quantity: the share of its cold power an element delivers once it runs hot, taken for both elements
+    value: 98 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the account of brew.heater_power_w: the roughly two percent an element gives up as it runs hot, 0.98, taken for the steam element in the same way"
+  - id: coffee-loss-estimate
+    quantity: the coffee casting's loss to the room per kelvin above it, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|brew.loss_w_per_k, unit: W-per-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the brew.loss_w_per_k declaration, @estimated"
+  - id: steam-loss-estimate
+    quantity: the steam casting's loss to the room per kelvin above it, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|steam.loss_w_per_k, unit: W-per-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the steam.loss_w_per_k declaration, @estimated"
+  - id: loss-stated-error
+    quantity: the error stated on each casting's loss estimate, as a share of its value
+    value: 60 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the 0.6 stated beside brew.loss_w_per_k and steam.loss_w_per_k"
+  - id: pressure-time-constant-estimate
+    quantity: the brew path's pressure time constant, as the firmware declares it
+    value: {param: firmware/params/thermoblock.params|brew.pressure_time_constant_s, unit: s}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the brew.pressure_time_constant_s declaration, @estimated"
+  - id: pressure-time-constant-stated-error
+    quantity: the error stated on the pressure time constant, as a share of its value
+    value: 50 %
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/thermoblock.params, the 0.5 stated beside brew.pressure_time_constant_s"
+  - id: coffee-sensing-error
+    quantity: the error the coffee casting's temperature sensing is declared to carry, a difference in kelvin
+    value: {fw: "firmware/src/control/control.c|CONTROL_SENSING_ERROR_C", unit: K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/control.c, CONTROL_SENSING_ERROR_C, the figure the protection margin is widened by"
+  - id: steam-sensing-error
+    quantity: the error the steam casting's temperature sensing is declared to carry, a difference in kelvin
+    value: {fw: "firmware/src/control/steam_control.c|STEAM_CONTROL_SENSING_ERROR_C", unit: K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/steam_control.c, STEAM_CONTROL_SENSING_ERROR_C, the figure the steam protection margin is widened by"
+  - id: coffee-protection-trip
+    quantity: the temperature at which the coffee thermoblock's retained protection opens at the earliest, written as kelvin above 0 °C
+    value: {fw: "firmware/src/control/control.h|CONTROL_PROTECTION_TRIP_C", unit: K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/control.h, CONTROL_PROTECTION_TRIP_C, the earliest the fitted device may open"
+  - id: steam-ready-temperature
+    quantity: the temperature the steam loop holds the steam casting at, written as kelvin above 0 °C
+    value: {param: "firmware/params/steam_control.declaration|ready-temperature-c", unit: milli-K}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/params/steam_control.declaration, ready-temperature-c, @estimated there"
+  - id: mains-current-resolution
+    quantity: the smallest change in the load current the main board's mains current channel is required to resolve
+    value: 50 mA
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT, criterion C19: a leakage of 50 mA through any output commanded off, shown by analysis against an idle current stated as an estimate until the bring-up measurement replaces it"
+  - id: current-reading-window-cycles
+    quantity: the whole mains cycles of one window of the firmware's aggregate current reading
+    value: none
+    count: 4
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/switch_on.c, SWITCH_ON_READING_CYCLES, the whole cycles every reading is taken over; the figure carries no unit a firmware citation can read, so a record test holds this count equal to the symbol"
+  - id: heater-pulse-cycles
+    quantity: the whole mains cycles of the heater pulse the switch-on checks command
+    value: none
+    count: 5
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/switch_on.c, SWITCH_ON_PULSE_CYCLES, a pulse of five whole cycles read over the last four; a record test holds this count equal to the symbol"
+  - id: windows-to-first-whole-window
+    quantity: the reading windows from a change in a load's command to the end of the first window that lies wholly after it, at worst
+    value: none
+    count: 2
+    provenance:
+      grade: project assumption
+      basis: "DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE: readings are taken over consecutive, non-overlapping windows, so a change lands inside a window already open, which it only partly shows, and the first whole window after it ends one window later"
+  - id: quiet-half-cycles-before-a-reading
+    quantity: the half-cycles a switched heater takes to stop before an all-off reading begins
+    value: none
+    count: 1
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/switch_on.c, QUIET_EDGES, one supply edge more than the reading's own edges, a heater switched off stopping at the next crossing; a record test holds this count equal to the difference"
+  - id: load-power-settle
+    quantity: the settle the firmware waits after commanding load power before it reads the current
+    value: {fw: "firmware/src/control/switch_on.c|SWITCH_ON_SETTLE_MS", unit: ms}
+    count: none
+    provenance:
+      grade: project assumption
+      basis: "firmware/src/control/switch_on.c, SWITCH_ON_SETTLE_MS, the settle that covers the contact's operate and bounce time with margin (DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS)"

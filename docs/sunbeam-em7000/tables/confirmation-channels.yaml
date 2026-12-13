@@ -1,0 +1,262 @@
+# Every output that acts on the process, and what confirms it: one row for each output and each channel it has. A channel
+# is the independent observation that confirms the output, with its kind (electrical, thermal or hydraulic) and the time
+# confirmation takes at the worst corner of the declared supply, load and starting-temperature span, as a computed figure
+# of computed.yaml. An output with no sensed observation has a row of kind effect-only, which states the effect it has and
+# the ambiguity that leaves, and no time. The outputs that only inform a person (the gauges and the gauge-driver reset, the
+# panel indicators, the buzzer, the low-water indicator and the display port) have no row. Rendered into controller-io.md
+# § What confirms each output. tables/README.md states the form.
+columns:
+  output: reference
+  output record: text
+  observation: reference
+  observation record: text
+  channel kind: text
+  how established: text
+  effect: text
+  ambiguity: text
+  time: reference
+  time in supply periods: reference
+  time in words: text
+  worst corner: text
+rows:
+- id: coffee-element-electrical
+  output: channels:coffee-thermoblock-element-switching
+  output record: The coffee thermoblock's element, switched on and off by the controller (the channel table's row coffee-thermoblock-element-switching).
+  observation: channels:current-sensing
+  observation record: 'The aggregate mains current: the main board''s shunt in the neutral return, read by the second channel of the AMC131M02 converter. It is the one prompt electrical observation the drawn boards give, and it reads the total of every load together. The channel''s own row is current-sensing of the channel table. The element''s own mains-presence confirm is not fitted on the drawn boards (owner decision D2 in `{{path|controller-board-division.md}}` § Owner decisions pending, still pending), so no row here uses it.'
+  channel kind: electrical
+  how established: 'Read and inferred: the channel''s existence is read from the main board''s design record and the criterion that resolves it; the draw is inferred from the output''s marked or measured figures over the supply''s low end; the reading''s timing is traced to the firmware''s own cycle counts in `{{path|firmware/src/control/switch_on.c}}`.'
+  effect: When the output is commanded on the aggregate current rises by its draw, {{row|computed|coffee-element-current-at-216-v|figure}} at the supply's low end, above the channel's resolution of {{row|configuration|mains-current-resolution|value}}, so the rise can be told at the weakest supply; commanded off, it falls by the same. The draw is the element's measured cold resistance over the supply, on its own the largest of any load; the element's power falls a little as it runs hot, which only lowers the draw and is not needed to clear the resolution.
+  ambiguity: 'With several outputs on, the aggregate reading cannot say which one drew: it shows the sum, so a rise or fall equal to this output''s draw is read as this output''s only while no other load changes in the same reading window. The element''s own mains-presence confirm is not fitted on the drawn boards (owner decision D2 in `{{path|controller-board-division.md}}` § Owner decisions pending, still pending), so no row here uses it.'
+  time: computed:current-reading-time-to-confirm-a-load-at-nominal
+  time in supply periods: computed:current-reading-cycles-to-confirm-a-load
+  time in words: '{{row|computed|current-reading-cycles-to-confirm-a-load|figure}} whole mains cycles, counted as the firmware''s aggregate current reading counts them: {{row|configuration|windows-to-first-whole-window|count}} reading windows of {{row|configuration|current-reading-window-cycles|count}} whole cycles each, because a change in the command lands inside a window already open, which shows it only partly, and the first window wholly after it ends one window later. At the nominal frequency of {row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure} (nominal, not a declared bound; the record declares no frequency bound, so no other figure in seconds is given) that is {{row|computed|current-reading-time-to-confirm-a-load-at-nominal|figure}}.'
+  worst corner: The supply at the low end of {{row|configuration|declared-supply-span|value}}. That corner gives the output's least draw; the time itself is the reading's own and does not move with the supply, the load as it warms or the starting temperature, so the slowest case is the change landing just after a window opened.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:coffee-thermoblock-element-switching
+    - channels:current-sensing
+    - computed:coffee-element-current-at-216-v
+    - computed:current-reading-cycles-to-confirm-a-load
+    - computed:current-reading-time-to-confirm-a-load-at-nominal
+- id: coffee-element-thermal
+  output: channels:coffee-thermoblock-element-switching
+  output record: The coffee thermoblock's element, switched on and off by the controller (the channel table's row coffee-thermoblock-element-switching).
+  observation: channels:coffee-thermoblock-temperature-sensor
+  observation record: The temperature sensor on the casting (the channel table's row coffee-thermoblock-temperature-sensor), read by the controller's analogue front end.
+  channel kind: thermal
+  how established: Inferred, by analysis against the plant description (estimated) and the firmware's declared sensing error (read from the source); not measured on the machine.
+  effect: With the element on, the casting's temperature rises. The smallest rise the temperature sensing can tell from its own declared error is one error, {{row|configuration|coffee-sensing-error|value}}, read from {{fw|firmware/src/control/control.c|CONTROL_SENSING_ERROR_C|name}} in `{{path|firmware/src/control/control.c}}` and not chosen.
+  ambiguity: 'A rise in the casting says that heat arrived, not that this element''s switch closed: a failed sensor, a change in the water in the block or the room moving the casting can look the same, and the reading is the shortest the true time can be, so a response later than it is not yet absent. The plant description carries no sensor lag and no element lag: it takes the casting as one uniform temperature (`{{path|firmware/params/thermoblock.md}}`), so each thermal time here is the shortest the true time can be; those lags are owned by `DEL-BREW-PLANT-FIDELITY`, criterion C1, and until it lands a check judged against this time may fire early. Every operand taken from the plant description is an estimate marked as one there, so the figure is estimated.'
+  time: computed:coffee-thermal-confirmation-time
+  time in supply periods: none
+  time in words: '{{row|computed|coffee-thermal-confirmation-time|figure}}, the longer of {{row|computed|coffee-sensing-rise-time-from-cold|figure}} from a cold start at the room''s low end and {{row|computed|coffee-sensing-rise-time-from-working|figure}} from the highest temperature the coffee loop commands ({{row|computed|coffee-working-above-room-low|figure}} above the room''s low end). Each is the energy to heat the casting through the sensing error, {{row|computed|coffee-energy-for-the-sensing-rise|figure}} (its thermal mass at the top of its stated error, {{row|computed|coffee-thermal-mass-upper-bound|figure}}, times the error {{row|configuration|coffee-sensing-error|value}}), divided by the element''s net power: its power at the supply''s low end with the element hot, {{row|computed|coffee-element-power-at-216-v-hot|figure}}, less the casting''s loss to the room at the end of the rise, taken at the top of its stated error, {{row|computed|coffee-loss-upper-bound|figure}} (per kelvin above the room). The net power is {{row|computed|coffee-net-power-from-cold|figure}} from cold and {{row|computed|coffee-net-power-from-working|figure}} from the working temperature.'
+  worst corner: The supply at the low end of {{row|configuration|declared-supply-span|value}} with the element hot, the thermal mass and the loss at the top of their stated errors, the room at its lowest ({{row|configuration|room-temperature-lowest|value}} above freezing), and the casting starting from the highest temperature the coffee loop commands ({{row|computed|coffee-working-above-room-low|figure}} above the room's low end), where the loss to the room is greatest and the time is longest. The room's high end only lowers the loss, so it is faster and is not the worst. Starting from cold at the room's low end is the shorter case.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:coffee-thermoblock-element-switching
+    - channels:coffee-thermoblock-temperature-sensor
+    - computed:coffee-thermal-confirmation-time
+    - computed:coffee-sensing-rise-time-from-cold
+    - computed:coffee-sensing-rise-time-from-working
+    - configuration:coffee-sensing-error
+- id: steam-element-electrical
+  output: channels:steam-thermoblock-element-switching
+  output record: The steam thermoblock's element, switched on and off by the controller (the channel table's row steam-thermoblock-element-switching).
+  observation: channels:current-sensing
+  observation record: 'The aggregate mains current: the main board''s shunt in the neutral return, read by the second channel of the AMC131M02 converter. It is the one prompt electrical observation the drawn boards give, and it reads the total of every load together. The channel''s own row is current-sensing of the channel table. The element''s own mains-presence confirm is not fitted on the drawn boards (owner decision D2 in `{{path|controller-board-division.md}}` § Owner decisions pending, still pending), so no row here uses it.'
+  channel kind: electrical
+  how established: 'Read and inferred: the channel''s existence is read from the main board''s design record and the criterion that resolves it; the draw is inferred from the output''s marked or measured figures over the supply''s low end; the reading''s timing is traced to the firmware''s own cycle counts in `{{path|firmware/src/control/switch_on.c}}`.'
+  effect: When the output is commanded on the aggregate current rises by its draw, {{row|computed|steam-element-current-at-216-v|figure}} at the supply's low end, above the channel's resolution of {{row|configuration|mains-current-resolution|value}}, so the rise can be told at the weakest supply; commanded off, it falls by the same. The draw is the element's measured cold resistance over the supply, on its own the largest of any load; the element's power falls a little as it runs hot, which only lowers the draw and is not needed to clear the resolution. The steam element's resistance was read with a possible parallel path across it, which only pulls it down, so its draw is an upper bound; the record still clears the resolution with a wide margin.
+  ambiguity: 'With several outputs on, the aggregate reading cannot say which one drew: it shows the sum, so a rise or fall equal to this output''s draw is read as this output''s only while no other load changes in the same reading window. The element''s own mains-presence confirm is not fitted on the drawn boards (owner decision D2 in `{{path|controller-board-division.md}}` § Owner decisions pending, still pending), so no row here uses it.'
+  time: computed:current-reading-time-to-confirm-a-load-at-nominal
+  time in supply periods: computed:current-reading-cycles-to-confirm-a-load
+  time in words: '{{row|computed|current-reading-cycles-to-confirm-a-load|figure}} whole mains cycles, counted as the firmware''s aggregate current reading counts them: {{row|configuration|windows-to-first-whole-window|count}} reading windows of {{row|configuration|current-reading-window-cycles|count}} whole cycles each, because a change in the command lands inside a window already open, which shows it only partly, and the first window wholly after it ends one window later. At the nominal frequency of {row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure} (nominal, not a declared bound; the record declares no frequency bound, so no other figure in seconds is given) that is {{row|computed|current-reading-time-to-confirm-a-load-at-nominal|figure}}.'
+  worst corner: The supply at the low end of {{row|configuration|declared-supply-span|value}}. That corner gives the output's least draw; the time itself is the reading's own and does not move with the supply, the load as it warms or the starting temperature, so the slowest case is the change landing just after a window opened.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:steam-thermoblock-element-switching
+    - channels:current-sensing
+    - computed:steam-element-current-at-216-v
+    - computed:current-reading-cycles-to-confirm-a-load
+    - computed:current-reading-time-to-confirm-a-load-at-nominal
+- id: steam-element-thermal
+  output: channels:steam-thermoblock-element-switching
+  output record: The steam thermoblock's element, switched on and off by the controller (the channel table's row steam-thermoblock-element-switching).
+  observation: channels:steam-thermoblock-temperature-sensor
+  observation record: The temperature sensor on the casting (the channel table's row steam-thermoblock-temperature-sensor), read by the controller's analogue front end.
+  channel kind: thermal
+  how established: Inferred, by analysis against the plant description (estimated) and the firmware's declared sensing error (read from the source); not measured on the machine.
+  effect: With the element on, the casting's temperature rises. The smallest rise the temperature sensing can tell from its own declared error is one error, {{row|configuration|steam-sensing-error|value}}, read from {{fw|firmware/src/control/steam_control.c|STEAM_CONTROL_SENSING_ERROR_C|name}} in `{{path|firmware/src/control/steam_control.c}}` and not chosen.
+  ambiguity: 'A rise in the casting says that heat arrived, not that this element''s switch closed: a failed sensor, a change in the water in the block or the room moving the casting can look the same, and the reading is the shortest the true time can be, so a response later than it is not yet absent. The plant description carries no sensor lag and no element lag: it takes the casting as one uniform temperature (`{{path|firmware/params/thermoblock.md}}`), so each thermal time here is the shortest the true time can be; those lags are owned by `DEL-BREW-PLANT-FIDELITY`, criterion C1, and until it lands a check judged against this time may fire early. Every operand taken from the plant description is an estimate marked as one there, so the figure is estimated. The steam element''s resistance, and so its power, rests on a lower bound of the true resistance (a possible parallel path across it, which the bench could not isolate), so its true power at the low end can be lower than worked here and the true time longer; the plant description''s own low side for it sits below the one used.'
+  time: computed:steam-thermal-confirmation-time
+  time in supply periods: none
+  time in words: '{{row|computed|steam-thermal-confirmation-time|figure}}, the longer of {{row|computed|steam-sensing-rise-time-from-cold|figure}} from a cold start at the room''s low end and {{row|computed|steam-sensing-rise-time-from-working|figure}} from the steam loop''s ready temperature ({{row|computed|steam-working-above-room-low|figure}} above the room''s low end). Each is the energy to heat the casting through the sensing error, {{row|computed|steam-energy-for-the-sensing-rise|figure}} (its thermal mass at the top of its stated error, {{row|computed|steam-thermal-mass-upper-bound|figure}}, times the error {{row|configuration|steam-sensing-error|value}}), divided by the element''s net power: its power at the supply''s low end with the element hot, {{row|computed|steam-element-power-at-216-v-hot|figure}}, less the casting''s loss to the room at the end of the rise, taken at the top of its stated error, {{row|computed|steam-loss-upper-bound|figure}} (per kelvin above the room). The net power is {{row|computed|steam-net-power-from-cold|figure}} from cold and {{row|computed|steam-net-power-from-working|figure}} from the working temperature.'
+  worst corner: The supply at the low end of {{row|configuration|declared-supply-span|value}} with the element hot, the thermal mass and the loss at the top of their stated errors, the room at its lowest ({{row|configuration|room-temperature-lowest|value}} above freezing), and the casting starting from the steam loop's ready temperature ({{row|computed|steam-working-above-room-low|figure}} above the room's low end), where the loss to the room is greatest and the time is longest. The room's high end only lowers the loss, so it is faster and is not the worst. Starting from cold at the room's low end is the shorter case.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:steam-thermoblock-element-switching
+    - channels:steam-thermoblock-temperature-sensor
+    - computed:steam-thermal-confirmation-time
+    - computed:steam-sensing-rise-time-from-cold
+    - computed:steam-sensing-rise-time-from-working
+    - configuration:steam-sensing-error
+- id: coffee-pump-electrical
+  output: channels:coffee-pump
+  output record: The coffee pump, driven by the controller (the channel table's row coffee-pump).
+  observation: channels:current-sensing
+  observation record: 'The aggregate mains current: the main board''s shunt in the neutral return, read by the second channel of the AMC131M02 converter. It is the one prompt electrical observation the drawn boards give, and it reads the total of every load together. The channel''s own row is current-sensing of the channel table.'
+  channel kind: electrical
+  how established: 'Read and inferred: the channel''s existence is read from the main board''s design record and the criterion that resolves it; the draw is inferred from the output''s marked or measured figures over the supply''s low end; the reading''s timing is traced to the firmware''s own cycle counts in `{{path|firmware/src/control/switch_on.c}}`.'
+  effect: When the output is commanded on the aggregate current rises by its draw, {{row|computed|coffee-pump-current-at-216-v|figure}} at the supply's low end, above the channel's resolution of {{row|configuration|mains-current-resolution|value}}, so the rise can be told at the weakest supply; commanded off, it falls by the same. The draw is the pump's nameplate power over its nameplate voltage, scaled by the supply as a fixed impedance; a power factor below one only raises the current, so this is the least it can be.
+  ambiguity: 'With several outputs on, the aggregate reading cannot say which one drew: it shows the sum, so a rise or fall equal to this output''s draw is read as this output''s only while no other load changes in the same reading window.'
+  time: computed:current-reading-time-to-confirm-a-load-at-nominal
+  time in supply periods: computed:current-reading-cycles-to-confirm-a-load
+  time in words: '{{row|computed|current-reading-cycles-to-confirm-a-load|figure}} whole mains cycles, counted as the firmware''s aggregate current reading counts them: {{row|configuration|windows-to-first-whole-window|count}} reading windows of {{row|configuration|current-reading-window-cycles|count}} whole cycles each, because a change in the command lands inside a window already open, which shows it only partly, and the first window wholly after it ends one window later. At the nominal frequency of {row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure} (nominal, not a declared bound; the record declares no frequency bound, so no other figure in seconds is given) that is {{row|computed|current-reading-time-to-confirm-a-load-at-nominal|figure}}.'
+  worst corner: The supply at the low end of {{row|configuration|declared-supply-span|value}}. That corner gives the output's least draw; the time itself is the reading's own and does not move with the supply, the load as it warms or the starting temperature, so the slowest case is the change landing just after a window opened.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:coffee-pump
+    - channels:current-sensing
+    - computed:coffee-pump-current-at-216-v
+    - computed:current-reading-cycles-to-confirm-a-load
+    - computed:current-reading-time-to-confirm-a-load-at-nominal
+- id: coffee-pump-hydraulic
+  output: channels:coffee-pump
+  output record: The coffee pump, driven by the controller (the channel table's row coffee-pump).
+  observation: channels:flow-meter
+  observation record: The flow meter on the coffee pump's suction line, which counts pulses as water is drawn (the channel table's row flow-meter).
+  channel kind: hydraulic
+  how established: Inferred, by analysis against the plant description (estimated); the meter's position is read from the machine record and the decision named above; not measured on the machine.
+  effect: With the pump on, water is drawn through the suction line and the meter on it counts pulses (`DEC-FLOW-SENSED-UPSTREAM-OF-PUMP`). The plant description gives the brew path's pressure, and so the flow it drives, a first-order response with a time constant.
+  ambiguity: 'The meter reads water drawn on the low-pressure side, not water delivered: flow can be present with the outlet open to the drain, and absent for a pump that has lost its prime, an empty tank or a blocked line. The meter''s smallest detectable flow is not recorded (its pulses-per-litre figure is open in the channel table), so the time is the plant description''s own response scale, one time constant, and not the time to a detection threshold. A reading is taken once per control step. The pump''s delivery at the supply''s low end is not carried by the plant description, so no supply term is applied. Every operand taken from the plant description is an estimate marked as one there, so the figure is estimated.'
+  time: computed:coffee-pump-hydraulic-confirmation-time
+  time in supply periods: none
+  time in words: '{{row|computed|coffee-pump-hydraulic-confirmation-time|figure}}: the pressure time constant at the top of its stated error, {{row|computed|pressure-time-constant-upper-bound|figure}} (its estimate {{row|configuration|pressure-time-constant-estimate|value}} plus {{row|computed|pressure-time-constant-error|figure}}), plus one control step of {{row|configuration|control-step-interval|value}} at which the flow reading is taken.'
+  worst corner: The pressure time constant at the top of its stated error, the slowest the plant description admits. The plant description has no supply, load or starting-temperature term for the pump, so none moves it; the supply's low end would slow a real pump and the record does not state by how much.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:coffee-pump
+    - channels:flow-meter
+    - computed:coffee-pump-hydraulic-confirmation-time
+    - computed:pressure-time-constant-upper-bound
+    - configuration:control-step-interval
+- id: steam-pump-electrical
+  output: channels:steam-pump
+  output record: The steam pump, driven by the controller (the channel table's row steam-pump).
+  observation: channels:current-sensing
+  observation record: 'The aggregate mains current: the main board''s shunt in the neutral return, read by the second channel of the AMC131M02 converter. It is the one prompt electrical observation the drawn boards give, and it reads the total of every load together. The channel''s own row is current-sensing of the channel table.'
+  channel kind: electrical
+  how established: 'Read and inferred: the channel''s existence is read from the main board''s design record and the criterion that resolves it; the draw is inferred from the output''s marked or measured figures over the supply''s low end; the reading''s timing is traced to the firmware''s own cycle counts in `{{path|firmware/src/control/switch_on.c}}`.'
+  effect: When the output is commanded on the aggregate current rises by its draw, {{row|computed|steam-pump-current-at-216-v|figure}} at the supply's low end, above the channel's resolution of {{row|configuration|mains-current-resolution|value}}, so the rise can be told at the weakest supply; commanded off, it falls by the same. The draw is the pump's nameplate power over its nameplate voltage, scaled by the supply as a fixed impedance; a power factor below one only raises the current, so this is the least it can be.
+  ambiguity: 'With several outputs on, the aggregate reading cannot say which one drew: it shows the sum, so a rise or fall equal to this output''s draw is read as this output''s only while no other load changes in the same reading window.'
+  time: computed:current-reading-time-to-confirm-a-load-at-nominal
+  time in supply periods: computed:current-reading-cycles-to-confirm-a-load
+  time in words: '{{row|computed|current-reading-cycles-to-confirm-a-load|figure}} whole mains cycles, counted as the firmware''s aggregate current reading counts them: {{row|configuration|windows-to-first-whole-window|count}} reading windows of {{row|configuration|current-reading-window-cycles|count}} whole cycles each, because a change in the command lands inside a window already open, which shows it only partly, and the first window wholly after it ends one window later. At the nominal frequency of {row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure} (nominal, not a declared bound; the record declares no frequency bound, so no other figure in seconds is given) that is {{row|computed|current-reading-time-to-confirm-a-load-at-nominal|figure}}.'
+  worst corner: The supply at the low end of {{row|configuration|declared-supply-span|value}}. That corner gives the output's least draw; the time itself is the reading's own and does not move with the supply, the load as it warms or the starting temperature, so the slowest case is the change landing just after a window opened.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:steam-pump
+    - channels:current-sensing
+    - computed:steam-pump-current-at-216-v
+    - computed:current-reading-cycles-to-confirm-a-load
+    - computed:current-reading-time-to-confirm-a-load-at-nominal
+- id: steam-pump-effect-only
+  output: channels:steam-pump
+  output record: The steam pump, driven by the controller (the channel table's row steam-pump).
+  observation: none
+  observation record: 'None: no independent observation is fitted that confirms this output, so it is confirmed only through its effect, stated in the next columns.'
+  channel kind: effect-only
+  how established: 'Read and inferred: that no sensed effect is fitted is read from the channel table; that the effect would be ambiguous is inferred from where each sensor sits.'
+  effect: Running, the pump feeds water into the steam block. The effect would show as steam pressure on the steam path when the wand is open and the element is making steam, and as the steam casting cooling as the water enters.
+  ambiguity: No sensed effect confirms this pump. The steam-path pressure transducer is added by `DEC-STEAM-PRESSURE-SENSOR-ADDED` and is not yet fitted; the flow meter sits on the coffee pump's suction line and sees none of this pump's flow (`DEC-FLOW-SENSED-UPSTREAM-OF-PUMP`); the casting cooling would be the same for an empty tank, a blocked line or a failed pump, and depends on the element and the wand. Only the pump's electrical draw, the other row for this output, says it was powered, not that it moved water.
+  time: none
+  time in supply periods: none
+  time in words: 'No time is stated: with no channel there is no confirmation to time, and none is invented.'
+  worst corner: 'Not applicable: the row has no channel, so no corner sets a time.'
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:steam-pump
+    - channels:steam-path-pressure-transducer
+    - channels:flow-meter
+- id: two-way-valve-effect-only
+  output: channels:two-way-solenoid-valve
+  output record: The two-way solenoid valve on the coffee block (the channel table's row two-way-solenoid-valve).
+  observation: none
+  observation record: 'None: no independent observation is fitted that confirms this output, so it is confirmed only through its effect, stated in the next columns.'
+  channel kind: effect-only
+  how established: 'Read and inferred: that no sensed effect is fitted is read from the channel table; that the effect would be ambiguous is inferred from where each sensor sits.'
+  effect: 'The two-way valve vents the coffee block''s second outlet to the drain when open and holds it shut when closed (owner statement, 2026-10-11, not yet confirmed on the machine). The aggregate mains current is not claimed as its channel: its coil''s steady draw at the supply''s low end is {{row|computed|valve-coil-current-at-216-v-lower-marking|figure}} at the lower end of its marking and {{row|computed|valve-coil-current-at-216-v-upper-marking|figure}} at the upper end, which straddles the channel''s resolution of {{row|configuration|mains-current-resolution|value}}, and the marking does not say which end is the holding figure.'
+  ambiguity: 'An output has an electrical channel only where its draw at the supply''s low end exceeds the resolution, and this record cannot show that it does, so it states none. No sensed effect separates the valve''s states: the brew-path pressure sensor is allocated a place on the controller but no part is fitted (brew-path-pressure-sensor of the channel table), and the flow meter, upstream of the coffee pump, reads the same flow whichever way this valve routes the water.'
+  time: none
+  time in supply periods: none
+  time in words: 'No time is stated: with no channel there is no confirmation to time, and none is invented.'
+  worst corner: 'Not applicable: the row has no channel, so no corner sets a time. The weakest draw is taken at the supply''s low end, {{row|configuration|declared-supply-span|value}}.'
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:two-way-solenoid-valve
+    - channels:flow-meter
+    - channels:brew-path-pressure-sensor
+    - computed:valve-coil-current-at-216-v-lower-marking
+    - computed:valve-coil-current-at-216-v-upper-marking
+- id: three-way-diverter-effect-only
+  output: channels:three-way-diverter-solenoid-valve
+  output record: The three-way diverter solenoid valve (the channel table's row three-way-diverter-solenoid-valve).
+  observation: none
+  observation record: 'None: no independent observation is fitted that confirms this output, so it is confirmed only through its effect, stated in the next columns.'
+  channel kind: effect-only
+  how established: 'Read and inferred: that no sensed effect is fitted is read from the channel table; that the effect would be ambiguous is inferred from where each sensor sits.'
+  effect: 'The three-way diverter routes the coffee block''s outlet to the group or to the hot-water outlet and is never closed (owner statement, 2026-10-11, not yet confirmed on the machine). The aggregate mains current is not claimed as its channel: its coil''s steady draw at the supply''s low end is {{row|computed|valve-coil-current-at-216-v-lower-marking|figure}} at the lower end of its marking and {{row|computed|valve-coil-current-at-216-v-upper-marking|figure}} at the upper end, which straddles the channel''s resolution of {{row|configuration|mains-current-resolution|value}}, and the marking does not say which end is the holding figure.'
+  ambiguity: 'An output has an electrical channel only where its draw at the supply''s low end exceeds the resolution, and this record cannot show that it does, so it states none. No sensed effect separates the valve''s states: the brew-path pressure sensor is allocated a place on the controller but no part is fitted (brew-path-pressure-sensor of the channel table), and the flow meter, upstream of the coffee pump, reads the same flow whichever way this valve routes the water.'
+  time: none
+  time in supply periods: none
+  time in words: 'No time is stated: with no channel there is no confirmation to time, and none is invented.'
+  worst corner: 'Not applicable: the row has no channel, so no corner sets a time. The weakest draw is taken at the supply''s low end, {{row|configuration|declared-supply-span|value}}.'
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:three-way-diverter-solenoid-valve
+    - channels:flow-meter
+    - channels:brew-path-pressure-sensor
+    - computed:valve-coil-current-at-216-v-lower-marking
+    - computed:valve-coil-current-at-216-v-upper-marking
+- id: load-power-contact-electrical
+  output: none
+  output record: 'The load-power contact: the interlock relay''s contact in the live feed, driven from the controller''s proof of life, which removes power from every load. It is not a row of the channel table: this row references it by its design record, `{{path|controller-board-design-constraints.md}}` § Interlock removal time and drive, and by `DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS`, and no channel-table row is added for it.'
+  observation: channels:current-sensing
+  observation record: 'The aggregate mains current: the main board''s shunt in the neutral return, read by the second channel of the AMC131M02 converter. It is the one prompt electrical observation the drawn boards give, and it reads the total of every load together. The channel''s own row is current-sensing of the channel table.'
+  channel kind: electrical
+  how established: 'Read and inferred: the channel''s existence is read from the main board''s design record and the criterion that resolves it; the draw is inferred from the output''s marked or measured figures over the supply''s low end; the reading''s timing is traced to the firmware''s own cycle counts in `{{path|firmware/src/control/switch_on.c}}`.'
+  effect: Commanding load power closes the interlock relay's contact in the live feed; with it closed a heater pulsed after the settle draws, and the aggregate current rises by the heater's draw (`DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS`). Load power is confirmed only once a heater that was pulsed with the contact open later draws.
+  ambiguity: A heater that cannot draw (an open element, a failed switch) shows nothing, so a missing rise does not say the contact failed to close; the decision therefore counts a pass only when a heater pulsed with the contact open draws on confirmation. The reading is the aggregate of every load, so it cannot say which heater drew. The element's own mains-presence confirm is not fitted on the drawn boards (owner decision D2 in `{{path|controller-board-division.md}}` § Owner decisions pending, still pending), so no row here uses it.
+  time: computed:load-power-confirmation-time-at-nominal
+  time in supply periods: computed:load-power-reading-and-pulse-half-cycles
+  time in words: '{{row|computed|load-power-confirmation-time-at-nominal|figure}} at the nominal frequency of {{row|channel-figures|mains-zero-cross-detection-update-rate-50-hz|figure}} (nominal, not a declared bound): the firmware''s settle of {{row|configuration|load-power-settle|value}} after commanding load power, then the all-off reading and the heater pulse together, {{row|computed|load-power-reading-and-pulse-half-cycles|figure}} half-cycles of the supply, which is {{row|computed|load-power-reading-and-pulse-time-at-nominal|figure}}: a reading window of {{row|configuration|current-reading-window-cycles|count}} whole cycles and the {{row|configuration|quiet-half-cycles-before-a-reading|count}} half-cycle a switched heater takes to stop, then a pulse of {{row|configuration|heater-pulse-cycles|count}} whole cycles. The figure in the supply-count column is in half-cycles, not cycles.'
+  worst corner: The sequence is a fixed settle and a count of supply half-cycles, so the supply, the load and the starting temperature do not lengthen it; the time stands at the supply's low end of {{row|configuration|declared-supply-span|value}}. The contact's own operate time is covered by the settle, which exceeds the relay's operate time many times over.
+  provenance:
+    grade: inferred
+    basis: analysis against the machine record and the plant description, with the arithmetic in computed.yaml; no measurement on the machine
+    inputs:
+    - channels:current-sensing
+    - computed:load-power-confirmation-time-at-nominal
+    - computed:load-power-reading-and-pulse-half-cycles
+    - configuration:load-power-settle
