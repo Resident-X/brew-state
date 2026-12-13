@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T21:33:52.990322Z"
 artifact:
   kind: external
-  reference: firmware/test/test_indication/test_indication.c::test_a_condition_with_no_entry_fails_naming_it
+  reference: firmware/test/test_indication/test_indication.c::test_a_condition_with_no_entry_fails_naming_it,test_a_condition_with_more_than_one_entry_fails_naming_it,test_an_entry_for_a_condition_the_firmware_cannot_raise_fails_naming_it,test_every_condition_of_the_enumeration_has_its_one_entry
   artifact_version: 762439279321fbf96757027618138a3724b1686a
 attested_by: crun-847646a3f6821608
 links:

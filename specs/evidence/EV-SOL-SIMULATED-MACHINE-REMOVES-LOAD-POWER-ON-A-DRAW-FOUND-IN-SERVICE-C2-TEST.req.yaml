@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-11T15:04:31.787257Z"
 artifact:
   kind: external
-  reference: firmware/test/test_switch_on/test_switch_on.c::test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off
+  references:
+    - firmware/test/test_switch_on/test_switch_on.c::test_release_commands_every_load_off_whichever_were_on_and_keeps_them_off
+    - firmware/emulation/tests/test_switch_on_thread.py::test_each_draw_in_service_leaves_every_load_off_with_no_load_energised
   artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
 attested_by: crun-374ce09e0f6d176a
 links:

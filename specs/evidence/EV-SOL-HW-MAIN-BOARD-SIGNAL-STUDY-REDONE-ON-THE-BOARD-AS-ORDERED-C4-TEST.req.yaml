@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T18:14:49.856671Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_serial_bus_settings.py::test_the_low_setting_at_2_mhz_and_at_4_mhz_passes
+  reference: firmware/tools/tests/test_serial_bus_settings.py::test_the_low_setting_at_2_mhz_and_at_4_mhz_passes,test_every_other_speed_setting_on_the_clock_or_data_output_fails,test_the_verdict_does_not_move_with_the_published_edge_figures,test_the_high_speed_at_low_voltage_option_and_a_clock_above_4_mhz_fail,test_a_finding_is_printed_and_exits_one
   artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
 attested_by: crun-979083bf0329ceea
 links:

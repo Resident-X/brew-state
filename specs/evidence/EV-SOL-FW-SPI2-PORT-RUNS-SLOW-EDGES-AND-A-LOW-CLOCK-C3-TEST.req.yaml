@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-06T09:40:52.642122Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_serial_bus.py::test_the_clock_constant_the_documents_pin_is_the_clock_the_artefact_applies
+  references:
+    - firmware/emulation/tests/test_serial_bus.py::test_the_clock_constant_the_documents_pin_is_the_clock_the_artefact_applies
+    - firmware/tools/tests/test_component_docs.py::test_the_figure_is_written_from_the_firmware_while_the_quoted_file_agrees,test_a_firmware_clock_change_fails_the_specifications_pin_and_the_quote,test_a_quoted_file_stating_another_clock_than_the_firmwares_fails,test_a_drawn_figure_takes_only_a_figure_field_and_every_field,test_the_drawn_firmware_file_is_listed_as_read_and_its_symbol_is_a_known_name
   artifact_version: b9b371e3c6bf6470b91240a3721fbe8ca59d6548
 attested_by: crun-e102c96e1ee819b0
 links:

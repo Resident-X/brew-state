@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-12T19:41:24.406986Z"
 artifact:
   kind: external
-  reference: firmware/test/test_fault_log/test_fault_log.c::test_the_newest_fault_entry_is_served_with_its_kind_condition_and_where_found
+  references:
+    - firmware/test/test_fault_log/test_fault_log.c::test_the_newest_fault_entry_is_served_with_its_kind_condition_and_where_found,test_an_unlatched_switch_on_weld_is_served_as_found_at_switch_on_and_not_in_service,test_a_torn_or_corrupted_newest_fault_entry_is_served_as_not_verifying_and_an_empty_log_as_none
+    - firmware/tools/tests/test_decode_fault_log.py::test_an_acknowledgement_record_is_printed_as_acknowledged_in_text_and_as_a_kind_in_json
   artifact_version: 7817b5d3226f51cc06cc8f3174019a0a461f0038
 attested_by: crun-f2a3a73efaa14d32
 links:

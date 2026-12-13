@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-28T17:40:28.584706Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c2_one_insert_in_each_pilaster_with_the_wall_at_the_minimum_and_the_screw_inside_it
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_tray_fixing.py::test_c2_one_insert_in_each_pilaster_with_the_wall_at_the_minimum_and_the_screw_inside_it,test_c2_a_thin_wall_a_screw_too_long_or_short_and_a_shallow_hole_are_each_refused,test_c2_a_hole_outside_the_makers_range_or_shallower_than_the_makers_minimum_is_refused
   artifact_version: 0e210fdef76a9d79d5026bb2603d5ddc11659272
 attested_by: crun-a801f0d2ebe28256
 links:

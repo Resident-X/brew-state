@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:13.480299Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c19_drip_rule_is_the_installed_cone_and_the_axes_are_information
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c19_drip_rule_is_the_installed_cone_and_the_axes_are_information,test_c19_every_fixing_is_reached_from_below_or_the_plates_back,test_c19_outlets_stand_in_the_cores_zone_and_the_tray_top_stays_closed
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c19_heat_release_is_stated_as_placed_for_convection_and_not_sized_and_print_orientation_is_separate,test_c19_installed_orientation_is_the_owners_and_each_judgement_is_stated_for_it
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

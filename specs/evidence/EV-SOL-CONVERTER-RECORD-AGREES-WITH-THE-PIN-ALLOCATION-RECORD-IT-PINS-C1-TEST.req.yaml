@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-05T05:18:29.322805Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_converter_resolution.py::test_the_committed_files_are_what_their_inputs_regenerate
+  reference: firmware/tools/tests/test_converter_resolution.py::test_the_committed_files_are_what_their_inputs_regenerate,test_both_files_print_the_hash_of_every_file_the_figures_are_computed_from
   artifact_version: 67d05b9c34430ad3f186be005cd70a3aa930b57c
 attested_by: crun-b403626e1ebad819
 links:

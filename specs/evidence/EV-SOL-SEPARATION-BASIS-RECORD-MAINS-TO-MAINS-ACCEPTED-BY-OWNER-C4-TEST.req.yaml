@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-18T02:31:49.996551Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_record_is_signed_by_the_owner_on_every_exception_and_the_reader_finds_no_problem
+  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_record_is_signed_by_the_owner_on_every_exception_and_the_reader_finds_no_problem,test_the_check_fails_an_exception_entry_that_is_unsigned_or_dated_after_the_record_in_each_of_the_three_entry_forms
   artifact_version: 4eaf4c9f
 attested_by: crun-fd60ac5c15996e07
 links:

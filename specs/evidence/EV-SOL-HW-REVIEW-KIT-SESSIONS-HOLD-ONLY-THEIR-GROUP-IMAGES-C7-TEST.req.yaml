@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-11-04T20:13:58.545249Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_review_kit_taskfile.py::test_every_cause_and_its_action_is_in_the_notes_section_in_one_row
+  references:
+    - hardware/tools/tests/test_review_kit_taskfile.py::test_every_cause_and_its_action_is_in_the_notes_section_in_one_row,test_the_hardware_notes_section_holds_each_clause,test_the_task_runners_description_of_the_command_holds_each_clause
+    - hardware/tools/tests/test_review_caller_layout.py::test_the_layout_review_step_says_a_round_may_be_judged_by_unit_and_what_the_merge_checks
+    - hardware/tools/tests/test_review_kit_command.py::test_every_documented_cause_is_provoked_by_a_test_that_holds_the_line_to_its_words
   artifact_version: b4e180d3691525b78f02ab71adee1f7eae3925ea
 attested_by: crun-dd06ec1119ff90e8
 links:

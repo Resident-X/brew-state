@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-30T04:25:40.273343Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_marks.py::APolarisedPartWithNoPadNumberedOne.test_a_half_turn_of_two_equal_holes_fails_whatever_their_copper
+  reference: hardware/tools/tests/test_board_marks.py::APolarisedPartWithNoPadNumberedOne.test_a_half_turn_of_two_equal_holes_fails_whatever_their_copper,APolarisedPartWithNoPadNumberedOne.test_holes_of_two_drill_diameters_key_the_part_and_pass,APolarisedPartWithNoPadNumberedOne.test_two_oval_holes_pass_when_their_long_axes_differ_and_fail_when_they_agree
   artifact_version: 91f996ddc80b4803d33ddf05ed728afb616b6a11
 attested_by: crun-76b2215d1245aef3
 links:

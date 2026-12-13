@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-04T20:13:59.667803Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_review_kit_group_roots.py::test_the_estimate_rises_with_the_pixel_count_and_equal_dimensions_are_estimated_alike
+  references:
+    - hardware/tools/tests/test_review_kit_group_roots.py::test_the_estimate_rises_with_the_pixel_count_and_equal_dimensions_are_estimated_alike,test_the_estimate_is_the_tokens_of_the_message_the_session_is_given,test_the_estimate_is_printed_for_each_group_and_each_root_in_the_plan_in_text_and_json
+    - hardware/tools/tests/test_review_kit_command.py::test_every_group_over_the_budget_is_named_with_its_size_and_the_budget_and_no_session_starts
   artifact_version: b4e180d3691525b78f02ab71adee1f7eae3925ea
 attested_by: crun-dd06ec1119ff90e8
 links:

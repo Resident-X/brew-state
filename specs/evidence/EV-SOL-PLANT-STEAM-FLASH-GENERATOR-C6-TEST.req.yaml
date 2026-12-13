@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-10-20T01:40:06.497609Z"
 artifact:
   kind: external
-  reference: firmware/test/test_plant/test_plant.c::test_the_outlet_superheat_is_the_outlet_less_saturation_at_the_pressure
+  references:
+    - firmware/test/test_plant/test_plant.c::test_the_outlet_superheat_is_the_outlet_less_saturation_at_the_pressure,test_superheat_stays_at_zero_below_the_power_the_feed_needs_and_rises_above_it,test_the_superheat_falls_with_the_restriction_and_the_outlet_drop,test_the_least_outlet_superheat_takes_the_cool_end_of_the_declared_error,test_the_outlet_superheat_holds_the_inversion_to_its_accuracy_across_the_octaves,test_the_outlet_superheat_is_the_figure_three_refinements_of_the_logarithm_give
+    - firmware/test/test_plant_boiler/test_plant_boiler.c::test_the_outlet_superheat_is_answered_as_not_observed
+    - firmware/test/test_plant_narrow/test_plant_narrow.c::test_the_outlet_superheat_is_answered_as_not_observed
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

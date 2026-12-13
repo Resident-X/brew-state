@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-21T15:13:22.963068Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_heater_wall_wall_steel_record.py::test_every_wall_quantity_is_recorded_with_its_source
+  reference: hardware/tools/tests/test_heater_wall_wall_steel_record.py::test_every_wall_quantity_is_recorded_with_its_source,test_a_missing_source_or_joint_limit_is_found,test_the_conductivity_bound_in_the_script_is_the_recorded_one,test_the_owner_is_asked_once_for_the_joint_resistance,test_the_outer_face_temperature_is_stated_for_the_recorded_wall_beside_the_stainless_bound
   artifact_version: 045e593d3a99d5f35e29c945f5cc0447220ca9a2
 attested_by: crun-bfee0ecfad553f4d
 links:

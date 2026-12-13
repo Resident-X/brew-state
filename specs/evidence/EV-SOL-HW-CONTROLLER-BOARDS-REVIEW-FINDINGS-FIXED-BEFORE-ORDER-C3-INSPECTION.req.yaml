@@ -8,7 +8,12 @@ method: inspection
 observed_at: "2026-12-03T15:44:18.234553Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_edge_open_slot.py::test_the_committed_main_board_reads_the_link_slot_as_drawn
+  references:
+    - hardware/tools/tests/test_board_edge_open_slot.py::test_the_committed_main_board_reads_the_link_slot_as_drawn
+    - hardware/tools/tests/test_main_board_clamp_and_side.py::test_the_74_test_points_use_the_small_footprint_that_clears_the_courtyard_rule_and_each_same_connector_header_pair_is_accepted_once
+    - hardware/tools/tests/test_circuit_proof_sheet_generator.py::test_the_parts_table_names_only_parts_on_the_committed_sheets_and_no_test_point_the_board_has_lost
+    - hardware/tools/tests/test_main_board_layout_chain.py::test_every_track_via_and_zone_is_the_one_the_committed_board_holds
+    - hardware/tools/tests/test_separation_basis_item_pair_entries.py::test_the_entries_of_2026_11_29_cover_every_pair_the_check_measures_on_the_committed_wall_board_and_none_is_left
   artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
 attested_by: crun-9fd6512bdaa16a14
 links:

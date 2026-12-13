@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-16T08:57:16.702338Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_verify_gate.py::TheNightlyRunsTheSameDeclaration.test_the_standard_libraries_are_named_at_the_kicad_pin_and_asserted_present_without_recommended_packages
+  reference: firmware/tools/tests/test_verify_gate.py::TheNightlyRunsTheSameDeclaration.test_the_standard_libraries_are_named_at_the_kicad_pin_and_asserted_present_without_recommended_packages,TheNightlyRunsTheSameDeclaration.test_a_runner_missing_the_standard_libraries_fails_provisioning_naming_what_is_missing
   artifact_version: 8372a4ddd3d5428755e200a0626e37b256d409ac
 attested_by: crun-301b30926d2e3595
 links:

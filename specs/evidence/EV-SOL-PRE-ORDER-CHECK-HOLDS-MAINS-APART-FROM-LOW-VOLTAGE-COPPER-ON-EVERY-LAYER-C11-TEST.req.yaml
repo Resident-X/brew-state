@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-31T04:53:05.304624Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad_layer_separation.py::TheRuleKeepsEveryTrackedDesignPassing.test_every_tracked_design_passes_the_rule_and_the_report_lists_none_it_fails
+  reference: hardware/tools/tests/test_board_check_kicad_layer_separation.py::TheRuleKeepsEveryTrackedDesignPassing.test_every_tracked_design_passes_the_rule_and_the_report_lists_none_it_fails,TheRuleKeepsEveryTrackedDesignPassing.test_a_design_the_rule_fails_is_listed_by_name_with_its_pair_though_it_is_a_fixture
   artifact_version: d1144d2a03aaaca612dfca1d07d9554e1bd4f59c
 attested_by: crun-cca9a78a8d63b119
 links:

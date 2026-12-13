@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-04T03:09:36.175287Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_register_description.py::test_the_pin_records_the_parts_description_by_source_commit_and_content_hash
+  reference: firmware/emulation/tests/test_register_description.py::test_the_pin_records_the_parts_description_by_source_commit_and_content_hash,test_the_provisioned_description_carries_the_pinned_bytes_and_describes_the_part,test_the_emulation_check_refuses_a_description_altered_by_one_byte,test_the_closed_loop_run_refuses_it_too,test_the_unaltered_copy_is_not_refused
   artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
 attested_by: crun-2c7968a1b6b463f2
 links:

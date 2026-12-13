@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-12T08:01:40.758743Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_the_closed_set_holds_the_worked_outside_reason_and_the_listing_prints_it
+  reference: firmware/tools/tests/test_component_docs.py::test_the_closed_set_holds_the_worked_outside_reason_and_the_listing_prints_it,test_a_removed_reason_is_refused_naming_the_forms_to_write_and_the_readme_section,test_a_worked_stepped_lookup_naming_no_operand_is_refused_naming_the_form
   artifact_version: b89e5c5f431132ebf8ec5fd3b8e861e6eed1775f
 attested_by: crun-3fdcd0edd6604bc9
 links:

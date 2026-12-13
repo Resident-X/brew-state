@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-12-04T12:55:52.359692Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_channel_pin_map.py::test_both_checks_pass_on_the_main_boards_record_map_and_tables
+  references:
+    - firmware/tools/tests/test_channel_pin_map.py::test_both_checks_pass_on_the_main_boards_record_map_and_tables,test_both_checks_fail_on_the_record_before_its_keys_exist
+    - firmware/tools/tests/test_round_gate.py::test_the_host_tier_reads_the_firmware_tree_the_task_runner_declaration_and_the_workflows,test_the_project_instructions_name_the_host_tier_s_reads_and_what_checks_them_at_night,test_the_firmware_notes_name_the_declaration_and_the_check_that_holds_it
+    - firmware/tools/tests/test_host_closure.py::test_without_paths_given_the_tree_holds_exactly_what_the_round_gate_declares
   artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
 attested_by: crun-9fbd840d8bb0f737
 links:

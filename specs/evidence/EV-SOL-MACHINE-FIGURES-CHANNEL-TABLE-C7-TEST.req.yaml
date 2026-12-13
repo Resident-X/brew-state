@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-07T06:10:49.746899Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_the_check_over_the_real_machine_folder_passes
+  reference: firmware/tools/tests/test_component_docs.py::test_the_check_over_the_real_machine_folder_passes,test_the_reads_listing_names_the_tables,test_a_changed_table_file_selects_the_check_and_a_file_no_listing_holds_does_not,test_the_instructions_and_the_readme_name_the_tables_the_reads_listing_holds
   artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
 attested_by: crun-a47c24c58104b435
 links:

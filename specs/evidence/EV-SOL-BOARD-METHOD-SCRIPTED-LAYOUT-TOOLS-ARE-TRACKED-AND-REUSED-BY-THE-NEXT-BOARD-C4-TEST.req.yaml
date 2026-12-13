@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-19T07:49:24.284338Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_chain_runner.py::test_identical_runs_write_the_board_and_report_each_steps_checksum
+  reference: hardware/tools/tests/test_chain_runner.py::test_identical_runs_write_the_board_and_report_each_steps_checksum,test_a_nondeterministic_step_fails_naming_the_first_such_step_and_writes_no_board,test_a_step_that_fails_names_itself_and_the_run_and_writes_no_board,test_an_empty_list_of_steps_is_refused_in_either_form,test_a_real_kicad_chain_refill_then_refill_again_is_reproduced_byte_for_byte
   artifact_version: 13b4baed91f4676fd0b2f35454f45958c5f2f3a5
 attested_by: crun-720ee3117d6c3086
 links:

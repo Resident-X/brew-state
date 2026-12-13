@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-08T21:07:26.626192Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_component_docs.py::test_it_lists_each_kind_as_such_and_never_fails_for_what_it_finds
+  reference: firmware/tools/tests/test_component_docs.py::test_it_lists_each_kind_as_such_and_never_fails_for_what_it_finds,test_a_folder_with_nothing_to_list_is_reported_as_empty,test_it_is_an_argument_of_the_existing_tasks_and_no_task_of_its_own,test_a_parted_whole_number_no_row_holds_is_listed
   artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
 attested_by: crun-4a6600ce9537f9c7
 links:

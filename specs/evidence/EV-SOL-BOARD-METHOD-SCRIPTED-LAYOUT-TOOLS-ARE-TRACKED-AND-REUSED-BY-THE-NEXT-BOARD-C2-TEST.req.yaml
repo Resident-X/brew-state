@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-19T07:49:23.359696Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_zone_refill.py::test_every_property_line_survives_and_the_zone_is_filled
+  reference: hardware/tools/tests/test_zone_refill.py::test_every_property_line_survives_and_the_zone_is_filled,test_a_zone_with_no_clearance_of_its_own_is_written_with_none_and_never_a_zero,test_an_explicit_zero_clearance_in_the_board_is_not_written_back,test_a_board_with_no_zones_is_written_unchanged,test_json_report_carries_the_result_and_each_kept_item,test_a_board_that_cannot_be_read_is_refused_and_nothing_is_written
   artifact_version: 13b4baed91f4676fd0b2f35454f45958c5f2f3a5
 attested_by: crun-720ee3117d6c3086
 links:

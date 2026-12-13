@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-20T01:40:09.66365Z"
 artifact:
   kind: external
-  reference: firmware/test/test_steam_control/test_steam_control.c::test_the_casting_returns_to_ready_after_draws_of_every_duration
+  reference: firmware/test/test_steam_control/test_steam_control.c::test_the_casting_returns_to_ready_after_draws_of_every_duration,test_recovery_holds_its_bound_across_the_declared_model_error
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

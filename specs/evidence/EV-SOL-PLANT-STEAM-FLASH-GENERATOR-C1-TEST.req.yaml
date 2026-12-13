@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-20T01:40:01.243163Z"
 artifact:
   kind: external
-  reference: firmware/test/test_plant/test_plant.c::test_with_the_wand_open_pressure_is_the_restriction_drop_of_the_made_rate
+  reference: firmware/test/test_plant/test_plant.c::test_with_the_wand_open_pressure_is_the_restriction_drop_of_the_made_rate,test_doubling_the_made_rate_quadruples_the_pressure_and_the_coefficient_scales_it,test_the_casting_temperature_does_not_move_the_open_wand_pressure,test_a_wand_opened_on_a_shut_feed_reads_nothing_at_once
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-30T14:34:37.371472Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::SameConnectorRecord.test_each_of_the_five_headers_has_one_drafted_entry_with_its_acceptance_empty
+  reference: hardware/tools/tests/test_separation_basis_record.py::SameConnectorRecord.test_each_of_the_five_headers_has_one_drafted_entry_with_its_acceptance_empty,SameConnectorRecord.test_the_checks_own_reader_accepts_each_entry_as_a_form_and_refuses_a_broken_one
   artifact_version: 0d81a2bb8909fa87f20d39299622419605289c88
 attested_by: crun-3a91a698bf08c83d
 links:

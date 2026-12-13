@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-16T03:54:21.044629Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_parts.py::WhatTheRoundReads.test_every_tracked_design_in_the_repository_passes_the_parts_check
+  references:
+    - hardware/tools/tests/test_board_parts.py::WhatTheRoundReads.test_every_tracked_design_in_the_repository_passes_the_parts_check,WhatTheRoundReads.test_a_designs_reads_include_its_specification_record_and_extract_wherever_they_sit
+    - firmware/tools/tests/test_round_gate.py::TheBoardTierIsJudgedOnChangedPathsAlone.test_a_path_that_reaches_a_board_by_its_name_runs_the_tier_and_is_named
   artifact_version: 349e016b236a396b3d0546e3f4c731a689eb3ab6
 attested_by: crun-680120347af84695
 links:

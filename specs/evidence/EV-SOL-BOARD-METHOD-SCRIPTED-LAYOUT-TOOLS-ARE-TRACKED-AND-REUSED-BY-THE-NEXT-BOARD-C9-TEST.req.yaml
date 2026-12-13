@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-19T07:49:29.587699Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_acceptance_entries.py::test_each_net_kind_of_the_table_gives_its_reason_to_the_entry_it_writes
+  reference: hardware/tools/tests/test_acceptance_entries.py::test_each_net_kind_of_the_table_gives_its_reason_to_the_entry_it_writes,test_every_entry_written_for_each_net_kind_is_accepted_and_its_lines_stop_failing,test_a_net_kind_missing_from_the_table_is_refused_by_name_and_its_line_still_fails_the_check,test_a_stale_entry_the_check_reports_is_cut_out_and_the_record_then_passes_the_check
   artifact_version: 13b4baed91f4676fd0b2f35454f45958c5f2f3a5
 attested_by: crun-720ee3117d6c3086
 links:

@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:08.684286Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c11_negative_driver_blocked_by_a_high_far_wall
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c11_negative_driver_blocked_by_a_high_far_wall,test_c11_tab_screws_and_blades
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c11_fitting_and_removal_order_and_wall_bolts_outside_the_case
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

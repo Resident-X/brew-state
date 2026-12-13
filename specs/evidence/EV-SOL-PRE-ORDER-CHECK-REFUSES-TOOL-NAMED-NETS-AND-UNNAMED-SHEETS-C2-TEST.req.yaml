@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-18T12:57:23.726006Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad.py::test_a_tool_named_net_and_each_unnamed_sheet_fail_by_name_beside_a_pin_nothing_joins
+  reference: hardware/tools/tests/test_board_check_kicad.py::test_a_tool_named_net_and_each_unnamed_sheet_fail_by_name_beside_a_pin_nothing_joins,test_the_seeded_net_run_carries_a_pin_nothing_joins_and_names_none_of_them_in_a_failure,test_the_proof_fails_a_fault_whose_run_names_what_the_check_must_leave_alone
   artifact_version: fd952d02ffa7738f997c4852a6b15550dc36b9fb
 attested_by: crun-2e86e1371c0bfb50
 links:

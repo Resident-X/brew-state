@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-11-26T15:02:08.1779Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c9_backing_and_stiffness
+  references:
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case.py::test_c9_backing_and_stiffness,test_c9_negative_soft_material
+    - hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_c9_the_backing_rib_the_force_and_the_deflection_arithmetic
   artifact_version: 8977d7294ce6253d5b6286549991b29ba0d7807d
 attested_by: crun-0981d085abc3392a
 links:

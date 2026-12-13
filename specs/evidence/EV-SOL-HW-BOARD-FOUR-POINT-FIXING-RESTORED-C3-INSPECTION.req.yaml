@@ -8,7 +8,9 @@ method: inspection
 observed_at: "2026-10-26T15:01:01.534604Z"
 artifact:
   kind: external
-  reference: docs/sunbeam-em7000/controller-board-division.md::main
+  references:
+    - docs/sunbeam-em7000/controller-board-division.md::main
+    - docs/sunbeam-em7000/controller-board-division.md::selftest
   artifact_version: 0822d30be1b82c3ff989ae0b5f641bc9b0f62568
 attested_by: crun-a1d4d6002d34fe8c
 links:

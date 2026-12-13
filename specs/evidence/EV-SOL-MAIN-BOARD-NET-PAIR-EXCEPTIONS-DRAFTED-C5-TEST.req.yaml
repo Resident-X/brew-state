@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-31T04:52:44.424743Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::NetPairAndSamePartDrafts.test_each_net_pair_reason_states_the_derivation_of_its_working_voltage
+  reference: hardware/tools/tests/test_separation_basis_record.py::NetPairAndSamePartDrafts.test_each_net_pair_reason_states_the_derivation_of_its_working_voltage,NetPairAndSamePartDrafts.test_the_set_n_reasons_state_the_reduction_holds_while_the_circuit_is_intact_and_name_the_fault_states
   artifact_version: d1144d2a03aaaca612dfca1d07d9554e1bd4f59c
 attested_by: crun-fab8c204d08aea48
 links:

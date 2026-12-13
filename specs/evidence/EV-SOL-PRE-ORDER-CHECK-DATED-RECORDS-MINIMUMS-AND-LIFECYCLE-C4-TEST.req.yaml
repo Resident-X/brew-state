@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-10-22T14:47:45.117085Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_minimums.py::test_every_loose_rule_is_reported_each_at_its_own_line_and_a_design_with_no_rules_file_is_not_failed
+  references:
+    - hardware/tools/tests/test_board_minimums.py::test_every_loose_rule_is_reported_each_at_its_own_line_and_a_design_with_no_rules_file_is_not_failed
+    - hardware/tools/tests/test_board_parts.py::test_a_placed_part_whose_entry_lacks_the_mapping_fails_naming_each_position_and_its_catalogue_number
+    - hardware/tools/tests/test_board_check_kicad.py::test_a_seeded_minimums_or_lifecycle_fault_names_the_fault_and_the_rule_in_the_record_of_the_run
   artifact_version: d352f50daff978bfe88264260ecf3a8c2424f680
 attested_by: crun-991cc497f044fb8d
 links:

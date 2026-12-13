@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-06T15:43:01.722137Z"
 artifact:
   kind: external
-  reference: twin/model/tests/test_build.py::test_the_manifest_carries_the_contract_and_every_entry_is_within_it
+  references:
+    - twin/model/tests/test_build.py::test_the_manifest_carries_the_contract_and_every_entry_is_within_it,test_an_entry_binding_an_input_the_contract_lacks_fails_the_build,test_an_entry_of_a_kind_the_contract_lacks_fails_the_build
+    - twin/web/test/twin-core.test.js::casingPieceSlidesOutAlongItsAxis,wellFormedManifestBecomesBindings,malformedManifestEntriesAreRejected,casingCyclesThroughItsModes,viewerHoldsToTheManifestContract
   artifact_version: 61efac08ab7728c40528dc4ea161d66c7815466e
 attested_by: crun-710c58e0d8df93c3
 links:

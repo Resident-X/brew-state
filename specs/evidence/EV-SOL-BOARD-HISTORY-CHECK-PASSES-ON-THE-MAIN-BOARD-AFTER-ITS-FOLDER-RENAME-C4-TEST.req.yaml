@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-28T09:54:49.583477Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_history_critical.py::test_an_item_added_to_the_catalogue_after_the_router_ran_does_not_fail_the_pass_whether_renamed_or_not
+  reference: hardware/tools/tests/test_board_history_critical.py::test_an_item_added_to_the_catalogue_after_the_router_ran_does_not_fail_the_pass_whether_renamed_or_not,test_an_item_in_the_catalogue_when_the_router_ran_and_missing_from_the_pass_fails_whether_renamed_or_not
   artifact_version: d8ba5f9f00042e0101919599872dd39568655b09
 attested_by: crun-735c98993117c217
 links:

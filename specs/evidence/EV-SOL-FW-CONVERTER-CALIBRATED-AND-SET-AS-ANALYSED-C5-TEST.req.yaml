@@ -8,7 +8,11 @@ method: test
 observed_at: "2026-12-05T12:21:19.182993Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_closed_loop.py::test_every_interval_of_the_draw_converted_every_channel_under_the_recorded_settings
+  references:
+    - firmware/emulation/tests/test_closed_loop.py::test_every_interval_of_the_draw_converted_every_channel_under_the_recorded_settings
+    - firmware/emulation/tests/test_converter.py::test_the_new_bring_up_touches_only_registers_the_part_declares
+    - firmware/emulation/tests/test_selected_machine.py::test_the_new_harness_windows_shadow_no_register_the_part_declares
+    - firmware/tools/tests/test_target_part.py::test_the_sample_time_and_clock_are_supported_ones_and_the_recorded_ones
   artifact_version: 5eb555b295cac5c340775378fe34fb183cdcc51d
 attested_by: crun-0243082e8ea31aed
 links:

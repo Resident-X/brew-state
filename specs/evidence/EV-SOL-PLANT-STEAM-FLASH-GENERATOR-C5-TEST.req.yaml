@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-20T01:40:05.937781Z"
 artifact:
   kind: external
-  reference: firmware/test/test_plant/test_plant.c::test_the_steam_draws_coefficients_declare_an_origin_and_an_error
+  reference: firmware/test/test_plant/test_plant.c::test_the_steam_draws_coefficients_declare_an_origin_and_an_error,test_the_restriction_coefficient_is_declared_estimated,test_every_coefficient_reaches_the_equations,test_a_value_is_read_back_by_position_and_refused_where_there_is_none,test_an_initial_inventory_above_the_capacity_is_refused_at_load,test_a_casting_ceiling_not_above_saturation_is_refused_at_load
   artifact_version: 2f71cdfc40f7c2425d96bbc03da64227b1ac24f1
 attested_by: crun-f4784c0f6eac25a3
 links:

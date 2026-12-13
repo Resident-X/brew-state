@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-20T18:19:32.965845Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_review_fan_out.py::test_a_checklist_function_is_resolved_once_per_run_and_the_merge_numbers_findings_by_the_resolved_list
+  reference: hardware/tools/tests/test_review_fan_out.py::test_a_checklist_function_is_resolved_once_per_run_and_the_merge_numbers_findings_by_the_resolved_list,test_the_checklist_function_is_resolved_before_the_setup_session_and_a_failing_one_costs_no_session,test_a_finding_outside_the_resolved_checklist_is_refused_by_the_unit_check_and_a_rerun_resolves_the_list_again,test_the_merge_refuses_a_finding_outside_a_resolved_checklist_it_is_given
   artifact_version: d8242fd1c24f478c7e6ab375d789f7c9eaf9a838 (HEAD) plus uncommitted working-tree edits to hardware/README.md, hardware/tools/review_fan_out.py and hardware/tools/tests/test_review_fan_out.py
 attested_by: crun-e169d405aaf6f861
 links:

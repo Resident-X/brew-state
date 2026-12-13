@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-16T03:54:20.818485Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_parts.py::UsableRecords.test_a_design_with_no_specification_record_fails
+  reference: hardware/tools/tests/test_board_parts.py::UsableRecords.test_a_design_with_no_specification_record_fails,UsableRecords.test_a_synthetic_record_or_extract_passes_only_a_design_not_for_manufacture
   artifact_version: 349e016b236a396b3d0546e3f4c731a689eb3ab6
 attested_by: crun-680120347af84695
 links:

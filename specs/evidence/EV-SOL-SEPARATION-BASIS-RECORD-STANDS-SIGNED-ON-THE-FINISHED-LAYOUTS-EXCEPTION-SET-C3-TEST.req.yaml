@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-18T02:31:48.036668Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_seven_kept_net_pair_entries_hold_the_lists_working_voltages_and_distances_the_leaf_sets
+  reference: hardware/tools/tests/test_separation_basis_record.py::test_the_seven_kept_net_pair_entries_hold_the_lists_working_voltages_and_distances_the_leaf_sets,test_the_single_fault_table_has_a_bounded_row_for_each_net_pair_entry
   artifact_version: 4eaf4c9f
 attested_by: crun-0031785d43e1346b
 links:

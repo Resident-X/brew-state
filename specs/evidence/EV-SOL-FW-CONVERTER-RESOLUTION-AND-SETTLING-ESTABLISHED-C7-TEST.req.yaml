@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-12-04T12:07:52.504146Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_converter_resolution.py::test_a_channel_that_cannot_pass_is_recorded_as_failing_and_raised_without_a_finer_claim
+  reference: firmware/tools/tests/test_converter_resolution.py::test_a_channel_that_cannot_pass_is_recorded_as_failing_and_raised_without_a_finer_claim,test_the_command_exits_non_zero_and_prints_the_finding_when_a_channel_fails
   artifact_version: 1134a673873a69e9705f30d002b3c9ef79f8c0ba
 attested_by: crun-25a0fd16174fda75
 links:

@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-04T12:55:49.024867Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_channel_pin_map.py::test_every_enumerator_the_seam_backs_with_a_pin_is_named_by_exactly_one_entry
+  references:
+    - firmware/tools/tests/test_channel_pin_map.py::test_every_enumerator_the_seam_backs_with_a_pin_is_named_by_exactly_one_entry,test_the_flow_input_and_the_steam_knob_carry_no_key_and_stay_unwired,test_the_header_and_the_sensor_table_no_longer_say_what_is_not_so
+    - hardware/tools/tests/test_firmware_drive_records.py::test_every_main_board_firmware_drive_opens_its_pins_function_text,test_a_seeded_swap_of_two_timer_channels_fails,test_a_seeded_swap_of_a_timer_channel_with_output_fails
   artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
 attested_by: crun-9fbd840d8bb0f737
 links:

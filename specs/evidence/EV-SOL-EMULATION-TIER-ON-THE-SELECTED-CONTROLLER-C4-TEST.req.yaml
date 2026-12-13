@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-04T03:09:37.262127Z"
 artifact:
   kind: external
-  reference: firmware/emulation/tests/test_closed_loop.py::test_the_draw_ran_on_the_selected_parts_machine_and_description
+  references:
+    - firmware/emulation/tests/test_closed_loop.py::test_the_draw_ran_on_the_selected_parts_machine_and_description
+    - firmware/emulation/tests/test_selected_machine.py::test_no_record_describes_the_earlier_part_or_its_converters_resolution,test_the_records_that_rest_on_one_count_of_the_converter_state_the_selected_ones
   artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
 attested_by: crun-2c7968a1b6b463f2
 links:

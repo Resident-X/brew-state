@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-10-22T14:47:45.332713Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad.py::test_each_minimums_and_lifecycle_fault_is_caught_on_a_copy_of_the_proof_design_and_the_committed_design_stays_passing
+  references:
+    - hardware/tools/tests/test_board_check_kicad.py::test_each_minimums_and_lifecycle_fault_is_caught_on_a_copy_of_the_proof_design_and_the_committed_design_stays_passing,test_the_proof_copy_carries_the_shared_limits_record_so_it_is_held_to_it_as_the_committed_design_is
+    - hardware/tools/tests/test_board_rules.py::test_fabrication_may_not_state_none_where_the_other_mappings_may
   artifact_version: d352f50daff978bfe88264260ecf3a8c2424f680
 attested_by: crun-991cc497f044fb8d
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-30T04:25:40.129578Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_marks.py::APolarisedPartWithNoPadNumberedOne.test_holes_a_quarter_turn_maps_onto_themselves_fail_naming_the_part
+  reference: hardware/tools/tests/test_board_marks.py::APolarisedPartWithNoPadNumberedOne.test_holes_a_quarter_turn_maps_onto_themselves_fail_naming_the_part,APolarisedPartWithNoPadNumberedOne.test_the_turn_is_found_however_the_part_is_turned_on_the_board
   artifact_version: 91f996ddc80b4803d33ddf05ed728afb616b6a11
 attested_by: crun-76b2215d1245aef3
 links:

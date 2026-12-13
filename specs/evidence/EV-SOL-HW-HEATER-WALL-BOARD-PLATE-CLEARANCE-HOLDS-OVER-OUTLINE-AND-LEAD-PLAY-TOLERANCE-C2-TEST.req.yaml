@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-27T17:19:05.032411Z"
 artifact:
   kind: external
-  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_plate.py::test_c2_the_range_rebuilds_at_every_extreme_of_the_six_tolerances
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_plate.py::test_c2_the_range_rebuilds_at_every_extreme_of_the_six_tolerances,test_c2_every_check_runs_at_each_corner_and_the_plate_checks_are_among_them,test_c2_the_range_rebuilds_all_sixty_four_extremes_and_every_check_passes
   artifact_version: 939ab8e8ff2c42a57faf463425f968cdee7b727c
 attested_by: crun-c6f8b2ab8d7e9bb8
 links:

@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-10-15T10:40:57.121628Z"
 artifact:
   kind: external
-  reference: firmware/tools/tests/test_host_compilers.py::test_under_gcc
+  reference: firmware/tools/tests/test_host_compilers.py::test_under_gcc,test_under_clang,test_the_conditional_the_nightly_reported_fails_under_gcc,test_a_wide_value_assigned_to_the_identifier_fails_under_clang,test_every_covered_environment_still_carries_every_strict_setting
   artifact_version: 3a9a436a2ad5865e44c42b5ed6b0fa5cf78e19ab
 attested_by: crun-edbdc07b3683ca4a
 links:

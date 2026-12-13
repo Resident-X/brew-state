@@ -8,7 +8,10 @@ method: test
 observed_at: "2026-12-09T05:24:05.415521Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_board_check_kicad_spacing_exceptions.py::test_every_tracked_design_passes_and_none_of_them_holds_an_exception
+  references:
+    - hardware/tools/tests/test_board_check_kicad_spacing_exceptions.py::test_every_tracked_design_passes_and_none_of_them_holds_an_exception
+    - hardware/tools/tests/test_board_check_kicad_net_pair_exceptions.py::test_every_tracked_design_passes_with_no_net_pair_entry_and_no_seeded_band_row
+    - hardware/tools/tests/test_board_kicad_spacing_acceptances.py::test_a_spacing_exception_acceptance_fails_each_even_among_workmanship_ones
   artifact_version: efec31420b4f961e1992bb19469015da9e155378
 attested_by: crun-84813a8413075baa
 links:

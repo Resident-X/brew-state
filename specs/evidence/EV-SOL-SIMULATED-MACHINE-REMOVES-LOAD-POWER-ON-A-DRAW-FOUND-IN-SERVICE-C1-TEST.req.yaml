@@ -8,7 +8,9 @@ method: test
 observed_at: "2026-12-11T15:04:31.641731Z"
 artifact:
   kind: external
-  reference: firmware/test/test_switch_on/test_switch_on.c::test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_until_acknowledged
+  references:
+    - firmware/test/test_switch_on/test_switch_on.c::test_the_detection_pass_ends_the_edges_and_nothing_commands_load_power_until_acknowledged,test_a_draw_that_clears_unacknowledged_keeps_load_power_off_past_every_retry_for_ten_minutes
+    - firmware/emulation/tests/test_switch_on_thread.py::test_a_shorted_coffee_heater_opens_the_contact_in_time_and_it_stays_open_past_the_first_retry
   artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
 attested_by: crun-374ce09e0f6d176a
 links:

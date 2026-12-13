@@ -8,7 +8,7 @@ method: test
 observed_at: "2026-11-21T13:45:42.383027Z"
 artifact:
   kind: external
-  reference: hardware/tools/tests/test_derating_policy_record_heater_wall.py::test_the_schematics_nets_give_exactly_the_four_resistors_and_the_records_state_them_closed
+  reference: hardware/tools/tests/test_derating_policy_record_heater_wall.py::test_the_schematics_nets_give_exactly_the_four_resistors_and_the_records_state_them_closed,test_the_walk_finds_a_resistor_added_to_a_gate_network_and_leaves_one_outside_it
   artifact_version: 2a9a41f45201bee3d57ff1424b7b7cfe14059bdb
 attested_by: crun-713387a0f69f1bd1
 links:
