@@ -4,6 +4,8 @@ category: task
 title: A heater that draws while commanded off takes the simulated machine to a safe state, shows the fault and stays there until acknowledged at the panel
 status: active
 priority: should
+seal_state: sealed
+seal_outcome: complete
 level: task
 version: 4
 text: |-
