@@ -75,6 +75,7 @@ UNIT_READS = {
         "firmware/src/control/control.c",
         "firmware/src/control/control.h",
         "firmware/src/control/steam_control.c",
+        "firmware/src/control/steam_control.h",
         "firmware/src/control/switch_on.c",
         "firmware/src/hw/stm32/hw_stm32.c",
         "firmware/src/hw/stm32/hw_stm32_vectors.c",
@@ -1079,6 +1080,14 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
         self.assertEqual([], report["errors"])
         self.assertTrue(any(unit_reads.expand(entry, [CONFIRMATION]) for entry in listed))
         self.assertIn("firmware/src/control/switch_on.c", UNIT_READS["paths"])
+        # Every firmware file a table cites is a declared read of this unit, so a change to it selects the unit.
+        cited = set()
+        for name in sorted(os.listdir(os.path.join(REPOSITORY, REAL_TABLES))):
+            if name.endswith(".yaml"):
+                cited.update(re.findall(r'\{fw: ?"?(firmware/[^|"}]+)', real_text(f"{REAL_TABLES}/{name}")))
+        self.assertIn("firmware/src/control/steam_control.h", cited)
+        for path in sorted(cited):
+            self.assertTrue(any(path == entry or (entry.endswith("/") and path.startswith(entry)) for entry in UNIT_READS["paths"]), path)
         listed_text = "\n".join(listed)
         self.assertIn("firmware/src/control/switch_on.c", listed_text)
         # A changed operand reaches the rendered time: the share of its rated power an element delivers moves the heating times.
