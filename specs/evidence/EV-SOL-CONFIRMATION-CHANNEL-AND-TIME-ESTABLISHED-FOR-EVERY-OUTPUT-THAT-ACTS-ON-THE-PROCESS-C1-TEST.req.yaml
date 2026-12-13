@@ -1,0 +1,16 @@
+id: EV-SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS-C1-TEST
+type: evidence
+title: test evidence for SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-13T22:25:59.982162Z"
+artifact:
+  kind: external
+  reference: firmware/tools/record_tests/test_real_machine_record.py::test_every_output_that_acts_on_the_process_has_a_row_and_no_output_that_only_informs_a_person_has_one,test_the_load_power_contact_row_references_its_design_record_and_states_it_is_no_channel_table_row,test_every_row_names_how_its_observation_was_established_and_an_effect_only_row_states_effect_and_ambiguity,test_the_current_sensing_row_reads_fitted_and_the_two_mains_presence_rows_state_not_fitted_and_name_d2,test_the_channel_table_holds_every_channel_the_enumeration_lists_with_its_harness_and_status,test_the_four_channel_tables_of_the_enumeration_render_from_the_table_by_status,test_each_row_states_only_comparisons_that_hold_for_it,test_each_load_draw_at_the_low_supply_corner_is_recomputed_from_its_cited_figures
+  artifact_version: 1becd440896c1e55bdc5a6cab2252877ae26d649
+attested_by: crun-35fc343df8029b3c
+links:
+  - target: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C1
+    type: satisfies

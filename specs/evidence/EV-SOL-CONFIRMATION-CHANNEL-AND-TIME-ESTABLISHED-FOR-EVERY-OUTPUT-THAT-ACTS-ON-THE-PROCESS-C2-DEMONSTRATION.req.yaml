@@ -1,0 +1,24 @@
+id: EV-SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS-C2-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-13T22:26:00.25206Z"
+artifact:
+  kind: inline
+  artifact_version: 1becd440896c1e55bdc5a6cab2252877ae26d649
+attested_by: crun-35fc343df8029b3c
+text: |-
+  ANALYSIS RECORD (hand arithmetic for C2, operands and corner; no blind demonstration was run). Each figure is a row of tables/computed.yaml; the rendered section of controller-io.md prints the same values.
+  Operands, each from its source: declared supply low end 216 V (reference-machine.md § Supply); room low 10 K above freezing; rated element power read from thermoblock.params, coffee 1004 W and steam 1126 W (the 230 V reference); low element-power fraction the plant description declares for each element: coffee 0.864 (its stated low side, (216/230)^2 x 0.98), steam 0.79 (1 less its stated 0.21, below 0.864 by what the description leaves for a parallel path); thermal mass 320 / 360 J/K at +40 % -> 448 / 504 J/K; loss 1.2 / 1.5 W/K at +60 % -> 1.92 / 2.40 W/K; sensing error 2 K (CONTROL_SENSING_ERROR_C, STEAM_CONTROL_SENSING_ERROR_C); protection trip points as the firmware declares them, CONTROL_PROTECTION_TRIP_C 107 and STEAM_CONTROL_PROTECTION_TRIP_C 195 (the hottest the casting can run before its protection opens, and the point it can overshoot a commanded temperature up to).
+  Electrical, in whole cycles: 2 windows x 4 cycles = 8 cycles; at nominal 50 Hz, 8 / 50 = 0.16 s (stated nominal; no frequency bound declared). Draws at 216 V against 50 mA: coffee element 216/52.7 = 4.10 A; steam element 216/47.0 = 4.60 A; coffee pump 48/230 x 216/230 = 196 mA; steam pump 22/240 x 216/240 = 82.5 mA; valve 9 x 216/230^2 = 36.7 mA and 13.5 x 216/230^2 = 55.1 mA (so the valves get no electrical channel); valve inrush 216/2.496 kOhm = 86.5 mA, not claimed as a channel.
+  Load power, from the firmware's own counts in switch_on.c: CLOSED_ALL_OFF waits QUIET_EDGES = 4 x 2 + 1 = 9 half-cycles; CONFIRM_PULSE waits until PULSE_EDGES + 1 = 5 x 2 + 1 = 11 half-cycles; 9 + 11 = 20 half-cycles = 0.20 s at 50 Hz; the settle of 200 ms is waited strictly (more than 200 ms, in whole milliseconds); 0.20 + 0.20 = 0.40 s nominal, and a little more.
+  Coffee thermal, worst corner (element at 0.864 of rated, mass and loss at top of error, room low, casting starting at its trip point): P = 1004 x 0.864 = 867.5 W; E = 448 x 2 = 896 J. Cold start: loss at end of rise 1.92 x 2 = 3.84 W, net 863.66 W, t = 896/863.66 = 1.04 s. From the trip point: above room 107 - 10 = 97 K, end of rise 99 K, loss 1.92 x 99 = 190.1 W, net 677.4 W, t = 896/677.4 = 1.32 s. Longer, and the named worst corner: 1.32 s from the trip point (previously 1.30 s from the commanded 100 degC).
+  Steam thermal (element at 0.79 of rated): P = 1126 x 0.79 = 889.5 W; E = 504 x 2 = 1008 J. Cold: loss 2.40 x 2 = 4.80 W, net 884.70 W, t = 1.14 s. From the trip point: above room 195 - 10 = 185 K, end of rise 187 K, loss 2.40 x 187 = 448.8 W, net 440.7 W, t = 1008/440.7 = 2.29 s. Longer, and the named worst corner: 2.29 s from the trip point (previously 1.52 s). The loss is taken at the end of the rise, where it is greatest, so this is about 0.03 s slower than a figure taking the loss at 185 K above the room (1008/445.5 = 2.26 s).
+  Hydraulic (coffee pump): time constant 0.8 s at +50 % = 1.20 s, plus one control step 10 ms = 1.21 s; no supply term exists in the plant description, stated in the row.
+  Clauses: corners named in every row's 'worst corner' cell; origin and estimated marking stated; thermal rows state the plant description carries no sensor or element lag so each time is the shortest the true time can be (DEL-BREW-PLANT-FIDELITY.C1); electrical rows state the aggregate cannot say which output drew, and the pump rows that a pump without its prime may draw less than its nameplate power; effect-only rows state effect and ambiguity and no time; each electrical row's rendered time states the nominal 50 Hz and no marker is left unresolved; the record passes the document check. Measurement on the built machine is out of scope and not claimed.
+links:
+  - target: SOL-CONFIRMATION-CHANNEL-AND-TIME-ESTABLISHED-FOR-EVERY-OUTPUT-THAT-ACTS-ON-THE-PROCESS.C2
+    type: satisfies
