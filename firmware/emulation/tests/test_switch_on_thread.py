@@ -2689,6 +2689,8 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         "valve-drawing-weakly": "load-draws-while-off",
         "load-draw-above-trip": "load-draws-while-off",
         "load-draw-below-trip": "ready",
+        "load-bypass-draw": "ready",
+        "load-bypass-draw-below-trip": "ready",
         "mains-current-offset": "ready",
         "mains-current-reading-absent": "checks-cannot-run",
         "mains-current-reading-stuck": "checks-cannot-run",
@@ -3990,7 +3992,9 @@ class ALatchedFaultComesBackAtStart(LatchHelpers):
     def test_a_bypass_found_in_service_stays_latched_through_a_reset_and_a_loss_of_mains(self):
         machine = self.in_service()
         machine.session.send("inject load-bypass-draw")
-        self.found(machine, "load-draws-while-off")
+        # The draw persists with the contact open, so the three judged windows end
+        # in the welded-or-bypass outcome and the draw fault is never the one shown.
+        self.found(machine, "contact-welded")
         record = machine.after(0.5)
         self.assertEqual(record["condition"], "contact-welded")
         # Before a restart no key releases it, PRG held 2 s included.
