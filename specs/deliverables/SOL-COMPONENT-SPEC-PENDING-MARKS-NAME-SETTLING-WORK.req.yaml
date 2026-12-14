@@ -17,6 +17,10 @@ links:
     type: depends-on
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-6a1480bf8ef67068)
+  fingerprint: a0da2e27d80ff5483b2dbf554e4ddcb276218cb16733791b8f78b7a4d258d8bc
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2
     class: new-condition
