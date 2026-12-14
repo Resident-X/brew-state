@@ -88,8 +88,10 @@ def template(document: str, folder: str = FOLDER) -> str:
     return f"{folder}/templates/{os.path.basename(document)}.tmpl"
 
 
-def node(identifier: str, title: str, status: str = "active") -> str:
-    return f"id: {identifier}\ntype: criterion\ntitle: {title}\nstatus: {status}\ntext: synthetic\n"
+def node(identifier: str, title: str, status: str = "active", parent: str | None = None) -> str:
+    """A synthetic graph node file of a criterion, which is one of a parent's when it names one."""
+    text = f"id: {identifier}\ntype: criterion\ntitle: {title}\nstatus: {status}\ntext: synthetic\n"
+    return text + (f"links:\n  - target: {parent}\n    type: criterion-of\n" if parent else "")
 
 
 def marker(*fields: str) -> str:
@@ -135,7 +137,7 @@ ENUMERATION_TEMPLATE = (
     "Part {{part|part}} ({{part|lcsc}}), {{part|pins}} pins.\n"
     "See [`{{path|reference-machine.md}}`]({{path|reference-machine.md}}) § {{section|Already\nfitted}}, "
     "§ {{section|Heating and load}}.\n"
-    "Evidence {{path|evidence.md}}. Rating pending (not yet read).\n\n"
+    "Evidence {{path|evidence.md}}. Rating not yet read.\n\n"
     f"At {POWER} W it draws about {{{{authored|3.9 A|worked: by hand}}}}; of {pin('2', 'part', 'pins')} pins one is spare.\n"
     f"The element is {rated()} W.\n\n"
     "| Channel | Signal | Count |\n"
@@ -199,9 +201,9 @@ PROJECT = {
                "## Other\n\nElsewhere rated 999 W.\n",
     PART: "part: \"TSTPART9\"\nlcsc: \"C000001\"\npins:\n  - PA0\n  - PA1\n",
     EVIDENCE: "observed\n",
-    REQUIREMENT: node("REQ-TEST-001", "A synthetic requirement"),
-    FIRST: node("REQ-TEST-001.C1", "First"),
-    SECOND: node("REQ-TEST-001.C2", "Second"),
+    REQUIREMENT: node("REQ-TEST-001", "A synthetic requirement").replace("type: criterion", "type: requirement"),
+    FIRST: node("REQ-TEST-001.C1", "First", parent="REQ-TEST-001"),
+    SECOND: node("REQ-TEST-001.C2", "Second", parent="REQ-TEST-001"),
     DECISION: node("DEC-TEST-001", "A synthetic decision").replace("type: criterion", "type: decision"),
     UNRELATED: node("DEC-TEST-099", "Nobody cites this"),
 }
@@ -309,7 +311,7 @@ class OneCommandRendersAllFour(Project):
             "Cites `REQ-TEST-001.C1` and `.C2`, and `DEC-TEST-001`.\n"
             "Part TSTPART9 (C000001), 2 pins.\n"
             "See [`reference-machine.md`](reference-machine.md) § Already\nfitted, § Heating and load.\n"
-            "Evidence evidence.md. Rating pending (not yet read).\n\n"
+            "Evidence evidence.md. Rating not yet read.\n\n"
             "At 900 W it draws about 3.9 A; of 2 pins one is spare.\n"
             "The element is 470 W.\n\n"
             "| Channel | Signal | Count |\n| --- | --- | --- |\n"
@@ -2772,7 +2774,7 @@ class TheTableForm(Project):
         self.put(fact("f1", rating={"bold": True, "provenance": pending}))
         self.assert_passes_once_regenerated()
         self.assertEqual("**pending** (not yet read; read at bring-up; `REQ-TEST-001.C1`)\n", read(self.root, SHEET))
-        self.put(fact("f1", rating={"value": "4.80 A", "provenance": pending}))
+        self.put(fact("f1", rating={"value": "6.10 A", "provenance": pending}))
         self.refused("table-pending", "holds a value", "f1", "rating")
         for broken, kind, words in (
             ({"pending": "words", "node": "DEC-TEST-404"}, "table-node", "DEC-TEST-404 cannot be used"),
@@ -3985,7 +3987,7 @@ class AComputedFigureIsWorkedByTheClosedOperations(Computing):
         self.put("inputs", {"volts": "figure"}, row_of("measured", volts="10 V"),
                  row_of("assumed", volts="2 V", provenance=dict(ASSUMED)),
                  row_of("decided", volts="3 V", provenance={"decision": "DEC-TEST-001"}),
-                 row_of("waiting", volts={"provenance": {"pending": "the bench reading", "node": "REQ-TEST-001"}}))
+                 row_of("waiting", volts={"provenance": {"pending": "the bench reading", "node": "REQ-TEST-001.C1"}}))
         self.computed(
             plain=computing("sum", cell_of("inputs:measured:volts"), cell_of("supplies:top:volts"), unit="V", places=0),
             assumed=computing("sum", cell_of("inputs:measured:volts"), cell_of("inputs:assumed:volts"), unit="V",
@@ -3996,7 +3998,7 @@ class AComputedFigureIsWorkedByTheClosedOperations(Computing):
                               places=0),
             waiting=computing("sum", cell_of("inputs:measured:volts"), cell_of("inputs:waiting:volts"), unit="V",
                               places=0))
-        self.assertEqual(["263 V", "12 V", "22 V", "13 V", "pending (the bench reading; `REQ-TEST-001`)"],
+        self.assertEqual(["263 V", "12 V", "22 V", "13 V", "pending (the bench reading; `REQ-TEST-001.C1`)"],
                          self.rendered("plain", "assumed", "onward", "decided", "waiting"))
         result = run(self.root, "check", "--report", "--format", "json")
         self.assertEqual(0, result.returncode, result.stdout)
@@ -4009,7 +4011,7 @@ class AComputedFigureIsWorkedByTheClosedOperations(Computing):
                          (listed["computed:onward:figure"]["grade"], listed["computed:onward:figure"]["inputs"]))
         self.assertEqual(("inferred", ["inputs:measured", "inputs:decided", "DEC-TEST-001"]),
                          (listed["computed:decided:figure"]["grade"], listed["computed:decided:figure"]["inputs"]))
-        self.assertEqual(("pending", "pending (the bench reading; `REQ-TEST-001`)"),
+        self.assertEqual(("pending", "pending (the bench reading; `REQ-TEST-001.C1`)"),
                          (listed["computed:waiting:figure"]["grade"], listed["computed:waiting:figure"]["rendered"]))
         text = run(self.root, "check", "--report").stdout
         self.assertIn("computed figure computed:plain:figure: 263 V, inferred, from inputs:measured, supplies:top", text)
@@ -4468,6 +4470,363 @@ class TheRoundSelectsTheCheckForTheComputedTable(RoundProject):
         result, asked = self.gate()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertNotIn(DOCS_CHECK, asked)
+
+
+PENDING = "SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK"
+SOLUTION = "specs/deliverables/SOL-TEST-001.req.yaml"
+SOLUTION_FIRST = "specs/deliverables/SOL-TEST-001.C1.req.yaml"
+SOLUTION_SECOND = "specs/deliverables/SOL-TEST-001.C2.req.yaml"
+TASK = "specs/deliverables/TSK-TEST-001.req.yaml"
+TASK_FIRST = "specs/deliverables/TSK-TEST-001.C1.req.yaml"
+OBLIGATION = "specs/requirements/OBL-TEST-001.req.yaml"
+OBLIGATION_FIRST = "specs/requirements/OBL-TEST-001.C1.req.yaml"
+JOURNEY = "specs/requirements/JRN-TEST-001.req.yaml"
+JOURNEY_FIRST = "specs/requirements/JRN-TEST-001.C1.req.yaml"
+PENDING_WORDS = "the rating, read from the part marking when the board is built"
+FIGURE = "{{authored|7.25 A|worked: by hand}}"
+STAND_IN = {"grade": "inferred", "basis": "worked from the synthetic rows", "inputs": ["facts:f2"]}
+
+
+def deliverable(identifier: str, category: str, status: str = "active") -> str:
+    return (f"id: {identifier}\ntype: deliverable\ncategory: {category}\ntitle: A synthetic {category}\n"
+            f"status: {status}\ntext: synthetic\n")
+
+
+def evidence(identifier: str, target: str, result: str = "pass", status: str = "active") -> str:
+    return (f"id: {identifier}\ntype: evidence\ntitle: synthetic evidence\nstatus: {status}\nresult: {result}\n"
+            f"method: test\nlinks:\n  - target: {target}\n    type: satisfies\n")
+
+
+def mark(words: str = PENDING_WORDS, node: str = "REQ-TEST-001.C1") -> str:
+    return marker("pending", words, node)
+
+
+class ThePendingMarks(Project):
+    """A pending figure names, in the one mark form, an active node whose work will settle it, is stated apart from
+    any provisional number, and stops standing once its work has landed; each refusal names the document, the row
+    and the node, in text and in JSON."""
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, GRADES, GRADES_TEXT.replace("| **owner statement** |", "| **project assumption** | Assumed for the build. |\n| **owner statement** |"))
+        write(self.root, SOLUTION, deliverable("SOL-TEST-001", "solution"))
+        write(self.root, SOLUTION_FIRST, node("SOL-TEST-001.C1", "First", parent="SOL-TEST-001"))
+        write(self.root, SOLUTION_SECOND, node("SOL-TEST-001.C2", "Second", parent="SOL-TEST-001"))
+        write(self.root, TASK, deliverable("TSK-TEST-001", "task"))
+        write(self.root, TASK_FIRST, node("TSK-TEST-001.C1", "First", parent="TSK-TEST-001"))
+        write(self.root, OBLIGATION, node("OBL-TEST-001", "An obligation").replace("type: criterion", "type: requirement"))
+        write(self.root, OBLIGATION_FIRST, node("OBL-TEST-001.C1", "First", parent="OBL-TEST-001"))
+        write(self.root, JOURNEY, node("JRN-TEST-001", "A journey").replace("type: criterion", "type: requirement"))
+        write(self.root, JOURNEY_FIRST, node("JRN-TEST-001.C1", "First", parent="JRN-TEST-001"))
+
+    def spec(self, body: str, document: str = SPECIFICATION) -> None:
+        write(self.root, template(document), f"# Document\n\n{body}\n" if document != PURCHASE else body)
+
+    def put_facts(self, *rows, columns=None) -> None:
+        write(self.root, f"{FOLDER}/tables/facts.yaml", yaml.safe_dump(
+            {"columns": columns or FACT_COLUMNS, "rows": list(rows)}, sort_keys=False, allow_unicode=True))
+
+    def refused(self, kind: str, words: str, node_id: str | None = None, document: str = SPECIFICATION,
+                row: str | None = None, column: str | None = None, table: str | None = None) -> dict:
+        found = [e for e in self.errors() if e["kind"] == kind and words in e["message"] and e["document"] == document]
+        self.assertTrue(found, (kind, words, document, self.errors()))
+        error = found[0]
+        self.assertEqual(node_id, error.get("node"))
+        if node_id:
+            self.assertIn(node_id, error["message"])
+        self.assertEqual((table, row, column), (error.get("table"), error.get("row"), error.get("column")))
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode, text.stdout)
+        self.assertIn(f"ERROR [{kind}]", text.stdout)
+        self.assertIn(error["message"], text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertEqual("fail", machine["verdict"])
+        self.assertIn(error, machine["errors"])
+        return error
+
+    def passes(self) -> None:
+        generate(self.root, True)
+        report = self.check()
+        self.assertEqual("pass", report["verdict"], report["errors"])
+        self.assertEqual(0, run(self.root, "check").returncode)
+        self.assertEqual("pass", json.loads(run(self.root, "check", "--format", "json").stdout)["verdict"])
+
+    def test_a_mark_in_a_template_names_an_active_node_and_renders_in_the_one_form(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        for named in ("SOL-TEST-001", "SOL-TEST-001.C1", "REQ-TEST-001.C1", "OBL-TEST-001.C1", "JRN-TEST-001.C1"):
+            self.spec(f"The rating is {mark(node=named)}.")
+            self.passes()
+            self.assert_passes_once_regenerated()
+            self.assertEqual(f"# Document\n\nThe rating is pending ({PENDING_WORDS}; `{named}`).\n",
+                             read(self.root, SPECIFICATION))
+
+    def test_a_mark_in_a_table_provenance_and_in_a_text_cell_renders_the_same_form(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        self.put_facts(fact("f1", note=f"Read: {mark()}", rating={"provenance": {
+            "pending": PENDING_WORDS, "node": "REQ-TEST-001.C1"}}))
+        self.spec("{{row|facts|f1|note}}\n{{row|facts|f1|rating}}")
+        self.assert_passes_once_regenerated()
+        rendered = f"pending ({PENDING_WORDS}; `REQ-TEST-001.C1`)"
+        self.assertEqual(f"# Document\n\nRead: {rendered}\n{rendered}\n", read(self.root, SPECIFICATION))
+
+    def test_a_mark_naming_no_node_or_one_that_does_not_resolve_or_is_deprecated_is_refused(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        self.spec(f"Rating {mark(node='REQ-TEST-404')} here.")
+        error = self.refused("node-unresolved", "does not resolve", "REQ-TEST-404")
+        self.assertEqual([3], error["lines"])
+        self.spec(f"Rating {mark(node='')} here.")
+        self.refused("pending-node-missing", "names no graph node", None)
+        self.spec(f"Rating {mark(node='   ')} here.")
+        self.refused("pending-node-missing", "names no graph node", None)
+        write(self.root, SECOND, node("REQ-TEST-001.C2", "Second", status="deprecated", parent="REQ-TEST-001"))
+        self.spec(f"Rating {mark(node='REQ-TEST-001.C2')} here.")
+        self.refused("pending-node-inactive", "is not active", "REQ-TEST-001.C2")
+        write(self.root, SECOND, node("REQ-TEST-001.C2", "Second", status="superseded", parent="REQ-TEST-001"))
+        self.refused("pending-node-inactive", "its status is superseded", "REQ-TEST-001.C2")
+        write(self.root, SECOND, node("REQ-TEST-001.C2", "Second", parent="REQ-TEST-001"))
+        self.passes()
+
+    def test_a_mark_with_a_malformed_node_id_or_an_empty_or_misshapen_cell_is_refused(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        for written in ("req-test-001.C1", "REQ-TEST-001.C", "REQ-TEST-001.D1", "REQ TEST 001", "REQ-TEST-001.C1.C2",
+                        "-REQ-TEST-001", "../REQ-TEST-001.C1"):
+            self.spec(f"Rating {mark(node=written)} here.")
+            self.refused("pending-node-malformed", "is malformed", written)
+        self.spec(f"Rating {mark(words='')} here.")
+        self.refused("pending-words-empty", "says in no words what is awaited", "REQ-TEST-001.C1")
+        self.spec(f"Rating {mark(words='  ')} here.")
+        self.refused("pending-words-empty", "says in no words what is awaited", "REQ-TEST-001.C1")
+        for broken in ("{{pending|only words}}", "{{pending}}", "{{pending|a|REQ-TEST-001.C1|extra}}"):
+            self.spec(f"Rating {broken} here.")
+            self.refused("source-malformed", "is no marker", None, document=SPECIFICATION)
+        self.spec(f"Rating {mark()} here.")
+        self.passes()
+
+    def test_a_malformed_mark_in_a_text_cell_names_the_table_row_and_column(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        self.spec("{{row|facts|f1|note}}")
+        self.put_facts(fact("f1", note=f"Read {mark(node='REQ-TEST-404')}."))
+        self.refused("node-unresolved", "does not resolve", "REQ-TEST-404", row="f1", column="note", table="facts")
+        self.put_facts(fact("f1", note=f"Read {mark(node='')}."))
+        self.refused("pending-node-missing", "names no graph node", None, row="f1", column="note", table="facts")
+        self.put_facts(fact("f1", note=f"Read {mark(words='')}."))
+        self.refused("pending-words-empty", "says in no words", "REQ-TEST-001.C1", row="f1", column="note", table="facts")
+
+    def test_a_listed_document_that_is_missing_fails_even_where_every_mark_holds(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        self.spec(f"Rating {mark()}.")
+        self.assert_passes_once_regenerated()
+        os.remove(os.path.join(self.root, SPECIFICATION))
+        report = self.check()
+        self.assertEqual("fail", report["verdict"])
+        self.assertEqual("missing", next(e for e in report["documents"] if e["document"] == SPECIFICATION)["status"])
+        self.assertEqual(1, run(self.root, "check").returncode)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertEqual("missing", next(e for e in machine["documents"] if e["document"] == SPECIFICATION)["status"])
+        os.remove(os.path.join(self.root, template(SPECIFICATION)))
+        self.assert_error("source-missing", template(SPECIFICATION), "is missing")
+
+    def test_a_mark_may_name_a_solution_a_solution_criterion_or_a_requirement_obligation_or_journey_criterion_only(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        for named, words in (("DEC-TEST-001", "is no solution and no criterion"),
+                             ("REQ-TEST-001", "its type is requirement"),
+                             ("OBL-TEST-001", "its type is requirement"),
+                             ("TSK-TEST-001", "its category task"),
+                             ("TSK-TEST-001.C1", "which is no solution, requirement, obligation or journey"),
+                             ("EVD-TEST-001", "its type is evidence")):
+            write(self.root, f"specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "REQ-TEST-001.C1"))
+            self.spec(f"Rating {mark(node=named)} here.")
+            self.refused("pending-node-kind", words, named)
+        write(self.root, FIRST, node("REQ-TEST-001.C1", "First"))
+        self.spec(f"Rating {mark()} here.")
+        self.refused("pending-node-kind", "is a criterion of no node", "REQ-TEST-001.C1")
+        write(self.root, FIRST, node("REQ-TEST-001.C1", "First", parent="DEC-TEST-001"))
+        self.refused("pending-node-kind", "is a criterion of DEC-TEST-001", "REQ-TEST-001.C1")
+        write(self.root, FIRST, node("REQ-TEST-001.C1", "First", parent="REQ-TEST-001"))
+        os.remove(os.path.join(self.root, "specs/evidence/EVD-TEST-001.req.yaml"))
+        self.passes()
+
+    def test_a_table_provenance_mark_is_held_to_the_node_kinds_too(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        for named, words in (("DEC-TEST-001", "is no solution and no criterion"), ("TSK-TEST-001.C1", "no solution, requirement"),
+                             ("req-test", "is malformed")):
+            self.put_facts(fact("f1", rating={"provenance": {"pending": "words", "node": named}}))
+            self.refused("table-node", words, named, document=f"{FOLDER}/tables/facts.yaml", row="f1", column="rating",
+                         table="facts")
+        self.put_facts(fact("f1", rating={"provenance": {"pending": "words", "node": "SOL-TEST-001"}}))
+        self.passes()
+
+    def test_wording_that_states_a_figure_pending_or_not_established_outside_a_mark_fails_in_the_three_documents(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        for wording in ("The rating is pending.", "Beta is Pending (not yet read).", "It is not established.",
+                        "It is not\nestablished.", "Its rating is NOT   ESTABLISHED by anything", "Rating: pending, read later"):
+            for document, body in ((SPECIFICATION, f"{wording}\n"), (ENUMERATION, None), (PURCHASE, f"Ref,Item\nP1,\"{wording}\"\n")):
+                if body is None:
+                    continue
+                self.spec(body, document)
+                error = self.refused("pending-unmarked", "outside a pending mark", None, document=document)
+                self.assertIn("{{pending|WORDS|NODE-ID}}", error["message"])
+                self.spec("Fine.\n" if document != PURCHASE else "Ref,Item\nP1,fine\n", document)
+        self.spec("Line one.\nLine two is pending.")
+        self.assertIn("at line 4", self.refused("pending-unmarked", "outside a pending mark", None)["message"])
+
+    def test_the_net_leaves_a_mark_its_own_words_an_owner_assertion_a_procurement_input_and_a_near_miss(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        self.spec(f"The rating is {mark(words='the rating, pending the part marking, and not established by any sheet')}.\n"
+                  "The valve vents when off (owner account, not yet confirmed on the machine).\n"
+                  "The sensor is not yet chosen or bought. Spending is impending, and depending on it is fine.\n"
+                  "A {{row|facts|pending-row|note}} marker's own name is no wording.")
+        self.put_facts(fact("pending-row"))
+        self.passes()
+        self.spec("Outside the three documents the wording is free: it is pending.", SHEET)
+        self.passes()
+
+    def test_a_text_cell_that_states_a_figure_pending_outside_a_mark_fails_naming_its_table_row_and_column(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
+        self.put_facts(fact("f1", note="Beta is pending."))
+        self.spec("{{row|facts|f1|note}}")
+        self.refused("pending-unmarked", "outside a pending mark", None, row="f1", column="note", table="facts")
+        self.put_facts(fact("f1", note="Beta is not established."))
+        self.refused("pending-unmarked", "outside a pending mark", None, row="f1", column="note", table="facts")
+        self.put_facts(fact("f1", note=f"Beta is {mark()}."))
+        self.passes()
+        write(self.root, template(SHEET), "{{row|facts|f1|note}}\n")
+        self.put_facts(fact("f1", note="Beta is pending."))
+        self.spec("Nothing is drawn from the table here.")
+        self.passes()
+
+    def test_a_mark_whose_work_has_landed_fails_and_one_whose_work_has_not_passes(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        self.spec(f"Rating {mark(node='REQ-TEST-001.C1')} here.")
+        self.passes()
+        write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "REQ-TEST-001.C1"))
+        error = self.refused("pending-settled", "has landed", "REQ-TEST-001.C1")
+        self.assertEqual([3], error["lines"])
+        self.assertIn("re-pointed", error["message"])
+        # Near misses: evidence that failed, evidence that is not active, evidence of another criterion, none at all.
+        for text, why in ((evidence("EVD-TEST-001", "REQ-TEST-001.C1", result="fail"), "a failed result"),
+                          (evidence("EVD-TEST-001", "REQ-TEST-001.C1", status="deprecated"), "deprecated evidence"),
+                          (evidence("EVD-TEST-001", "REQ-TEST-001.C1", status="superseded"), "superseded evidence"),
+                          (evidence("EVD-TEST-001", "REQ-TEST-001.C2"), "evidence of another criterion"),
+                          (evidence("EVD-TEST-001", "REQ-TEST-001"), "evidence of the parent")):
+            write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", text)
+            report = self.check()
+            self.assertEqual("pass", report["verdict"], (why, report["errors"]))
+        os.remove(os.path.join(self.root, "specs/evidence/EVD-TEST-001.req.yaml"))
+        self.passes()
+
+    def test_a_solution_has_landed_only_when_every_one_of_its_active_criteria_has_passing_evidence(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        self.spec(f"Rating {mark(node='SOL-TEST-001')} here.")
+        write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "SOL-TEST-001.C1"))
+        self.passes()
+        write(self.root, "specs/evidence/EVD-TEST-002.req.yaml", evidence("EVD-TEST-002", "SOL-TEST-001.C2", result="fail"))
+        self.passes()
+        write(self.root, "specs/evidence/EVD-TEST-002.req.yaml", evidence("EVD-TEST-002", "SOL-TEST-001.C2"))
+        self.refused("pending-settled", "every active criterion of it has", "SOL-TEST-001")
+        # A deprecated criterion is no criterion of the work: the one that stands has its evidence.
+        write(self.root, SOLUTION_SECOND, node("SOL-TEST-001.C2", "Second", status="deprecated", parent="SOL-TEST-001"))
+        os.remove(os.path.join(self.root, "specs/evidence/EVD-TEST-002.req.yaml"))
+        self.refused("pending-settled", "every active criterion of it has", "SOL-TEST-001")
+        write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "SOL-TEST-001.C1", status="deprecated"))
+        self.passes()
+        # A solution with no active criterion has nothing to have landed.
+        write(self.root, SOLUTION_FIRST, node("SOL-TEST-001.C1", "First", status="deprecated", parent="SOL-TEST-001"))
+        write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "SOL-TEST-001.C1"))
+        self.passes()
+
+    def test_a_landed_table_mark_names_the_table_row_and_node_and_a_named_criterion_is_judged_alone(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "SOL-TEST-001.C1"))
+        self.put_facts(fact("f1", rating={"provenance": {"pending": "words", "node": "SOL-TEST-001.C1"}}))
+        error = self.refused("pending-settled", "has landed", "SOL-TEST-001.C1", document=f"{FOLDER}/tables/facts.yaml",
+                             row="f1", column="rating", table="facts")
+        self.assertIn(f"{FOLDER}/tables/facts.yaml", error["message"])
+        self.put_facts(fact("f1", rating={"provenance": {"pending": "words", "node": "SOL-TEST-001.C2"}}))
+        self.passes()
+
+    def test_a_figure_in_the_sentence_of_a_mark_fails_and_one_apart_from_it_passes(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        self.spec(f"The element draws about {FIGURE}, which is {mark()}.")
+        error = self.refused("pending-figure", "stands beside the pending mark", "REQ-TEST-001.C1")
+        self.assertIn('"7.25 A"', error["message"])
+        self.assertEqual([3], error["lines"])
+        self.spec(f"The element draws {FIGURE}. The rating is {mark()}.")
+        self.passes()
+        self.spec(f"The rating is {mark()}. The element draws {FIGURE}.")
+        self.passes()
+        self.spec(f"| Element | Rating |\n| --- | --- |\n| {FIGURE} | {mark()} |")
+        self.passes()
+        # The words of a mark are judged where they stand: a figure in them is held to the restatement net, not hidden.
+        self.spec(f"The rating is {mark(words='read at 25 °C on the bench')}.")
+        self.refused("figure-undeclared", "25 °C", None)
+        self.spec(f"Two readings, {mark()} and {mark(words='a second reading, taken once the machine is warm', node='SOL-TEST-001')}, are owed.")
+        self.passes()
+        self.spec(f"| {FIGURE} | {mark()} {FIGURE} |")
+        self.refused("pending-figure", "stands beside the pending mark", "REQ-TEST-001.C1")
+        csv = f'Ref,Item\nP1,"Rating {mark()}; draws {FIGURE}"\n'
+        self.spec(csv, PURCHASE)
+        self.refused("pending-figure", "stands beside the pending mark", "REQ-TEST-001.C1", document=PURCHASE)
+
+    def test_a_figure_beside_a_mark_in_a_text_cell_passes_only_in_a_row_graded_inferred_or_project_assumption_with_its_basis(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        self.spec("{{row|facts|f1|note}}")
+        self.put_facts(fact("f1", note=f"Draws {FIGURE} and is {mark()}."), fact("f2"))
+        self.refused("pending-figure", "stands beside the pending mark", "REQ-TEST-001.C1", row="f1", column="note",
+                     table="facts", document=SPECIFICATION)
+        for grade in (STAND_IN, {"grade": "project assumption", "basis": "assumed for the synthetic build"}):
+            self.put_facts(fact("f1", note=f"Draws {FIGURE} and is {mark()}.", provenance=grade), fact("f2"))
+            self.passes()
+        for broken, kind in (({"grade": "inferred", "inputs": ["facts:f2"]}, "table-basis"),
+                             ({"grade": "project assumption", "basis": "  "}, "table-basis")):
+            self.put_facts(fact("f1", note=f"Draws {FIGURE} and is {mark()}.", provenance=broken), fact("f2"))
+            self.assertIn(kind, {e["kind"] for e in self.errors()})
+        self.put_facts(fact("f1", note=f"Draws {FIGURE} and is {mark()}.", provenance={"grade": "owner statement",
+                                                                                         "basis": "said so"}), fact("f2"))
+        self.refused("pending-figure", "stands beside the pending mark", "REQ-TEST-001.C1", row="f1", column="note",
+                     table="facts", document=SPECIFICATION)
+
+    def test_a_pending_cell_holds_a_value_only_in_a_row_graded_inferred_or_project_assumption_with_its_basis(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        pending = {"pending": PENDING_WORDS, "node": "REQ-TEST-001.C1"}
+        self.spec("{{row|facts|f1|rating}}")
+        for grade in ({"grade": "measured", "basis": "a reading"}, {"grade": "owner statement", "basis": "said so"},
+                      {"decision": "DEC-TEST-001"}):
+            self.put_facts(fact("f1", rating={"value": "6.10 A", "provenance": pending}, provenance=grade), fact("f2"))
+            error = self.refused("table-pending", "holds a value", None, document=f"{FOLDER}/tables/facts.yaml",
+                                 row="f1", column="rating", table="facts")
+            self.assertIn("inferred or project assumption", error["message"])
+        for grade in (STAND_IN, {"grade": "project assumption", "basis": "assumed for the synthetic build"}):
+            self.put_facts(fact("f1", rating={"value": "6.10 A", "provenance": pending}, provenance=grade), fact("f2"))
+            self.assert_passes_once_regenerated()
+            self.assertEqual(f"# Document\n\n6.10 A pending ({PENDING_WORDS}; `REQ-TEST-001.C1`)\n",
+                             read(self.root, SPECIFICATION))
+        self.put_facts(fact("f1", rating={"value": "", "provenance": pending}, provenance=STAND_IN), fact("f2"))
+        self.refused("table-pending", "holds a value", None, document=f"{FOLDER}/tables/facts.yaml", row="f1",
+                     column="rating", table="facts")
+
+    def test_the_listing_holds_the_graph_nodes_and_the_evidence_a_mark_is_judged_on_and_the_unit_declares_them(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        evidence_file = "specs/evidence/EVD-TEST-001.req.yaml"
+        write(self.root, evidence_file, evidence("EVD-TEST-001", "SOL-TEST-001.C1"))
+        self.spec(f"Rating {mark(node='SOL-TEST-001')} here.")
+        generate(self.root, True)
+        with recorded(self.root) as seen:
+            self.assertEqual("pass", generator.run(self.root, write=False, folder=FOLDER)["verdict"])
+            listed, report = generator.reads(self.root, FOLDER)
+        self.assertEqual("pass", report["verdict"], report["errors"])
+        for path in (SOLUTION, SOLUTION_FIRST, SOLUTION_SECOND, evidence_file):
+            self.assertIn(path, seen)
+            self.assertTrue(covered(path, listed), path)
+        search = {path for path in seen
+                  if (path == "specs" or path.startswith("specs/")) and os.path.isdir(os.path.join(self.root, path))}
+        self.assertEqual([], sorted(p for p in seen - search if not covered(p, listed)))
+        with open(os.path.join(REPOSITORY, "firmware", "verification-units.yaml"), encoding="utf-8") as handle:
+            units = yaml.safe_load(handle)
+        unit = next(entry for entry in (units["units"] if isinstance(units, dict) else units)
+                    if entry.get("id") == "document-check:component-documents")
+        for path in (SOLUTION, evidence_file):
+            self.assertTrue(unit_reads.expand(next(entry for entry in unit["paths"] if "specs" in entry), [path]), path)
 
 
 if __name__ == "__main__":

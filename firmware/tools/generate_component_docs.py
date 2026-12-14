@@ -27,6 +27,13 @@ it on its own:
                                 any other condition that is no literal 0 or 1 is
                                 read as active, as is an `#undef` inside it; a
                                 definition continued over lines is read whole
+    {{pending|WORDS|NODE-ID}}   a pending mark, rendered ``pending (WORDS; `NODE-ID`)``:
+                                what is awaited and where it is read, and the
+                                active solution, solution criterion or
+                                requirement, obligation or journey criterion
+                                whose work will settle it. It fails when the node
+                                is missing, unresolved, inactive, of another
+                                kind or malformed, or when its work has landed
     {{part|FIELD}}              the controller part record: part, lcsc or pins
                                 (how many port pins it lists)
     {{count|ROW+ROW}}           the count column of the channel table's rows
@@ -475,6 +482,16 @@ MISSING_TOOL = "CANNOT RUN |"
 #: taken whole, so that its braces do not end the one holding it and the holder
 #: is judged on everything written in it.
 MARKER = re.compile(r"\{\{((?:\{\{(?:(?!\{\{|\}\}).)*\}\}|.)*?)\}\}(?!\})", re.DOTALL)
+#: A node id as the graph writes one: a type prefix, hyphenated words, and for a criterion its parent's id and .Cn.
+NODE_ID = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+(?:\.C[0-9]+)?")
+#: Wording that states a figure is pending or not established, which only a pending mark may.
+UNMARKED_PENDING = re.compile(r"\b(?:pending|not\s+established)\b", re.IGNORECASE)
+#: The grades under which a figure may stand beside a pending mark, the figure being then a stated stand-in.
+PROVISIONAL_GRADES = ("inferred", "project assumption")
+#: Where a sentence ends or a cell of a table or record is cut, for the figure a mark may not stand beside.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z*`(0-9])|\n|\|")
+#: The folder of the graph that holds the evidence nodes.
+EVIDENCE_FOLDER = SPECS + "/evidence/"
 #: Where a node id starts: its type's prefix and hyphen, then the id's body or the
 #: end of a line; or the prefix at a line's end with the hyphen on the next.
 ID_START = re.compile(
@@ -972,7 +989,8 @@ class Problem(Exception):
     """
 
     def __init__(self, kind: str, source: str, message: str, written: str | None = None,
-                 table: str | None = None, row: str | None = None, column: str | None = None):
+                 table: str | None = None, row: str | None = None, column: str | None = None,
+                 node: str | None = None):
         super().__init__(message)
         self.kind = kind
         self.source = source
@@ -982,6 +1000,8 @@ class Problem(Exception):
         self.table = table
         self.row = row
         self.column = column
+        #: The graph node a pending mark names, when the failure is the mark's.
+        self.node = node
 
 
 @contextlib.contextmanager
@@ -1018,6 +1038,10 @@ class Machine:
             f"{self.folder}/controller-io-bom.csv",
             f"{self.folder}/control-board-electrical-requirements.csv",
         )
+        #: The documents whose pending figures are held to the mark form: the enumeration, the specification
+        #: and the purchase list.
+        self.marked = (self.enumeration, f"{self.folder}/component-specification.md",
+                       f"{self.folder}/controller-io-bom.csv")
         self.templates = f"{self.folder}/templates/"
         self.tables = f"{self.folder}/{TABLES}/"
         self.grades = f"{self.folder}/{GRADES_FILE}"
@@ -1436,7 +1460,13 @@ class Tables:
                 self.fail(table, "table-pending", "a pending provenance names no graph node for the work",
                           row=label, column=column)
             else:
-                self.active(table, label, column, node, "the node of the work that will settle it")
+                problem = self.sources.mark_problem(node)
+                if problem is not None:
+                    found, said = problem
+                    self.problems.append(Problem(
+                        found if found == "pending-settled" else "table-node", table.path,
+                        f"the table {table.path}, row {label!r}, column {column!r}: {said}",
+                        table=table.name, row=label, column=column, node=node))
         return kind
 
     def check_grade(self, table: Table, label: str, column: str, given: dict) -> None:
@@ -1493,9 +1523,11 @@ class Tables:
                 kind = self.provenance(table, label, column, written["provenance"])
                 pending = kind == "pending"
                 if pending:
-                    if "value" in written:
+                    if "value" in written and not self.provisional(row, written["value"]):
                         self.fail(table, "table-pending", "a pending cell holds a value: it holds none until the "
-                                  "work that settles it records one", row=label, column=column)
+                                  "work that settles it records one, unless the row's provenance is the grade "
+                                  + " or ".join(PROVISIONAL_GRADES) + " with its basis, which states the figure "
+                                  "as a stand-in", row=label, column=column)
                     return
             place = (table.name, label, column)
             if "bounds" in written:
@@ -1530,6 +1562,15 @@ class Tables:
                 if fields[0] == "quote" and fields[1:2] == ["row"]:
                     self.fail(table, "table-text", "a text cell holds a quote-from-a-row marker, which a text "
                               "cell may not: write the figure as a row substitution", row=label, column=column)
+
+    @staticmethod
+    def provisional(row: dict, value) -> bool:
+        """Whether a figure may stand beside a pending mark: a text value, in a row whose provenance is an
+        inferred or project-assumption grade with its basis."""
+        given = row.get("provenance")
+        return (isinstance(value, str) and bool(value.strip()) and isinstance(given, dict)
+                and given.get("grade") in PROVISIONAL_GRADES
+                and isinstance(given.get("basis"), str) and bool(given["basis"].strip()))
 
     def check_firmware_cell(self, table: Table, label: str, column: str, written: dict) -> None:
         """A figure a firmware parameter declaration or a firmware line already holds is read from there, so the
@@ -2046,6 +2087,7 @@ class Sources:
         self._texts: dict[str, str] = {}
         self._nodes: dict[str, list[str]] | None = None
         self._known: set[str] | None = None
+        self._passing: set[str] | None = None
         self._stated: dict[tuple[str, str], list[str]] | None = None
         self._tables: Tables | None = None
         self._note_templates: dict[str, str] | None = None
@@ -2412,6 +2454,99 @@ class Sources:
                 f"the graph node file {path} is malformed: its id is not {identifier}",
             )
         return data
+
+    def criteria(self, identifier: str) -> list[str]:
+        """The active criteria of a node: the nodes named for it with a criterion number whose own
+        file says it is a criterion of it."""
+        self.node_path(identifier)
+        pattern = re.compile(re.escape(identifier) + r"\.C[0-9]+")
+        found = []
+        for name in sorted(self._nodes):
+            if pattern.fullmatch(name):
+                data = self.node(name)
+                if data.get("type") == "criterion" and data.get("status") == "active" and any(
+                        isinstance(link, dict) and link.get("type") == "criterion-of"
+                        and link.get("target") == identifier for link in data.get("links") or []):
+                    found.append(name)
+        return found
+
+    def passing(self) -> set[str]:
+        """Every criterion that an active evidence node with a passing result satisfies, read from
+        the evidence nodes' files and never from the engine."""
+        if self._passing is None:
+            self.consult(EVIDENCE_FOLDER)
+            found: set[str] = set()
+            folder = self.full(EVIDENCE_FOLDER)
+            names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+            for name in names:
+                if not name.endswith(".req.yaml"):
+                    continue
+                path = EVIDENCE_FOLDER + name
+                with open(self.full(path), "rb") as handle:
+                    text = handle.read().decode("utf-8", "replace")
+                if "satisfies" not in text or "pass" not in text:
+                    continue
+                with _parsing(path, "the evidence node file"):
+                    import yaml
+                    try:
+                        data = yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+                    except yaml.YAMLError:
+                        raise Problem("source-malformed", path,
+                                      f"the evidence node file {path} is malformed: it is not YAML") from None
+                if not isinstance(data, dict) or data.get("status") != "active" or data.get("result") != "pass":
+                    continue
+                for link in data.get("links") or []:
+                    if isinstance(link, dict) and link.get("type") == "satisfies" and isinstance(
+                            link.get("target"), str):
+                        found.add(link["target"])
+            self._passing = found
+        return self._passing
+
+    def mark_problem(self, identifier: str, what: str = "the node of the work that will settle it"):
+        """Why a node a pending mark names cannot stand, as its failure kind and message, or None
+        when the node is an active solution, a criterion of a solution, or a criterion of a
+        requirement, obligation or journey, whose work has not landed."""
+        if not NODE_ID.fullmatch(identifier):
+            return ("pending-node-malformed",
+                    f"{what} {identifier!r} is malformed: a node id is its type's prefix, hyphenated words and, for "
+                    "a criterion, .Cn")
+        try:
+            data = self.node(identifier)
+            if data.get("status") != "active":
+                return ("pending-node-inactive", f"{what} {identifier} is not active: its status is "
+                        f"{data.get('status')}")
+            kind = data.get("type")
+            if kind == "deliverable" and data.get("category") == "solution":
+                criteria = self.criteria(identifier)
+                named = "solution"
+            elif kind == "criterion":
+                parents = [link.get("target") for link in data.get("links") or []
+                           if isinstance(link, dict) and link.get("type") == "criterion-of"]
+                parent = self.node(parents[0]) if parents and isinstance(parents[0], str) else {}
+                if not (parent.get("type") == "deliverable" and parent.get("category") == "solution") \
+                        and parent.get("type") != "requirement":
+                    return ("pending-node-kind",
+                            f"{what} {identifier} is a criterion of "
+                            f"{parents[0] if parents else 'no node'}, which is no solution, requirement, obligation "
+                            "or journey: a mark names a solution, a criterion of a solution, or a criterion of a "
+                            "requirement, obligation or journey")
+                criteria = [identifier]
+                named = "criterion"
+            else:
+                return ("pending-node-kind",
+                        f"{what} {identifier} is no solution and no criterion: its type is {kind}"
+                        + (f" and its category {data.get('category')}" if data.get("category") else "")
+                        + "; a mark names a solution, a criterion of a solution, or a criterion of a "
+                        "requirement, obligation or journey")
+            if criteria and all(name in self.passing() for name in criteria):
+                return ("pending-settled",
+                        f"{what} {identifier} has landed: " + ("its criterion has" if named == "criterion" else
+                        "every active criterion of it has") + " an active evidence node with a passing result that "
+                        "satisfies it, so the figure is derivable and the mark is to be ended with its value or "
+                        "re-pointed, with its reason, to work that has not landed")
+        except Problem as problem:
+            return (problem.kind, f"{what} {identifier} cannot be used: {problem.message}")
+        return None
 
     def declaration(self, path: str, name: str) -> dict:
         """The account of one name in a parameter description or declaration."""
@@ -2998,6 +3133,8 @@ class Renderer:
         #: outside the closed operations, with its operand, its figure and its template line.
         self.judgements: list[tuple[tuple[str, str, str], int]] = []
         self.worked_lookups: list[tuple[tuple, str, int]] = []
+        #: Where each pending mark landed in the output: its start and end.
+        self.mark_places: list[tuple[int, int]] = []
 
     def malformed(self, said: str, kind: str = "source-malformed") -> Problem:
         return Problem(kind, self.template, f"the template {self.template} is malformed: {said}")
@@ -3027,12 +3164,20 @@ class Renderer:
             self.verify_wording(template)
         except Problem as problem:
             self.problems.append((problem, None))
+        marked = self.document in self.machine.marked
+        if marked:
+            self.verify_unmarked(template, self.template, f"the template {self.template}", {})
         for (table, row, column), written in self.cells.items():
             what = f"the cell of {tables.found[table].path}, row {row!r}, column {column!r}"
             try:
                 self.verify_wording(written, tables.found[table].path, what)
             except Problem as problem:
                 self.problems.append((problem, None))
+            if marked:
+                self.verify_unmarked(written, tables.found[table].path, what,
+                                     {"table": table, "row": row, "column": column})
+        if marked:
+            self.verify_beside()
         self.verify_ids()
         self.verify_sections()
         self.verify_figures()
@@ -3067,6 +3212,10 @@ class Renderer:
             try:
                 if marker.split("|", 1)[0] in ("row", "rows"):
                     value, source, locator, how = self.table_marker(marker, length)
+                elif marker.split("|", 1)[0] == "pending":
+                    value, source, locator = self.marker_pending(marker)
+                    how = "region"
+                    self.mark_places.append((length, length + len(value)))
                 else:
                     value, source, locator = self.substitute(marker)
                 if marker.startswith("quote|"):
@@ -3204,6 +3353,7 @@ class Renderer:
                 "message": problem.message, "lines": [], "command": self.machine.command,
                 **({"table": problem.table, "row": problem.row, "column": problem.column}
                    if problem.table else {}),
+                **({"node": problem.node} if problem.node else {}),
             })
             if position is not None and self.output is not None:
                 line = self.line(position)
@@ -3603,7 +3753,9 @@ class Renderer:
             provenance = written.get("provenance")
             if isinstance(provenance, dict) and "pending" in provenance:
                 mark = f"pending ({provenance.get('pending')}; `{provenance.get('node')}`)"
-                return "pending", ("**pending**" + mark[len("pending"):]) if bold else mark
+                mark = ("**pending**" + mark[len("pending"):]) if bold else mark
+                held = written.get("value")
+                return "pending", f"{held} {mark}" if isinstance(held, str) and held.strip() else mark
             if kind == "figure" and ("param" in written or "fw" in written):
                 read = self.sources.tables().figure_text(table.name, row.get("id"), column)
                 if read is None:
@@ -3658,6 +3810,11 @@ class Renderer:
         if kind in ("figure", "computed"):
             return written, table.path, locator, "span"
         self.cell_places.append((position, position + len(str(written)), here))
+        if kind == "pending":
+            self.mark_places.append((position, position + len(str(written))))
+            held = row.get(column)
+            if table.columns[column]["kind"] == "figure" and isinstance(held, dict) and "value" in held:
+                return str(written), table.path, locator, "span"
         return str(written), table.path, locator, "region"
 
     def in_words(self, table: Table, row: dict, arguments: list[str], marker: str, text: str) -> str:
@@ -4156,6 +4313,78 @@ class Renderer:
             said = f'"{written}" restates a figure {rows} holds'
         self.restated(position, kind, f"{said}: {fix}", places, written)
 
+    def marker_pending(self, marker: str):
+        """A pending mark written in a template or a text cell: what is awaited and where it is read, and
+        the node of the work that will settle it, rendered as `pending (WORDS; `NODE-ID`)`."""
+        parts = marker.split("|")
+        if len(parts) != 3:
+            raise self.malformed(f"{{{{{marker}}}}} is no marker: a pending mark is {{{{pending|WORDS|NODE-ID}}}}")
+        words, node = parts[1].strip(), parts[2].strip()
+        place = {}
+        source = self.template
+        if self.stack:
+            table, row, column = self.stack[-1]
+            source = self.sources.tables().found[table].path
+            place = {"table": table, "row": row, "column": column}
+        where = (f"the cell of {source}, row {place['row']!r}, column {place['column']!r}" if place
+                 else f"line {self.line_at} of {self.template}")
+        if not words:
+            raise Problem("pending-words-empty", source,
+                          f"the pending mark at {where} says in no words what is awaited, and names "
+                          f"{node or 'no node'}", node=node or None, **place)
+        if not node:
+            raise Problem("pending-node-missing", source,
+                          f"the pending mark at {where} names no graph node for the work", **place)
+        problem = self.sources.mark_problem(node, "the node of the work that will settle the mark")
+        if problem is not None:
+            kind, said = problem
+            raise Problem(kind, source, f"the pending mark at {where}: {said}", node=node, **place)
+        return f"pending ({words}; `{node}`)", source, f"pending|{node}"
+
+    def verify_unmarked(self, template: str, source: str, what: str, place: dict) -> None:
+        """No wording states a figure pending or not established outside a pending mark: every marker is
+        read as a mark or as a substitution and set aside."""
+        wording = MARKER.sub(lambda match: re.sub(r"[^\n]", " ", match.group(0)), template)
+        for match in UNMARKED_PENDING.finditer(wording):
+            line = wording.count("\n", 0, match.start()) + 1
+            self.problems.append((Problem(
+                "pending-unmarked", source,
+                f"{what} states a figure is {match.group(0).lower()} outside a pending mark at line {line}: "
+                "write it as {{pending|WORDS|NODE-ID}}, naming what is awaited, where it is read and the node "
+                "of the work that will settle it, or say what is known without the word",
+                **place), None))
+
+    def verify_beside(self) -> None:
+        """No figure stands in the sentence or cell of a pending mark, unless the mark is in a text cell of
+        a row whose provenance is an inferred or project-assumption grade with its basis."""
+        tables = self.sources.tables()
+        for start, end in self.mark_places:
+            cell = self.cell_at(start)
+            row = tables.found[cell["file"][len(self.machine.tables):-len(".yaml")]].by_id.get(cell["row"]) \
+                if cell else None
+            if row is not None and Tables.provisional(row, "stated"):
+                continue
+            low = max([match.end() for match in SENTENCE_END.finditer(self.output, 0, start)] or [0])
+            after = SENTENCE_END.search(self.output, end)
+            high = after.start() if after else len(self.output)
+            around = self.output[low:high]
+            for other, stop in self.mark_places:
+                if low <= other < high:
+                    around = around[:other - low] + " " * (stop - other) + around[stop - low:]
+            found = figures(around, records=self.document.endswith(".csv"))
+            if found:
+                written = " ".join(around[found[0].start:found[0].end].split())
+                mark = self.output[start:end]
+                node = re.search(r"`([^`]+)`\)$", mark)
+                self.problems.append((Problem(
+                    "pending-figure", cell["file"] if cell else self.template,
+                    f"the figure \"{written}\" stands beside the pending mark {mark!r}: a figure beside a mark "
+                    "passes only as a table row whose provenance is the grade inferred or project assumption with "
+                    "its basis; end the mark with the figure's value, or state the figure apart from the mark",
+                    node=node.group(1) if node else None,
+                    **({"table": cell["file"][len(self.machine.tables):-len(".yaml")], "row": cell["row"],
+                        "column": cell["column"]} if cell else {})), start))
+
     def marker_external(self, name: str):
         if figures(name):
             raise self.malformed(f"the external marker holds a figure, {name}, which is no name")
@@ -4481,7 +4710,8 @@ def table_errors(sources: Sources) -> list[dict]:
     return [
         {"kind": problem.kind, "document": problem.source, "source": problem.source,
          "message": problem.message, "lines": [], "command": sources.machine.command,
-         **({"table": problem.table, "row": problem.row, "column": problem.column} if problem.table else {})}
+         **({"table": problem.table, "row": problem.row, "column": problem.column} if problem.table else {}),
+         **({"node": problem.node} if problem.node else {})}
         for problem in problems
     ]
 
