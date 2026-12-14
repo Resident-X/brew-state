@@ -4715,6 +4715,18 @@ class ThePendingMarks(Project):
         os.remove(os.path.join(self.root, "specs/evidence/EVD-TEST-001.req.yaml"))
         self.passes()
 
+    def test_only_the_result_spelled_pass_counts_as_landed_evidence(self):
+        # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
+        self.spec(f"Rating {mark(node='REQ-TEST-001.C1')} here.")
+        self.passes()
+        for spelling in ("passed", "PASS", "ok", "passing", ""):
+            write(self.root, "specs/evidence/EVD-TEST-001.req.yaml",
+                  evidence("EVD-TEST-001", "REQ-TEST-001.C1", result=spelling))
+            report = self.check()
+            self.assertEqual("pass", report["verdict"], (spelling, report["errors"]))
+        write(self.root, "specs/evidence/EVD-TEST-001.req.yaml", evidence("EVD-TEST-001", "REQ-TEST-001.C1", result="pass"))
+        self.refused("pending-settled", "has landed", "REQ-TEST-001.C1")
+
     def test_a_solution_has_landed_only_when_every_one_of_its_active_criteria_has_passing_evidence(self):
         # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2: A provisional number never stands in for a derived one, and a mark ends when its work lands
         self.spec(f"Rating {mark(node='SOL-TEST-001')} here.")
