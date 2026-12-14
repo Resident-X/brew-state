@@ -1,0 +1,13 @@
+id: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C8
+type: criterion
+title: Whether the coffee-side adapter and the brew pump each carry an over-pressure relief is established on the machine
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  Whether the adapter fitted to the coffee thermoblock is an over-pressure relief valve or only an extension tube, and whether the brew pump carries an internal over-pressure relief, are each established by inspecting the machine, and the record states what was seen, its setting where it is read, and how each was established. Where the inspection finds a relief, its opening pressure is compared with the brew-path working range the record states. Out of scope: the steam side's relief, which criterion C1 carries, and choosing the hardware that contains pressure, which criterion C6 carries.
+links:
+  - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION
+    type: criterion-of

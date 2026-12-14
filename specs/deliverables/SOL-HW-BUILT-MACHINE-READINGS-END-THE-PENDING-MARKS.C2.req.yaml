@@ -1,0 +1,12 @@
+id: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS.C2
+type: criterion
+title: Each delivered-against-commanded closeness the record marks pending is measured and recorded
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The closeness of delivery to command that the enumeration records as not bounded by any declared figure is measured on the built machine and recorded with its unit, evidence grade and source: each pump's flow against its commanded level, each gauge needle against the quantity it shows with the gearing between the driver shaft and the needle read by counting steps between the end stops, the flow meter against a collected delivery, and the debounce interval of the panel keys read from the contact bounce of each key. Out of scope: the resolution and the update-rate sufficiency of each channel, which the analysis of the measurement requirements carries, and any change to a declared band.
+links:
+  - target: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS
+    type: criterion-of
