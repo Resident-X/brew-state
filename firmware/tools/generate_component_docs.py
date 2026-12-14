@@ -485,7 +485,7 @@ MARKER = re.compile(r"\{\{((?:\{\{(?:(?!\{\{|\}\}).)*\}\}|.)*?)\}\}(?!\})", re.D
 #: A node id as the graph writes one: a type prefix, hyphenated words, and for a criterion its parent's id and .Cn.
 NODE_ID = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+(?:\.C[0-9]+)?")
 #: Wording that states a figure is pending or not established, which only a pending mark may.
-UNMARKED_PENDING = re.compile(r"\b(?:pending|not\s+established)\b", re.IGNORECASE)
+UNMARKED_PENDING = re.compile(r"\b(?:pending|not\s+(?:yet\s+)?established)\b", re.IGNORECASE)
 #: The grades under which a figure may stand beside a pending mark, the figure being then a stated stand-in.
 PROVISIONAL_GRADES = ("inferred", "project assumption")
 #: Where a sentence ends or a cell of a table or record is cut, for the figure a mark may not stand beside.

@@ -4659,7 +4659,8 @@ class ThePendingMarks(Project):
     def test_wording_that_states_a_figure_pending_or_not_established_outside_a_mark_fails_in_the_three_documents(self):
         # SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C1: Every pending mark names an active node that will settle it
         for wording in ("The rating is pending.", "Beta is Pending (not yet read).", "It is not established.",
-                        "It is not\nestablished.", "Its rating is NOT   ESTABLISHED by anything", "Rating: pending, read later"):
+                        "It is not\nestablished.", "Its rating is NOT   ESTABLISHED by anything", "Rating: pending, read later",
+                        "It is not yet established.", "Its rating is Not  Yet\nEstablished by anything"):
             for document, body in ((SPECIFICATION, f"{wording}\n"), (ENUMERATION, None), (PURCHASE, f"Ref,Item\nP1,\"{wording}\"\n")):
                 if body is None:
                     continue
