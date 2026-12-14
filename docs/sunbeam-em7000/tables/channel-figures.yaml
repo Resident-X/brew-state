@@ -789,8 +789,8 @@ rows:
   count: none
   token:
     provenance:
-      pending: not yet read; it is read when the board carrying the device is designed, and does not block the division of the circuitry into boards
-      node: SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4
+      pending: the forward voltage of each panel indicator element and the current each draws from its shared line, read on the built machine and recorded against the panel indicator rows
+      node: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS.C1
   provenance:
     grade: unmeasured
     basis: 'connector-pinouts.md § Panel indicator elements and the low-water indicator: forward voltage and the current the original drive gave each element, a quantity known to matter with no value established; the cell carries the pending mark of the work that will read it'
