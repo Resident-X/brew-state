@@ -1,0 +1,21 @@
+id: SOL-BENCH-SAFETY-CHAIN-OPEN-INSPECTIONS-ENDED
+type: deliverable
+category: solution
+title: The pump thermostat's reset behaviour and the brew path's relief devices are established on the machine and their pending marks ended
+status: active
+version: 1
+text: |
+  The two open facts of the machine inspection that the machine's record still marks pending are established on the machine and the marks that name them are ended in the same change.
+
+  The first is whether the thermostat wired in series with the coffee pump's lead resets itself or needs a hand reset: the inspection task's recorded finding covers the coffee and steam heater thermostats and not this one. The second is whether the adapter fitted to the coffee thermoblock is an over-pressure relief valve or only an extension tube, and whether the brew pump carries an internal over-pressure relief, which the inspection task asks for and no evidence yet records.
+
+  Each is recorded with what was seen and how it was established, in the entry its pending mark stood in, and the mark is removed from every document that carried it. The records of the inspection task's other findings are not edited.
+links:
+  - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C4
+    type: derives-from
+  - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C8
+    type: derives-from
+  - target: REQ-SAFETY-CHAIN-001.C4
+    type: targets
+  - target: REQ-SAFETY-CHAIN-001.C5
+    type: targets
