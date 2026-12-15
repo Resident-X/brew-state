@@ -68,7 +68,15 @@ A provenance is one of three:
 
 - **A shared evidence grade**, with its basis: `{grade: parts list, basis: where the figure was read, measured or worked from}`. The vocabulary of grades is owned by the shared evidence grades section of `../controller-board-design-constraints.md` (§ Evidence grades), which this folder reads and does not copy: use a name from its table, written as it is there. A grade with no basis is refused. For the grade `inferred`, add `inputs`, the rows it was worked from, each as `table:row`, never the row itself.
 - **A decision**: `{decision: DEC-...}`, naming the active decision node that fixes the value. It carries no grade, as the shared section says.
-- **Pending**, on a cell that holds no value: `{pending: words, node: SOL-...}`, naming in words and by an active graph node the work that will settle it. The cell has `provenance: {pending: ..., node: ...}` and no `value`; add `bold: true` to keep the bold of the mark. Whatever renders it shows ``pending (WORDS; `NODE-ID`)``, or ``**pending** (WORDS; `NODE-ID`)`` in bold, never a value.
+- **Pending**, on a cell that holds no value: `{pending: words, node: SOL-...}`, naming in words and by an active graph node the work that will settle it. The cell has `provenance: {pending: ..., node: ...}` and no `value`; add `bold: true` to keep the bold of the mark. Whatever renders it shows ``pending (WORDS; `NODE-ID`)``, or ``**pending** (WORDS; `NODE-ID`)`` in bold, never a value, unless the row's own provenance is the grade `inferred` or `project assumption` with its basis, which states the value as a stand-in and renders it before the mark. The rules of a pending mark, in a table or in a template, are under § Pending marks below.
+
+## Pending marks
+
+A figure or input that cannot yet be read is marked pending in the one form ``pending (WORDS; `NODE-ID`)``. In a table row's provenance it is written `{pending: WORDS, node: ID}`; in a template or a text cell it is written `{{pending|WORDS|NODE-ID}}`, which renders the same. WORDS says in plain words what is awaited and where it will be read or measured, so that a builder holding only the repository can tell what ends the mark, and it holds no `|`. NODE-ID is the id of an active solution, of an active criterion of a solution, or of an active criterion of a requirement, obligation or journey, whose work will settle it; a task, an epic, a decision, an evidence node or a requirement named whole is refused. The generator reads the graph's node files and the evidence nodes under `specs/evidence/` itself and never asks the requirement engine.
+
+A mark ends when its work lands, and a mark whose work has landed fails the check: the named criterion, or every active criterion of the named solution, has an active evidence node with a passing result that satisfies it, so the figure is derivable. End the mark with the figure and its source, or point it, with the reason, at work that has not landed.
+
+In the controller I/O enumeration, the component specification and the purchase list, wording that states a figure is pending or not established, outside a mark, fails the check; the wording of a marker is set aside, so a mark's own words and a row id are not wording. A figure stands beside a mark only in a table row whose provenance is `inferred` or `project assumption` with its basis: in the same sentence or table cell as a mark, and in any other place, a figure fails, and a figure the mark's own words state is judged by the restatement rules where it stands. An owner's assertion (`not yet confirmed on the machine`) and a procurement input (`not yet chosen or bought`) are not marks.
 
 ## Markers a text cell may hold
 
@@ -204,7 +212,15 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `table-grade` | Use a grade the shared evidence grades section holds. |
 | `table-basis` | Say where the figure was read, measured or worked from. |
 | `table-inputs` | Name the rows an `inferred` grade was worked from, as `table:row`, other than the row itself, or a dated record as `{record: dated-records:ROW, section: ..., date: "YYYY-MM-DD"}`, and give inputs to no other grade. For a dated record: `names no dated record the register holds`, name a row of `dated-records.yaml` of the kind `dated record` (add it, or correct `record`); `names no section of the record`, add `section`; `names no reading or amendment date`, add `date` as `"YYYY-MM-DD"`; `has no key`, remove that key, as only `record`, `section` and `date` are read. |
-| `table-pending` | Name the work in words and by an active node, and write no value in a pending cell. |
+| `table-pending` | Name the work in words and by an active node, and write no value in a pending cell unless its row is graded `inferred` or `project assumption` with its basis. |
+| `pending-unmarked` | Wording in one of the three documents states a figure pending or not established outside a mark: write it as `{{pending|WORDS|NODE-ID}}`, or say what is known without the word. |
+| `pending-figure` | A figure stands beside a pending mark: end the mark with the figure, state the figure in another sentence or cell, or hold it in a row graded `inferred` or `project assumption` with its basis. |
+| `pending-settled` | The work a mark names has landed: end the mark with its value and source, or point it at work that has not landed. |
+| `pending-words-empty` | A pending mark says in no words what is awaited: write what is awaited and where it is read. |
+| `pending-node-missing` | A pending mark names no node: write the id of the node whose work will settle it. |
+| `pending-node-malformed` | A pending mark's node id is not a node id: write it whole, as the graph does. |
+| `pending-node-inactive` | A pending mark's node is not active: name an active node. |
+| `pending-node-kind` | A pending mark's node is no solution, solution criterion or requirement, obligation or journey criterion: name one of those. |
 | `table-missing` | A marker names a table with no file here: write the file or correct the name. |
 | `row-missing` | A marker, or a count term, names a row the table does not have, or a selection that picks none: correct the id. |
 | `column-missing` | The marker names a column the table does not declare: correct it. |

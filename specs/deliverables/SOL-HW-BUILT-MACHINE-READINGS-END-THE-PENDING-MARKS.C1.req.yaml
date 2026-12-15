@@ -1,0 +1,12 @@
+id: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS.C1
+type: criterion
+title: Each retained-device characteristic the record marks pending is read and recorded
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  For each retained device whose characteristic the controller I/O enumeration, the component specification or the purchase list marks pending, the characteristic is read on the built machine and recorded with its unit, evidence grade and source, and the mark is ended. The characteristics are each temperature element's curve constant and tolerance class, the series resistance and forward voltage of each panel indicator element and the current each draws from its shared line, what the resistance on the low-water indicator's cathode line is, and the buzzer's type and drive. Out of scope: the contact types and ratings of the keys, microswitches and reed, and designing the circuits that meet the figures read.
+links:
+  - target: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS
+    type: criterion-of

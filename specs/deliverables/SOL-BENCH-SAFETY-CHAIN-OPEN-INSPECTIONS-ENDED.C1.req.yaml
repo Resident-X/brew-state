@@ -1,0 +1,12 @@
+id: SOL-BENCH-SAFETY-CHAIN-OPEN-INSPECTIONS-ENDED.C1
+type: criterion
+title: Whether the coffee pump's thermostat resets itself or needs a hand reset is established on the machine and its pending marks ended
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Whether the thermostat in series with the coffee pump's lead resets itself or needs a hand reset is established by inspecting the machine and recorded with what was seen and how it was established, and the pending marks naming this work are ended in the documents that carried them. Out of scope: the coffee and steam heater thermostats, which the inspection task's own criterion has already recorded as self-resetting.
+links:
+  - target: SOL-BENCH-SAFETY-CHAIN-OPEN-INSPECTIONS-ENDED
+    type: criterion-of

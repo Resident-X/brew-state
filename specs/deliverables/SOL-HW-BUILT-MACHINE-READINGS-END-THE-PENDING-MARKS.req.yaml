@@ -1,0 +1,27 @@
+id: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS
+type: deliverable
+category: solution
+title: The readings the record marks pending are taken on the built machine and each pending mark is ended with its value
+status: active
+version: 2
+text: |
+  The readings that the machine's record marks pending, because nothing but the built machine gives them, are taken on it, each recorded in the entry its pending mark stood in, and the mark is ended in the same change.
+
+  Four kinds of reading stand marked pending in the controller I/O enumeration, the component specification and the purchase list. The first is the characteristics of the retained devices that no document, marking or datasheet gives: each temperature element's curve constant and tolerance class, each panel indicator element's series resistance, forward voltage and current, what the resistance on the low-water indicator's cathode line is, and the buzzer's type and drive. The second is the closeness of what the machine delivers to what it is commanded, which no declared figure bounds: each pump's flow against its commanded level, each gauge needle against the quantity it shows with the gearing between the driver shaft and the needle, the flow meter against a collected delivery, and the debounce interval of the panel keys. The third is the lag of the mains zero-cross detector's edge behind the true crossing. The fourth is the accuracy of each directly read channel with the switched loads operating, which no figure declared for the channel gives.
+
+  Each value is entered with its unit, its evidence grade and a source a reader holding only the published repository can follow, and the pending mark that named this work is removed from every document that carried it. A figure that no reading on the built machine gives is recorded as a bound with its derivation shown, or stays marked pending against the node that will give it, with the reason. No quantity is read with mains present except where the bring-up criteria it derives from allow it.
+links:
+  - target: DEL-HW-BRING-UP.C29
+    type: derives-from
+  - target: DEL-HW-BRING-UP.C5
+    type: derives-from
+  - target: DEL-HW-BRING-UP.C25
+    type: derives-from
+  - target: REQ-MACHINE-RECORD-001.C2
+    type: targets
+  - target: REQ-MACHINE-CONFIGURATION-001.C3
+    type: targets
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C5
+    type: targets
+  - target: REQ-ELECTRICAL-INSTALL-001.C8
+    type: targets

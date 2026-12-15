@@ -320,8 +320,9 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
         pending = [row for row in real_table("channel-figures")["rows"] if isinstance(row["token"], dict)]
         self.assertEqual(["operator-panel-led-indicators-update-rate-pending"], [row["id"] for row in pending])
-        mark = ("pending (not yet read; it is read when the board carrying the device is designed, and does not "
-                "block the division of the circuitry into boards; `SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4`)")
+        mark = ("pending (the forward voltage of each panel indicator element and the current each draws from its "
+                "shared line, read on the built machine and recorded against the panel indicator rows; "
+                "`SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS.C1`)")
         for document in (f"{MACHINE}/controller-io.md", f"{MACHINE}/control-board-electrical-requirements.csv"):
             self.assertIn(mark, real_text(document), document)
 
@@ -714,11 +715,12 @@ class TheConfirmationOfEachOutputIsRecordedWithItsChannelAndTime(unittest.TestCa
             row = channels[name]
             self.assertIn("not fitted on the drawn boards", row["retention"], name)
             self.assertIn("owner decision D2", row["retention"], name)
-            self.assertIn("pending", row["retention"], name)
+            self.assertIn("the same safe response", row["retention"], name)
+            self.assertNotIn("pending", row["retention"], name)
             self.assertNotIn("the new boards provide this", row["retention"], name)
             self.assertNotIn("opto-isolator the new boards provide", row["peripheral class"], name)
             self.assertIn("D2", row["peripheral class"], name)
-        # D2 is a decision of the division record, still pending there, and no row of the confirmation table rests on a confirm.
+        # D2 is a decision of the division record, which the drawn boards stand without, and no row of the confirmation table rests on a confirm.
         self.assertRegex(real_text(f"{MACHINE}/controller-board-division.md"), r"\*\*D2\. Whether the two mains-presence confirms")
         for row in self.rows():
             self.assertNotIn("mains-presence-confirm", row["observation"], row["id"])

@@ -1,0 +1,12 @@
+id: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS.C3
+type: criterion
+title: The lag of the mains zero-cross detector's edge behind the true crossing is measured and recorded
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  The time from the true mains zero crossing to the detected edge is measured on the built main board against the mains voltage channel across repeated cycles and recorded with its spread, and the pending mark that names this work is ended in the documents that carried it. Out of scope: calibrating the lag in the firmware, which the firmware work that reads the supply's timing carries.
+links:
+  - target: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS
+    type: criterion-of

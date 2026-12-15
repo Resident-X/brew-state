@@ -1,0 +1,12 @@
+id: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS.C4
+type: criterion
+title: The sensing accuracy of each directly read channel with the loads switching is measured and recorded
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The accuracy of each directly read channel under the loads switching is measured on the built machine and recorded with its unit, evidence grade and source, by substituting precision reference resistances at the sensor's connector while the loads run, or by comparing against a calibrated probe, and the pending mark that names this work is ended in the documents that carried it. Out of scope: the resolution and update-rate sufficiency of each channel, which the analysis of the measurement requirements carries, and reducing any interference the measurement finds.
+links:
+  - target: SOL-HW-BUILT-MACHINE-READINGS-END-THE-PENDING-MARKS
+    type: criterion-of

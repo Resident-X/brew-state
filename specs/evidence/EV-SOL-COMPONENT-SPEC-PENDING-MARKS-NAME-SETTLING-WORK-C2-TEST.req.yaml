@@ -1,0 +1,16 @@
+id: EV-SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK-C2-TEST
+type: evidence
+title: test evidence for SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-15T00:15:29.107456Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_mark_whose_work_has_landed_fails_and_one_whose_work_has_not_passes,test_a_solution_has_landed_only_when_every_one_of_its_active_criteria_has_passing_evidence,test_a_landed_table_mark_names_the_table_row_and_node_and_a_named_criterion_is_judged_alone,test_a_figure_in_the_sentence_of_a_mark_fails_and_one_apart_from_it_passes,test_a_figure_beside_a_mark_in_a_text_cell_passes_only_in_a_row_graded_inferred_or_project_assumption_with_its_basis,test_a_pending_cell_holds_a_value_only_in_a_row_graded_inferred_or_project_assumption_with_its_basis,test_the_listing_holds_the_graph_nodes_and_the_evidence_a_mark_is_judged_on_and_the_unit_declares_them,test_only_the_result_spelled_pass_counts_as_landed_evidence
+  artifact_version: 3ca21fdd25184a815777fde102e81dd18501b950
+attested_by: crun-34653f0ae777f7ae
+links:
+  - target: SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2
+    type: satisfies

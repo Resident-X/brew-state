@@ -3,9 +3,13 @@ type: deliverable
 category: solution
 title: Every pending mark in the specification names live work that will settle it, and a mark whose work has landed fails the check
 status: active
-version: 1
-text: |-
+version: 2
+text: |
   Each pending figure in the controller I/O enumeration, the component specification and the purchase list names an active graph node that will settle it, is stated in plain words, and is checked mechanically so a stale or unnamed mark fails.
+
+  The check is a rule of the generator's own check (`generate_component_docs.py check`, the component-document check unit), not a new tool: it reads repository files only and never calls the requirement engine, so it runs wherever the documents are checked, the nightly included. The generator's pending-provenance handling, which already requires a named node that resolves active and refuses a figure in a pending cell, is the seam it extends.
+
+  Settled decisions. A conforming mark is one form: `pending (WORDS; NODE-ID)`, written in a table row's provenance as `{pending: WORDS, node: ID}` and in a template or text cell as the marker `{{pending|WORDS|NODE-ID}}`, which renders the same. A mark may name a solution, a criterion of a solution, or a criterion of a requirement, obligation or journey, and no other kind of node. Work has landed when every active criterion of the node, or the named criterion, has an active evidence node with a passing result that satisfies it. Wording that states a figure is pending or not established outside such a mark fails, with marker text masked; owner assertions ("not yet confirmed on the machine") and procurement inputs ("not yet chosen or bought") are not marks. A figure beside a mark passes only as a table row whose provenance grade is `inferred` or `project assumption` with its basis. Owner decisions the division record holds open against a drawn board are not pending figures: each is reworded as the board drawn one way with the consequence of the other carried.
 links:
   - target: DEL-COMPONENT-SPECIFICATION.C3
     type: derives-from
@@ -13,6 +17,10 @@ links:
     type: depends-on
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-6a1480bf8ef67068)
+  fingerprint: a0da2e27d80ff5483b2dbf554e4ddcb276218cb16733791b8f78b7a4d258d8bc
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C2
     class: new-condition
@@ -23,18 +31,22 @@ design_question_answers:
   - answered_by: SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C3
     class: consumer-intent
 interfaces:
-  - staircase show / query for node resolution
-  - Taskfile.yml fw:check
-  - firmware/tools/round_gate.py HOST_READS
+  - firmware/tools/generate_component_docs.py check (the component-document check unit)
+  - specs/evidence/ evidence nodes read as repository files
+  - firmware/verification-units.yaml docs unit reads
 locus:
+  - marking: existing
+    ref: firmware/tools/generate_component_docs.py
+  - marking: existing
+    ref: firmware/tools/tests/test_component_docs.py
   - marking: existing
     ref: docs/sunbeam-em7000/controller-io.md
   - marking: existing
     ref: docs/sunbeam-em7000/component-specification.md
   - marking: existing
     ref: docs/sunbeam-em7000/controller-io-bom.csv
-  - marking: created
-    ref: pending-mark check under firmware/tools with its tests
+  - marking: existing
+    ref: the document templates and the channel tables under docs/sunbeam-em7000/tables/
 plan_provenance:
   approved_plan_id: PLAN-DEL-COMPONENT-SPECIFICATION-C3-C6
   target: DEL-COMPONENT-SPECIFICATION
