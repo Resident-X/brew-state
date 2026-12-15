@@ -1,0 +1,23 @@
+id: EV-SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-15T00:15:29.19471Z"
+artifact:
+  kind: external
+  references:
+    - docs/sunbeam-em7000/controller-io.md
+    - docs/sunbeam-em7000/component-specification.md
+    - docs/sunbeam-em7000/controller-io-bom.csv
+    - docs/sunbeam-em7000/reference-machine.md
+    - docs/sunbeam-em7000/templates/controller-io.md.tmpl
+    - docs/sunbeam-em7000/templates/component-specification.md.tmpl
+    - docs/sunbeam-em7000/templates/reference-machine.md.tmpl
+  artifact_version: 3ca21fdd25184a815777fde102e81dd18501b950
+attested_by: crun-34653f0ae777f7ae
+links:
+  - target: SOL-COMPONENT-SPEC-PENDING-MARKS-NAME-SETTLING-WORK.C3
+    type: satisfies
