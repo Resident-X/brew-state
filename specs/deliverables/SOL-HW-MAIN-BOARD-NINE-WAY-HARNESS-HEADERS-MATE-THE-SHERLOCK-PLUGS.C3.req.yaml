@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  With both headers replaced, no part's courtyard overlaps either header's courtyard. A recorded comparison of the board's netlist before and after the change shows that no pin of any part changed net. Each moved ESD clamp still stands where its finding (M41 for the gauge clamps, M44 for the key clamps) and the circuit verdicts' clamp-at-the-connector rule place it. Every check and record that pins the main board file's content is regenerated in the same change and passes. The main board passes its pre-order check, design rule check included, on the changed design. Out of scope: parts the change does not move.
+  With both headers replaced, no part's courtyard overlaps either header's courtyard. A recorded comparison of the board's netlist before and after the change shows that no pin of any part changed net. Each moved ESD clamp still stands where its finding (M41 for the gauge clamps, M44 for the key clamps) and the main board's circuit verdicts' check ESD-1 (a clamp stands at the connector) places it, where that check applied to it before the move. Every check and record that pins the main board file's content is regenerated in the same change and passes. The main board passes its pre-order check, design rule check included, on the changed design. Out of scope: parts the change does not move.
 links:
   - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
     type: criterion-of
