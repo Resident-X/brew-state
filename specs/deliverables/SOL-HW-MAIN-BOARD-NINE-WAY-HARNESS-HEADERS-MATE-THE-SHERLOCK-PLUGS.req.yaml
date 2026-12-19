@@ -1,0 +1,30 @@
+id: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
+type: deliverable
+category: solution
+title: The main board's two 9-way harness headers are Molex Sherlock headers that the retained panel and gauge plugs latch onto
+status: active
+version: 1
+text: |
+  Why this exists. REQ-RETROFIT-FIT-001.C2 requires each retained device to connect through its existing harness without modification. The machine record inferred the family of the two 9-way harness plugs, the operator panel's (header CON2 on the original board) and the gauge assembly's (SP2), as JST PH from the old headers' pitch and pin size alone, and the main board carries a JST PH 9-way header for each (J821 and J791). The owner's photographs of the plugs themselves, taken 2026-12-18, show a positive-lock latch lever with a hook at each end, which engages two bumps on the header's face. A PH header has no such bumps, so the retained plugs would not latch on the board as designed. The plugs match the Molex Sherlock 2.00 mm family, header 35362-0950 and housing 35507-0900. That is inspected from the photographs against the maker's drawings, and the owner compared the plugs with a reference image of the family and agreed. The main board's design was completed and signed with the PH headers, so the shortfall is in delivered work.
+
+  What it does. Replaces both 9-way headers with the Sherlock header on a footprint drawn from the maker's drawing, moves the parts the larger body reaches, and corrects every record that names the 9-way family or part, so that both retained plugs mate and latch on the board as ordered.
+
+  Settled before build.
+
+  - The part is Molex 35362-0950: vertical, 9 ways, 2.00 mm pitch. Its footprint is drawn from the maker's sales drawing SD-35362-002, the revision read on 2026-12-19, F3. It takes the drawing's recommended drilled hole of 0.80 ±0.05 mm, with pads sized for that hole by the board's existing design rules. The courtyard and fabrication outline enclose the body with its lock bumps: the pin row sits 2.25 mm from the back face, and the face carrying the bumps reaches about 3.25 mm from the pin row on the other side. The drawing shows no locating pegs and no extra holes.
+  - Pin 1 stays where each header's harness pin map puts it, so no net moves between pins. The header's orientation follows from pin 1 and the drawing's chirality: looking at the bump face, pin 1 is on the right. Each header's bump face therefore points the way the drawing then requires. The harness plug may enter from either side of the board, since the harness leads have slack to turn.
+  - Where the larger body or its courtyard reaches a neighbouring part, the neighbour moves, never the header's pin row. The ESD diode rows beside the two headers, D791 to D798 and D821 to D826, are the parts known to be reached, by roughly 0.5 to 0.9 mm on the bump side. They move outward far enough to clear the courtyard by the board's courtyard rule. Each moved part is rerouted to the same nets, and its clamp stays electrically as close to the connector as the board's protection record requires. Any other part found in the way is treated the same.
+  - The catalogue entry is LCSC C563771. On 2026-12-19 LCSC held none of its own stock, other suppliers listed 5,000 to 7,500 units on a 9 to 14 day lead, and the maker marks the part not recommended for new design. Stock is read again at build and recorded with its date. Who fits the header follows the order leaf's per-part fitting choice for through-hole parts. Molex's suggested replacement, 53253-0970, is a different family without the face bumps. It does not mate the retained plugs and is not used.
+  - The connector record carries the identification with its grade and source. The 9-way plugs and headers are Sherlock-type, from the owner's photographs against the maker's drawing, with the owner's comparison stated as such. The knob-switch 4-way plug is PH-type, which J861, a PH 4-way header, already matches. The thermistor 2-way and flow-meter 3-way plugs are JST XH. They match the maker's XHP housing drawing, and the old board's 2-way header carries the single central lock window of the XH 2-way header. J501 to J503 and J520, XH headers, already match them. The plug photographs that support the identification are added to the machine record's photographs with a caption each, as the record's existing photographs are.
+  - A record that restates the 9-way family, part, footprint, catalogue number, price or the parts this change moves is corrected to match: the parts specification and catalogue extract, the component documents generated from them, the board's layout, review and bring-up records, and the board division record. Each generated document is regenerated with its own tool, not edited by hand.
+
+  Out of scope: the 4-way, 2-way and 3-way low-voltage connectors and the mains tabs, which the record and the board already match; the heater wall board; the harnesses themselves; the order and its payment.
+rationale: |
+  The retained 9-way panel and gauge harness plugs latch onto two bumps on a Sherlock header's face. The JST PH header the main board carries has neither the bumps nor the body, so without this change the order would ship a board that the retained harness cannot latch onto. REQ-RETROFIT-FIT-001.C2 is the criterion whose behaviour is restored. The board design was signed with the PH headers, so this is a shortfall in delivered work and sits in the maintenance lane, ahead of the order. A footprint drawn from the maker's drawing, with neighbours moved rather than the pin row, keeps each harness pin map and every net unchanged. That confines the change to the connector body's reach.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-RETROFIT-FIT-001.C2
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C4
+type: criterion
+title: Every record naming the 9-way part agrees with the fitted Sherlock header
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The parts specification, catalogue extract, generated component documents and the board's records give the 9-way part as Molex 35362-0950, catalogue number C563771, with the stock and price read at build and dated. They give each moved part at its new position wherever a position is recorded. The component documents' check passes on the regenerated documents. No record names the JST PH 9-way header or its housing for J791 or J821. Out of scope: records of other connectors.
+links:
+  - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
+    type: criterion-of
