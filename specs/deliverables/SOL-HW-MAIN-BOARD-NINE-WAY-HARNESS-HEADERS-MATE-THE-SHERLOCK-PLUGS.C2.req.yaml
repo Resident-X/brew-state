@@ -2,11 +2,11 @@ id: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C2
 type: criterion
 title: Both 9-way headers are Molex 35362-0950 on a footprint drawn from the maker's drawing
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  J791 and J821 carry Molex 35362-0950 on a footprint whose holes are drilled 0.80 ±0.05 mm and whose courtyard and fabrication outline enclose the body including its lock bumps, at the offsets the maker's drawing SD-35362-002 gives. Each header's pin 1 sits where its harness pin map puts it, and its bump face points the way the drawing's chirality requires for that pin 1. Every pin keeps its net. The check of each figure against the drawing is stated in the leaf's record. Out of scope: the other connectors.
+  J791 and J821 carry Molex 35362-0950 on a footprint whose holes are drilled 0.80 ±0.05 mm and whose courtyard and fabrication outline enclose the body including its end ears and lock bumps, at the back-face and bump-face offsets read from the maker's drawing SD-35362-002, with how each offset was read stated. Each header keeps its present rotation, its pin 1 sits where its harness pin map puts it, and its bump face points the way the drawing's chirality requires for that pin 1. Every pin keeps its net. The check of each figure against the drawing is stated in the leaf's record. Out of scope: the other connectors.
 links:
   - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
     type: criterion-of
