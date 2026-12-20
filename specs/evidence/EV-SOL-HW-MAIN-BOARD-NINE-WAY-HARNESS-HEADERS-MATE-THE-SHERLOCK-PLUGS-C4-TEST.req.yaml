@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS-C4-TEST
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-20T16:03:36.208654Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_sherlock_headers.py::test_both_headers_are_owner_fitted_with_no_catalogue_number_and_the_records_name_the_entry_read,test_no_live_record_names_the_jst_ph_nine_way_header_or_its_housing
+  artifact_version: 91861464de92ab14319bebd4eb2f5e2469b24692
+attested_by: crun-4b516384c21a4019
+links:
+  - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C4
+    type: satisfies
