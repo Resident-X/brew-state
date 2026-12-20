@@ -435,22 +435,42 @@ DATED_ANNOTATION = re.compile(r"\*(Annotated|Settled) \d{4}-\d{2}-\d{2}")
 DATED_COMMENT = re.compile(r"^\s*# \d{4}-\d{2}-\d{2}")
 
 
-def ph_part_mentions(name, body):
-    """Each line of a record that names the PH 9-way part outside a dated passage: a markdown line carrying a dated
-    annotation, or a comment entry opening with its date and its continuation lines."""
+def live_lines(name, body):
+    """Each (number, line) of a record outside a dated passage: a markdown line carrying a dated annotation, or a comment
+    entry opening with its date and its continuation lines."""
     if os.path.basename(name) in HISTORY or ANNOTATED_HEAD in body[:2000]:
-        return []
-    found, dated = [], False
+        return
+    dated = False
     for number, line in enumerate(body.splitlines(), 1):
         stripped = line.lstrip()
         if stripped.startswith("#") and not name.endswith((".md", ".tmpl")):
             dated = bool(DATED_COMMENT.match(line)) or (dated and not re.match(r"^\s*# \S", line))
         else:
             dated = False
-        if dated or DATED_ANNOTATION.search(line):
-            continue
-        if PH_PART.search(line.replace(PH_CITATION, "")):
-            found.append(f"{name}:{number}: {line.strip()[:120]}")
+        if not (dated or DATED_ANNOTATION.search(line)):
+            yield number, line
+
+
+def ph_part_mentions(name, body):
+    """Each line of a record that names the PH 9-way part outside a dated passage."""
+    return [f"{name}:{number}: {line.strip()[:120]}" for number, line in live_lines(name, body)
+            if PH_PART.search(line.replace(PH_CITATION, ""))]
+
+
+STALE_SPACING = re.compile(r"1\.25 ?mm|0\.75 ?mm drill")
+HEADER_REF = re.compile(r"J791|J821")
+
+
+def stale_hole_figures(name, body):
+    """Each live line that gives J791 or J821 the PH header's 1.25 mm hole spacing or 0.75 mm drill: a figure counts when
+    J791 or J821 stands within its clause, the 40 characters before it back to the last ';' or '.', or the 25 after it up to the next ';', '.', '|' or ')'."""
+    found = []
+    for number, line in live_lines(name, body):
+        for hit in STALE_SPACING.finditer(line):
+            before = re.split(r"[;.]", line[max(0, hit.start() - 40):hit.start()])[-1]
+            if HEADER_REF.search(before) or HEADER_REF.search(re.split(r"[;.|)]", line[hit.end():hit.end() + 25])[0]):
+                found.append(f"{name}:{number}: {line.strip()[:120]}")
+                break
     return found
 
 
@@ -712,6 +732,26 @@ class OwnerFittedHeaders(unittest.TestCase):
         self.assertEqual(ph_part_mentions("hardware/x/sherlock-header-record.md", "in place of B9B-PH-K-S\n"), [])
         self.assertEqual(len(ph_part_mentions("layout-plan.md", "J821 is the B9B-PH-K-S header\n")), 1)
         self.assertEqual(ph_part_mentions("connector-pinouts.md", "JST's PH catalogue, the copy LCSC serves for C157968\n"), [])
+
+    def test_no_live_record_gives_either_header_the_ph_hole_spacing_or_drill(self):
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C5: The separation basis record's same-connector hole spacing entries for J791 and J821 each state 1.20 mm, give the 0.80 mm drill of the maker's drawing as their reason, and carry the date of the owner's re-acceptance, and the record's header note states the change from 1.25 mm. An entry for J791 or J821 left at 1.25 mm, or one without the re-acceptance date, fails. The pre-order check passes both headers' hole spacing against the record. Out of scope: entries of other connectors.
+        found = [line for name, body in records() for line in stale_hole_figures(name, body)]
+        self.assertEqual(found, [])
+        # near misses: either header given 1.25 mm or the 0.75 mm drill on a live line is found, before or after the figure
+        for line in ("The plated-hole pairs at 1.25 mm (J791, J821 and J861) and at 1.15 mm",
+                     "J791, J821 and J861 keep the 0.75 mm drill and 1.25 mm. |",
+                     "| J821 | holes at the 0.75 mm drill |",
+                     "J791 holes 1.25 mm apart"):
+            with self.subTest(live=line):
+                self.assertEqual(len(stale_hole_figures("layout-plan.md", line + "\n")), 1)
+        # the J861 figure, the headers' own 1.20 mm, a dated annotation and a dated comment entry pass
+        for name, body in (("fabrication-notes.md", "at 1.20 mm (J791 and J821, drilled 0.80 mm), at 1.25 mm (J861) and at 1.15 mm\n"),
+                           ("layout-plan.md", "J791 and J821 are drilled 0.80 mm with 1.20 mm; J861 alone keeps the 0.75 mm drill and 1.25 mm. |\n"),
+                           ("layout-plan.md", "J861 keeps 1.25 mm. J791 and J821 stand at 1.20 mm\n"),
+                           ("open-items.md", "J791 held 1.25 mm *Settled 2026-12-20: Sherlock |\n"),
+                           ("separation-basis.yaml", "# 2026-12-20, J791 and J821 left 1.25 mm\n#   for 1.20 mm\nentries:\n")):
+            with self.subTest(passing=body):
+                self.assertEqual(stale_hole_figures(name, body), [])
 
 
 if __name__ == "__main__":
