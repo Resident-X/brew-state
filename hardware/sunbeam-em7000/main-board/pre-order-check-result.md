@@ -128,7 +128,7 @@ The four violations are the header's catalogue entry and nothing in the layout: 
 
 ## Run of 2026-12-20, the headers owner-fitted
 
-The owner ruled on 2026-12-20 that the two headers, Molex 35362-0950, are bought from a distributor that stocks them and fitted by hand, so J791 and J821 are owner-fitted with no catalogue number on either position, as J862 and JP303 are (`sherlock-header-record.md`, *Fitting*). The same command was run on the change that makes them so (the commit that adds this section, on `8cbef1bc`), with kicad-cli 10.0.7, on 2026-12-20.
+The owner ruled on 2026-12-20 that the two headers, Molex 35362-0950, are bought from a distributor that stocks them and fitted by hand, so J791 and J821 are owner-fitted with no catalogue number on either position, as J862 and JP303 are (`sherlock-header-record.md`, *Fitting*). The same command was run on the change that makes them so, `9b3050ee` (the commit that adds this section), with kicad-cli 10.0.7, on 2026-12-20.
 
 `DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 336 warnings` and `RESULT | PASS | all 1 designs passed`.
 
