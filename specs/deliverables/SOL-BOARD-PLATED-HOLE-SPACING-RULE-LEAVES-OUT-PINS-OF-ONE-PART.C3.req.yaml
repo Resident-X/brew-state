@@ -1,0 +1,12 @@
+id: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART.C3
+type: criterion
+title: The same-connector exception class and its entries are retired
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The pre-order check no longer reads same-connector plated-hole spacing exceptions, and the separation basis record holds none, the entries of J630, J635, J791, J821 and J861 removed with the owner's acceptance in his own words and the record's header stating the removal and its date. Every design in the repository passes the pre-order check without them. Out of scope are the record's other exception entries.
+links:
+  - target: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART
+    type: criterion-of
