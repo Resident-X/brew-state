@@ -50,6 +50,8 @@ links:
     type: depends-on
   - target: SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT
     type: depends-on
+  - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
+    type: depends-on
 brief_confirmation:
   confirmer: claude-sonnet-5-5 (independent brief reviewer)
   fingerprint: 79dfcb9b935f20511bbf1fa648eba55b4a58cf810175b5ffb54f9d2df2106b93

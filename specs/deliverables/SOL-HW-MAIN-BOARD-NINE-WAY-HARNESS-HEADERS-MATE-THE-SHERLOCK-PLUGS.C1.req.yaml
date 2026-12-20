@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C1
+type: criterion
+title: The connector record names each low-voltage harness plug's family, with its grade and source
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The connector record identifies the panel and gauge 9-way harness plugs and their original headers as Molex Sherlock-type, the knob-switch 4-way plug as JST PH-type, and the thermistor 2-way and flow-meter 3-way plugs as JST XH-type. Each identification states its evidence grade and the photograph or maker's drawing it rests on, and the owner's comparison is stated as an owner statement. The photographs cited are in the machine record's photographs with a caption each, on the terms the photographs' README states. No sentence in the record still gives PH as the 9-way family or leaves a family named here unidentified. Out of scope: the mains tabs and the pin maps, which are unchanged.
+links:
+  - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
+    type: criterion-of
