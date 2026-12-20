@@ -1,0 +1,1798 @@
+# The main board's locked critical-class copper as it stood at fbc5160c, the commit the Sherlock header change branched
+# from: one line per item, its uuid, kind, net and a digest of everything it is recorded by but its lock.
+# Made with: git show fbc5160c of main-board.kicad_pcb and main-board.kicad_pro into a work folder;
+#   python3 hardware/tools/locked_copper.py record --board base.kicad_pcb --project base.kicad_pro
+#   --class Fast --class Ground --class Mains --class MainsBranch --class MainsTrunk --class Mains_Entry --class Sense
+#   --class Supply3V3 --class Supply5V --record base.json
+# (1753 locked items on 130 nets), each item's digest the first 16 hex digits of the sha256 of locked_copper.key(item).
+# The nets of each class are listed first, tab-separated. hardware/tools/tests/test_main_board_sherlock_headers.py
+# compares the committed board's copper with these lines. The CHANGED and ADDED lines at the end are the comparison's result
+# on the changed board (locked_copper.py compare): the items it moved or re-ended, and the one it added, each locked.
+CLASS	Fast	/AMC_CS	/AMC_DRDY	/AMC_RESET	/Controller/HSE_IN	/Controller/HSE_OUT	/Controller/LSE_IN	/Controller/LSE_OUT	/Controller/USB_DM	/Controller/USB_DP	/PT1_CS	/PT2_CS	/SPI3_MISO	/SPI3_MOSI	/SPI3_SCK	/Supply voltage and current measurement/AMC_CLKIN	/Supply voltage and current measurement/AMC_CLK_OUT	/Supply voltage and current measurement/AMC_CS_PIN	/Supply voltage and current measurement/AMC_DIN	/Supply voltage and current measurement/AMC_DOUT_PIN	/Supply voltage and current measurement/AMC_SCLK	/WT1_CLK	/WT1_DATA	/WT2_CLK	/WT2_DATA
+CLASS	Ground	GND
+CLASS	Mains	/COFFPUMP	/COFVALVE	/HOTVALVE	/LINE	/LINE1	/Logic supply/LINE_BR	/Logic supply/LINE_MOD	/Mains entry and load feed/DISCH_A	/Mains entry and load feed/DISCH_B	/Mains entry and load feed/LINE_IN	/Mains entry and load feed/NEUTRAL_IN	/NEUTRAL	/Pump drives/PUMP_C_GATE_R	/Pump drives/PUMP_C_GATE_R2	/Pump drives/PUMP_C_MT2	/Pump drives/PUMP_C_OPTO_MT	/Pump drives/PUMP_C_TRIAC_G	/Pump drives/PUMP_S_GATE_R	/Pump drives/PUMP_S_GATE_R2	/Pump drives/PUMP_S_MT2	/Pump drives/PUMP_S_OPTO_MT	/Pump drives/PUMP_S_TRIAC_G	/SHUNT_SENSE_IN	/SHUNT_SENSE_NEUTRAL	/STEAMPUMP	/Supply voltage and current measurement/AMC_AIN0N	/Supply voltage and current measurement/AMC_AIN0P	/Supply voltage and current measurement/AMC_AIN1N	/Supply voltage and current measurement/AMC_AIN1P	/Supply voltage and current measurement/AMC_DCDC_HGND	/Supply voltage and current measurement/AMC_DCDC_OUT	/Supply voltage and current measurement/AMC_HGND	/Supply voltage and current measurement/AMC_HLDO_IN	/Supply voltage and current measurement/AMC_HLDO_OUT	/Supply voltage and current measurement/VMEAS_DIV	/Supply voltage and current measurement/VMEAS_N1	/Supply voltage and current measurement/VMEAS_N2	/Valve drives/VALVE_COM	/Zero-crossing detector/ZC_LED_A	/Zero-crossing detector/ZC_N1	unconnected-(U601-GPO-Pad6)	unconnected-(U701-NC-Pad5)	unconnected-(U711-NC-Pad5)
+CLASS	MainsBranch	/COFFPUMP	/COFVALVE	/HOTVALVE	/Pump drives/PUMP_C_MT2	/Pump drives/PUMP_S_MT2	/STEAMPUMP	/Valve drives/VALVE_COM
+CLASS	MainsTrunk	/LINE	/LINE1	/Mains entry and load feed/LINE_IN	/Mains entry and load feed/NEUTRAL_IN	/NEUTRAL
+CLASS	Mains_Entry	/Mains entry and load feed/LINE_IN	/Mains entry and load feed/NEUTRAL_IN
+CLASS	Sense	+3V3A	/BREW_AN	/CURR1_AN	/CURR2_AN	/Controller/VREF+	/Current sensing inputs/CURR1_DIV	/Current sensing inputs/CURR1_SIG	/Current sensing inputs/CURR2_DIV	/Current sensing inputs/CURR2_SIG	/Flow, pressure and spare analogue inputs/BREWA_3V3	/Flow, pressure and spare analogue inputs/BREWA_3V3_SRC	/Flow, pressure and spare analogue inputs/BREWA_DIV	/Flow, pressure and spare analogue inputs/BREWA_RAW	/Flow, pressure and spare analogue inputs/SPAN2_3V3	/Flow, pressure and spare analogue inputs/SPAN2_3V3_SRC	/Flow, pressure and spare analogue inputs/SPAN2_DIV	/Flow, pressure and spare analogue inputs/SPAN2_RAW	/Flow, pressure and spare analogue inputs/SPAREA_3V3	/Flow, pressure and spare analogue inputs/SPAREA_3V3_SRC	/Flow, pressure and spare analogue inputs/SPAREA_DIV	/Flow, pressure and spare analogue inputs/SPAREA_RAW	/In-stream temperature converters/PT1_BIAS	/In-stream temperature converters/PT1_FORCE2	/In-stream temperature converters/PT1_FORCEN	/In-stream temperature converters/PT1_FORCEN_SRC	/In-stream temperature converters/PT1_FORCEP	/In-stream temperature converters/PT1_RTDINN	/In-stream temperature converters/PT1_RTDINP	/In-stream temperature converters/PT2_BIAS	/In-stream temperature converters/PT2_FORCE2	/In-stream temperature converters/PT2_FORCEN	/In-stream temperature converters/PT2_FORCEN_SRC	/In-stream temperature converters/PT2_FORCEP	/In-stream temperature converters/PT2_RTDINN	/In-stream temperature converters/PT2_RTDINP	/Load-cell amplifiers/WT1_INA_N	/Load-cell amplifiers/WT1_INA_P	/Load-cell amplifiers/WT1_SN_RAW	/Load-cell amplifiers/WT1_SP_RAW	/Load-cell amplifiers/WT1_VBG	/Load-cell amplifiers/WT2_INA_N	/Load-cell amplifiers/WT2_INA_P	/Load-cell amplifiers/WT2_SN_RAW	/Load-cell amplifiers/WT2_SP_RAW	/Load-cell amplifiers/WT2_VBG	/Logic supply/+3V3A_FB	/NTC_COF	/NTC_STM	/NTC_WAND	/SPARE_AN2	/STMP_AN	/Thermistor inputs/NTC_COF_SENS	/Thermistor inputs/NTC_STM_SENS	/Thermistor inputs/NTC_WAND_SENS
+CLASS	Supply3V3	+3V3	/Controller/VCAP	/Logic supply/+3V3_REG
+CLASS	Supply5V	+5V	+5V_GAUGE	+5V_WB	/Logic supply/+5V_MOD	/USB_VBUS_F
+ITEM	000675a8-d946-5a2f-95ff-dd82701f06f5	via	GND	5a984db6316d9487
+ITEM	00596a46-c47e-5f9d-b719-672baba6f10c	via	/Pump drives/PUMP_C_MT2	2b8c386e11e4900b
+ITEM	00a4263b-1afd-5073-92fc-d1f2ad0cc2d2	track	/COFFPUMP	cc39c0a195762d7c
+ITEM	00b89ffb-12c6-5724-9380-c2166944e444	track	GND	9f8afbbe955cb9d9
+ITEM	00ee5ff0-4179-4588-99dd-420848ee2ddc	track	/Controller/VREF+	9701c93959cc3f85
+ITEM	00f53d78-bd6d-482a-b9f7-c2cb142193db	track	/In-stream temperature converters/PT2_FORCEP	9ea0634103b9be4e
+ITEM	0104c6c3-0cbf-4c7a-b5bb-6052afb617e1	via	GND	1c7e57c563b65c5a
+ITEM	01654510-b50d-46b9-a50a-e07028facbb1	via	GND	cc54d5c81e9d2c3b
+ITEM	019a29da-ea40-4bf9-a6e2-dfdc922540b2	track	/In-stream temperature converters/PT2_RTDINP	a8a1d5ca781faa11
+ITEM	01ad7911-c0ad-4577-8517-630517041483	track	/In-stream temperature converters/PT2_FORCEP	e7afaf9349e3d26a
+ITEM	01b7bcf8-72e9-5178-9c29-74fe56e113d4	track	/Thermistor inputs/NTC_WAND_SENS	6271e96d8188f9c0
+ITEM	01b9926a-6f77-5309-a607-457f8e4f10f3	track	/AMC_RESET	bb1e95067d770963
+ITEM	02352dac-863f-47ec-bc22-b07ef9f1fa52	track	/NTC_STM	fd40ed80b6847599
+ITEM	024a0233-1451-4f3f-bda9-48f6eed90463	track	/In-stream temperature converters/PT2_FORCEP	d370437acffc2e55
+ITEM	024ae7e2-4d8e-599f-ac93-3e5f8b1a2c3b	via	/LINE	2e446b0179412faf
+ITEM	025c225e-45ea-530e-8eee-e225ec51bd4f	track	/Supply voltage and current measurement/AMC_AIN1P	9e8a2dfc9fce11d8
+ITEM	02a1bcd9-ee4c-4863-879a-c6ca242e21e7	track	GND	5fe6ca7e17610f94
+ITEM	02b95f43-3ad0-48b1-b1df-da498c47963f	track	/SPI3_SCK	dab31834f741a4cb
+ITEM	02da4f2b-6982-52bc-923c-5e07a6819e28	track	/SPI3_SCK	9ff03af9d9e0a2fd
+ITEM	036ac4cf-d961-45b4-96d6-f42af0db1359	zone	GND	94ca7d4482422e92
+ITEM	037aed0a-4847-42ca-b913-53f0ff4bcd61	track	/Supply voltage and current measurement/AMC_CS_PIN	11a1a362861621da
+ITEM	038f50a1-eb56-583a-85f9-f8a5aaa33f07	track	GND	f381ecbbb8a5fd19
+ITEM	03919abd-e2ce-4e08-9f9d-c1254c357e2e	via	GND	d00043eeaab207b7
+ITEM	039b5e9f-3da5-57bd-a140-b5ab16621c5a	via	GND	3195485c2e2f8048
+ITEM	03d2931a-7e37-5c43-9985-d3a94ffff182	track	+3V3A	e851207dcb278ec1
+ITEM	03ecb5db-3c04-4af1-8c40-2e05cc8fe463	track	/In-stream temperature converters/PT2_RTDINN	be0c4692eb1209cd
+ITEM	0418671f-6d95-54de-8065-813c9c0b0ce4	track	GND	924fe12b7a8af870
+ITEM	0426a940-9c58-565c-95ce-b85454fe30f7	zone	/NEUTRAL	1b9c8f055139b599
+ITEM	043d7bf0-9272-40ce-80dd-4e9697d7de98	track	/WT1_CLK	649ee24b5d795d54
+ITEM	04451deb-748d-4614-a2b8-b684b1296c38	track	+3V3	d00df4c56f7db328
+ITEM	046e3221-90eb-4406-afd8-432edc19ac9c	track	/In-stream temperature converters/PT1_RTDINN	34ad223783a08772
+ITEM	0492353c-e349-4322-a5e1-7a853455b11d	track	+5V	85f5c88516924b5d
+ITEM	04a185c9-b8f3-4542-ac4f-0bed28e5e496	track	/Load-cell amplifiers/WT2_INA_N	6aa55ba3735a2671
+ITEM	04be7646-7ec2-49b2-8fc9-86d4481a7964	track	/WT2_CLK	367732086379bac7
+ITEM	04f00358-4dde-4fe0-a3f4-ac93958e7101	track	/Logic supply/+3V3_REG	e6aca9110a0bb850
+ITEM	0525695a-d5fb-5035-aeef-18c1be56fba9	track	GND	902459f1b0b7a82e
+ITEM	0526d6a4-1572-5e9c-a439-461ba1c3b24f	track	/AMC_RESET	9483eac44865df4f
+ITEM	0537f6a2-5efa-519e-9cfc-1db19686a612	track	/Mains entry and load feed/DISCH_A	ee845a44df01652c
+ITEM	055637fd-2eef-4d03-99e9-eade4a6c8baa	via	/Logic supply/+3V3A_FB	c7e10c800f72cfa4
+ITEM	059b484b-e351-5ab6-8823-7e54aa189553	track	/SPI3_MISO	0f47250eedf26df0
+ITEM	05febba4-bd0f-5ece-a9c2-4625ee6a8753	track	/Controller/LSE_OUT	dd15861efb13cb92
+ITEM	060f55b8-10dd-49b4-a294-90a2847ddeeb	track	/SPI3_MISO	ecaaea23851c68cf
+ITEM	06196089-7ad6-59f6-a57b-4c47e21539df	via	+5V	701903d1de3fc59e
+ITEM	0634758d-85eb-4bbf-ac9a-b5c4458a279c	track	/In-stream temperature converters/PT2_FORCEP	a22359c7ec98c7ef
+ITEM	064134fb-04e5-5dc2-bc81-1eb1d86dda09	via	/Load-cell amplifiers/WT1_SP_RAW	47f896f7d21086c6
+ITEM	064d5414-7a6a-4085-8930-695b8be67ae5	track	/Supply voltage and current measurement/AMC_DIN	14daba3e2da9b134
+ITEM	068e4379-00d9-5691-876b-1d708a7f9e66	track	/Load-cell amplifiers/WT1_INA_P	2baa17186afb5f44
+ITEM	068f255b-fc19-5f23-91d0-e41861933c80	via	/Pump drives/PUMP_C_MT2	cd1e9950e769300e
+ITEM	06c400b1-df16-586b-953e-660f88df3e32	track	/Flow, pressure and spare analogue inputs/SPAN2_3V3	e5cabd97ff87bc94
+ITEM	06d6127c-229a-5d29-8e37-45bc268ef960	track	/Controller/USB_DP	49838a85970ae2c9
+ITEM	07885879-265d-4f08-9dbd-e1c0bab53fd6	via	+3V3A	1a2ac6ee0f866d3a
+ITEM	08101b8f-fe67-4a29-bc56-c6aa1ebbf4c4	track	/SPI3_SCK	f373e7f5bc081588
+ITEM	081a7ce7-4c9e-4d7e-b1f5-452a00f4f75d	track	/In-stream temperature converters/PT1_RTDINN	a2975f13862a18d3
+ITEM	081cabb2-4d7c-5a6b-9c3b-7bc2617da52c	via	/Supply voltage and current measurement/AMC_HGND	aeb181282c6e31d3
+ITEM	085c0357-211b-5b65-bf23-5d51a11e7063	track	/NTC_WAND	41595ca7b00bd039
+ITEM	086e23b6-6330-53a6-8eec-f012f7bc2822	via	/NTC_COF	8db2f57922945c4e
+ITEM	0877d7e3-0f6f-4e43-8a8e-6b1507bc8a28	track	/Controller/VCAP	cf7e03b6f2990cd4
+ITEM	087869d9-fb55-4784-8bd5-1ff8fd42af8c	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	cbd8012f511338bc
+ITEM	093d38a1-64d0-584b-a269-0cd86b0dc1b3	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	25c2266204be1f41
+ITEM	095a3b68-f71c-56b0-b6e7-9aed9e9f93c5	track	+3V3A	c03c8d2ecefb8217
+ITEM	099bc48c-d1ce-43e5-ac51-8cd8f6c6bba9	track	+5V	7ca1ea9005b38e2b
+ITEM	099d89bf-d395-4268-8e05-3bc4532bfbd9	track	/In-stream temperature converters/PT2_RTDINP	43f5857572ada001
+ITEM	09a11f0f-892d-488b-a169-ec43769cdc85	via	+3V3	94b1d0d78a6e62fd
+ITEM	09b575a9-7c51-5d94-89b9-8350b7f116a2	track	/SHUNT_SENSE_IN	b232eb4adddf34c6
+ITEM	09d997bb-130b-4485-89e5-fdffea2418f7	track	/SPARE_AN2	296c17838fb5498b
+ITEM	09d9b67e-c505-499c-9d60-33f2a2b84932	track	/WT2_DATA	11abeba77e4f63dd
+ITEM	09de5e65-f0e3-463e-a526-b7ca97f028d2	via	/SPARE_AN2	d48fbe6037471e93
+ITEM	09eb3295-703d-59ba-8aa5-68ea1ca072f6	track	+5V	1d9eb39ecfb63824
+ITEM	0b0a5c5c-264a-53df-9e43-5655d025fb6e	track	/NTC_COF	999be7f745ca07c8
+ITEM	0b0e5692-7f46-453c-94b5-9959a74930ca	track	/NTC_STM	684bb9f7f77d922a
+ITEM	0b0e89e9-5956-513c-9035-d6992f2c012b	track	+5V	19f7bc21077df3f0
+ITEM	0b0ecb28-82b5-446e-a592-1208a7ed00e5	track	/In-stream temperature converters/PT1_FORCEN	205a3fc24213611c
+ITEM	0b495283-0f99-4c7e-8a82-787ee93c369e	track	/Supply voltage and current measurement/AMC_CS_PIN	f7459aec4c316e92
+ITEM	0bb96e12-f62c-416a-b28b-6a7f4981d448	track	/SPI3_MISO	a790a7dd1fac665d
+ITEM	0bc0ecf5-c9ef-46b1-8dac-0262e75176b2	via	GND	197ea439b7756c3d
+ITEM	0bc32135-57e6-50d8-a325-e4089cc491ab	track	/In-stream temperature converters/PT1_FORCEP	0977322d243c5ed1
+ITEM	0c35def9-4b61-4b11-b52c-2e314b7f3e50	track	+3V3	45862cf3ed59137e
+ITEM	0c38fa8c-7589-5671-bc7d-1d2ffafba527	track	+3V3A	766fff2dfc4baa90
+ITEM	0c5399ce-e9b4-4b5c-ad51-f3e80a9d7b9d	track	GND	4b784148b4179193
+ITEM	0c7548a3-b82e-4a9c-a3df-4d8ef25d99ae	track	/Supply voltage and current measurement/AMC_DOUT_PIN	5cda986df0e7c795
+ITEM	0c940f96-5b06-5fbe-81f2-1e3d40aac07b	track	/NTC_WAND	c798542fe6cb55e6
+ITEM	0ca28d67-32da-4682-8d63-fa5e4cc899d8	track	/Controller/VCAP	a535213233e63ebc
+ITEM	0cbe2938-cc07-5f1b-a550-55a3f80f6116	track	/Load-cell amplifiers/WT1_SN_RAW	74dd8f5d3636687b
+ITEM	0cce35db-e1a9-447e-9e72-39e62828e178	track	/In-stream temperature converters/PT2_FORCEN	cbd0cf3dacae1d84
+ITEM	0d0e88d4-ff89-52b5-a78b-18c88a2817ca	track	GND	faf8f10eb8948f7d
+ITEM	0d1a37f3-0dd3-53d3-8d71-1ac70dbd82f9	track	/Zero-crossing detector/ZC_LED_A	d2166305426e5c87
+ITEM	0d1c967a-4c9c-4965-9afc-c7aae3960c34	track	/NTC_STM	e176fd4b805c4e84
+ITEM	0d2f076d-8095-59ca-9840-37c42e6ae2e4	track	GND	aed6cc4565f4b527
+ITEM	0d6df08e-750f-53bb-94bb-56127f7704ce	track	/Zero-crossing detector/ZC_LED_A	fd8d8f9142bed57b
+ITEM	0d9b95fa-c2a0-4c15-b739-e8235581d8fb	track	/Flow, pressure and spare analogue inputs/BREWA_DIV	2ffada045d0a43f6
+ITEM	0de61d96-8d23-4e71-94e1-994f6791227b	track	/Controller/HSE_IN	c0bb82f246a82ff5
+ITEM	0e2149fa-484e-591e-b0d8-1779fd8bb1ac	track	/Load-cell amplifiers/WT1_SN_RAW	3cf58ebf8329c376
+ITEM	0e3d38e2-e740-4fe9-ba50-b1adc5ff9546	via	GND	aab786e3665e47ad
+ITEM	0e6faaab-23a4-5d4a-8552-ee7e82ac4250	track	GND	eb3780a8c9e3de6a
+ITEM	0e8535d8-4dfc-438a-ba4d-7dd30bf28c7a	track	/In-stream temperature converters/PT2_FORCEP	2ffa15fad633d66d
+ITEM	0e991b81-59f0-520b-9d3c-720df772c9f8	track	+3V3	48d65d930029845b
+ITEM	0ea9b07f-e92e-4d58-ba29-2ccfea70433e	track	+3V3	e02cd1be50dcb10e
+ITEM	0ec0f2ac-0f70-4963-95f6-3d5805d1714d	track	/BREW_AN	e7ab44f33fdb7b53
+ITEM	0f019000-1e1b-5288-85ae-90b41069bc2d	track	/Zero-crossing detector/ZC_LED_A	c0163a52627a8739
+ITEM	0f89006e-4181-4dd9-a3eb-b8e6f8889731	track	GND	1aeb39728bb5cdd9
+ITEM	0fbf56b8-d0d4-4914-9377-c0033390fc2d	track	+5V_GAUGE	1aa072fd5ed1e776
+ITEM	0fd7031a-e81c-58ce-862b-981dc422192a	track	+5V	5c92eb0a5346dd56
+ITEM	0ffef814-dd5d-4f6f-8ac6-c61bc46de9ca	track	/Load-cell amplifiers/WT2_SN_RAW	c5074914a070d1fb
+ITEM	103c0124-9bdd-5d76-a3dc-de3362d2e28b	track	/SPI3_SCK	7716671a1510f1b3
+ITEM	105e2b7c-1978-5247-869d-f6b2f0d7ae93	track	/STMP_AN	a6afa2c1073d5c51
+ITEM	10ab9e13-1456-52dd-8790-d3ca307efdd7	track	+5V	ae85df8247285f78
+ITEM	10cca2c5-af53-5281-b206-86dfb88027fb	track	/Controller/USB_DP	c4ecd9d9b92a275b
+ITEM	1127a9c3-2c23-516d-a1c4-5163b0bf66b1	track	/In-stream temperature converters/PT1_RTDINN	3c654a6ec85aa7cc
+ITEM	112d00b9-41d8-4be3-9f11-805660ba4bdf	track	/In-stream temperature converters/PT2_FORCEN	fbe6412400651776
+ITEM	1176bf4d-0ce6-5a4d-8ee0-ba9a76a775cf	track	/Controller/HSE_OUT	5c9108046728f104
+ITEM	1185f141-3a2f-55bf-9654-1dcec11195ed	via	GND	63eea51dbb7bbe9d
+ITEM	118ee0d7-00cb-4713-86dd-4460bfb9d9c9	via	/In-stream temperature converters/PT1_FORCEP	61c4bd0d263ca5c6
+ITEM	11bd77f7-8022-4a50-b010-79fd99a03e77	via	GND	7ef4ac02a4276113
+ITEM	11d03b6f-b36e-5152-815f-77e3a309b876	via	GND	d0c9c6d64f7466a4
+ITEM	11dbc154-1890-56de-91d5-276e50fe56cc	via	/Pump drives/PUMP_S_MT2	6e77d97dfaad34ab
+ITEM	11f420d3-b215-5f8c-aa9c-9cffa30bb9c1	track	/In-stream temperature converters/PT1_FORCEP	5560b0a102994bde
+ITEM	121f5daa-7b0e-4652-846c-e31ed5a4bcdd	track	/In-stream temperature converters/PT1_RTDINN	1fbeb4b40712b244
+ITEM	12247753-c59e-42fa-9c16-5b8abbee8daa	track	+5V	2f1f24125d5f0985
+ITEM	1225c7e8-ee72-5d47-bf6a-741081ad06a0	via	GND	05f83235b406cfec
+ITEM	124f7fdd-e717-46ce-9434-bb07c1c9bef0	track	+3V3	0438249f836ec296
+ITEM	12b03382-f70b-4bc2-b7a4-deb3feb290ad	track	/WT1_CLK	5587db93ef9515c2
+ITEM	12b7c5b6-e7e4-5be7-9fa7-b8e881751c51	track	/SPI3_MOSI	d45d872f4d2d3cc3
+ITEM	12f08b6d-f004-540f-9628-e77f54d3f9e5	track	+3V3A	b3952b5017b42403
+ITEM	130a2dc2-ac04-5196-b4f1-305edd855151	track	/STEAMPUMP	91c225a43600fb98
+ITEM	13527630-1c0c-4684-9113-08404712fd38	track	/SPARE_AN2	f7e1f37b2505aaca
+ITEM	138946be-8fc0-52a2-b6ad-b292296ec10d	track	/Load-cell amplifiers/WT1_SP_RAW	1c735222bc8f09f1
+ITEM	138eeb56-7659-5e17-8ca8-c6af767ee856	track	/Supply voltage and current measurement/VMEAS_DIV	5c07e6ece52e05b4
+ITEM	1405cfb4-891d-426d-bf7f-ea51351c7291	track	/Controller/LSE_IN	580bf6bd577eee45
+ITEM	14581a2b-b5b1-5e8f-862a-cc16bca0fd71	track	/In-stream temperature converters/PT1_FORCE2	d8c1962efc320888
+ITEM	14ac2c93-31fa-565b-bef8-e3a3d678d7d5	track	/Thermistor inputs/NTC_STM_SENS	4cbcfb33da5f08ba
+ITEM	14c6936a-a857-4e6d-86cc-c489c08f85ea	via	+3V3	bb04e2c188890a78
+ITEM	14c7c1a4-6040-5d99-97fd-f332c1806f33	track	+5V	e48a86276ed1d635
+ITEM	14db3bda-8b0a-433d-b7f4-8100cfb486f5	track	/NTC_STM	aedfedc2da7693b6
+ITEM	14e3170d-74c4-418d-bbd7-47f79ebe9478	via	/AMC_CS	c5032b99c71806da
+ITEM	151dc906-cdba-5a95-a471-a882abc52b2f	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	805d163b27f02b8e
+ITEM	1536c89b-30be-4622-b04c-82c09a963422	track	+5V	dc893854d02c41d6
+ITEM	154401ec-2b6c-540a-af40-2db416bed6ea	track	/Supply voltage and current measurement/AMC_CS_PIN	f203241d4b0db902
+ITEM	154b572e-de83-4939-a1b1-8398eb569300	track	/SPI3_MISO	930edb991120378f
+ITEM	15685080-72da-4d8e-8668-4ece2048c659	via	GND	0883e2b42efa63a2
+ITEM	1595731f-d927-5347-a2c4-2c7954d60319	track	/Flow, pressure and spare analogue inputs/SPAN2_RAW	746a36906ce20d28
+ITEM	15beadc7-159a-4ea8-8b3e-f3653f625e83	track	+3V3A	7be290658f6b4336
+ITEM	15e73167-eb75-4bd0-8723-22bf58397c57	track	/In-stream temperature converters/PT2_RTDINN	a5038668abbec1ea
+ITEM	16334014-7daa-58dc-83ae-91f5522853ec	track	/Thermistor inputs/NTC_STM_SENS	af7c5411b207b5b0
+ITEM	1637ea7a-6c09-4edb-a0d8-22069add1abf	via	/Supply voltage and current measurement/AMC_CS_PIN	e660374049ccccad
+ITEM	165fcfc6-ea72-4d37-9c42-ee907d24379e	track	/In-stream temperature converters/PT2_FORCEN	c34f48bf6936e873
+ITEM	166c66bd-114d-4a2c-9a10-60acea9cd162	track	/Controller/USB_DM	f6c60cf3e359f249
+ITEM	168af47b-c6ec-592a-b2dd-0ad411f39af0	via	/Pump drives/PUMP_S_MT2	2029110a5f34cc9e
+ITEM	16b67a92-509c-5f4b-b9bf-f72984565ec4	track	GND	a39ad6fbd9fc5104
+ITEM	16c5c494-f8b7-4747-8599-4728442c68ca	via	/WT1_CLK	f7d6f9c450bea5dc
+ITEM	16d29bd8-c9a9-4e7a-b35d-05af5e828579	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	ee7c5d41798f291c
+ITEM	16e08a75-85b3-4bc6-85fd-73776735ea1e	track	+3V3	97b65acef5072d3e
+ITEM	16e8fc87-c1b0-5c04-a8f7-1947c7acc1a0	track	+3V3	19e25b8b7864e7fe
+ITEM	170a1a4a-a853-4e96-a934-21ba7b0efda5	track	/BREW_AN	b78d3c75c71e0366
+ITEM	177cd0aa-a201-5c56-a92b-3cbc51f7680e	via	GND	1fc0573132b328a6
+ITEM	17861f28-c760-4df0-a0f6-3897bcbc5592	track	+3V3A	a6b21081405a52a9
+ITEM	178cf9ab-4503-47e8-8e3b-9dcabed0643a	track	/SPI3_SCK	91f246efff17e5af
+ITEM	17a9be45-07d6-594d-b6df-ed2c5ec590b7	via	GND	8b06538ece4f5fa6
+ITEM	17ad59f9-0307-41ac-9588-90e504f21b74	via	+3V3	9f77abb9b6411e26
+ITEM	17bc5bb8-493a-5627-b9b0-f762a8338038	track	/Load-cell amplifiers/WT1_VBG	bb0d05b7868c6c3c
+ITEM	17e7d953-696c-4807-af6b-43931a97f00d	track	/Controller/VCAP	0ae6cb569819a05a
+ITEM	17ed1941-9702-5446-97f3-d07cb54fa7c3	track	/Logic supply/LINE_BR	2de43b9b0a8645bd
+ITEM	1809c1a4-4895-5fb4-a241-fe03012cd848	via	/Zero-crossing detector/ZC_LED_A	9ae00f7cfd35d6b0
+ITEM	1827cd42-7a72-4df0-9030-3d5b7a7c3e95	track	/In-stream temperature converters/PT2_RTDINP	258f281ad6b4dc06
+ITEM	1860505d-01ad-4c97-b344-561da354780a	track	/SPI3_MISO	b511c15d17bc4cb7
+ITEM	18634894-43bb-504a-a574-84d6edc3c68e	track	/NTC_COF	38bd3b15c88a400c
+ITEM	18a238e9-9692-4f41-84a9-6c22e928f97c	via	+3V3	065943970a1cd697
+ITEM	18b65044-5e48-4d34-85d1-90a78cd5cb1e	track	/PT2_CS	06184197bd3fb1b1
+ITEM	18cd9c1d-988c-56bf-a592-740e528f199f	track	/NTC_COF	c836d87a16c84cfc
+ITEM	18dae835-c60e-5c18-a1e5-c58fd27d39f2	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	3983ef906fea863b
+ITEM	18e2aa1b-fa1d-4299-9e3f-0ee69611a6ba	track	/In-stream temperature converters/PT1_RTDINN	ed559987099f9520
+ITEM	197ed02b-1025-5dd7-876b-048c57b4a5d1	track	/In-stream temperature converters/PT1_FORCEN_SRC	d22e76c43a38a36c
+ITEM	19bea195-54dc-4aa1-a466-81d411d332cc	via	+5V	f3fd04105f40090f
+ITEM	1a10d687-80a6-512b-a42f-d15ff853e61f	track	+3V3	7d7688cb16ef6a40
+ITEM	1a1e165a-9861-4ab8-8e73-cf6766346ccf	via	/CURR2_AN	80ec086d71fe53d5
+ITEM	1a36d4f7-0bb3-5dcb-a2f7-004c6dfea5fd	track	/SHUNT_SENSE_NEUTRAL	a12871e4696c1a2f
+ITEM	1a7819d8-7b6f-51ea-8a5e-f3f33122a719	track	/Thermistor inputs/NTC_WAND_SENS	35b76ca88683af2d
+ITEM	1aa3dbc1-80ab-488d-8b61-87d0c6d01714	via	/Logic supply/+5V_MOD	69274734fede90c2
+ITEM	1abc197b-6515-5f3a-a76c-1d872aaa666d	track	/Supply voltage and current measurement/AMC_DOUT_PIN	3f69cbfe9d44560b
+ITEM	1af14561-7f13-57ab-b3a3-ead073ae78b8	track	+3V3A	2af854c4c501118c
+ITEM	1b2cd660-6914-4ed4-9502-2eb739ec0a31	track	/WT1_DATA	58187deb5c13dd8c
+ITEM	1b337d27-6e3f-56da-8d86-20508f4e7472	zone	/LINE	8c2487039eae49aa
+ITEM	1b49a049-75b4-52d5-8b09-c53792f39a36	via	GND	2456cdabdbacce2c
+ITEM	1b67f763-b971-5097-9a0f-bd61e316cea8	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	7c542a6f85163383
+ITEM	1b712d5b-b21f-46c2-9903-8c73395b5b87	track	+5V	663343477174fc4f
+ITEM	1b79e0b1-f900-51d3-bee6-8a4101bfd6a2	track	/NTC_WAND	c67e462ab7335645
+ITEM	1b9f2ff4-0a89-4ef0-bbca-d2bc691bc03c	track	/In-stream temperature converters/PT2_BIAS	40af4520e3da86f3
+ITEM	1be9659e-8bf6-4b54-8abd-b687cd2388ae	track	/Load-cell amplifiers/WT2_INA_P	a2c059bd751324bd
+ITEM	1bf6554d-b58c-44c4-bfbd-a462d8a1d9db	via	/SPI3_MISO	b42042236f5a9ec5
+ITEM	1bfbfe21-a9f3-4a6e-a31a-a19a6cd76b11	track	+3V3	65f48e24d2b7f6d4
+ITEM	1c8b6c71-95ff-52cf-9619-2a9c9c8d1237	via	/Controller/HSE_IN	924b51a332d686be
+ITEM	1c8c1697-1aa8-53b7-abc6-00f67ce897fb	via	/Pump drives/PUMP_S_MT2	a1fc0bdaf4003970
+ITEM	1d02669a-d3cd-4b05-9f45-233559b8866b	track	/Controller/VREF+	d8f13f8da4e99e6a
+ITEM	1d3f02cb-029b-497f-98f7-32d024bfb6fe	via	/Logic supply/+5V_MOD	d39ee556e8f05864
+ITEM	1d7530e8-ae0b-516f-97e2-aa9072829cb9	track	/SPI3_MISO	def5e221e54c2435
+ITEM	1d8a7eaf-4870-53d5-a0be-1de81072f987	track	+3V3A	c9a3c1ffb6b2b0ea
+ITEM	1d98df6b-8b86-56d0-9a88-5c1d75a655a2	track	GND	a4fbb354d2f1ecef
+ITEM	1da8d3e9-cb51-419a-b670-0ef88f6a1285	track	+5V	bc3df9d58de3a70f
+ITEM	1db7583b-1fb4-4a36-9d02-16cfaf6af6b9	track	+3V3A	9a65ca2eff43fe32
+ITEM	1dd9cd07-208e-49f3-85fb-2e71e145c812	track	/PT2_CS	76fd3e0702be6d58
+ITEM	1e14ca15-ce80-50c8-91cd-616fe3a72bbe	via	GND	3231ff48b5ca33f3
+ITEM	1e1f9e4e-4004-4e94-8e71-344aaf57194c	track	/Controller/VREF+	a848bbf95bf43a42
+ITEM	1e37d09e-fd48-5956-8fca-1aad6c25d7f2	track	+3V3A	fd0b0aa759639053
+ITEM	1e40fe79-1007-4d0f-938b-c516de53d2f9	track	/Load-cell amplifiers/WT2_INA_P	1e24023dadb19229
+ITEM	1ea3ae6e-ca77-41ae-92f7-a5b64d9be417	track	/Logic supply/+3V3_REG	39ae9a95c2668405
+ITEM	1eb005db-b6d8-56b0-9626-7ddb61f37ddd	via	/Load-cell amplifiers/WT1_SN_RAW	3e537c05c1121b7c
+ITEM	1ed4fea5-b34e-4ce6-bc48-4fa5946b3e13	via	+3V3	27a991dede5f7f7b
+ITEM	1f301233-561c-4015-8ee8-83b92f2c02cc	track	/Logic supply/+5V_MOD	9a1560c0d1586bd7
+ITEM	1f562dea-a34c-525b-8d31-1cb1264154bb	track	/NTC_COF	ec1f611d8a4eb785
+ITEM	1f6f100e-6fc2-4617-b750-cf49de564f21	track	/In-stream temperature converters/PT2_RTDINP	33217ff644c7ad22
+ITEM	1f783aa7-eb6f-5b32-ab0f-a6945cf20012	via	+3V3	f0c970004f4ca631
+ITEM	1fa5252a-cc60-5b44-8d9d-18d48ddbe519	track	/Controller/HSE_IN	c9f488f19cd48b6c
+ITEM	207f3990-a1f8-5ab3-8c0c-0a0e2adac97f	track	/Supply voltage and current measurement/AMC_HGND	6f14509aeda384ab
+ITEM	20976f37-3c45-4e71-8d7f-25358d6f2387	track	+5V	3648ca4601fe8235
+ITEM	20af4637-ce1e-4286-a7be-7898d1eef046	via	/PT2_CS	10b3d2b940a1083f
+ITEM	20d11dae-c624-42ca-972a-921d546dafc2	track	/SPI3_MISO	c789543a29385d3a
+ITEM	20d5dcc2-8362-456e-a1ac-ead42a86e329	track	/Logic supply/+5V_MOD	5514ddd60846a50a
+ITEM	20e65628-ab3d-5b69-920c-57b03b9239d3	track	+3V3	5870a37b49327ee2
+ITEM	20ea2a6c-1064-4b6b-8da8-ec8406aa3c77	track	/WT1_CLK	ea642626e6ff06b0
+ITEM	210c9e82-284d-4e3b-9dd3-e2396353962f	track	/In-stream temperature converters/PT1_FORCEN_SRC	09b2a40683d44903
+ITEM	21244b77-b9d2-5ee1-b38a-eaaca7436b2e	track	/STMP_AN	2163770dedb3e630
+ITEM	212dfcda-d1a2-566e-985a-9dff81ade3a3	track	/NTC_WAND	ff9f41ae9f56ad59
+ITEM	217c3e60-259d-51e4-bfd8-bbdf81808157	track	/In-stream temperature converters/PT1_FORCEN_SRC	1ca59cbfe658c251
+ITEM	21ad86e2-9d86-54da-9281-fbdc27e1ea0a	zone	/LINE	19353856453f8b2e
+ITEM	21b98b60-c3e1-53fa-8fd1-b6661f6bf21e	via	GND	efcf590406755113
+ITEM	21c2a8d3-ccdd-474a-9ce4-68713430df5d	via	+3V3	63c6ebd2c7e2bd35
+ITEM	21e66750-54a5-50ec-800d-6d6831c5b578	via	+3V3A	0714105c0d11501b
+ITEM	220eddd2-8895-45b9-a8d2-29835c834e26	track	/SPARE_AN2	05b098448050213b
+ITEM	22206147-7e02-429b-a497-89fbd5c9824b	track	/PT1_CS	9a180799ba074820
+ITEM	22253e36-b7f7-58b7-95df-83c0b71b510e	via	/Pump drives/PUMP_C_MT2	c73e6034cfffe958
+ITEM	223d9009-f971-42b7-85d7-421b6004af26	via	+3V3	4b154248f658d262
+ITEM	22524e00-22d0-4b4a-bed3-b4e99787234b	track	GND	dc630143b275ff2f
+ITEM	227eccfc-02f3-5ca0-8a4a-ac873f7a5e8b	track	+5V	a87d4c5bbf45e0e5
+ITEM	22d2592a-b27e-4ac5-aa17-a4bdf40e1f3d	track	/In-stream temperature converters/PT1_RTDINN	2d8405ac1836cd4d
+ITEM	2316047e-4a2e-47f4-971e-1ff9069c5551	via	GND	a86a52ac4955f640
+ITEM	231c4ac4-5c63-5b89-a5b7-8a9a44dffe96	track	/Thermistor inputs/NTC_COF_SENS	4e638b712b252e05
+ITEM	235eab9d-1cca-48bf-a497-972a85b45d24	track	+3V3	0b4b070c9caa89cb
+ITEM	236614f7-85d7-472f-a7ce-59b949df3380	via	GND	e106b9e1cd145bed
+ITEM	237674dc-2822-55ff-b6e5-d37c633a8db2	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	ea347c55f35be213
+ITEM	2377b977-70e3-420e-a728-8aeeffc5a3b1	via	+3V3	2b2fa55b213096a5
+ITEM	238eece3-ee53-4e05-8cda-466f9501ba92	track	GND	9af46ed28a4e1328
+ITEM	240c0142-e03a-5317-a382-cdfdad616ca3	via	/Pump drives/PUMP_S_MT2	85e76614c7cb7595
+ITEM	241b961c-28ba-55fc-8071-38e18c553bd3	zone	/Mains entry and load feed/NEUTRAL_IN	ea8f8c464b117aeb
+ITEM	245a9459-2e7a-413e-a256-10a5b00a9301	track	/In-stream temperature converters/PT2_RTDINP	5897d9537921cf74
+ITEM	246228b7-ef37-4bae-9aa1-f64846828bc8	track	/WT1_CLK	cb6c538d0c597f14
+ITEM	2462f93b-993a-5b19-ae36-06eefa2387ee	track	GND	b715797c5127f2da
+ITEM	2469790e-3381-5ffa-bafa-5e9a3a1a2dbc	via	/Pump drives/PUMP_C_MT2	0bb016590fb42103
+ITEM	2470d4cd-3211-4938-b09c-3e1b1982b4a6	track	GND	417a8f56a89cebcc
+ITEM	249cb852-09bb-44de-aa9f-c796812b0110	track	+3V3A	0c277a5da720860e
+ITEM	24b3139d-76c9-5213-b905-63b4b174eba6	track	GND	1d149a1d6061d505
+ITEM	24ba9ddc-6268-5aae-b5c3-e60cd70009c3	track	/Supply voltage and current measurement/VMEAS_N1	dbf8723ff2815d36
+ITEM	24caa5e1-3a1e-4aa7-ba9a-439d97e35f43	track	/In-stream temperature converters/PT1_RTDINP	ed65d37339ff7c06
+ITEM	2503a829-d1e6-5ea8-80c2-60be5c162922	via	/SPI3_MISO	df121ef37d632ac6
+ITEM	25272ee2-1313-56eb-84d0-bcd9900c6ed7	track	+3V3A	ba540e2edfcdf836
+ITEM	253163e3-05e7-44bc-8173-93450e3bd877	track	/In-stream temperature converters/PT2_FORCEP	0115c6f3a4d9e0b0
+ITEM	253a0130-0be5-46b9-a6e1-afae94770419	track	GND	b547a5b59b0e403d
+ITEM	253aed43-60a3-5973-8745-b2dd1885014a	track	/Load-cell amplifiers/WT1_SP_RAW	7bc2ce35f0a10e6f
+ITEM	259b2016-0795-440b-8b47-55a4723effd7	track	GND	1e5718802bc3c04c
+ITEM	25f21df4-5bd3-52ba-b9a3-5f0703a56dce	track	GND	4c2f22f3cda64782
+ITEM	26179ad8-19f0-403f-90c4-f771b8aa157d	track	/In-stream temperature converters/PT1_FORCEP	3a1762a77bb29049
+ITEM	26e87e02-2427-4695-813f-a04c05b673f7	track	/BREW_AN	8702cf8ab9f833e8
+ITEM	26fafc8a-4d8c-4a1b-badf-2e16911aa000	track	/Controller/USB_DP	dc8e64b0f9202585
+ITEM	2718e84f-6917-465f-bb04-9916481529a4	track	/Controller/HSE_IN	923ba285fcc5ee93
+ITEM	275582da-5ba5-48d8-b7a8-819fe29834d1	track	/WT1_CLK	5af2b5eeaa3f18df
+ITEM	2766b6d7-f951-49e3-9184-169f203858e6	track	/In-stream temperature converters/PT2_FORCEN	8e77ee9e1d3016ef
+ITEM	2767d129-c6a6-566a-a13e-3901c3e8bfce	track	/Supply voltage and current measurement/AMC_HGND	9e2e6a43f4a48952
+ITEM	2769c3f7-a2a1-44a5-b9b5-84aa91c282ab	track	/Load-cell amplifiers/WT2_INA_P	fb96f11f27ea0f21
+ITEM	276e1c56-a695-54f0-b534-e9f686d68f05	track	/Flow, pressure and spare analogue inputs/BREWA_3V3_SRC	aa16091cf0788dd4
+ITEM	278dce98-c789-59b8-a544-8b0d6ca37bf1	track	GND	dc22a3ecef0736bf
+ITEM	27b7c377-7c23-4214-a882-28975db15ed4	track	+3V3	d7832c849fc26284
+ITEM	27bee3db-7cc8-5c16-8cb3-7d3d4fc6b5fa	via	GND	2ec2c098b9efe320
+ITEM	2812ae7a-8e8c-4401-a93e-a47a3d18e205	track	/In-stream temperature converters/PT2_FORCEP	395a47936958f751
+ITEM	28484ff2-d6c5-49e6-9d8a-722c922fdce9	track	/Controller/HSE_OUT	3ded281e3b7cea77
+ITEM	288214a9-91ec-4b79-a9f4-696f5b3f7188	track	/Controller/VCAP	fa30d2640100eb03
+ITEM	28b6caf1-88c9-42cc-bdc6-49b6baf51a8c	track	/AMC_RESET	2d335eb0e37fc944
+ITEM	290ec23b-e17d-5c17-80ad-e78286b7e311	track	GND	8384e0d28f13e0d4
+ITEM	294c95f2-72d6-57d7-8065-212b1fbe9b11	track	+5V	14fdad8709377232
+ITEM	29bb0715-dc62-4095-8985-2523387b60d5	track	GND	48e57a86a44460d3
+ITEM	29c7037b-5b91-584f-9609-14ee9dc352d8	track	GND	c8797cced167f3c1
+ITEM	29c7191e-9d6a-4b1d-8378-1491802bef44	track	/In-stream temperature converters/PT2_BIAS	106999e983d96d2f
+ITEM	29cce4ca-7b89-459a-bc2d-9d3e41aacf3d	track	/NTC_STM	6460c6e07bcbe7a2
+ITEM	29fd56d5-ee17-54e8-b780-80c868808ba3	track	/Thermistor inputs/NTC_WAND_SENS	5e9c6f49d15f407c
+ITEM	2a0bd63e-034c-4861-a1a7-707e03c26336	via	+3V3	0ba4147ffc129742
+ITEM	2a108da8-7a6e-4f80-a893-89c0f5a36498	via	/Logic supply/+5V_MOD	7d13b5865f39b79c
+ITEM	2a2b607a-c2ab-5a1d-b46a-d5f13c5af527	via	/Pump drives/PUMP_S_MT2	f8125885015fc938
+ITEM	2a2df75d-5235-58de-b4cc-b4cadd5bd62e	via	/CURR2_AN	ef1fd5852a06c5d6
+ITEM	2a332f2d-26e8-5e72-ba83-c92be9044af5	track	GND	10f0f330875b4689
+ITEM	2a38f747-0c8e-5006-bd41-eaa67187070f	track	/Supply voltage and current measurement/VMEAS_DIV	e46dc08b1a741594
+ITEM	2a877269-48d4-5b30-9abc-fcce7e80a0ba	via	/Pump drives/PUMP_C_MT2	cdd617248e700ad7
+ITEM	2a8bce80-ea94-4923-b1a3-dc6090cce090	track	/Controller/VREF+	fcd4ef6b98353cc6
+ITEM	2a8e5834-77af-5142-bc04-66bee509a866	track	GND	890bb08920aead21
+ITEM	2a96dae2-b939-5ff0-90a8-ee0e8c3cd19c	track	+3V3	8fbff2fe852bfcd0
+ITEM	2aa41468-cce2-4a29-bc81-086fc510fefd	track	+3V3	9f69bf9c86ce329c
+ITEM	2aafd5c6-b057-4da1-bbd6-fa272fed04e0	track	/In-stream temperature converters/PT1_RTDINN	45a86b5536922bcf
+ITEM	2ae9cfa3-baaf-5ec8-a4bd-cece6ce2a9c1	track	/AMC_RESET	4062e96257db1582
+ITEM	2afbb28e-f9ba-5870-a868-29fc6b61c05d	track	/Pump drives/PUMP_C_OPTO_MT	4169ef90e7c23550
+ITEM	2b0b1b98-519d-5561-8b89-9a9793a9a24d	track	/Pump drives/PUMP_C_OPTO_MT	038a22643d3b8c2d
+ITEM	2b37e20b-cbbe-47c1-8f4c-dbf0243b7d21	track	/Controller/VREF+	a668d7e095c86668
+ITEM	2b3b2b05-5a78-5ed2-9b98-4c24abcd83d2	track	+3V3A	053bbb078597e3f4
+ITEM	2b4f30d2-fcf2-500d-a682-d52e16141f60	track	+5V_GAUGE	eac2da559b50bda6
+ITEM	2b6acdb2-f1ba-5410-a37f-99e5b3cbe60e	track	/Current sensing inputs/CURR2_DIV	9010b157d25a46d5
+ITEM	2bd577ef-45d1-5de3-8d3d-e3df7fbfef17	track	/NTC_COF	30b0c1bf9833e359
+ITEM	2bfd1e56-9951-4bb6-9a94-81452899f900	track	/SPI3_SCK	15e34b39224a3c7c
+ITEM	2c2bf5b7-c03a-4fcd-90de-375b53f6d65a	via	+3V3A	475615af9d5fcbc0
+ITEM	2c31273f-cdef-46a6-81b9-dc45f8f20b64	track	/AMC_RESET	c69002473bea0ed0
+ITEM	2c341299-0489-487d-b5a2-6cda087405b8	via	/SPI3_MISO	b1f4bd0fdeefaff5
+ITEM	2c3c67ac-f836-4418-9e21-9e9be6db71b7	track	+5V	ffa754d052847b42
+ITEM	2c5556c4-ec2c-5b22-a30b-50b0987731d0	track	+3V3A	a1fa2c6140cb0c3c
+ITEM	2c68aaf5-58a7-443d-9b27-b5588566bb61	track	/Supply voltage and current measurement/AMC_DCDC_OUT	55684ef7c87fe456
+ITEM	2cb11e90-42db-4552-a1a3-4f110298f7ed	via	+5V	28783ee9bb6da716
+ITEM	2cbd609d-94b8-5b56-8e31-f007d2bcc044	track	+5V_WB	f0bdbbb107925937
+ITEM	2cc3f175-bee4-4a34-b706-25dd62124c7d	via	/PT2_CS	f2a8ab4cb795e5e7
+ITEM	2ccd8282-c85b-479a-8115-6aa618712062	track	/PT1_CS	d83a432da7159495
+ITEM	2d9d8c0a-75e7-4001-b2ef-831c5baf529b	track	/Load-cell amplifiers/WT2_SN_RAW	5fd5356b3529326e
+ITEM	2dab218a-709b-5129-9384-451906c35998	track	/Valve drives/VALVE_COM	11d6a82fdc9099cf
+ITEM	2db94f6b-1223-5780-87dc-e2c7bc1f2d6e	track	/Controller/HSE_OUT	0edf4ada57ee4af0
+ITEM	2dd89f1b-f215-5b42-bfe9-4161e9033827	via	+3V3	3006a535498f3aab
+ITEM	2e008bba-d738-58c8-b838-b91129e059be	via	/Pump drives/PUMP_S_MT2	01914419d58642c1
+ITEM	2e288415-a4f2-573e-a6db-f1e11a99639d	track	GND	da5d239afaecc82b
+ITEM	2ea023c4-d2d5-5109-9553-21f34218bfa0	track	+3V3	21371dec2b6d8721
+ITEM	2ebef392-cda4-47f0-93c8-7484b025d991	track	GND	0bde4c7b33f55f3f
+ITEM	2ecebc0b-7ed2-5acc-894a-09e6982e6c7f	track	/Pump drives/PUMP_S_TRIAC_G	51fd71d145e4ca80
+ITEM	2ef1297f-7113-4097-917a-d8dfb076a826	track	+5V_GAUGE	75992a37a7d6498b
+ITEM	2f6b5e44-0629-5e5c-98df-4f4595296b90	track	/SHUNT_SENSE_IN	0f510ace9ba970da
+ITEM	2fa22fc1-eefe-4574-82b2-330a5314f594	track	/In-stream temperature converters/PT1_RTDINN	6c0e3a6e0f7a7c60
+ITEM	2ffb8589-556e-5f65-808c-2749cb6d7986	track	+5V	42107c7894dbd2b0
+ITEM	3048fe80-ca5b-4cc6-a122-3c40b0830296	track	/SPARE_AN2	7433fce231f11352
+ITEM	30611ca0-ce3e-5786-a6b9-dda3e9a11ea9	via	+3V3	07294fb92fb820b1
+ITEM	3068e84f-9e3e-5a7b-995e-25105e1df608	track	/Thermistor inputs/NTC_STM_SENS	12578ed976380201
+ITEM	306d89cb-6817-4509-af1d-cebecb5b9af7	track	+3V3	75202e5fbef2dafe
+ITEM	30aacc1c-7ba1-5f64-ae6f-8d8709ac47c3	track	GND	dfce8b3dae4671ca
+ITEM	30bba2e5-ba40-5bc1-84c7-569949a5abb9	via	/Pump drives/PUMP_C_MT2	038859840d215343
+ITEM	30f15e77-bb25-5bfa-84b6-ffb3c82b388e	via	/Flow, pressure and spare analogue inputs/SPAN2_DIV	aa0f276d2d76e67e
+ITEM	310d3f3f-6116-4dbf-8bf3-cc2873f69416	via	+3V3	1f422a98bb2288eb
+ITEM	3134d4c2-5da4-41ef-a492-4c4018d0175b	track	/Controller/VREF+	ff3d2a9887aa718e
+ITEM	313df890-4cbc-50d4-b7b6-d4dfc2f00994	via	/In-stream temperature converters/PT2_RTDINN	f1d43abc54953d28
+ITEM	3151eac0-6705-5e90-8afc-0b45ff90a53a	track	/Load-cell amplifiers/WT1_INA_P	e8da25664a8b06bd
+ITEM	317075c4-4b23-5fcd-81be-879a0e3ccbf8	track	GND	805924e4a2bb3de2
+ITEM	31ad435d-7742-4d24-b5ea-1404011cf19d	via	/In-stream temperature converters/PT2_RTDINP	72875a9650619dd0
+ITEM	31c59701-991d-5b78-84ec-2e44938aafbe	via	/NEUTRAL	a1ae8cef02eae057
+ITEM	31faf874-8a7f-5400-9204-6564e5511691	via	+5V	d6b4db912ca99198
+ITEM	321adf23-ebd2-465e-8d45-d5fc80587cc9	track	/NTC_COF	a417f8922cad4a8d
+ITEM	328dc702-363a-401c-981c-18e6059b276f	track	GND	bc58de56962d79e3
+ITEM	32a16fb4-0a81-475e-a82c-e9ed73e59256	via	/SPI3_SCK	6dc72983c5d35b08
+ITEM	32e91c71-ed51-549e-8e57-721f9baee576	via	/Pump drives/PUMP_C_MT2	896cbd2b19225d31
+ITEM	32ee8831-b7ce-4d4e-b477-8c07ae4a8d64	track	/Logic supply/+3V3_REG	ec08905091b34c39
+ITEM	330350b6-e591-4945-a096-0f29d5e0ae57	track	GND	a9d91f2514ce88fc
+ITEM	3313ee13-f954-53c0-bb0a-d77c55b9bfd4	via	+3V3A	33cd0099e76b812f
+ITEM	331b5274-380e-4bec-a9a4-9583460b81b9	track	/In-stream temperature converters/PT1_FORCEP	8217cd7e548d53f8
+ITEM	334d0d33-20b6-56d9-8dcf-1f9f99d8ecbc	via	+3V3	d7fdff94100f6608
+ITEM	339ff2f1-c62c-4e5a-805c-f9d800aca08a	track	/Controller/USB_DM	af3b65f7b9a65351
+ITEM	33ad940d-a419-4703-8688-233eb43676d5	track	+5V	ea597e4fa1f0fa37
+ITEM	33b46eee-c673-4521-9b34-86d438444963	track	/Logic supply/+3V3A_FB	aef047b2a657a20e
+ITEM	33b6c15b-b23d-4194-bd98-2f5ce947f4fa	via	/Supply voltage and current measurement/AMC_DIN	68c96feddc413d49
+ITEM	33f7d365-8290-513f-bb96-e8df58470f31	track	GND	2852e456c049b3b1
+ITEM	34500a10-857e-4523-8c0a-401b15a9c5a9	track	/WT1_CLK	0e155380cecaa712
+ITEM	34b306f6-6935-488a-87fe-bd0477a7e565	track	/WT2_CLK	01812d3865a9e533
+ITEM	34cb8a50-a836-45d5-a03b-5b19e0e41dd4	track	/In-stream temperature converters/PT1_RTDINN	117e3b5b0ef425ee
+ITEM	34f87b7b-6002-573c-940f-576c4d03cdf9	via	GND	9f7e74d26d224756
+ITEM	35234ce5-7423-4406-8ebc-05fbd5692921	track	GND	1ffda29931cf14f7
+ITEM	35426094-db0e-556a-9e3f-c686f5d2c533	track	/Load-cell amplifiers/WT1_SP_RAW	dab4021fd4bd04c1
+ITEM	354d5ef1-66f6-4cc2-be7f-53f48f1c8e68	track	/Controller/LSE_OUT	ba482e941b98a498
+ITEM	355f5d7d-4d81-5f70-8f84-996a54391c67	track	/Pump drives/PUMP_S_OPTO_MT	3fed29d8625ccdf9
+ITEM	357aabf6-a44b-41f5-894b-5204c7ee4ac1	via	GND	7a7ae53558932625
+ITEM	3584da8b-040c-42cf-9c37-09a2d5473e39	via	+3V3	5463a56d355fff0c
+ITEM	35854852-ab7d-4160-8210-37be8fd70616	track	/In-stream temperature converters/PT2_RTDINP	a32084e49fbeb5ad
+ITEM	361c9db8-83be-4e61-868d-e59be04ce06e	track	/Logic supply/+3V3_REG	92d8b8c9ae5030a0
+ITEM	364c7191-3ab6-4bd5-bb39-382d25850417	track	/SPI3_MOSI	405a95376f317c70
+ITEM	365429ef-336a-5cac-aec0-532fb5d6ae5f	track	/PT1_CS	693648545888df87
+ITEM	366f81d5-dd4c-41d6-a7c1-fd12bc340ff0	track	/SPARE_AN2	6a65352e60ab5152
+ITEM	369095ec-7612-545a-962a-9faf0400cc70	track	/PT1_CS	43b735a02792925b
+ITEM	36965760-12f7-477c-952e-41c485804f2b	track	+3V3	39f325ec4638d6cb
+ITEM	36a8896e-387b-59bd-9bf3-fa981343a305	track	GND	4cfe2c21194697de
+ITEM	372f0884-93d9-516b-8215-39978c3420dc	track	/Controller/USB_DM	93f41d10eaf6fd12
+ITEM	37383803-d9d6-51e1-899d-79ce8788544a	track	/SPI3_MISO	8713bf5a276339a2
+ITEM	376159f2-3c09-556e-9bd9-e7d5493c304a	zone	/LINE	373782802522dc5d
+ITEM	3764c22a-ffe7-5160-bf4d-227b23e380d1	track	GND	7a771d53df8796ab
+ITEM	379beab9-bcc3-4670-8f05-859d68f5ed26	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	c0e44939e5a7d889
+ITEM	3823ba13-692a-462a-bc6b-6395b7700033	via	+3V3A	09b3bbe04e1f2f7d
+ITEM	38251610-db57-4b39-bc97-a8e7fcebb37e	track	/Controller/LSE_IN	942c036cbbd3d920
+ITEM	3875a562-37ba-505c-9939-662c2293c9f5	via	/Supply voltage and current measurement/AMC_HGND	27a84cbea97ee438
+ITEM	387fe4e0-962c-4620-bb35-9455a9c50062	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	951d74c300815044
+ITEM	38b9980e-ff43-46b7-901e-87ee22823f45	via	/In-stream temperature converters/PT2_FORCEP	0c8534c370701557
+ITEM	391bb8a8-d0b3-5bce-ac72-5b47c0d83065	track	/Pump drives/PUMP_C_OPTO_MT	936fc2d98e7bdebc
+ITEM	3973d20d-4711-58e8-9ace-92af56e684b0	track	/STEAMPUMP	1e459988d8abaf1e
+ITEM	397d8b80-7fd3-4866-96eb-f13072e7079b	track	/USB_VBUS_F	90cb0360f03fe435
+ITEM	398c6211-b67b-41c7-a08d-7a3634327f3b	track	/Logic supply/+5V_MOD	02a27d82c290846d
+ITEM	398f2515-1d82-4601-bd78-c20ff41ad9b1	via	/STMP_AN	30031cac8456092a
+ITEM	39abe247-222f-4c65-b728-d59ac14cb320	track	/SPI3_MOSI	46653352b6b54bcb
+ITEM	39bea117-e236-5718-8d25-c54241261e07	track	/CURR1_AN	03a1c06641bbc3b9
+ITEM	39c34a76-cfef-429b-8bfb-4c53c3357ef8	track	/In-stream temperature converters/PT2_RTDINP	c5a164c650dea22d
+ITEM	39dada89-0028-40a4-90bd-209236cbed67	via	/SPARE_AN2	c94509f3f083bec5
+ITEM	3a2d1663-c92a-5da7-9fa6-ef126c646e28	track	/Supply voltage and current measurement/AMC_HGND	83b94837da890895
+ITEM	3a7235fe-4070-5386-8548-886e82f0a602	via	/Supply voltage and current measurement/VMEAS_DIV	d1e30396300d76ef
+ITEM	3ab79c73-650f-48ef-827e-e6e0cef9d2a4	track	/NTC_STM	4f17f2be05cef53c
+ITEM	3ad40e67-45d0-416b-9713-3187f99bfc85	track	GND	505cdbdeb99725a2
+ITEM	3ae01826-eeff-44bc-9ddc-ffe78d7ce90a	track	/CURR2_AN	1f643440d4b78dbd
+ITEM	3b135cec-ce1c-5ecd-a3ef-e5d16c5789ba	track	/Supply voltage and current measurement/AMC_AIN1N	ed8d4a734025004d
+ITEM	3b18c63b-9137-5152-bd15-eb8bb01b410f	track	+3V3A	faf9ec7b9c39c08a
+ITEM	3b41207c-1f2f-5a0b-b679-86a5a19e0af9	track	/NTC_WAND	951a30209001f751
+ITEM	3b5d0acc-69bb-4115-a9d3-df5cc56a2146	track	/WT1_CLK	1489476f898f43f4
+ITEM	3b602b27-2b26-48fe-bbb8-e0bb8b605f28	track	/BREW_AN	ab815a6ec29352c9
+ITEM	3b6bd86a-bf55-480f-beec-ad2896c7bbb0	track	/SPI3_MOSI	155129985187117b
+ITEM	3b767746-8839-4ab0-807e-c811b0c90471	track	/Supply voltage and current measurement/AMC_DCDC_OUT	7b8a628ff65808d9
+ITEM	3b84202a-1119-4f49-9515-a4b19abb034a	track	/Load-cell amplifiers/WT2_SN_RAW	6ca126208e9976d7
+ITEM	3b8ed788-bc0b-431a-9887-829b0cdc58e3	track	/In-stream temperature converters/PT1_RTDINP	bb91cc5c099fbff7
+ITEM	3bbb1704-6ac1-413c-acd6-903f4bf31b80	via	/NTC_STM	d4d37f4ff1eedcbe
+ITEM	3bc0e056-d2a2-576a-808b-38cc138fccb5	track	GND	3b20c08711e8fcc7
+ITEM	3bc2eff4-dc37-5f2d-8286-24b4522aef44	track	/CURR2_AN	deb6782073432767
+ITEM	3be31ef3-b651-46fc-afdf-95a8e87c2710	track	/Controller/VREF+	a163f7b05bfbb311
+ITEM	3be5b630-779b-5498-b8f7-69f89f53e89b	track	/SPI3_MOSI	b112edb36c656c56
+ITEM	3c1e73e5-ace0-5e45-a274-f301235be23e	via	GND	b31d52df13ff4ed5
+ITEM	3c3170da-af2f-4cb5-80a0-0bc1b4c762e1	track	GND	f0c4e4b849cb05aa
+ITEM	3c588649-69da-5630-adbd-85cba0cc8211	zone	/NEUTRAL	39df77cb2092933b
+ITEM	3c654da9-96c0-525c-bd97-0517c0e9e232	track	/HOTVALVE	82950e7faec0cdd1
+ITEM	3c727c3a-a042-5640-90ca-c9555674bf38	via	+3V3	09a0527e1fe498a4
+ITEM	3cda7785-2370-5313-a65e-27a0be384159	track	GND	0916f23bfa812159
+ITEM	3ce21e1d-2323-5431-a882-ea6ce47207d1	track	/Load-cell amplifiers/WT1_SN_RAW	d5e610dfaea23bc2
+ITEM	3ce6bd3b-5bc9-5c1e-bb55-c16721f49ed3	track	/SPARE_AN2	6e5488a6540f9abc
+ITEM	3ce6e52a-8424-47b0-a9ab-74db536bcf55	track	+3V3A	94cb8dc9572b458b
+ITEM	3ce7d876-63a3-4d2e-a56e-e36207d636b2	track	/SPI3_SCK	cd2c5fc5ffb86d10
+ITEM	3dae9bdc-3536-560e-ba5c-d5bb7042635a	track	/Thermistor inputs/NTC_STM_SENS	6c85b595cd09611e
+ITEM	3db4a2cb-b699-4124-8834-1a5956cb88c7	via	GND	c37eb0faecf34bee
+ITEM	3dc4df25-b1af-4e9f-ba71-c012ac28a888	track	/Supply voltage and current measurement/AMC_DIN	23d0a3b43b9ebe34
+ITEM	3dc91734-bc19-48d4-a3a9-47c6d21271ea	via	GND	42ffce6b9f152171
+ITEM	3e541e02-5d19-58dd-a5eb-d2048614e082	track	/Thermistor inputs/NTC_WAND_SENS	2445ef9d480b003d
+ITEM	3e737181-1334-52d2-b9ec-6976f4787c6d	track	+3V3A	1e35da03c331f6cf
+ITEM	3edccfc2-fbd0-4852-b089-6ebf2e3c0e73	track	+3V3A	3e611c0bb586a338
+ITEM	3eeaf5f2-b8ea-57b0-b65a-aa3940d56696	track	/Flow, pressure and spare analogue inputs/SPAN2_RAW	807a05586bd563b8
+ITEM	3ef430a0-9f69-46f5-86be-a15777f030da	via	GND	f1d06704d2bdb86e
+ITEM	3f236d64-53a3-5d9f-8017-2a0129a0f98a	track	+5V	8a986cbcbde93b82
+ITEM	3f330740-a8dc-5403-9547-b28178758086	track	/NTC_COF	481c6cd2ef876ee4
+ITEM	3fb1f24a-d4fe-5373-98f8-19cb7ecdef82	via	+5V	4866b2796301cf9a
+ITEM	3fea39a4-20bd-48d7-81f6-eee2be80b293	track	/SPI3_MISO	ee0d96e5fc574764
+ITEM	40123af9-8d70-4e39-80d8-6707b75fb2ef	track	/Logic supply/+3V3A_FB	998a430e9e16f6c3
+ITEM	402d62ad-6287-436e-8c16-61b2d4dd6fc9	track	/CURR2_AN	f19a0e8f28d62474
+ITEM	403c351a-e939-43b2-aee5-9c73d2c1b75f	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	835c22510a0e6cc1
+ITEM	405c0729-15ab-4987-9b07-f0574245cc2f	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	9b91a93287c1752b
+ITEM	407242e0-e046-5fee-983a-e17909cbcad8	track	/In-stream temperature converters/PT1_RTDINP	df84dde2818f00fe
+ITEM	40986158-6833-4480-a932-caa2e29490f0	track	/SPI3_MOSI	16353941ff6326fe
+ITEM	40e90045-75df-4cf7-8a1d-fcc6b4a5b062	track	/SPI3_MOSI	7f1a148908251c5c
+ITEM	412b25e8-7753-45c1-92a7-91683d9dca7b	track	/AMC_DRDY	4a8d601fdc44da8c
+ITEM	415ab79d-8c9f-55ff-8c62-b37be5cce1e3	track	/Flow, pressure and spare analogue inputs/BREWA_3V3	772c5f9fd003743d
+ITEM	417c749f-6fc8-46ad-8caa-c221570c224a	track	/Controller/VCAP	eaa117cb1bf2b6cc
+ITEM	4184a7bf-b104-42c8-bae0-b943a024a944	track	+5V_GAUGE	e8822160030475b0
+ITEM	41c785ac-a7ea-56c7-9f91-135a4aeecb41	via	/Pump drives/PUMP_C_MT2	b6ee1f0d4cb66e41
+ITEM	41cb3bd6-2626-5b1c-aae8-f6a0aee65dcb	via	+3V3	806590f8aa35301e
+ITEM	4206e324-e443-57c4-b26e-aacbc6c89b5a	track	/SPI3_MOSI	1fe1f72a2e402755
+ITEM	42695c72-72a6-5563-83f4-8201251320d6	track	GND	dd7e43f27b36e422
+ITEM	426fd36a-aeb0-51e5-a5f4-e9904b7af154	track	+3V3	3119a3982cfde5ba
+ITEM	42a5726b-666e-4124-9329-cebb40a0a4fb	track	+3V3A	e65480eb86e19d6d
+ITEM	42a6de58-8217-4142-ad63-d631a78e8f2b	via	/Supply voltage and current measurement/AMC_DIN	136c1f143d7695bb
+ITEM	42e193cd-9188-548a-a8ec-82838a25856f	track	/In-stream temperature converters/PT1_FORCEN_SRC	37df0dd392e6e8a5
+ITEM	430eb868-407f-54ca-8ee2-8a9e51e91cff	via	/Logic supply/LINE_BR	86b0d121f95938e1
+ITEM	4314c4aa-c39d-44f4-98f4-e22295bfdb95	track	/STMP_AN	90c639992f1b170e
+ITEM	433ee642-da5a-4303-ace9-11dbf6e601bd	via	GND	c4d140289f22f283
+ITEM	43ef50eb-ba86-4988-aab7-a94c4b5ba839	track	/Load-cell amplifiers/WT2_SP_RAW	d45229e071b4293e
+ITEM	43f9b03f-5920-53b3-b51a-df924372c5fe	track	/Pump drives/PUMP_S_TRIAC_G	3139601e02a50d70
+ITEM	442fd282-a47a-5e0a-952a-d13d124a069f	via	/Pump drives/PUMP_C_OPTO_MT	55983e1a622b201b
+ITEM	4467a3ea-3570-5d85-8d69-138e54c70ccb	via	/Supply voltage and current measurement/AMC_HGND	9219451e7ad5ce12
+ITEM	447ba766-e246-4ce2-9400-99ab07855301	track	/Logic supply/+5V_MOD	29abcf651b859c09
+ITEM	44c19047-0952-440f-b34b-19c32d51ba1d	via	/WT1_DATA	a870c568b24d780c
+ITEM	44cd8cae-1853-5254-9b28-3f4dd17a4a22	track	/In-stream temperature converters/PT1_FORCEN_SRC	a1e436f96d2f4deb
+ITEM	44ee1ec0-832b-5169-bb31-0dce45dd41a3	track	GND	c8431bc7011a0a30
+ITEM	44fce452-e34f-43a5-8744-45bd68096457	track	/Controller/VREF+	a11f488bd788675c
+ITEM	44ff8495-eb11-59aa-b882-dc558436cb6a	track	/NTC_COF	2510678b1d87cba0
+ITEM	450be473-ccb9-4aed-bb58-ae7ee894621d	via	+3V3	1a4955fcc6b61ffb
+ITEM	45251966-9211-42c1-8fb6-b1445178f44b	track	GND	8df60e91497eb602
+ITEM	4547f151-c18f-419c-9063-2d7513d1dd5c	track	/Supply voltage and current measurement/AMC_CLKIN	6f37fc57aedec44c
+ITEM	455687cb-69ad-5610-9bcd-53215d03d962	via	/Pump drives/PUMP_C_MT2	3548c2d13568d856
+ITEM	456c4ab8-2e89-52bd-ad8c-c0e362a67cc3	via	/In-stream temperature converters/PT1_FORCE2	49fc4ad6d2d7360d
+ITEM	45784024-0bab-4b6b-9dbc-5a045726a0c3	track	GND	0012dae080038e5c
+ITEM	45947681-ab72-4f98-a2fe-38d606d9e2fd	track	/Load-cell amplifiers/WT2_INA_P	d2e6b4f07f967a8b
+ITEM	45f629d0-0a7d-5ef7-a294-d2b06cb05ac1	via	/Pump drives/PUMP_S_MT2	16ec5d53bb0cca8e
+ITEM	460dfbf8-e7e0-4f53-b0e7-92a9b39b5213	via	GND	792efc918e918131
+ITEM	462d0264-79e1-5b32-bbd1-d799564c0924	via	/AMC_RESET	5118cb7ccbf24c41
+ITEM	4648f9a5-4cc2-5244-88c9-73de18dfa0a1	via	/Pump drives/PUMP_S_MT2	5cb1d535b8469528
+ITEM	464dc207-ef5c-43f7-8762-8e3d544c2c3d	track	/SPI3_MOSI	442c369006096d80
+ITEM	4660b3d0-954c-5509-a135-61aefa158913	via	/Controller/USB_DM	eeb2ade98f2b07f7
+ITEM	466d785b-0064-4635-a986-501d967daef9	track	+3V3A	e1ca73675b0d5b50
+ITEM	466e2946-b18c-419d-8daf-61ecde61f8dc	track	/Logic supply/+3V3A_FB	80677d7f746feec4
+ITEM	466ea9e9-f7e6-4420-8dec-5eab50526cca	via	GND	0f4fb5ae8b1ed8e1
+ITEM	46d35d9c-b9bf-5065-9c9f-f3122269c4d3	track	/Current sensing inputs/CURR1_DIV	e0154660aa63c465
+ITEM	46f018f4-c24e-570c-a8c5-e9744d9f1b75	track	/Valve drives/VALVE_COM	aa1f8ba1d6cb176c
+ITEM	46f13408-b159-54ff-98b2-9998a3939707	track	/In-stream temperature converters/PT1_BIAS	a72cf27a84c08602
+ITEM	471014d2-0ea1-42fa-b18f-c8f3e8b4c2cf	track	/Logic supply/+3V3A_FB	778243ddf42ae80a
+ITEM	47115730-370a-569b-9419-b5e8235507c6	via	GND	bb21a0276e8740d8
+ITEM	47ae874a-c631-5ed2-8263-46e31a330e11	track	/Thermistor inputs/NTC_STM_SENS	ba31445c45bfeda5
+ITEM	47c58706-efb8-4f24-b6b9-3e48b3c825d7	track	+3V3	56b929a46614df82
+ITEM	47d0e783-ba87-4d02-93d7-a11b430bbd3e	via	/Controller/VREF+	18e2680d4c92416d
+ITEM	4833ccf7-fc19-5d68-bf3a-2aca0ed4b152	track	/STEAMPUMP	ffdb31aadce484ef
+ITEM	488b77bb-9d69-51cd-8d62-64192e6c0c38	via	GND	3a7f2c3a5006a955
+ITEM	4895e83b-871f-4ba0-b59b-4c869282e368	track	/CURR2_AN	63dc8070c0d34c2b
+ITEM	489f8ad0-5cf0-532f-a44e-e5fcc53443ea	track	/NTC_COF	97cb9963b62808d9
+ITEM	48aef047-1c65-5770-8b3f-a28d11ef3db2	track	+3V3A	34832bc1e694cc3d
+ITEM	48b507b0-f065-5376-86a4-fc8fdd0c785e	track	/Supply voltage and current measurement/AMC_SCLK	0c99c38b79c54a36
+ITEM	4902752e-6991-5850-93c8-76bc31449254	via	+3V3A	a33e1a60661dca68
+ITEM	491a0433-e9e2-5519-8553-625fcba57b9c	track	/COFFPUMP	6c680c3ee858ee8a
+ITEM	492775e5-50fe-43ba-8a36-8c87881b18e6	track	/Controller/USB_DM	e24e252c5d405d3d
+ITEM	49558fc9-e09e-5f97-b6f1-b9481fc31ca7	track	GND	4cf3301328ab8c3c
+ITEM	496c3553-2963-5c2e-b355-521a2ce923c4	track	/Zero-crossing detector/ZC_N1	74132ee3325958cc
+ITEM	498c6356-fe12-4adc-b984-61ef137bf6e9	track	+3V3A	838b85b8cbe6aeb3
+ITEM	49b648ee-e100-56d4-9b25-7f7c840ecb64	via	/Flow, pressure and spare analogue inputs/BREWA_3V3_SRC	0170c0cba66b7d6b
+ITEM	49e0f92e-f4d9-4d16-8c6a-98d9b37e3872	track	GND	3cfbb9c2d6d8978e
+ITEM	4a0f13f5-71c9-42bd-ae49-1df46522b731	track	+5V_GAUGE	f237aa11288cafb4
+ITEM	4a108954-c368-54af-af42-267d5e4c70c4	track	/In-stream temperature converters/PT1_BIAS	099ac6c6fbc2b733
+ITEM	4a2ac358-0dc6-430c-b773-c2a1254ecd60	track	/Controller/HSE_IN	8251477d7e8b49e3
+ITEM	4a854b44-5dba-57ca-83e4-12b17ceaea04	track	/SHUNT_SENSE_IN	00da8ae2c03d4ecf
+ITEM	4aa1ff05-5cd1-4f81-a028-59075429c15f	via	GND	dc339b6ff51ad682
+ITEM	4ad47eea-1b2b-4b74-9b71-394fe629d8f7	track	/Controller/LSE_IN	64ad360632485896
+ITEM	4aee3142-d555-5d8f-b294-cb0fb6e3fa02	via	/Load-cell amplifiers/WT1_INA_P	cde469d5076a90d6
+ITEM	4af30519-8f62-5c31-9526-11b5ceb07349	track	+5V	eaeec4e2c6daece5
+ITEM	4b092f26-1634-4691-b0be-8a4445ad822c	via	+5V	dbfd1369f06e4fbd
+ITEM	4b13ddd1-7077-46f3-9d63-1799dab6d03d	track	+5V	77df727ce0fa6a10
+ITEM	4b2b9664-9fb9-426c-88f3-8e0b5fecabd9	track	GND	97ce204014fa0331
+ITEM	4b2ca726-ae98-5259-be75-363bff9b48e1	via	+3V3	b35e340eb5b91220
+ITEM	4b33ea71-5fee-4885-89d8-57d7617f5be7	via	/Logic supply/+5V_MOD	476b7d5483d7b442
+ITEM	4b5bb545-b0ed-5e6c-994b-1d0837b632a6	track	+5V	facb916569a6ff6e
+ITEM	4b65ee71-0e62-45d9-ad1a-8044e2566561	via	/AMC_CS	c1212acc812bf564
+ITEM	4b75f4a1-7eb0-5e14-b54e-7147244e23bf	via	GND	f85be68a64ed000f
+ITEM	4b9321f0-1858-50e1-8ddd-0de7d45b2d1b	track	GND	e457aa0880f77ee6
+ITEM	4b9f7c12-960d-55c6-84e1-bb538cb6a082	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	985c3fed2166e11f
+ITEM	4bb95221-0f57-4b5f-b07d-f4a3b03eb61d	track	+5V	182e45d41c70705f
+ITEM	4bed253b-5dd8-4031-a06f-1e093fb5a26d	track	/In-stream temperature converters/PT1_RTDINN	5c12b767ad1a63d9
+ITEM	4bfb732b-60fb-477b-be27-018c95963209	track	/Controller/HSE_OUT	e03939b0c4b4cab5
+ITEM	4c05e308-2e3f-4ec6-9970-e39bbaa0f1e3	via	+3V3	7c4defb91340e2a2
+ITEM	4c71109f-84e8-41e5-afa7-30896c9fe061	via	+3V3A	eaa920a84a805df2
+ITEM	4c80d671-df8b-51cb-8b73-77a2e7ff01c9	track	+3V3A	399fa8533272e13b
+ITEM	4ca6422d-e0f0-535e-8815-247ca2b08984	via	/Pump drives/PUMP_C_MT2	9f838be3b967963a
+ITEM	4cd3f7cb-fc88-44db-8bcd-c7ffbe5721f3	track	+3V3	50e54b290ec6b08b
+ITEM	4cdf4ceb-3018-5b93-9c17-fc1cdfcdfd0e	track	/Logic supply/LINE_BR	0bc7e22292621b9f
+ITEM	4cf97a26-8ece-550a-a0d4-251c518302f8	track	/Supply voltage and current measurement/VMEAS_DIV	2bc1e56d121318f2
+ITEM	4d83077c-69f3-5519-8faf-df149874ce85	track	/Thermistor inputs/NTC_STM_SENS	0662a9978c5cd2e4
+ITEM	4d8a04c8-0c3f-5b86-b799-02784f9471a8	via	/NEUTRAL	7b727f790b7681da
+ITEM	4dbbb04b-dca4-4514-8487-9d44c7fbb280	track	/Controller/VREF+	ac7b8ba8529ef410
+ITEM	4ddec4bd-8cc5-445e-9634-401d4c9daf52	track	+5V	c8ee0f57f839aeed
+ITEM	4e134d1f-e1ef-4f1b-9269-de6a82cf4b0a	track	+3V3	9f13e42e02396313
+ITEM	4e37b179-3356-42dc-9cf5-1536cc810982	track	/WT1_DATA	f9117fab9f6e0b8a
+ITEM	4e7829e8-59bc-5500-aa3c-67089672b3fc	track	+5V	cb54a5fcb745391d
+ITEM	4e7c2ea7-ef3d-528e-9dc4-1bf4a140fbac	via	GND	83623fba2098dd26
+ITEM	4eab2d99-e71d-4380-acc8-bb1aa87eeb4f	via	GND	db943f0b3726691c
+ITEM	4ed38b9d-c214-50bb-8268-169740cbb39f	track	/Flow, pressure and spare analogue inputs/BREWA_3V3_SRC	703c01b331d81f1e
+ITEM	4f0192ce-f185-5197-bc55-385007f05c97	track	+5V	11a56f1ff2e59df9
+ITEM	4f21d41c-d62d-530c-9097-547ea264df76	via	/Pump drives/PUMP_S_MT2	de1f82ac5e535a1a
+ITEM	4f44e56a-3b2c-55a1-ad11-1f5b8d7d9433	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	59a728c10af5c9e6
+ITEM	4f54d570-b92e-5655-8f2e-3124114647fd	via	GND	151efc42463d3711
+ITEM	4f6bfa1d-5701-4d1a-87b4-bc1a6c61d652	via	/SPI3_MOSI	2a224e33972e40fa
+ITEM	4fa452e9-b9bb-4cc8-abbb-433a358b6899	track	/PT1_CS	1a2a07f41b6d2666
+ITEM	4fd93218-5f03-432b-a69f-ba9c81e937e3	via	GND	aa9dcab8d0c9465e
+ITEM	503710eb-7d01-5008-b4b6-d24a49a6941d	via	/NTC_COF	a965e8ae7d4afb11
+ITEM	50706d29-91c9-4868-9c91-6e0973023cfd	track	/WT1_DATA	f2c56f97a8a54e88
+ITEM	509196e8-475e-52a3-891e-49a7bb569f17	track	+3V3A	722cfa0b03596f06
+ITEM	50c8b7b1-89d7-5d60-9e22-655bc4fd845e	zone	/NEUTRAL	ea8041f924e54921
+ITEM	50f04e63-cd7c-464c-9643-6cee9d511899	track	/SPI3_SCK	9669ca5b5e1d6526
+ITEM	50fbcd6f-9d81-519d-91f9-64ba0eb6a91e	track	/Flow, pressure and spare analogue inputs/BREWA_DIV	0e0db357b2d293f4
+ITEM	51115c45-6c37-4768-9980-9b35918605fc	track	GND	a3d3e692ee2ef68f
+ITEM	516c35f0-c1cd-4810-9149-4c4f36acca19	track	/Logic supply/+5V_MOD	05ebd2d87204ee54
+ITEM	51881ab4-d3b7-5f15-b612-cc08fddbfb8a	track	+3V3	7136fb61db6d037d
+ITEM	5188db78-1de9-5457-bbbf-ff2aae2640e5	via	+3V3A	3ce2bc595450d2a7
+ITEM	51f34b14-6a5f-47e4-a527-5dd751532075	track	/SPI3_MISO	f4aee78838deafda
+ITEM	5200f7b0-7a9a-5cde-9d1a-921407766db1	track	GND	23a8a360c81fdb2d
+ITEM	52016507-6863-42fc-a4e9-bdc94457e1e7	track	+5V	9b9618f455e5aec6
+ITEM	5207245a-5798-58e7-a973-a803f373bd44	track	GND	2bc3055fb5779cd2
+ITEM	527bb52e-4bc7-4f55-90a4-232c83aaa420	track	/Logic supply/+5V_MOD	bf68b16a218aa823
+ITEM	52b763e5-067d-465e-9c70-e745b5e4e923	via	+3V3	627e48627b0c7b7d
+ITEM	52c7ed00-92c4-59d6-9875-c7721031b138	track	/Pump drives/PUMP_C_OPTO_MT	1760586a5d54afb8
+ITEM	52eede18-cd03-4d71-82d7-8e7448424ba1	via	+5V_GAUGE	b936165bbcbe1617
+ITEM	52ff8e73-5290-423e-9ce7-889e4021c5ed	via	/SPARE_AN2	8009ffd511cce95e
+ITEM	5346e0a9-1b3f-48bb-9e0c-eaba7303769a	track	/In-stream temperature converters/PT2_RTDINN	a4d27cc99a16584f
+ITEM	537bc5f6-33aa-5c8f-b03b-7cce1c35e7de	via	/NTC_COF	18258785eff4dea5
+ITEM	53d5fd91-a3d7-4edd-a509-d915534a4288	track	+3V3	a9f89d73bcc51210
+ITEM	53e9e3a8-63d3-5a15-9ea2-4c51f67658c8	track	/Flow, pressure and spare analogue inputs/SPAREA_3V3_SRC	b95b716803315141
+ITEM	53eea63b-5211-5aa1-ae9b-7ea9c2a881ed	zone	/Pump drives/PUMP_C_GATE_R	1837ceda461c5c50
+ITEM	53fb8586-5aca-50d8-b686-4b0716dcc54d	track	GND	6f13f945fc8d2672
+ITEM	5424d329-8147-4439-92db-04cd47358162	track	+5V_GAUGE	8ec012293917bdcf
+ITEM	5433a164-4570-59d6-a9a9-89648fca79fa	track	/Pump drives/PUMP_S_OPTO_MT	873c0b3912efa7e7
+ITEM	5494f9ac-ea27-5ba9-bf09-a860da7d85a2	track	/COFFPUMP	21940772b99dd887
+ITEM	54d8de3e-9200-54ab-959b-15c3c43f573f	track	/In-stream temperature converters/PT1_BIAS	d3857729a7faf2a8
+ITEM	5572aeb1-60aa-472f-8c94-01aee31cfd4f	track	/In-stream temperature converters/PT1_FORCEN_SRC	8ebe533bd76ff571
+ITEM	559486be-242e-47fe-ae20-3d1e60d8a35f	track	/NTC_STM	d7026bb16fa6ae45
+ITEM	559e002e-fa7a-4fc6-9aa9-fee148fb6be1	track	+3V3	e8ee46b42fe6b62b
+ITEM	5605934d-1a22-5c2f-b1fe-da73df56da95	track	+3V3A	f1d69a4794f24ddd
+ITEM	562cc66e-e657-4dcc-81fa-cfe358d73bb9	track	/Controller/VCAP	ef29542a18cee5ac
+ITEM	564d2219-5b38-4499-8308-1cb24b69d739	track	/PT2_CS	c6dfc9cae5753b95
+ITEM	56526c7a-96e0-48e7-ad78-b41fac6c5862	track	/In-stream temperature converters/PT2_FORCEN	58bb3d02f97e93d0
+ITEM	567fb45a-1be4-5697-8f07-4e94f8bf29f3	track	GND	e6d256df234e7284
+ITEM	56bc7cc5-1e2d-59b7-89d0-4ccb2826c122	track	/SHUNT_SENSE_IN	3c3699ac0a97212e
+ITEM	56e0ac6d-7d99-41ac-aefe-469c35bd3167	track	/Controller/VCAP	a6123dc38fc7861b
+ITEM	57444d5c-6741-40c1-abdc-edb72e6f7699	track	+5V_GAUGE	abccdbd1d8b64fe8
+ITEM	57588791-5ea3-4c2e-a687-d3875eab825b	track	/Load-cell amplifiers/WT2_SP_RAW	4f0a6b131b93856e
+ITEM	5775c88d-1904-5ba3-842c-42bf69d5f06d	via	+3V3A	eb42508592292bb6
+ITEM	5795bad4-e388-4262-a1c5-1ce629bef8a2	track	/Supply voltage and current measurement/AMC_DCDC_OUT	44b389265381e9ae
+ITEM	57a6750d-e5d9-5c2e-9798-b1db23643aa7	track	/Thermistor inputs/NTC_WAND_SENS	e1de5c9b2aa463d7
+ITEM	57ba4de1-be28-41fa-8207-7ddf34b1a852	via	/NTC_STM	4b34480590105b93
+ITEM	581e2257-22ce-4799-b722-0b09af936163	via	/BREW_AN	17ffd86fcb2e61c2
+ITEM	58246bd6-8841-4769-8b92-f4d18f2909b8	track	+5V	e22d761518c34eb8
+ITEM	583b31c9-ad63-569f-bce0-7ba29a173495	track	/Controller/HSE_IN	ba923a74417ea7a6
+ITEM	5844c786-2c33-4e15-b50d-72d8e5d23a94	via	+3V3	2dbf9756965e2045
+ITEM	58603438-7869-4723-b6ff-a2a7aba83d0c	track	/SPI3_SCK	f44e087ee2ae72af
+ITEM	58691a16-48ca-5511-9883-67cc89615bf2	track	/Supply voltage and current measurement/AMC_AIN0N	a3ccb68478cbc5e8
+ITEM	5874432a-67cb-463f-87ae-624cd2a7f524	track	/AMC_CS	e49176dd2324b4b5
+ITEM	58793783-08d4-42bd-b023-76cb652bdffb	track	GND	06ee978aa358a62a
+ITEM	588dc95c-f507-49fa-aa3c-d532d086e881	track	/Supply voltage and current measurement/AMC_HLDO_IN	705f12cd3b3046a2
+ITEM	58a1cf31-651e-483d-89bc-f597597bc8f7	track	+5V	d4f53007bd269fd4
+ITEM	58b0b561-7bde-4175-9c38-6e3eeaf14ffa	track	+3V3	98e1feddb1374748
+ITEM	58c5f54a-0309-5646-bd4a-002fdf3b6430	via	/Pump drives/PUMP_C_MT2	3a231d4480b6cf59
+ITEM	58f3e19a-0b83-5af1-a4b6-2c1c32dc5593	track	/In-stream temperature converters/PT1_FORCEP	477b40d56ce351dc
+ITEM	5909e42b-b3e5-5af7-acbf-f7cfb17f83a0	track	/Pump drives/PUMP_C_OPTO_MT	092b944baccd7bfc
+ITEM	59115284-b800-435d-88ce-7349a5df7848	track	/Flow, pressure and spare analogue inputs/BREWA_DIV	3720527beacfc2f2
+ITEM	5922027c-5732-4fe2-bfa7-32898579b76f	track	/PT1_CS	035b8655952fc8ee
+ITEM	5940dae2-6478-4ef8-a408-d28523f22249	track	/STMP_AN	c02223f883939bb1
+ITEM	5956598f-5c5c-44ff-a822-66bd2e476cff	track	GND	a3006f648374b5e7
+ITEM	59748cb7-abaa-54fd-acfa-86d902f71266	zone	/Pump drives/PUMP_C_MT2	4479c5be2c935186
+ITEM	59a2d1c4-ed3e-5347-af90-ecdaaa3ca877	track	GND	bebc6f5e178219e9
+ITEM	59cc7f22-c97d-4d3e-b72b-0257bdcb1192	track	/Load-cell amplifiers/WT2_SP_RAW	faa3bc4a9f5bb961
+ITEM	59fc00a6-a032-4f83-adb2-e3bee1fa93d9	track	+3V3	b75604d2766d3fb3
+ITEM	5a0852a9-3852-5bb7-b6d4-7e67befe6436	track	+5V	21267351a705bb01
+ITEM	5a215414-864d-4cbb-ac3e-cb858dd74e16	track	+3V3A	6a1607250d34bfc3
+ITEM	5a254fe4-cb7e-4722-84b5-fe1c70bb198f	track	/WT2_CLK	ceebaee14d834dc5
+ITEM	5a7918e1-d289-433a-be20-ff9d07746e59	track	/In-stream temperature converters/PT2_RTDINP	37cc9760e57af598
+ITEM	5a7c10d6-14c9-55ca-bfc7-0e66d673d2ca	track	+3V3	b82ab59062a1b80e
+ITEM	5ac04546-b5f9-4eaf-bd91-ee1f98b080cd	via	+5V	d0e7cece0a708318
+ITEM	5af15615-25e2-4734-912f-b644cc99a258	track	/In-stream temperature converters/PT2_RTDINN	2d2062fce1949fda
+ITEM	5b0d8c61-57d4-4b57-a078-ae6ad2b2d8f2	track	+5V	987e773d552ce622
+ITEM	5b10db9e-cff9-5c2d-b296-f76a8df03edb	track	/Load-cell amplifiers/WT1_INA_N	bfa2612a5d5573c1
+ITEM	5b1a906a-101e-413f-b7fd-a7ce76f75948	track	/Logic supply/+3V3A_FB	b4466d8e1a1baf42
+ITEM	5b67abb3-bebe-5a7e-a15d-6f294acb2b73	track	GND	f39c917c96f5426e
+ITEM	5b6ee601-f4c2-4f29-8431-b8efa2a1aa62	track	/In-stream temperature converters/PT1_FORCEN	64b1967a67f3872c
+ITEM	5b8c8640-8c79-5e66-bf85-9f5dadb241b2	track	/COFFPUMP	fa19d08db108cbf0
+ITEM	5bb25d78-2785-49b4-852c-b5ff8dd0b0b1	track	GND	b8e0b533a9457c7a
+ITEM	5c27d28c-fd16-49ab-a3d5-55b791ea85de	via	+5V	69e3a66043efcf13
+ITEM	5c32852a-d34b-4c16-a432-bd22f8e529a1	track	GND	52efd8f3a4110254
+ITEM	5c447ff2-9806-5de2-8787-2bd78e91e84d	track	/Thermistor inputs/NTC_STM_SENS	8f5628a692561aea
+ITEM	5c7a35a0-a14a-54c4-b548-9196e0f162d1	via	/Pump drives/PUMP_C_OPTO_MT	400c65c2c0292911
+ITEM	5cba1cae-7eb6-53a8-aeae-708c6ada5988	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	2f909df201903001
+ITEM	5cc99ebc-a0df-52dc-bd44-9eff8c75a184	track	+5V	e5a9da73205c1e4f
+ITEM	5cd216d3-43ef-4220-9996-7e7b7fd60306	track	+5V	2c5ed79804370239
+ITEM	5d1c7762-7e17-545d-88f8-dd1a8dc91d02	via	/Supply voltage and current measurement/AMC_HLDO_IN	9562dcc1451db8ef
+ITEM	5d3910fa-a5aa-43e5-a9fa-674cc2a0ac2f	track	/In-stream temperature converters/PT2_FORCEP	bd5f294aaa6c7968
+ITEM	5d63110b-3cde-4a97-bed0-0a73195d7f40	track	/In-stream temperature converters/PT1_FORCEP	4b226b8e04817dd2
+ITEM	5d9d9498-94f1-45ae-8a72-84dc7ce915f0	track	/BREW_AN	9dfd784fec2a65af
+ITEM	5e1418b9-7381-59bb-93b6-e617b556666c	track	/In-stream temperature converters/PT2_BIAS	a5464bdf0157e924
+ITEM	5e157115-a2be-531e-8229-7ee21cf7c728	track	/Controller/USB_DM	2befd12d53139a7e
+ITEM	5e2dcf99-211b-4e0d-88cd-3f42173ab9b2	track	/AMC_RESET	5919c0bde135604f
+ITEM	5e34baef-c279-5044-83a4-2090ab56d6f8	track	/SPI3_SCK	fad461116a25b5d5
+ITEM	5e749b53-926d-4e7b-9df3-5880573a57f0	track	+3V3	6f42149f426e27f5
+ITEM	5e80989e-8197-580b-9b23-8f977b70f594	via	+3V3	17a09f81b130fd36
+ITEM	5eb416d8-1696-5d64-aed0-aed9bcd6767f	via	GND	b4ca56cc65051647
+ITEM	5ecf039f-85db-4c7a-98b9-122ca6a8d34f	track	+5V	8e095844d0537155
+ITEM	5ed58fe3-2564-45d6-a6f2-c0832226a895	track	/In-stream temperature converters/PT2_FORCEN_SRC	83a3013a95238579
+ITEM	5ef3e410-f009-422b-bef8-1ab621845c4a	track	/Load-cell amplifiers/WT2_INA_N	f2434f435e18adca
+ITEM	5f02b9b6-4c3e-594c-ba32-10a51fb94c06	via	/Pump drives/PUMP_C_MT2	98ec5eb119207492
+ITEM	5f171bf5-ddcf-5ffe-8e98-14de1e84117f	track	/Load-cell amplifiers/WT2_SP_RAW	196a95a5462bd428
+ITEM	5f2f11c3-436f-52d6-8bef-dbae6d5a8f2f	track	+5V	436ab1e494e23647
+ITEM	5f524060-8c51-4c36-89a2-3d1ca8f696c4	via	/In-stream temperature converters/PT1_FORCEN_SRC	97a2971b54c57def
+ITEM	5f6412d1-2320-5cc3-8b87-973c4d95b0d8	track	+3V3	64748b036eb26daf
+ITEM	601de619-80bc-53dd-9e41-919728fd7384	via	/Flow, pressure and spare analogue inputs/SPAN2_3V3_SRC	cf36a0ffc3d71432
+ITEM	6037394e-3bb6-51f3-9856-34cef805685a	track	/In-stream temperature converters/PT2_RTDINP	40bec3df5412bb17
+ITEM	604ea90d-61f1-4b82-ac8e-5290cb326148	track	GND	a903ec0b35e24a9e
+ITEM	606eeb74-1ecb-4c86-a08a-01c9b04dc928	track	/WT2_CLK	0c926d3b7408987f
+ITEM	60bd8d0d-20b5-4268-b6df-88313c242711	track	GND	2215fba36ff2f5d8
+ITEM	60fb3601-c540-5ac0-b2a6-526a9643062f	zone	/NEUTRAL	dee07e6ed53141e0
+ITEM	6125dfae-6be5-5f08-887d-5a517a92b637	track	/Supply voltage and current measurement/AMC_HGND	94202ec8126f7268
+ITEM	612d2f19-6af8-56eb-9ea0-3cd6f0da4e0e	track	/NTC_COF	da76c13d894ddb8c
+ITEM	613df816-6197-59ae-ba3b-a260782c1775	track	/Supply voltage and current measurement/AMC_AIN0P	89564f19aecd9c22
+ITEM	6154257e-e689-5b56-8479-ff6b7f7d7886	track	GND	17b8289a6c4972dc
+ITEM	6184271f-ac57-4127-b63d-ab0873b7d53c	track	GND	066efd5e2ce5ea1b
+ITEM	61b3972b-fb8f-5561-b6af-4b0345a0ce51	track	/SPARE_AN2	592a321874b2e3b8
+ITEM	61c72741-2e3d-4cc0-8ae9-e949342c82fd	track	GND	6d8eb857673a1042
+ITEM	61e83bd1-0503-464f-b921-84bb871ff408	via	+3V3	5e7acca98e616bb3
+ITEM	623ab00b-cafe-46e8-9559-dbc2700190cc	track	/SPI3_SCK	236276759886c6a4
+ITEM	626a24a2-330d-5df5-833b-7b7aa26dfe93	track	GND	352bcc052cf34d88
+ITEM	626c4165-93ba-47a1-b993-6afc5d7b36ee	track	/In-stream temperature converters/PT2_RTDINN	368bd22fbc40ef1d
+ITEM	62831f65-afbf-4277-aee9-674322733fc4	track	+5V	dc16ca8b6443e701
+ITEM	62a41426-44ac-44cf-b563-74d3f000e830	via	/SPI3_SCK	4192d6220a1adbfb
+ITEM	62caacc8-b79c-4103-bca1-87e9aaa3d84a	via	/In-stream temperature converters/PT2_FORCEP	38d6edd0f3c26176
+ITEM	630e29aa-4205-5617-94c0-02c941696406	track	/Pump drives/PUMP_S_OPTO_MT	d64e9bcd81c0314f
+ITEM	631fdbac-18d0-5994-acae-a83e6d9d7a9c	track	/In-stream temperature converters/PT1_FORCEP	a496aeecc559c704
+ITEM	637f8bba-d47e-4b66-ac4d-baedff18692f	track	/BREW_AN	d32ae55146f79718
+ITEM	6494bbde-5905-4db4-a3a7-2034a42a8c17	track	/Controller/VREF+	7b4095c26a403c47
+ITEM	64f2f078-f03a-4cc3-bb14-b6d8e83e1e72	track	/STMP_AN	4778cb591b7786db
+ITEM	64f5d05e-21c6-5673-829e-d4a60591e34b	track	+3V3A	de118f346defe03d
+ITEM	6545e937-cd64-4cb8-ac24-999f40220030	track	/SPI3_MISO	799f9eedeb48504e
+ITEM	6581a097-8574-4240-b761-82a1ff4e5724	track	/Controller/HSE_IN	1b8968d41c64f016
+ITEM	65d6f36b-82bf-4859-8701-59b8f7f85f54	track	/Controller/VREF+	a730e572666ccc20
+ITEM	65f7dbca-e142-5d5c-9b1f-9d1fdf10bb0d	track	GND	3ccc161fe4633bcb
+ITEM	660dbce6-b260-5198-8973-ea254f1868b6	zone	/Pump drives/PUMP_S_MT2	bc10ac0dcec1afa6
+ITEM	663eb92b-2975-5e08-9ac9-99762dcdd4ad	track	GND	3541925e1d31dd77
+ITEM	667cda72-67ed-5394-a166-4b358e7972bc	track	/Flow, pressure and spare analogue inputs/SPAN2_3V3_SRC	bcad4a03b286fc33
+ITEM	66d65ad9-d8ed-4bba-88e6-d8f42bce857d	track	GND	4c1bd1b07d708ac5
+ITEM	66dc1fa1-9ede-4cef-85aa-aade62999e78	track	/In-stream temperature converters/PT2_RTDINN	f95512f150dd2515
+ITEM	67255ffb-84d0-4236-90f0-f7b7e7e0f22f	zone	GND	f87f3da749816665
+ITEM	67e70e36-f865-4dd7-9eac-85eb1fd4ebe8	track	/In-stream temperature converters/PT2_RTDINN	bae50cd2cf91bbf0
+ITEM	67e825a3-980a-47fb-b0ed-ec0d5f411686	track	+3V3A	ddcc661fc7d92ef0
+ITEM	67ea448e-11eb-5352-9ebc-fc6076a6492d	track	+3V3A	0a6670c6e6f14fa6
+ITEM	67ec1c04-0964-59b6-8585-c5bee0024a1e	track	GND	2b1c43b8d8e2bd3c
+ITEM	67f5c5c5-a0e1-5059-82a8-b0dfacc3bb11	via	/Pump drives/PUMP_S_OPTO_MT	a51fbc9c183beb57
+ITEM	67f86b08-7fa2-492b-8de1-4291d3f973fe	track	/SPARE_AN2	81d27635ac816637
+ITEM	67fd61dd-20d6-5d12-ab10-6f54382174ec	track	/Current sensing inputs/CURR2_DIV	5ae8bec778618bfb
+ITEM	6809d081-3b36-4281-b20d-8201ac08d51f	track	/Flow, pressure and spare analogue inputs/BREWA_DIV	c6c6504d7601c95b
+ITEM	6826f47a-7c7b-4d2c-8376-05e052fd2221	track	/Controller/VREF+	46a11aa4d5b2e813
+ITEM	683cfb46-418a-5c30-8952-a28d5b82cff0	via	GND	8e5d521d6e075881
+ITEM	685f3349-62f8-53be-b1f3-e902c4aeba24	track	+3V3A	cfbdac7295e066b6
+ITEM	685fe541-6feb-48f1-8120-e286ce27b564	track	/In-stream temperature converters/PT2_FORCEN	fd68495a67d2e1c4
+ITEM	68641c03-e259-55b5-b225-2e4737269a25	track	/Valve drives/VALVE_COM	4885ed37d11efd8e
+ITEM	686e7b6c-e5f2-5fc1-9c21-f530a612ce45	track	/AMC_RESET	e0f0e537d4669919
+ITEM	68779dda-2943-49f3-8d2f-03c3b3580525	track	/In-stream temperature converters/PT2_FORCEN_SRC	26665a2a40e3d3d9
+ITEM	687aa048-255e-5840-852e-92486439cda1	track	/Supply voltage and current measurement/AMC_DIN	89f3ce574f068cfa
+ITEM	68972af9-e831-41cf-906e-d4057356c94c	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	3345c08b3ede1f81
+ITEM	68be250c-d6e2-5004-8741-8dde2d0207d9	via	/Pump drives/PUMP_S_MT2	1a083928a50a4e75
+ITEM	68d59fa0-244b-4bee-8a63-c281bbee2fb0	track	/In-stream temperature converters/PT1_FORCEN	87ff1f8e59e7d6a6
+ITEM	6966746d-cfc3-5ba6-807b-d498522fbff9	via	GND	2d3e5136111675b6
+ITEM	69930075-e28d-417b-b7d8-14c8947b2ac1	track	/In-stream temperature converters/PT2_RTDINN	390814b048877ff6
+ITEM	699b214b-4b2e-58e9-b123-2c7e894f2f93	via	GND	20f485ab884743aa
+ITEM	69a14fc9-ae5f-4055-ba98-1b142d48c8ea	zone	GND	b187e002906850b5
+ITEM	69c09dd6-2dfd-55e2-ae6f-27941cf3cbb5	track	+5V	3c86f93478f01c44
+ITEM	69c80ad3-bfff-4e5b-ba6f-9bfabb7004b0	via	/In-stream temperature converters/PT1_RTDINP	bb8f569054b88f1b
+ITEM	69ce79cc-5803-56da-8c33-e33ad03704e6	via	GND	e003f171882ed9b3
+ITEM	6a167286-d78b-4000-af80-83d01f5a6128	track	/In-stream temperature converters/PT2_RTDINP	64e838beccf113b8
+ITEM	6a3c9380-fbbc-5f08-a7f4-dcc276c5a88f	via	GND	e787bde31af4452a
+ITEM	6a52579e-4f89-4270-a055-c0d3d1a609dc	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	47d4ddc9578bea31
+ITEM	6a57954d-1b5b-5634-9bb6-0f5be7e6411e	track	/Load-cell amplifiers/WT1_SP_RAW	aee13036288f01a9
+ITEM	6a6c2b82-14fd-5f8c-bb69-00a9b7b8e439	track	+3V3	b26b9bb51c27ea42
+ITEM	6a83e4fb-aefb-4403-a83d-b6d8b7bdfeae	track	/CURR2_AN	3742726d3bd9f9fb
+ITEM	6a909f7f-84bc-4ad9-9227-bba71f4c1901	via	+3V3	bfbea023b4156d88
+ITEM	6aa8d932-d817-40bb-9ce2-8a01c48adebb	track	/SPI3_MISO	aa23bd2d7ad156f0
+ITEM	6ac9daf0-b57f-490e-ad50-7545eec75d9e	track	+5V	d3173c1a168dd6e9
+ITEM	6ae581f7-c844-540e-a02e-0899f5e95fce	track	/Flow, pressure and spare analogue inputs/BREWA_3V3	0475e25d0fe7d1f5
+ITEM	6ae7e610-dcc6-48ee-a7cc-ebb45f80dc7b	via	GND	dcda50a04965a03a
+ITEM	6b0e49ec-f7d5-5e4f-b43c-742adec55da2	track	/In-stream temperature converters/PT2_RTDINN	7ecae2a85b8ae273
+ITEM	6b10ea3b-fefa-5d7a-b26b-952193e7de67	via	GND	fd4b5bef39eb5a58
+ITEM	6b17578e-e03b-534f-ae8e-c681a943301d	via	/AMC_RESET	ad22ff560a1ad802
+ITEM	6b5bbb0b-1025-464a-a8e1-2285b468884c	track	/NTC_STM	780ef34bb08b8612
+ITEM	6b72b6b4-087f-5171-a33a-bb9d6eedf162	via	GND	750ac6db5abd386b
+ITEM	6b76ddaf-e5e0-5cfe-8a0c-25b05fcdce4e	via	/CURR1_AN	4a0d000838ef05bf
+ITEM	6b9270cd-243a-5615-9a3a-5530f182d857	via	GND	ded8436a139f7503
+ITEM	6ba952ce-7c60-55f0-ab03-9e956a65442e	via	GND	4e505a410579d82c
+ITEM	6c129ae0-b53d-41a9-b890-3fc81db32163	track	/Controller/VREF+	545188719dfd0fb1
+ITEM	6c199db5-5396-5786-bab8-1f9e2c63b0d4	via	+5V	eab657a2e9f6642e
+ITEM	6c5c438d-4e07-56b8-901f-77bfedac74bd	zone	/NEUTRAL	3bdd927ee5780b72
+ITEM	6c779843-5052-4652-a8af-a0c44eb2d00d	via	+3V3	2f5dcc87fb681493
+ITEM	6c82f630-38d3-5287-b826-e3e72318c34a	track	/Zero-crossing detector/ZC_LED_A	68f6c7e0fce28f34
+ITEM	6c8d988c-6baa-4227-a9f2-dc3280627f1c	track	/Supply voltage and current measurement/AMC_HLDO_IN	ffb85d2be154814a
+ITEM	6c989887-0084-4998-bba9-b6dc14ede9d0	track	/Logic supply/+5V_MOD	c9cbabaf4252f8b5
+ITEM	6cadd392-cb07-4064-a3d7-c9d840f370b2	track	/Supply voltage and current measurement/AMC_HLDO_IN	73481fd22d530cd4
+ITEM	6cbad6b2-d8e8-4f4e-915f-9b074f51182e	track	/Logic supply/+5V_MOD	21294e96fade9ec9
+ITEM	6cca841b-c889-5c19-a902-57a6d2de27c7	track	+3V3	eabd40cffdf62875
+ITEM	6d840fae-39a7-51b8-b86f-640b1958bdcb	track	/Controller/LSE_OUT	872ce0c2e98443ec
+ITEM	6dd6b03a-72e7-4f7c-a1cb-a9a79f099560	track	/In-stream temperature converters/PT2_RTDINP	6668a4f4f71be3e0
+ITEM	6de699d2-a13f-4b43-b698-c425fe732935	track	/PT2_CS	4eff38cc6cb6f182
+ITEM	6de7a9c7-a019-44ac-b7d1-b2a126021882	track	/In-stream temperature converters/PT1_FORCEP	67786cfa32994cad
+ITEM	6df7e3d1-7b2f-57ec-be5f-5e5a6ce92637	track	/Current sensing inputs/CURR1_SIG	0222603f6fa9f4b2
+ITEM	6e104cb1-b3af-4ef6-8235-fe1ec149f29f	track	/SPI3_MISO	753bb67f9a37964b
+ITEM	6e1d97f7-967a-4b22-95a6-545ce1a02028	track	/Controller/VREF+	a780605192a645f4
+ITEM	6e387fcc-9e58-588c-a61b-cd807ef11507	track	/Controller/LSE_OUT	1f86b475e9c96392
+ITEM	6ec058ad-4906-58e2-8009-a8c7f693e67b	track	+5V	9d9e69c580406f7c
+ITEM	6f42b91c-c507-4b2f-8fac-4c71d12e2518	track	+5V	cd3ffbe7581add00
+ITEM	6f7046be-9bcd-5a88-9e51-f44834aa814b	track	+3V3	81467e22be228ae7
+ITEM	6f83ee54-9d92-5702-b83a-5a1fffb7d318	track	+5V	9d7c9f446ca07082
+ITEM	6fa74796-e0aa-508a-bfc8-bc1da6305d56	track	/Logic supply/LINE_MOD	105254bce0651103
+ITEM	6fe78ab5-8ee3-42a3-985f-08382377255c	track	/AMC_DRDY	82d7a8090abc47b9
+ITEM	6fefc859-7057-48b9-b61d-a074a045460c	track	GND	98bd6f312ceb6263
+ITEM	7064b7af-d5fa-54fe-9cef-acc9ba86ed4b	via	GND	75f53d4efda2541f
+ITEM	7087d9f4-2b96-468c-9bf5-00fe552e79b7	track	/In-stream temperature converters/PT2_FORCEP	abcdac93b1e66f62
+ITEM	70948f12-bdec-5769-a66f-be1a061fc5cf	track	/Thermistor inputs/NTC_WAND_SENS	994840b50f461850
+ITEM	709f483c-a4d6-5328-87d4-34978c693ffa	track	/SPI3_SCK	219c949d4aa5cd77
+ITEM	70b0365a-7a3b-4e49-936b-bbdcc037ae37	track	/BREW_AN	a833b5c13cd172b3
+ITEM	70b673de-576c-5c99-9de9-936c8e4919df	track	/In-stream temperature converters/PT2_RTDINN	d4557f006c915ee8
+ITEM	70cbea98-e381-5d3b-8c57-f1b5e35e5b64	track	/Pump drives/PUMP_C_MT2	e23a9bb2057de50b
+ITEM	7115bcb1-2aca-5314-81e1-903521914bdd	track	/Supply voltage and current measurement/VMEAS_DIV	1ce09e790d233d8d
+ITEM	713fd1db-737e-58a4-b36d-7a77041ccdff	track	+3V3A	7dba9d571cb1fb65
+ITEM	71b63569-d7ba-5b78-91ae-1f5939c0aff4	track	/In-stream temperature converters/PT1_FORCE2	d4f30e751a6e0be2
+ITEM	71e4a5d1-f256-494d-95c3-879ff25cd451	track	/SPI3_MISO	f85a1a98cb2cb873
+ITEM	71ed7162-5431-422a-bf79-47f628ae631e	track	/In-stream temperature converters/PT1_RTDINP	c2910271ec4bf4f5
+ITEM	71fe05c9-e0ec-4577-b2a4-ebb8d3ce48ab	track	/In-stream temperature converters/PT2_BIAS	c2184c127a34c206
+ITEM	72a81938-5fd9-444e-84c0-c2369d34be52	track	+5V	c27ad9a4f8446153
+ITEM	73193ca1-54ed-5c66-9937-19ffe8509885	track	/SHUNT_SENSE_IN	561adcbc97547a7e
+ITEM	733217a5-2419-4eeb-a2a1-084f075c59ec	track	/Controller/VCAP	c6e4b7f17ea509a5
+ITEM	734d4e14-ba46-4d52-8ef1-b943223662b4	track	/WT1_DATA	df307d7962693b22
+ITEM	73555c3c-898f-5bb8-8587-22eb44c380bb	track	/Controller/USB_DM	a4f360ea79b31848
+ITEM	736226ca-a3fa-4b56-a15d-6d5327be8c94	via	GND	b2cab9a3d4b1b21c
+ITEM	73748d6a-2300-45f4-a6ac-c97555c2f67d	track	+3V3	04f48200243cb592
+ITEM	73788a37-9ba5-4f04-b062-e446f1341c69	track	/PT2_CS	bcac6f1a3ad4c389
+ITEM	7383848c-e256-405b-b7f6-efd8d32247ea	track	/In-stream temperature converters/PT2_RTDINP	a9c785d3e2491d3c
+ITEM	73c42068-148c-4f06-8ee6-1a135f97434a	via	GND	5ad0a1e66c04cff6
+ITEM	73cbe8a7-aeb2-552d-9d49-362334cdc05c	track	/NTC_COF	d393cb6408dd6892
+ITEM	73ce1d7a-475e-4a7b-88cd-1699ce90dd5a	via	GND	7ba318b7595398e8
+ITEM	73d8cc0e-f9fd-4059-8e28-94276303caa1	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	34356120fd4f4b59
+ITEM	73ec87dd-875e-5e82-b66f-7f6376d793be	track	/Pump drives/PUMP_S_OPTO_MT	035a7940975d485a
+ITEM	74024286-be50-46d6-841b-4467c751b5c6	track	/Flow, pressure and spare analogue inputs/BREWA_DIV	3a8c26f54f7543ea
+ITEM	74403488-10ba-43f6-bb29-056cd61249b5	via	/Controller/HSE_IN	e337a43b5edc725e
+ITEM	7468b0a6-5ba8-4411-880f-e8db5b5523d7	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	a467bc2f1dad25f7
+ITEM	74a9b7dc-ee1a-5304-8b98-bd327afd1fea	track	/Flow, pressure and spare analogue inputs/BREWA_3V3	a2d7290aca4744af
+ITEM	74cd9e93-16ec-5462-8778-7daeca06b981	via	/SPARE_AN2	de77fc1675b5108c
+ITEM	74ed4fc1-88e5-58fe-a8b4-c213e0df7d1d	track	/NTC_COF	5c9a3bfc8979509a
+ITEM	752bb099-6334-5908-844e-651b2f95f3d3	track	/SHUNT_SENSE_IN	008f3de13b17bf9d
+ITEM	7558d028-148d-4bb7-b21b-781a3238898d	track	+5V	7c8d9ad1649f8a97
+ITEM	7559475f-9960-5c14-9c54-e171399bc244	track	/SHUNT_SENSE_NEUTRAL	f706c21bf91314e1
+ITEM	756c3949-969f-4f8d-add1-09416a7e8425	track	+5V	d6227ac2a5d64836
+ITEM	759cdad2-38ce-409f-9dfe-c07f13f2dcb1	track	+3V3	cbdc24822da3bafc
+ITEM	764045d5-6165-45b5-873f-6522a63a114e	via	GND	0c12b0587cb4fbce
+ITEM	765b1e53-ccb0-44e3-af0f-fd571325a947	track	+5V_GAUGE	3e7793ae4d4c1542
+ITEM	765e34bc-d865-550e-82c2-bebcc29dbd33	via	/In-stream temperature converters/PT1_FORCE2	f6b943b3077fa8dd
+ITEM	76678a80-a9e5-54ba-be66-f965d85e4f8c	track	/In-stream temperature converters/PT2_RTDINP	2cb2d52a390e91ec
+ITEM	766be25b-d6c3-5e73-9452-9e814b104971	track	/COFVALVE	afdc7511b6d87449
+ITEM	76aa0332-0edc-4b90-9844-a60e4d6fcc64	track	/In-stream temperature converters/PT2_FORCEN	15fbae0a6eb9fa7f
+ITEM	76df86c5-764c-4719-9008-5e24e0fca930	track	GND	80b1ecc0747c7199
+ITEM	76e4dde3-c019-4f9a-b99f-dafda5cf95bf	via	/SPI3_MISO	8b22a60662e929a7
+ITEM	76f318df-956d-4d73-9e51-7e7312bef81f	track	/In-stream temperature converters/PT2_FORCEN_SRC	6aaa6b4c887936c9
+ITEM	770bc9c1-2440-4f49-9cee-b56d131c4731	track	/AMC_CS	a62f47ee58d96d5a
+ITEM	7721036b-01e3-50d2-b6b4-237912695574	track	/Supply voltage and current measurement/AMC_SCLK	e5e64e24bbb7d206
+ITEM	774e93a6-8704-5e62-9b08-18462d38ca1f	track	/Logic supply/LINE_BR	3e87c94928b2445c
+ITEM	776d0ced-eb15-4d51-9511-e1e99d2e6eee	via	/PT2_CS	a993d62f7f02295b
+ITEM	777528df-9bf0-5129-871b-e72d27e6263f	track	/Logic supply/LINE_BR	8038227ef602cd87
+ITEM	7776c530-bd0f-587a-bb1e-4838c44c5620	track	/NTC_COF	593665dcf6ed739d
+ITEM	779dd2a7-ca86-57be-9190-4cc00d5a3911	track	/Load-cell amplifiers/WT1_SN_RAW	5a347ec2c0abd281
+ITEM	77c6d45a-eadc-5850-8f69-490944ef2d96	zone	/NEUTRAL	f6224cf460162492
+ITEM	77eb6b37-1505-4b0a-9ef3-3be3db35820a	track	/NTC_STM	2b8d1fed717f7030
+ITEM	78378944-176f-4221-a579-bebda4a2cb8b	track	+3V3	2c703f218763a237
+ITEM	7853e9e5-318a-5a6b-9e83-b839700a8825	track	GND	04523455640ffb15
+ITEM	786830a1-5afc-591d-8b2b-9b329c1e3f70	track	/SHUNT_SENSE_NEUTRAL	e29de9e3aa5c27f3
+ITEM	7868e2eb-84fe-5f2d-a048-692f240c448e	track	/SHUNT_SENSE_NEUTRAL	712f5ddc30220e11
+ITEM	78f171c3-b179-421e-b5d3-79a481eb379c	via	GND	4351aae4f007b515
+ITEM	78fdf1b3-d1c6-5116-93f9-63c518ff17ae	track	/Supply voltage and current measurement/AMC_HLDO_IN	9f280267a807205d
+ITEM	78ffc321-cdaa-46ce-ba26-41452824da63	via	GND	e9fa3dbec3bf8433
+ITEM	79142fa6-4338-44af-9b65-971ed37aa4b8	track	/Load-cell amplifiers/WT2_SN_RAW	6e2045b9a8a3b455
+ITEM	7914c8c0-2787-5830-942b-4f42579e24fb	via	/Pump drives/PUMP_C_MT2	ae90859af8cdead2
+ITEM	791e1602-8940-40c0-889a-01016ded61e0	track	/Controller/HSE_OUT	4d7fd2e8a527d209
+ITEM	7921f766-96ba-4423-9020-f8a4e7f8a40b	via	+3V3	dcce2ba259196e33
+ITEM	794bb294-4083-4e8f-ada9-09f648e4140d	via	GND	cb02885a77d8905d
+ITEM	79726a65-0cc5-4611-a3a4-7d5c913ffb32	track	/NTC_STM	9c1f338552127ece
+ITEM	79a9b50e-99cb-4a36-b3a8-1dffb20aecc7	track	/In-stream temperature converters/PT2_FORCEP	316994aa6280bb35
+ITEM	79afe4ed-62a5-4613-9666-b7abe1f28267	track	/In-stream temperature converters/PT2_RTDINP	76fc96d8cf80126a
+ITEM	79e08e58-a184-46e7-b22b-736f38214f7b	via	/SPI3_SCK	4b9e687e0359f59b
+ITEM	79e0c22c-95a7-5a60-8aab-724942c208bd	via	+3V3	7f143bd25abed8f3
+ITEM	79e4ad66-1b4c-4b3c-9771-f76982bfabce	track	/WT2_CLK	d0df0f638848c2f3
+ITEM	7a0d08f5-1d3a-4362-bb9f-3f964d138356	track	/Supply voltage and current measurement/AMC_CS_PIN	c6226f93d78c824b
+ITEM	7a255ce7-a3a5-4d83-9599-df3126bbd153	track	/In-stream temperature converters/PT2_RTDINN	3f943c9760d2d407
+ITEM	7aa06f26-90de-5da7-b8de-1fc23f07d64e	track	GND	52e1a2da0b36ffa4
+ITEM	7ab3cd4f-4980-5f18-a675-67c2c9c59e0f	track	+3V3A	096e91cc8074497a
+ITEM	7acbec96-2d2b-560f-9789-2c72d3d2a046	track	/Load-cell amplifiers/WT1_SN_RAW	ee1352e9f981484a
+ITEM	7af7fed4-22f2-589c-81a7-a51ccf34cc48	track	+5V	35b2010d3105edd0
+ITEM	7b25c271-00d3-5ce2-82a3-6972fb78e073	via	+3V3	a6a14edc2a24ec7a
+ITEM	7b2b93a9-f65f-4a8f-aad6-7b2babda0b1c	track	/PT2_CS	9c5578d5e2abceb9
+ITEM	7b51c392-a2ed-595f-9552-8826b684a2ae	track	+5V	ae9e488ed048f9da
+ITEM	7b8a9e44-e30a-53cd-af54-23745cac7c37	track	+5V	80838991b987f99e
+ITEM	7b969db4-aa95-46f3-8ea2-255dfe708651	track	/SPI3_MOSI	3e9308c5efdf892e
+ITEM	7bc9528f-0c6c-5841-ab40-78427cfce378	track	/COFVALVE	f3008f18aa3c8a4c
+ITEM	7bd03473-774c-4054-9c0c-d5e76f910d9e	track	/NTC_WAND	799e0d73d67e8aa2
+ITEM	7bd2eba8-1048-4a3a-96c5-ecd111cf47a8	via	/AMC_DRDY	49cdabbdee3625fb
+ITEM	7bdc2777-4b18-4315-966b-626b03f21e98	track	/In-stream temperature converters/PT2_RTDINP	aaf190bb403a8039
+ITEM	7bfde21e-00bd-479d-8f4c-7fd14a165e8a	track	GND	570df24a7de81add
+ITEM	7c2ba735-e3a7-4048-97c8-ee8ac99119ed	track	+5V	eba21b6a3f283882
+ITEM	7c5c4df1-6fda-4665-a9cf-86106efc4fed	track	/Load-cell amplifiers/WT2_INA_P	1f44031154c5caac
+ITEM	7ca8f879-79c5-5e15-b7a5-91c8998c6c1b	track	/Controller/USB_DM	575d8ce0099c648a
+ITEM	7cddb241-2e3f-4161-ad53-d96c274a1e8a	track	/In-stream temperature converters/PT2_FORCE2	18d7b3f96d25906e
+ITEM	7d17f898-595d-421d-9a23-8b21ce9400ca	track	/In-stream temperature converters/PT2_FORCEP	ac527cf42653edf5
+ITEM	7d1d8248-82d8-43eb-a23a-6bf97a743768	track	GND	bf1d705eeb875416
+ITEM	7d1e7623-ea14-4e8c-85d5-afac28b36631	track	/Logic supply/+3V3_REG	ed3074e38bdaab3f
+ITEM	7d21e5c5-cdf1-5c6f-ac08-d110988ebcbe	track	GND	04cdf0768e7a613c
+ITEM	7d2f1aec-fd26-5210-868a-4ae8fc21acd3	track	/Pump drives/PUMP_C_TRIAC_G	7afdfd5d627bf4ea
+ITEM	7d48cea4-7f95-4cbd-b083-db466a0d2be0	track	/In-stream temperature converters/PT2_FORCEP	b42831139b09d4ec
+ITEM	7d6bb6c1-7e3f-4faa-bc80-2157fdb13109	via	GND	7b606c21d7f20c43
+ITEM	7d910519-d106-5438-9e81-5cc80c66478d	track	+5V	8e7173ffd5e5b09a
+ITEM	7da7a049-dc73-501c-9a2f-c14b677329a6	track	/Zero-crossing detector/ZC_LED_A	f76cff759cbf75b4
+ITEM	7dbf2906-5847-5148-acd5-0c9a7a4cd0e7	via	+5V	c2d599c81ff2012d
+ITEM	7df6d5d7-a065-40a5-a56a-09ef1c380a55	via	/In-stream temperature converters/PT2_FORCEP	d13b5e7606b23701
+ITEM	7e2f365e-ab1a-51c7-a9e0-d8cf7bc13f76	track	/In-stream temperature converters/PT1_FORCE2	48e3857b0e4c2090
+ITEM	7e6049b4-d94b-4e65-bd89-cfe04667dddb	track	/SPI3_MOSI	1bc6e9f47001d864
+ITEM	7e74d386-237a-5e09-b3ff-ed31d9ea2504	track	GND	66dfca57835d1382
+ITEM	7e9c2eb3-03c8-51b2-a060-997e9f1e5dc7	via	/Load-cell amplifiers/WT1_SP_RAW	e90fbecc634a7ad3
+ITEM	7ea016aa-89cf-58cf-9fd7-47408ef356d0	track	/SPI3_MOSI	9d3c02a8c051edc1
+ITEM	7eeb4c18-14d9-52d6-925c-fa2a2c4ea008	track	+5V	874a7642de00c66e
+ITEM	7f575e42-a82e-50dc-babc-0383ef7bfd5a	track	+3V3	cfb8db6871d0efa3
+ITEM	7f6528a2-706d-58da-bfcb-bc283dbbab2d	track	/NTC_COF	b855bdbd1863164b
+ITEM	7fbb8f32-d8de-568f-958d-e424df43df2c	track	/Supply voltage and current measurement/AMC_HGND	9b1c9760a08a8975
+ITEM	7ffb5879-5335-5e5f-b6c6-f88aeab3fefa	zone	/Pump drives/PUMP_S_GATE_R	4e233c342f18d109
+ITEM	80110ac4-f618-5b2d-8edf-14f76b6c7d68	track	/Flow, pressure and spare analogue inputs/SPAN2_3V3_SRC	6e246d7d9204ddbb
+ITEM	801b6fae-74b5-4018-95db-79970691ec0e	track	+3V3	54a9e7c5bceea1a4
+ITEM	802f2c1b-741d-599c-886f-8441cdcee1be	track	/Supply voltage and current measurement/AMC_HGND	766903b54011e052
+ITEM	80598b7d-1c0b-59d8-a559-1750cce6c240	track	/Supply voltage and current measurement/AMC_HGND	36b36c319a572818
+ITEM	807aa975-a6f6-4ca8-9820-3a4f72f16317	track	/PT1_CS	4c09a8af7512bea1
+ITEM	80bfe2c5-9b31-47c5-b420-6275ce1c955d	track	/In-stream temperature converters/PT2_RTDINP	0bbd5e4bd7e60123
+ITEM	80f5d274-342c-48c0-b47b-48e8a8e88714	track	/In-stream temperature converters/PT1_FORCEN	5b1b25de210fca0f
+ITEM	815a9ead-579f-4060-ab5b-d1c059405254	track	/Logic supply/+3V3_REG	e161c2c6406aee3f
+ITEM	815e0dbe-f3f7-4e55-9627-abc44dbaa127	track	/Logic supply/+3V3A_FB	d355f858499d66db
+ITEM	81655972-61d6-5585-84df-088b1628daec	track	/In-stream temperature converters/PT1_BIAS	9b1ce9249c308774
+ITEM	81995262-d04d-5eb1-bd0a-ff62af8ce63b	track	/NTC_COF	14eb992f16443bca
+ITEM	81a0b5f4-3e71-5193-8aad-e757392eb3bd	track	/AMC_RESET	995a40474ec05164
+ITEM	81fa0fe1-a630-5f80-93b2-8044dff79240	track	/In-stream temperature converters/PT1_BIAS	321176348d46f5f3
+ITEM	82000b1c-d2cc-4d7d-a100-c546ac982287	track	GND	de25fa7da260af65
+ITEM	821658ec-e2a3-4e34-9122-fdf3fbd676ad	via	+3V3	cfb7b723d17d41a8
+ITEM	821dba40-9b01-47f2-8849-165af0e4e78f	track	+3V3	dd03519cfe9837a9
+ITEM	82400352-bbe5-519b-8868-21c79ef49364	track	/Supply voltage and current measurement/VMEAS_DIV	73e385921a5d0306
+ITEM	8267e0ab-271d-5078-ae7f-f63c17677167	via	GND	997424f851e83aaa
+ITEM	828178d4-02d1-4b49-86af-6ae01993eaf1	via	+3V3	fc6b9dc9731f2383
+ITEM	82c52f52-33e5-4419-9fed-8a75e0876d07	track	/Logic supply/+5V_MOD	b67d04f98a3d5b7d
+ITEM	82de65a0-f8ae-46d3-9081-5976fbc511d0	track	/AMC_DRDY	f00475110e35e589
+ITEM	8318512c-9722-476f-891f-6b88489ab503	track	/SPI3_SCK	a73357401d422dbe
+ITEM	8343401a-58ee-418c-8ffc-3ece26293ac1	track	+3V3A	10c2786ac496d54e
+ITEM	83b0cdb3-f02c-474c-a7f6-e70992878165	via	/PT2_CS	6282ee9d4c8e4503
+ITEM	83d5f708-2403-5ac5-bc05-95ce07ca2caa	via	/In-stream temperature converters/PT2_BIAS	06f1fa775c1ff66a
+ITEM	840dd1b5-2034-4681-85e5-d010db23d715	track	/SPI3_MOSI	a994acff78011395
+ITEM	841138c1-8098-40b9-9da8-52f7b6ddc6b2	track	+5V	859d57105426054d
+ITEM	841f3f8d-8a71-465b-aaec-6efe5508f7ec	track	/Controller/USB_DP	54b7ddb159f1b2e2
+ITEM	8456c118-7322-442c-8df2-d515d610cf97	track	/WT1_DATA	bc17b0fb6efd4813
+ITEM	845c0486-8393-5aae-8931-cac684ebf27e	track	+3V3A	c99f77d03275e62a
+ITEM	8465c797-8609-50f2-a1cc-8d3a5304f589	track	/Pump drives/PUMP_C_TRIAC_G	d0bdc15800124d87
+ITEM	8477d823-12c6-505a-91db-a6b8aff51435	via	/Supply voltage and current measurement/AMC_HGND	991abdd27a4aa97a
+ITEM	84924780-ff84-450c-9a00-96e1633e268f	via	+3V3	8399f74f57cb450d
+ITEM	8498e715-17b7-55ec-98e5-bf7c1991c0bd	via	+5V_WB	9ab9bcd4ad9ebf28
+ITEM	84a1691e-6750-41fe-9d58-49e761f15b29	track	/In-stream temperature converters/PT2_FORCEN	d111c5870f1db851
+ITEM	84a24c15-139e-5ab4-ae93-743b85f71a0a	track	/HOTVALVE	a34196ad535e1f4c
+ITEM	84a377af-4558-50fb-82c6-47c00f3201af	track	/Controller/HSE_IN	fb978e532324d809
+ITEM	84ba9b76-6573-4a7c-8bb6-314e4cbbd971	track	/SPI3_MOSI	c8b741ff4ab62d18
+ITEM	84bbc67f-739d-4ea4-b302-2785ea04c500	track	+3V3A	c80f053ceb97b195
+ITEM	84c5d287-7399-5d0b-80c2-a6bdabf13089	track	+3V3A	36bcfdb7ad50e9e4
+ITEM	84edc309-bdc6-53a5-a8da-b20cd4ecb0a0	track	GND	9b44b1c8488c0681
+ITEM	84fa2abd-c179-45ab-aaae-4ced455beeea	track	/In-stream temperature converters/PT2_FORCE2	4e1fd46aa5a5c76a
+ITEM	850411ad-a538-4556-bac0-bf308df91a51	track	+3V3A	df9b49c45271bbb4
+ITEM	8583b3a7-fa94-59f5-97c2-cd4d4edc1f4a	track	/In-stream temperature converters/PT1_BIAS	f78b5eca79c49a79
+ITEM	86473405-370f-4fe5-ac72-f2391b3c2fbb	track	+3V3	b1fc77e447d6639e
+ITEM	865d57ed-6490-5182-979a-b35942481c87	via	/Pump drives/PUMP_C_OPTO_MT	c74fcbeb08232ebe
+ITEM	86aa57fa-2c15-55e6-90c2-2354614b78c4	track	+5V	13f21c283d09c294
+ITEM	86de0ca8-56f5-5107-af0d-12f4bc6b78e4	track	+3V3A	73ca2abace3e9efa
+ITEM	870ebcbe-3d43-4f80-be89-c9758ba4c58e	track	+3V3	3cc11906a657abdd
+ITEM	876d3c0c-cc0c-4c95-905a-9274bc542a35	track	/In-stream temperature converters/PT2_RTDINP	a86198e53b7ac1a4
+ITEM	87825175-1574-4906-9735-fc9cdb6e4149	track	+3V3	fcfdbc2ce8c5223c
+ITEM	87d913d7-b55e-5f0c-8ce6-4d10bd8b940c	track	/HOTVALVE	8dc3e334263c81f9
+ITEM	8815bc6d-123a-5485-acf5-39b35267d4f1	track	/Supply voltage and current measurement/AMC_HGND	91a533727829932c
+ITEM	88718934-a293-596a-ae4c-6be2d26965b6	via	/Supply voltage and current measurement/AMC_CS_PIN	0d22426fdde0433c
+ITEM	887fa17a-6da6-5ec3-aa3a-d3305b5a27a3	track	/COFVALVE	d43a0f176e2b4360
+ITEM	889739e6-1b30-491f-a61d-f166e81f8c83	track	/In-stream temperature converters/PT2_RTDINP	4c8b4332684e5462
+ITEM	889ba952-7cd2-584f-911b-54aca01b2709	via	/Supply voltage and current measurement/AMC_HGND	de6e4f026c07244e
+ITEM	889bc308-4722-42d2-a50a-844b2bfec6f4	track	/Supply voltage and current measurement/AMC_DIN	05619149319e6aa7
+ITEM	889e9497-9197-5a54-b33d-1d8115bf6ab9	via	GND	37a3c10d1723ca8b
+ITEM	88a27690-6838-49c1-b6ed-a3ca2d7ea3ee	via	+3V3A	33125d85ebbc78a0
+ITEM	88e22659-c4a0-52c9-b215-5a640bffe81e	track	GND	24bfbd174e64f625
+ITEM	88edd4bb-211d-5b53-bdd2-fb6997bdbd3f	track	/Supply voltage and current measurement/AMC_HGND	b1e00a4f143381c6
+ITEM	89043560-4db2-54da-8464-02e69da82494	track	/Supply voltage and current measurement/AMC_HLDO_IN	6fa0c4d6b9dcd958
+ITEM	89066988-6288-583a-9d72-b311acbb7c60	track	+3V3A	b381b4254271f7ca
+ITEM	89137de6-4602-4740-913e-fb4f1e231aed	track	+5V	76f928cee4021f9b
+ITEM	891b59f5-bfa3-5024-a69e-7563a83749cf	track	/Zero-crossing detector/ZC_LED_A	6601d4790c4e7480
+ITEM	891fe8ef-0f56-5f6d-8b8d-d026b63db7fa	via	/NEUTRAL	30998efd44a9e999
+ITEM	89bd14ca-61c5-428a-bc7b-879f3e315b18	track	/In-stream temperature converters/PT1_RTDINP	06dace9b49ee5682
+ITEM	89d32ec4-e33f-4c29-8cea-c41909e84cba	track	/SPARE_AN2	477201708ed69a86
+ITEM	89d50a47-b6b4-5252-8f4d-7e5171df7285	via	GND	029580d00cbaf707
+ITEM	89e981ce-64f1-41fe-8db6-94e8b593cc52	track	/In-stream temperature converters/PT1_RTDINP	84ecdf945c8bf060
+ITEM	89f1b7ba-6676-4cc7-93f6-db3f11291c87	via	/Logic supply/+3V3_REG	97670d00bce2404e
+ITEM	8a33ad36-0a99-58ae-8242-2e920fdc54fc	track	/SPI3_SCK	44664aab00021c46
+ITEM	8a44a50e-dc1c-5831-8d6b-775dc5baec96	track	/In-stream temperature converters/PT2_BIAS	5c11735c87594850
+ITEM	8a80dd3b-5970-54e4-9c9a-dcc46c8b7c0e	track	/NTC_COF	c4efd5b9334cdafb
+ITEM	8b063ba2-e7d0-49b4-8763-c430c60d373c	track	/Load-cell amplifiers/WT2_VBG	05dc0351d227cddf
+ITEM	8b178cb1-4ed7-5a92-a5cd-46a1ebb1fac0	track	/Supply voltage and current measurement/AMC_HLDO_IN	139fbb61f8de647b
+ITEM	8b56044b-1c01-40e5-bee0-bd623ba1ef68	track	/Logic supply/+3V3_REG	ac1c40bb00577390
+ITEM	8b6655c6-9b2e-45d7-9d2d-6eeb100503f8	track	/Supply voltage and current measurement/AMC_CLK_OUT	056803e62411339f
+ITEM	8b8b9fcc-224b-4e21-b4b8-228221f1bbba	track	/Supply voltage and current measurement/AMC_DCDC_OUT	12cca2204b80f642
+ITEM	8ba5bbe0-6ed4-5aca-9fc5-fd929d9bad58	track	/Load-cell amplifiers/WT1_SN_RAW	c4a099e9b4874837
+ITEM	8c0f0e85-4605-5a19-836d-fc995bd9f248	track	/Supply voltage and current measurement/AMC_HGND	bfb64a9a3de6106c
+ITEM	8c2f6d2c-8e02-5914-a926-951e1e746006	track	/Controller/USB_DM	6aea8f3534bdd973
+ITEM	8c3e9cf5-ef54-4cf5-b1d9-eba93fbf6854	track	/PT2_CS	c62fdd67383effb7
+ITEM	8c501851-e503-488a-8624-cc29b0864aa5	track	/BREW_AN	69e149bee160ccc8
+ITEM	8c50b161-0ca8-5617-bd7c-a70006cfe59f	track	/SPI3_MISO	95feb34b39701a6a
+ITEM	8c9862c8-25da-4c14-b950-a10cf6937214	track	/SPI3_SCK	acb42ca52cbf55f2
+ITEM	8cb61f3d-70ae-4683-b70d-d597a922e3d4	track	/Controller/VCAP	e7aa5892f1808e1d
+ITEM	8cc7d109-bcf6-5766-9912-e67628eed42d	track	+5V	dcdfd2f9ad17e617
+ITEM	8cced388-a695-480b-9b77-656144d3cc78	track	+3V3	bd7516b0c8e30e56
+ITEM	8cf01974-af5d-44bf-85f8-26db96f74cbb	track	/In-stream temperature converters/PT2_RTDINN	6e985b45586e3a70
+ITEM	8d17ed8a-409d-4067-9dea-0cf488e3ed03	track	/Load-cell amplifiers/WT2_SP_RAW	a74add1fa0c5664e
+ITEM	8d391699-cf4b-4f08-8954-887535517fec	track	/AMC_CS	407ffbc8acbda57e
+ITEM	8dc0785f-e13b-44a3-af19-2d89f9399c43	track	/In-stream temperature converters/PT2_RTDINP	36a4fb56d1fc35ef
+ITEM	8de1b58b-8cbd-5cd4-a08c-0fcbb4bbdd5d	via	/Pump drives/PUMP_S_MT2	b28ca93ef2c86c0f
+ITEM	8dfa0539-9716-5b0b-a47b-5d317598eca5	track	/Zero-crossing detector/ZC_N1	c6a5c7df6fa26853
+ITEM	8e20cc0c-fc96-532c-b7cd-f649cc187e10	via	/In-stream temperature converters/PT2_RTDINP	5a4b7d2203a45ac1
+ITEM	8e244642-fb58-516e-828f-9b13a58e1101	track	+5V	214fdb9a96ed2572
+ITEM	8e8a7a87-4a8c-4c15-b494-c56baec6d972	track	+3V3	8a12d5394d5f4042
+ITEM	8ef49baa-1d70-4157-af02-85fff1aaf440	track	/NTC_STM	79a562077a401887
+ITEM	8f230dfe-c844-4606-92cc-ed691eb68a07	track	+5V	e619a5942ab53679
+ITEM	8f2d8ba0-77c4-4ee1-a070-d9aa58433c45	track	/WT1_CLK	2e9e44f244bc6338
+ITEM	8f978dfb-bd85-598b-9130-1825f354bd87	via	+3V3	deac9a5b512b6d68
+ITEM	8fabaa6d-da0b-43d0-bd3c-ae3f7262b647	track	/SPI3_MOSI	d5ab3ee1fbc1d8e9
+ITEM	8fc0dff6-da83-4dcb-9ae4-4d6b4d82a29c	track	/WT1_CLK	8dd869e103d88d18
+ITEM	8fd5171f-cb51-5689-916b-8713744584a9	via	GND	0345f6e72ebfc1df
+ITEM	903b338a-c4e1-4c76-a0ed-75ae4d4c05d5	track	+5V	ae55019232168046
+ITEM	90408a10-1c89-4a88-807c-b4081a640e4e	via	+3V3A	3e8d0c5db9a4355d
+ITEM	904efd86-0247-40e5-80d8-fca90d8b019e	track	/CURR2_AN	17b2f7388960eb61
+ITEM	90562752-259e-4aa3-802b-6a0cf060c43f	track	/Load-cell amplifiers/WT2_SN_RAW	46f2ff0f49d0886d
+ITEM	9062102b-c2f1-5a90-ad2e-6291524dfe49	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	e7f136dc1c121e53
+ITEM	906ea769-c01d-5c96-a896-90751eb2ed96	track	+3V3A	64c6427e2a63bea1
+ITEM	907b1807-23df-5bc8-b38f-761b5ec1fb7d	track	/Pump drives/PUMP_C_TRIAC_G	01d69dd2bc34ab05
+ITEM	9084366c-5ab5-4e1c-9f3b-ed85cd2595ee	track	/Supply voltage and current measurement/AMC_CLKIN	36a830471e474a49
+ITEM	90b03d26-ba7f-5b34-8b38-63b927d511cf	via	GND	33c10337ee753766
+ITEM	90b37cfe-f9bc-5109-a196-491cee7c9544	track	GND	e5837f1c36a8ffe7
+ITEM	90c71299-f57d-54a9-841e-30ec0fc04b47	track	+3V3A	48fcd5f9d12cef54
+ITEM	90d113a8-f6f3-5a3a-8bc7-053ced5e8665	track	+5V	6ef07131de26cdee
+ITEM	90ea981e-7416-4124-bc59-7f61b8ae667e	track	/In-stream temperature converters/PT1_FORCEP	86e7b9e24b00cfbc
+ITEM	9111c976-3245-5a1d-9efb-343834b5647d	via	+5V	60cd4a25b7e530e8
+ITEM	9114aa81-de6c-42ac-8ad9-b48bbe172007	track	/Controller/VCAP	f2b606e5a07d0778
+ITEM	9125eeea-73b3-4632-815a-2f1f8ed5c8b5	track	/In-stream temperature converters/PT2_RTDINP	aad7017c1867f849
+ITEM	9184ad52-116c-5222-bc53-0b99c708b7e4	track	+3V3	b660a402a67b68b7
+ITEM	91c5c388-f1b8-412e-8776-69996a5d0d74	track	/SPI3_MOSI	0a9975aeec8c0fec
+ITEM	91ce0708-5701-5f0b-b733-ed3351f57f01	via	/SHUNT_SENSE_IN	b591c62ffa050535
+ITEM	92547b89-bf95-410d-b928-7e3021498a4f	track	/NTC_STM	a300355889ace730
+ITEM	925804e7-a403-56f9-8af1-24210b2fce02	track	+5V	c98b958264d193a7
+ITEM	927f5c09-1d9b-497d-9b5b-2ae0af4caa97	via	/In-stream temperature converters/PT2_FORCEN	89b33a4e2ca02185
+ITEM	92a9a8f5-640d-415c-b33c-2bbb6ff4fd85	track	/WT2_DATA	5dd62130688b4098
+ITEM	92b23ebb-6b3d-5326-b45c-0dd5f7195485	track	GND	b11dfd866af95a28
+ITEM	92c0422a-312b-51cd-9231-5175485fef0c	track	/Thermistor inputs/NTC_STM_SENS	a6598eb07d621aab
+ITEM	92f027ff-61f3-53b7-b833-d24c4406bf15	track	GND	0822b5f78ea11dec
+ITEM	9302b6f7-eb7a-5147-bf23-b009114d1437	via	GND	cda2109868f4ee6a
+ITEM	9316bed8-5b2c-5dfc-bca5-e1fc2690d2ce	via	/Flow, pressure and spare analogue inputs/SPAREA_RAW	e70e0268889bd551
+ITEM	934d67b1-d358-5910-ad76-0b58d2103ae8	track	/Current sensing inputs/CURR2_SIG	4b27a9ed7fc227e7
+ITEM	9366d721-ed7e-5e1a-a080-ddc8e2237ce4	track	/HOTVALVE	d9b92c650844f5b4
+ITEM	93db12d7-46af-4694-8775-08c9e848b34b	via	+5V	13e33cfa14640e13
+ITEM	9427af07-468f-54bc-9181-18105dd2119c	track	/Valve drives/VALVE_COM	8d31b212b366fd4b
+ITEM	94654fd8-511e-55c5-bb9b-cd799a7166d9	track	/Load-cell amplifiers/WT1_VBG	11d776a4d948ee69
+ITEM	947d4258-4d10-49a5-b9bb-548c6b87763b	track	/In-stream temperature converters/PT2_FORCEN_SRC	d342ed1c36088d3d
+ITEM	94a85a5d-77e4-5c4d-a3df-32794052536a	via	GND	cd5e58aec5dc61c4
+ITEM	94ac5149-e74a-5350-9b9f-22984f7b9aaf	track	+5V	e4c5ac7f3d15d727
+ITEM	94c1f343-e68d-452f-9a78-fc22c9bf13c6	track	+3V3	82f1a78281d7aa42
+ITEM	9500dc55-f5f9-5d9d-a6d3-8e739f6bf056	track	GND	cb853c996c405890
+ITEM	9515e8c6-6623-5b70-a98d-ac13b62625bd	zone	/LINE1	6f9c4f26723346c3
+ITEM	951b3c11-6424-5e86-a1ab-1dcf66c878ee	track	+3V3	13b0e60452789752
+ITEM	956e161b-c12f-410e-9b11-eacd4abbe607	track	/In-stream temperature converters/PT2_FORCEN	7a384e7021a03ab1
+ITEM	957096b9-9b85-5743-816a-7a208e4084c0	zone	/NEUTRAL	b2d048d3942f788b
+ITEM	958ecd93-7827-435d-91d6-6cf711575cc8	track	GND	d7a421b42aca456a
+ITEM	95bc0a98-e1a9-4be4-8d88-98b3d02c499e	track	+3V3A	9df82adb8ac9383f
+ITEM	95edcbfa-85d8-5567-becf-f071adbe5fa8	via	/Pump drives/PUMP_C_MT2	642a645468713992
+ITEM	9617476d-1899-5d4f-8777-9a417fd4b176	track	/Valve drives/VALVE_COM	91f5de098adf8f70
+ITEM	9646647f-9e89-5494-b06d-0f99563bb6a8	via	/Controller/USB_DP	c2e5ff3ec6c2cc8c
+ITEM	96697045-57d0-5477-9945-2b5377b07591	via	/Supply voltage and current measurement/AMC_HLDO_IN	69c78ae94c39e47a
+ITEM	9692e01e-7caa-413b-ad98-0a82a59b60e7	track	/Load-cell amplifiers/WT2_INA_P	d57fa819ebd7933b
+ITEM	9693d46d-7bdd-4139-8d27-1a16e9fe9ee0	track	/Supply voltage and current measurement/AMC_DIN	201ed9715a9f23ad
+ITEM	96ba9fc3-713b-45c6-b0fd-2c19efcf2daf	track	+5V_GAUGE	a209da4f30d3cbc1
+ITEM	96f33a64-1f08-5cbc-b093-60f8172710ec	via	GND	fa875886c15d1430
+ITEM	9717ed4c-6de3-4478-b45f-f92c52e523b5	track	+5V	06e2afc10bedccf5
+ITEM	975dcf08-e78f-5ab9-a088-fe81d32a6036	track	/SHUNT_SENSE_IN	3d25390b7c145a90
+ITEM	975f8ffe-34c6-4f69-b6fa-cf156d2c4152	track	GND	1019ecfb544a10c4
+ITEM	97af59f2-a6e4-4d2e-a2f3-92842025dfed	via	/In-stream temperature converters/PT2_RTDINN	662efdb4cf5fabcd
+ITEM	97afbae1-545b-4070-9edb-e970e5c0fcae	track	/BREW_AN	08b3771d0a20553d
+ITEM	97bb0d5b-8fef-4d83-900f-bba2ed808b38	track	/In-stream temperature converters/PT1_RTDINP	8c2982b983684024
+ITEM	97de1f3b-1f08-559b-aeb8-707249b936c5	track	/NTC_COF	d9b1e3f98ad64477
+ITEM	981a6944-8834-4ff3-a14e-393bc91b5e4a	track	GND	194028852a09d3a1
+ITEM	981b6ebc-6055-5ea5-b72c-ffa2e7790d84	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	6791a47107d5914c
+ITEM	9820ddaa-f486-4155-b437-9c1fab09ad4d	track	/Logic supply/+3V3_REG	48ba231c91ff5002
+ITEM	982a9c96-35e3-59ff-aafe-fad37e49e5aa	via	/Pump drives/PUMP_C_MT2	8b62591bb18bf4d6
+ITEM	9851148b-257a-4119-aa92-bc4ce5c3e908	via	GND	f5361f39ababc744
+ITEM	985d9ff9-ab53-4581-b62b-8e58e94cf083	track	+3V3A	64c42c9990f1c479
+ITEM	987424a2-afed-5296-94c9-d816bbf79574	track	/AMC_CS	09a608b08a704ba3
+ITEM	987f7af1-2461-507c-8f8b-4d48f84cf125	track	/NTC_COF	40d0ad139dd5d58f
+ITEM	98d37884-cffc-57c3-a5b2-bc4da7ccea53	track	+3V3A	58b6a9baf7ede778
+ITEM	98e9e5c5-219d-4038-9cd1-43f2b2e16dba	track	+3V3A	4d6a070189442c1b
+ITEM	99181668-5186-433f-847a-e74f5271bbd2	track	/PT2_CS	4a8d2a2ad2bc7513
+ITEM	993acc55-a2d2-452c-a686-b27ed3949363	track	GND	6c4efc57a0e64a84
+ITEM	993eec3a-2159-4cc7-b202-c17637683bba	via	GND	ea7a8660c7679322
+ITEM	995478b5-4e8d-403d-b742-b97f284156df	track	/Logic supply/+3V3_REG	8b668e076fc0898b
+ITEM	9955110e-c61e-4a5d-b38f-a609b4b3c8bf	track	+3V3A	2ce416334af449a1
+ITEM	997debbe-0c56-412a-8abc-fd3b73a8908b	via	GND	628169f4f19470a8
+ITEM	99968bcb-8b7d-4498-b6cb-31bade953489	track	/In-stream temperature converters/PT2_RTDINN	d6468ccb136277fc
+ITEM	99d0a206-6577-55d3-b3fa-2088e490c7c0	track	/Pump drives/PUMP_S_MT2	6611dac1b88aefc8
+ITEM	99d59d55-4823-4441-b4fd-ac767f76a81d	track	/Supply voltage and current measurement/AMC_CS_PIN	395a9dd34e8b1773
+ITEM	99e3eb15-be66-491e-bec0-c78fca066606	track	/In-stream temperature converters/PT1_RTDINP	71e866d9e43c01a8
+ITEM	99ee55c4-3d8d-4af4-92d3-8a0b14576b9b	track	+5V	3fec34ab63f519ab
+ITEM	99ef3d98-fbb9-5cab-8454-0cbaf2d0c2c1	track	+3V3A	65f8a77d446f1276
+ITEM	99f07567-4cc6-4d21-8c51-fc0a27699188	track	/SPI3_MOSI	370a4482d3525f44
+ITEM	9a1cec2d-90f2-4af4-8c64-54395bfea1f6	track	+3V3A	86d5f33129267af6
+ITEM	9a3b3e71-6b94-4e3f-8ac7-c4be24d1369b	track	+5V	4b57cb086220e749
+ITEM	9a3eebc8-91ea-5bc9-b0c3-40c0a9bd9851	track	/Logic supply/LINE_MOD	97c2c86187bc358a
+ITEM	9a777a3e-97f4-43a5-adf3-815a2d1d5761	via	GND	fe31935f7b20b368
+ITEM	9aa0a079-3f74-493c-bbf1-ab6060b7e13d	track	/Flow, pressure and spare analogue inputs/BREWA_DIV	35434e4c3d51d635
+ITEM	9aaabc64-b9b0-5263-9093-f974ce8254c8	track	/Supply voltage and current measurement/AMC_HLDO_IN	d0f6685183519698
+ITEM	9ae5980b-c85d-5fb7-beb9-70c35e948c9d	track	/Logic supply/LINE_BR	3609c07e56dd733e
+ITEM	9b01df62-1d4f-4aff-91d9-52362c535488	track	/WT2_CLK	53a6340bfcfeef4b
+ITEM	9b139d90-534b-42d0-a7a4-290954f2763c	track	/Logic supply/+3V3A_FB	0eb7e7659169f15a
+ITEM	9b5604f5-5bc1-5960-a197-adc7c501dce2	via	/Thermistor inputs/NTC_STM_SENS	97f6cd7e266fa0bd
+ITEM	9b874ae2-f285-47e0-8949-fcd8f8dad3c9	track	/AMC_DRDY	7eeab76e45c7b482
+ITEM	9b9603b7-9d61-4598-933a-c1f4c71246b3	track	/Logic supply/+5V_MOD	3069aacc0fb38d09
+ITEM	9c06e96a-a140-4352-9c18-68289b4ca492	via	+3V3	c7b7d1ff6f5fb769
+ITEM	9c1fa8c0-0a29-5790-8611-2fa880ca4492	via	+5V	e3f33d89f466278a
+ITEM	9c7907a2-0e19-5d75-97f8-cbdc57f8125a	track	/Pump drives/PUMP_C_OPTO_MT	a50ae8e70f561cdf
+ITEM	9cb508a9-85ad-4f64-92d9-22475e09031d	track	/In-stream temperature converters/PT2_RTDINN	022b494bd80c39d3
+ITEM	9cf08264-c538-43ad-810a-774d5836a348	track	/CURR1_AN	2c4a87cd3ecfede7
+ITEM	9d0aab51-c784-4243-9161-029ee77cf084	track	/In-stream temperature converters/PT2_FORCEP	4b46fa9c70138938
+ITEM	9d11f634-e585-4ad4-b5e3-84f1389eb912	via	+3V3	d768564e915990e3
+ITEM	9d1c67b9-da4a-4ab9-a274-d615fc5dd142	track	/In-stream temperature converters/PT1_RTDINP	25939b174697bb24
+ITEM	9d22ac72-15cd-57af-aecf-f7f5c6b346b4	track	/Logic supply/LINE_BR	a286f1b5d05cda49
+ITEM	9d2a5190-7846-5b70-9dbc-41cf5006129f	track	/NTC_COF	852634ff9c14cb60
+ITEM	9d50d106-da11-5d63-bf28-05dd9072e73f	via	/Pump drives/PUMP_C_MT2	fc2573a5d2c1bbbd
+ITEM	9d982b06-57a9-57ab-85e6-2a5601a198c8	track	/Supply voltage and current measurement/AMC_HLDO_OUT	7e07b5843cdcf99d
+ITEM	9dbc1d60-53dd-4120-a5b7-e8241145667d	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	af200efb6a95585d
+ITEM	9ddfed05-86a8-4139-949b-5eff6b5683fb	track	/In-stream temperature converters/PT2_FORCEN_SRC	833362071493214b
+ITEM	9df18713-f955-41d1-8c75-01aafaa689a9	track	/Controller/USB_DP	cfb67782ae7d524a
+ITEM	9df7f001-e8ee-59da-b76d-4efd6cfe7cbb	track	/Valve drives/VALVE_COM	1193dbe2693422cb
+ITEM	9e228328-911c-4066-867b-b23b5dd69006	track	/Load-cell amplifiers/WT2_SP_RAW	b9d08df0b7d5f1fa
+ITEM	9e2c9856-9c27-5c66-9477-7f5d676dd291	via	GND	45b75c906578ad09
+ITEM	9e2dfb06-ecf1-41be-a98c-f0c43b497070	via	/Controller/USB_DM	1e4c72b8b9b93dbc
+ITEM	9e6a017b-5fbd-4af9-b9df-6751ba169d44	track	/Controller/VREF+	f064c4f41a2ef26a
+ITEM	9ed30e46-02cf-483d-9be8-d73cc8ff7bb9	track	GND	b41ffa27cf2d3743
+ITEM	9eee6373-3cf0-5279-af29-8ba33f0fb5b5	zone	/Pump drives/PUMP_S_MT2	0139aecf146a1e59
+ITEM	9f1d4711-fd23-5ce7-9de8-dd59c980dfdc	track	/SHUNT_SENSE_IN	86146395353944f4
+ITEM	9f2743b3-b7d9-5de0-a24b-f3796ba37500	track	/In-stream temperature converters/PT2_RTDINN	04671ed56b713d11
+ITEM	9f4cffb8-e565-5176-ac5b-a08a59c0397c	track	+3V3A	32e9829909f799b7
+ITEM	9f604966-024d-496c-a549-c025c1854bf6	track	+3V3	3962b09124ea21c1
+ITEM	9f791f08-56bf-5720-908c-15d9210dedb9	track	+5V	a49433de7b57a007
+ITEM	9f793830-bd6f-4e9b-be13-b28b174dc0b4	track	/WT1_CLK	bc00baabb573a011
+ITEM	9f87931a-2b97-5d70-a6af-ee7f13aa9fdd	track	/Supply voltage and current measurement/AMC_DOUT_PIN	1e2b376d46614318
+ITEM	9f889d19-063d-51b3-9c21-1c2c0487a14c	via	/Pump drives/PUMP_C_MT2	c848c44f8a0e1046
+ITEM	9fb5b117-3210-4906-b34a-d977e62a5f63	via	+5V	0b8806aeed483020
+ITEM	9fd98013-db0f-5f92-a752-f0234f4af0fb	track	/Supply voltage and current measurement/AMC_DCDC_HGND	1c8a33765b668f3e
+ITEM	9fe6bc2b-3f7e-418a-a32b-1a573b94548e	track	/In-stream temperature converters/PT1_RTDINN	be38163a4a98db40
+ITEM	a000c7de-ac18-5815-bd44-48b99b35b1c2	track	/In-stream temperature converters/PT2_RTDINN	704d211ccb365bc9
+ITEM	a037ab90-b2c9-5836-87d8-820f15786400	zone	/NEUTRAL	fa2bad177fc614bb
+ITEM	a04b64bf-dcc1-58cd-a4dc-5131b26a850a	via	+5V	fa34c4e99215dc81
+ITEM	a05dd326-4d72-49c6-8745-6a0471b87624	via	/AMC_RESET	bf9ad25b23a0dfb4
+ITEM	a0b4e9bb-d927-5afe-945b-8f46b4b0347c	track	/Zero-crossing detector/ZC_LED_A	b268c108f11906f1
+ITEM	a0efdc77-6710-515e-97dd-e90cf4214c8b	via	/NTC_COF	9ec77341a41d445d
+ITEM	a0f10951-a94e-54d7-a4a1-0d759cfda5b2	track	/Current sensing inputs/CURR2_DIV	b7e800e46b23503e
+ITEM	a0f8fd88-69d4-46db-896e-994a7599a6f9	track	+3V3	b9fc6d2aa3a7b0fb
+ITEM	a1420cb1-60ac-527e-b5cd-97bd99575b23	track	/AMC_RESET	fbae1d3723d51b2d
+ITEM	a1429794-2154-4e02-b22a-8085e3a52860	via	GND	243230701475e795
+ITEM	a172cc52-0edf-4d4e-99b8-c6d0b59daf2a	track	/WT2_CLK	d7f85d06559838ea
+ITEM	a1aa483f-9fb7-4d58-9cc2-d1e963e6deec	track	/Controller/VCAP	d635da9f582be475
+ITEM	a1fa17b2-1d1d-5e43-a78d-67e318e80ed2	via	/Pump drives/PUMP_S_OPTO_MT	fb9e4db71660ae83
+ITEM	a20a8741-8605-4408-8e06-97bbe6a39779	track	/SPI3_MOSI	d616323fbed79822
+ITEM	a2164f9e-8773-5081-87a4-e666be371ef7	track	/In-stream temperature converters/PT1_RTDINP	f23f5576853fa5f7
+ITEM	a2183cae-5608-5621-8e92-99467d2ee0da	track	GND	1609ef96ec6d5348
+ITEM	a22f1b01-40b7-5e34-b0fe-119ab2fc38d2	via	/SPI3_SCK	8893f36ff9565d28
+ITEM	a22fce59-20ca-491e-81a5-3e1e31a3f27a	via	GND	a9f2586fd2e4fb02
+ITEM	a269de7f-4fac-513d-a8ab-b9baf920de8c	track	/HOTVALVE	c2421a7a85d75d06
+ITEM	a2845146-f3c3-4e0a-91a6-bcc807074bd9	via	/CURR1_AN	82796d7756656439
+ITEM	a2a7e763-943d-474b-8880-73877b017467	via	/AMC_RESET	ac3a356f5c5976fa
+ITEM	a2bd625b-bec5-4c39-8f33-fd4818e40d5d	track	/In-stream temperature converters/PT1_RTDINP	12158f374c650e9a
+ITEM	a2c0f228-950a-569f-bf64-bd2cfb36bccd	zone	/Mains entry and load feed/LINE_IN	c57281ed128417d6
+ITEM	a2cd982e-851a-5aba-b716-f10ba3b305fe	via	/Pump drives/PUMP_C_MT2	27d824de1e260cdf
+ITEM	a2f0ab67-ad2a-468b-9f8d-d9b8d037186d	track	/SPI3_MOSI	b9507d11296873e6
+ITEM	a3033dc9-3ca8-5a81-bf0e-cbf1c7b27dd7	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	6be928b48190d1df
+ITEM	a3099910-3ced-4653-96b4-a8f92c9604b1	track	+3V3	3caada59dcaf454e
+ITEM	a31b7af0-1002-58c7-aefd-6ea8d7fb0e53	track	+3V3	e63a1821e8c300c2
+ITEM	a34e3b7d-e6ed-4bf2-bd72-8a64e7037356	track	/WT1_DATA	adef8e2b1b1553fa
+ITEM	a3af9f06-4ea2-508a-a13a-9453782d14a0	track	/Pump drives/PUMP_C_OPTO_MT	062b585492c2825b
+ITEM	a3b76f78-37e4-457a-9f31-f4243dbee48c	via	GND	f2f1c461f2d2d01c
+ITEM	a3bbacb3-c943-44e2-aacc-b66bc21922d8	track	+3V3	0a685d924b8ea22b
+ITEM	a3cb1584-fe5c-515f-b2ae-8676251c45ec	track	/Load-cell amplifiers/WT1_SN_RAW	1dd2c4c799c0f526
+ITEM	a3eaad66-c135-529a-9722-804be00a73ed	track	/Supply voltage and current measurement/VMEAS_N2	2e0ccf0b1d0b9c35
+ITEM	a4031bc9-d6e2-4da0-b8bf-6db59708d098	track	GND	59082d1397fd652b
+ITEM	a4512426-4093-4c68-8e49-522f21ba3474	track	/In-stream temperature converters/PT1_RTDINP	9261e7103316e1d3
+ITEM	a456b4d4-435b-5c9c-b4c6-16d3e4706014	via	/Pump drives/PUMP_C_MT2	646c5f73c4297dce
+ITEM	a469fa16-02bd-5896-a75a-4e5ed70bc5b0	track	/Logic supply/LINE_BR	d2257571c6e79db9
+ITEM	a4a4956e-e38a-4ba6-9b7c-aab6db7baa08	track	+5V	e57aef284becf6e6
+ITEM	a4a7c489-a88f-4896-b0fe-e7c718a0a601	track	/BREW_AN	9ad9e26f65139bbe
+ITEM	a4ac594e-69e9-57d0-a88f-2541029b0fcc	zone	/Mains entry and load feed/NEUTRAL_IN	3b370d5da9bded7d
+ITEM	a4bcda2d-c6a9-4178-a4eb-c0c8e29c9296	track	/STMP_AN	befe4d7d6e2fbfd9
+ITEM	a4be869c-a694-562c-8261-fa6f364a4bfc	via	/Flow, pressure and spare analogue inputs/SPAREA_3V3_SRC	377b33e8aad1cd37
+ITEM	a4c2c20d-9f01-4346-9b01-0eba03bf0521	track	/AMC_DRDY	f205c196a41a5c25
+ITEM	a4ca8ada-23f4-4015-b933-666829200ac4	track	/WT2_CLK	3849fda581f6a39a
+ITEM	a510b8bb-9a3b-5f99-9bc3-5fde0054c046	track	/SHUNT_SENSE_NEUTRAL	7c9c00456c3132d7
+ITEM	a51724cd-ef18-585b-bc88-82c63f88fd94	via	+3V3	5beec43c7886a30f
+ITEM	a553777f-9313-4535-a37b-17d435bb7868	track	GND	3f760a74ef77276e
+ITEM	a5654cab-d7bf-5cc5-8d6c-43855f55e7e7	via	+5V	9cd72025e7f94055
+ITEM	a56f4344-3276-45be-a382-05d7f2a664fc	track	/Controller/HSE_OUT	c3187c594f6cc3fd
+ITEM	a57abab1-eaa6-487d-bda2-0720c7c40fec	via	/BREW_AN	672a5f2800611bf4
+ITEM	a59bb304-4434-5919-bc9b-56230a064362	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	3d789073ad6a2577
+ITEM	a5cd08c7-6db2-53b1-9c01-5ed722651094	track	/Controller/USB_DP	c4d07d29e8fedb2d
+ITEM	a603eb89-e331-507d-8b43-ae3f75702d5e	track	/Supply voltage and current measurement/AMC_DIN	c0b1b5c40845d366
+ITEM	a6359c3f-0365-5c49-ac35-f96b4e2d4c36	track	+5V	d96112041d5b3c9b
+ITEM	a6399eb8-957c-4c21-a28f-0919f051787b	track	/In-stream temperature converters/PT1_FORCEP	97b991a08dcffc98
+ITEM	a63f9eee-39ba-57ce-91ff-f40017615dbb	track	/PT1_CS	2b718d89b1490e72
+ITEM	a6752ed3-3204-5757-a551-2c45f02fc9d4	via	/NEUTRAL	77187c8b110e3612
+ITEM	a6b7b406-f71f-595f-b645-555cda9c7183	track	/Supply voltage and current measurement/AMC_HGND	367958e52323e6f0
+ITEM	a6f7964c-66c2-4041-84ef-5a2eb18e4522	track	GND	0267e0a3130f61e1
+ITEM	a71ed232-98ba-5c75-9cbc-ea33824ece4a	via	GND	7f664711278198a5
+ITEM	a74a3d63-6587-46eb-a921-6c435843d6b8	track	/SPI3_SCK	9e7f9d25a3512846
+ITEM	a7b746e2-c711-5005-a2be-0df2e32daa02	track	/Zero-crossing detector/ZC_LED_A	6c13e6996074ba8c
+ITEM	a7c29c31-b07c-5422-8f2d-613385cc9445	track	/Supply voltage and current measurement/AMC_AIN0N	4195d21b12b2e053
+ITEM	a7d42179-433a-5948-a717-7d3295c07cc1	via	/SHUNT_SENSE_NEUTRAL	885064b4d4d0526f
+ITEM	a7eb2ad7-6bbf-5971-9679-ef0dd2dbc0bd	track	/In-stream temperature converters/PT1_FORCEP	7f842e2608aed318
+ITEM	a8435863-8e28-5bf9-9848-796deabbe644	via	/Pump drives/PUMP_C_MT2	bff79e611f158e06
+ITEM	a85826b0-e217-5953-a392-552f85adc86d	track	GND	5d8b89073fb76786
+ITEM	a85ff5f3-e1c9-5829-9845-1337420c724d	track	+3V3A	f24ffed214595de4
+ITEM	a8a34a52-4d7d-5b07-8a26-a560d5c576cb	track	/HOTVALVE	bb980219e1e4c465
+ITEM	a8d58762-28f7-4090-a6b3-602b36bb65da	track	/Logic supply/+5V_MOD	4cd8af6ae5cd94c7
+ITEM	a91c02e4-b554-5290-a655-827d64a25f92	track	/Supply voltage and current measurement/VMEAS_DIV	b07b3d8faaf85c9f
+ITEM	a93472a5-28dc-5ea1-a8ef-25059c5714dd	track	+3V3	de61e644f639e885
+ITEM	a94c3cb1-cfc9-4429-93b0-856bb1240528	via	GND	3aaf9f7f466d381c
+ITEM	a9670036-b33c-443c-8771-bdc7d28afbdc	track	/WT2_CLK	bdb4b9aa81b284b0
+ITEM	a9b0d8a1-520e-4dad-8cd3-2483e9e6febf	track	+5V	c4513ad9d1cd8174
+ITEM	aac05aee-8879-5007-b298-a8c9799e6e4a	track	/Zero-crossing detector/ZC_N1	addfbfff509540e1
+ITEM	aacdb9f1-1477-5009-8ac0-387b80e78c68	via	/Pump drives/PUMP_C_MT2	70d2a5ef809ac386
+ITEM	aacdfa1c-4219-4c8c-9f6a-898d4eecad77	track	+3V3A	cab2b0b5b1de5c35
+ITEM	aad0f2d9-83a4-5501-8eb0-d968deb02dae	track	/Supply voltage and current measurement/AMC_HGND	00384479983372ad
+ITEM	aad42b2e-a9b7-54fe-8bbe-a74156b09516	track	/Controller/HSE_OUT	8d3e4789ff4629f6
+ITEM	aaef420a-67d1-4d30-998f-16e9a2a0975f	track	/In-stream temperature converters/PT1_RTDINP	b84c3cc5bb0e07fe
+ITEM	aaf8426b-5e3b-5ca0-aa1c-120fc4e3f276	track	/CURR1_AN	4e004109bb2b31a0
+ITEM	ab0141d6-a234-55b4-9f49-ae24d5846734	track	+5V	62744422934d3fe2
+ITEM	ab0371ee-3d57-435b-b2a6-af5eba8f237b	track	/In-stream temperature converters/PT2_RTDINP	f0ab99ee27fc96e3
+ITEM	ab1b6439-5dee-5e6a-858a-f56ce7be1b62	track	/Logic supply/LINE_BR	82a71f464eab78e6
+ITEM	ab4151f2-3a23-42fa-b013-2cd4f018dfda	track	/In-stream temperature converters/PT2_RTDINP	d85e23604cab313c
+ITEM	ab4695f2-1c2a-4f16-a99c-c8fa10883239	track	+5V	ed273568442706c6
+ITEM	ab52ca75-7cad-571e-8fae-0b889ef636e2	track	/Supply voltage and current measurement/AMC_AIN0N	4b227e18cf761a25
+ITEM	ab908ff7-4e77-5836-9fb6-13f36e3fdf5a	track	/HOTVALVE	775aad63e40c389f
+ITEM	abcabe50-4bc4-484f-9383-53d3c7162893	track	+3V3	5e92c0d1f34c7abf
+ITEM	abf5eed7-3641-4fc1-86ac-6b2ef4377bb7	track	/BREW_AN	4fed70827f537afc
+ITEM	ac18aace-1192-4b4d-aa32-6d0bb6966873	track	GND	299cc24bf0783ac9
+ITEM	ac1e916f-e1c3-4971-a2df-abba700e72b1	track	GND	6b2d330672a8bec6
+ITEM	acd9006f-1893-5902-8211-d5ef744978c6	track	/Thermistor inputs/NTC_STM_SENS	d4a2ec045b629de8
+ITEM	ad4159ff-9b86-5c90-aebb-5e6c29c8fabb	via	GND	ccdf3f5cc760e0dc
+ITEM	ad62dfc9-db5d-47b4-bb41-eea76b5ed414	track	/In-stream temperature converters/PT1_FORCEN	eaa290c2062c19ef
+ITEM	ae3c6227-e68d-51f3-90ac-78925a692ee1	track	GND	4d5aa86e7060b504
+ITEM	ae789d00-687e-4517-be7d-a847b0c5ac94	via	/Flow, pressure and spare analogue inputs/SPAN2_DIV	d227ee9483ceee60
+ITEM	ae917adb-61c4-4716-8fa4-4907effa868a	track	+5V	9e2bb9eee8c7ea2f
+ITEM	aea148ac-2c79-4699-ada8-0897ab67f8e9	track	/SPI3_SCK	268d16a4fbdb6c73
+ITEM	af16f82f-97f6-44f6-86f7-fd2fd2231227	track	+3V3	d72e8fce95d97336
+ITEM	af31da68-8231-4341-a9ca-5a46834b6b3b	track	+3V3	6a0f4ed27dac7c5e
+ITEM	af3739e2-0c26-55d4-89c6-dd947dd0da54	track	+3V3A	7e6390f655299268
+ITEM	af57eaea-cd0a-44fa-89ad-f132c6eac763	via	/Flow, pressure and spare analogue inputs/BREWA_RAW	8eb783099ae171b7
+ITEM	af7b0e34-3c5d-5a12-81f4-1ed0cd204f9f	track	/SHUNT_SENSE_NEUTRAL	1d4510949cb7726a
+ITEM	af835280-0c64-4749-bc12-7d146a441651	zone	+3V3	e5d3ebc827f8d7e8
+ITEM	af8db1df-36f8-4cf0-ae00-9bf427685d52	track	+3V3	5e57053489260d22
+ITEM	afb57b66-40c7-504b-be07-02de55ac9002	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	ac16497e165f8c67
+ITEM	afe86b5e-624b-57e6-8fe8-517bff873d1c	track	+5V	6eb79495d2f682a5
+ITEM	b009454f-20ff-4121-aec5-a6a51228f57e	track	+3V3A	c97ee67fdd266778
+ITEM	b0983ffb-5044-453e-81b1-dc0e1784c2ee	track	/NTC_STM	6228ed83b68efa4c
+ITEM	b0b905d1-6d48-50d2-8094-01ae61391883	track	/Supply voltage and current measurement/VMEAS_DIV	cf3d511b45c6e398
+ITEM	b0cfbde6-3ab7-4053-923a-ae8442365b0f	track	/Controller/VCAP	16840e7ef4881eb7
+ITEM	b113edc6-aaf4-538f-8490-45e4f942c2fa	track	+3V3A	8ab55cdce22e5c56
+ITEM	b13ea06d-278d-5518-85c0-6be1e098c833	track	GND	afcc9e8b5d88249a
+ITEM	b154eac4-fee5-4fcd-8a01-385ef2f204cf	track	GND	6657353404335835
+ITEM	b1bf65ed-100e-4ddc-97cb-0324bea561a6	track	/In-stream temperature converters/PT1_FORCEN	1256fa478d793520
+ITEM	b1d562a8-84f4-5bf2-8390-79bcdde1eb59	via	+5V	f038dccebc9c8995
+ITEM	b1ed3f0c-fb22-4442-9a97-816e621e4640	track	/In-stream temperature converters/PT2_FORCEP	1708d2eb208401e2
+ITEM	b2036323-5dc1-4ac0-ae1b-0d9f7b9eebf2	track	/Controller/LSE_IN	1eba696105c77056
+ITEM	b2512f1c-bca1-50bc-9cf2-5ac4e51443cd	track	/Supply voltage and current measurement/AMC_HGND	4822509cc9c063ed
+ITEM	b25d662b-75cf-55f4-a285-cb9329afc7c2	track	/COFVALVE	50bbb14b193a84c3
+ITEM	b2932248-50a3-48fa-b8b2-8902124dd55e	track	/PT1_CS	b08d8faa53e844eb
+ITEM	b2971a00-838a-4f66-8584-0bc3e2f3d503	track	/In-stream temperature converters/PT1_FORCEN_SRC	f45389810a0e886b
+ITEM	b2ddc394-f207-4c6f-a9f1-e66b537048fd	track	/NTC_STM	eaf11f9ee7a4b98c
+ITEM	b2f835ec-fed7-469f-bf4c-2f536997bb99	track	/SPI3_SCK	46f65037b02bca20
+ITEM	b2fc2e10-490c-4d4f-a630-33d6404af45f	via	+3V3	7e213917998769e4
+ITEM	b301e68f-f196-4589-87ef-838f5de44805	track	+3V3	6c2122be3d99dff9
+ITEM	b30e98d4-0a6f-483c-9159-fd2857b27d20	track	/Load-cell amplifiers/WT2_SP_RAW	c7eb0f8255e14785
+ITEM	b3199793-5642-4776-a734-199591c96cb1	track	/SPI3_MOSI	9f3a87dd41ba6c3b
+ITEM	b3565be2-a696-585a-b21e-e319be3629cf	track	+5V	ff6b7c758db17499
+ITEM	b3624cb2-b3b6-5ebc-8cda-69619495c2b4	track	+3V3A	9b6a263ccc749dc2
+ITEM	b386d73a-2e65-4ab8-8e5a-540745c44048	track	GND	c66fffcaed57a5ec
+ITEM	b3898d20-40f4-4914-ba1b-59d0eaba146a	track	/Controller/VCAP	84e965bc3b9a5591
+ITEM	b3b7b3ab-b59d-593a-b606-ab6b4e34477e	track	+3V3	5b7e3ad3ab8a08f9
+ITEM	b3bdc979-a982-5d76-b0a7-103af09326c1	track	GND	036e8ad9bd7572f8
+ITEM	b3cd5998-2b3b-483f-af98-face578add84	track	/In-stream temperature converters/PT1_FORCEN	0f72a72103c5fa49
+ITEM	b3f307e0-2519-476b-b195-f3b3dcd02bc6	track	/Load-cell amplifiers/WT2_INA_N	5ab51474b5b6f699
+ITEM	b4205c91-9928-5202-acc7-5311fa8b3ddf	via	GND	8ab0cae8beca1da7
+ITEM	b45ab537-3d9b-4123-b268-4ade615a5dd2	track	/Supply voltage and current measurement/AMC_CLKIN	3ba28f7c2f0bbbbd
+ITEM	b4aa409f-873e-5d9c-a791-909277936ba5	via	/In-stream temperature converters/PT1_BIAS	4c4b38af9514eec9
+ITEM	b4aadc35-2e36-5efc-ba9e-4cec337a0095	track	/Pump drives/PUMP_S_OPTO_MT	e225bd2947ccd8f7
+ITEM	b4d737ee-daf8-5d63-87c9-257bc5e3ad87	track	/Load-cell amplifiers/WT1_SN_RAW	285795f8ea7b8a63
+ITEM	b5298f87-b22f-45be-a543-db732a24f215	via	+5V	56771b4f2eb8b40a
+ITEM	b52bc7ee-d650-46b0-882e-a2f0ec2a1cac	track	/In-stream temperature converters/PT2_FORCEN	0bcf68a10e830423
+ITEM	b59a526c-03fe-59f0-adb6-295a9e061381	track	+5V	781ff14182a1b2a7
+ITEM	b5ef24c5-4298-48a3-9437-70d89b0f43d7	track	/USB_VBUS_F	a9bacb2e3951a834
+ITEM	b683ec0e-5adb-48c1-9927-99c3696bd4ae	track	/PT1_CS	80ceacc140de1c84
+ITEM	b6954945-a9e0-5a90-97c9-00537b7d0b4f	track	+3V3	70e1669caef079eb
+ITEM	b6b2269d-1f15-4654-bfb8-7babca38b3d4	track	/Controller/USB_DP	07852120117212b0
+ITEM	b6e19a8e-65f1-4e17-8197-8c6d8dbd5210	track	/Logic supply/+3V3_REG	463a448a139e6b7b
+ITEM	b70473f8-dc2a-4bd9-aaaf-92b4077c2726	track	+5V	5efc60b3987bcbd9
+ITEM	b7667bf9-e925-4ec1-83bb-cb9857676fe4	via	+3V3	4e40d06945b49f8f
+ITEM	b76c9624-028d-57cb-b603-662a05204beb	via	+3V3A	98e7fcac7525f962
+ITEM	b777a8ed-0c49-481b-9b19-a278ccc9a8bd	track	/SPI3_SCK	529f6ec9d5c15656
+ITEM	b7b46788-75d5-4a7b-bd3a-7a696f2281de	track	GND	e2389b634be1739e
+ITEM	b7d3e062-c236-49f0-8490-0a369ec1b57b	track	/Controller/USB_DM	c08200fe34053eb3
+ITEM	b80d9f32-0166-4431-8ade-5121a0e3b478	via	/Controller/USB_DP	10b73d32bf485b70
+ITEM	b8270300-ce8e-5923-94dd-96dbc80a928c	via	GND	a3b3977bb232b5f9
+ITEM	b8576511-0916-57fa-81b7-d9e06f6419a3	track	/Zero-crossing detector/ZC_LED_A	a1a57833bb07dd43
+ITEM	b8646c5d-537c-4703-8fa2-a919ea388060	track	/PT2_CS	ad60f9e2b7feac3e
+ITEM	b8833584-08e0-58a9-a0c3-51b460dc156f	track	+3V3	f7cd5308f7900dff
+ITEM	b9119384-90d3-41d9-b79b-bf68ff1e32e1	track	+3V3	6c335ce0d4f3426e
+ITEM	b97503e2-6bdc-4f66-85e1-0e118d089992	track	/In-stream temperature converters/PT1_RTDINN	264ea5d869251bc2
+ITEM	b99c169c-ac79-40b9-9574-b47cdd286b9d	track	/WT1_CLK	eae5536843a25e5f
+ITEM	b9dd0d8d-3808-42ae-9106-9033b20de147	track	/WT1_CLK	ec1d2d5983a7175a
+ITEM	b9e141fa-789b-5878-8798-a7d804bdf184	track	/Current sensing inputs/CURR2_SIG	f12af8cabaec46e4
+ITEM	ba039039-4e7a-42d6-8e3f-fed47d42f919	track	+3V3	ba158b848b8b5122
+ITEM	ba1006cd-7411-56e6-88c8-8719cee0f74c	track	+5V	fe1a22c407198a0b
+ITEM	ba31af38-d1e0-5653-8105-426c35b476fc	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	83d283683b7c5cb4
+ITEM	ba551c95-e21b-437f-bb09-adca56c5e079	track	/In-stream temperature converters/PT1_RTDINP	6233297e3ac2b81e
+ITEM	ba7bbbcb-54a5-48ba-906e-d50afed629b0	track	/In-stream temperature converters/PT2_FORCE2	1ec561b0ae918320
+ITEM	ba886028-866d-55d4-b659-769159057972	track	+3V3	4191257659624937
+ITEM	ba8da77f-3cdc-59ad-aecb-9d15e884143a	via	GND	d6a40cab8ba49b17
+ITEM	bac21ac9-b20e-5428-8e15-ebf9db2e230a	via	+3V3	5c2f6e71d0014bcd
+ITEM	bac5365e-d03d-5e5b-a98d-2040d246309e	track	/Current sensing inputs/CURR1_SIG	0c36d5669e1d12dc
+ITEM	bacb687b-640d-4ffa-b271-ed82762a247e	track	+3V3	d83ed97b5b2039e6
+ITEM	bb14bab5-d2b0-4ab3-9da3-c62ada37f807	track	+3V3	3d3219179a2d4590
+ITEM	bb164025-8ff3-5310-bc81-cf11c2be929c	track	/Valve drives/VALVE_COM	507c351735486ede
+ITEM	bb4f0e35-6e1a-5ddb-9a22-0710301135b9	track	+5V	7ce93e64a3773743
+ITEM	bb5f365f-360e-431e-b1d6-e4279ce405de	track	/In-stream temperature converters/PT1_RTDINP	9c116aad27c2986c
+ITEM	bb7000b1-1ad9-56ea-8547-029e3381ee91	track	+5V	0eea296c4b222b53
+ITEM	bc0bb7d1-2b26-4a81-9eb8-0bfb8c06c3aa	track	+3V3	0202f02f89c4312f
+ITEM	bc503da5-a7fd-5e74-b135-be010e83fbb5	track	+3V3	3a9d4aeeb3803ce5
+ITEM	bc6194e3-c461-4055-9c8a-6e3cc1508a60	track	/NTC_STM	64e30a3d8dff012f
+ITEM	bcafdf4d-bdb5-45cc-b3ff-48c372e74e37	track	+5V	f4a6d41ac20b6080
+ITEM	bcbda0ef-88ef-40f7-adb3-45cb8f3d5bd2	track	+3V3A	658b09db29b674a8
+ITEM	bcc55af5-bc33-498c-9c48-2ca59e57c857	via	/In-stream temperature converters/PT2_BIAS	26fae363828448c8
+ITEM	bd00f3a5-466a-5075-8119-3a2e38f0a4df	track	/Logic supply/LINE_MOD	57c42382969ab953
+ITEM	bd081832-b444-53a7-9411-03c17932da82	track	/Supply voltage and current measurement/AMC_HGND	158c1e0b3f93b891
+ITEM	bd565784-766b-57ab-9fe0-65e5804e3017	track	/Supply voltage and current measurement/AMC_AIN0P	8d8193496c975615
+ITEM	bd7c5917-b5e1-4f16-b734-db4613c0aa73	track	/Logic supply/+3V3_REG	069f6b4d31af6f82
+ITEM	be128582-1802-5ccf-bd54-ee694e50669e	track	GND	794a7745528edfe6
+ITEM	be2af6ee-2841-4aff-ab3b-c2bc96f47fb3	via	GND	c8b1d5acfb80e33d
+ITEM	be37c231-f03e-5fd9-a9ee-53f9cff9cac6	track	/SHUNT_SENSE_NEUTRAL	a6122c41792c09e5
+ITEM	be819d1a-085d-5dc7-9a7c-19fa619d6593	via	+5V	94dfefbcd8e992c1
+ITEM	beaf189f-6b67-4b93-b863-119347d1c49b	track	/In-stream temperature converters/PT2_FORCEP	ad3cb3a0185d6379
+ITEM	becf73d2-29d9-5eb1-b525-166dfb21fc22	track	/Pump drives/PUMP_S_OPTO_MT	9ea142235cd01360
+ITEM	bedb5e5b-794e-4af0-9c25-b6df01876235	track	/SPI3_MISO	2f3fdfc79301eecd
+ITEM	bee5267e-bde0-5359-8c68-8aad94ad7c6d	track	+3V3	26cd2fe6ed6c29f3
+ITEM	bee61165-caed-5b69-8f8e-4d5e31e91b85	track	/In-stream temperature converters/PT1_FORCE2	35eeb48415fce746
+ITEM	bef6e2f6-2796-4972-b9ec-a134d9673312	track	/In-stream temperature converters/PT2_RTDINN	0fc31b2cbe6f4848
+ITEM	bf3117cb-6436-51d8-be4a-9808740251a1	via	/LINE	bebf69b790f1f58b
+ITEM	bf31dcd6-7f82-5924-abe0-981b79c75f3f	track	/SPARE_AN2	208799355126bac7
+ITEM	bf699045-be04-4731-86dc-854388246432	track	/Supply voltage and current measurement/AMC_CS_PIN	b0dd2e4b846e1ace
+ITEM	bf89ef6d-4370-5051-93ab-78760471a17c	track	/NTC_WAND	697436d3eb30bc66
+ITEM	bf8d7fd1-ca56-5fbc-a315-8c667ad58c30	track	/Supply voltage and current measurement/AMC_DCDC_HGND	b4a550f08b919d82
+ITEM	bfa13538-f28b-556e-9d8c-683e327e82ba	via	+5V	d019147c9169a22a
+ITEM	bfa8e8b6-e66d-5ea6-a012-94321d2308b3	track	/SPI3_SCK	7d4c694158c79ded
+ITEM	bfadf284-0474-5a7a-98c7-6b22a0e66d5f	via	/NTC_WAND	b8aff23cdf2aba36
+ITEM	c009d620-2b8f-4852-b33d-b0a18857b90c	track	GND	3d6e0e8f160873f3
+ITEM	c06746bc-9ae3-470c-b979-3e0fd24f6131	track	/In-stream temperature converters/PT1_FORCEN	ec549c273bdcbfb6
+ITEM	c0f768e4-5b97-5394-b641-165a648898dd	track	GND	491950b4fd38d740
+ITEM	c12752b2-acbb-4fc8-8c09-cc2503dfdb00	track	/In-stream temperature converters/PT2_FORCEP	8160530ae0a2586d
+ITEM	c1cd1e76-cdfd-49ad-9746-c3be0b156c78	track	/BREW_AN	bda9e00509b9fce3
+ITEM	c20b5eb2-6125-5b5a-a0d4-3be109a6ad9a	track	+3V3A	1643817a9c5d9750
+ITEM	c20d5a21-129d-5682-b918-2d7c4b3bea18	track	/In-stream temperature converters/PT1_BIAS	3b235b6bd1d774c6
+ITEM	c22b2403-6020-40c7-a68a-9718e45a9e0f	via	GND	40672fc799543fc9
+ITEM	c24aa9d1-8c70-40e3-be53-9ad2f62b934b	track	/SPI3_SCK	473026351c6ddaaa
+ITEM	c263f27c-15c2-5ca9-9268-8195dbc5720a	track	/NTC_COF	556811d092ffea01
+ITEM	c29e1cf7-bd87-5971-8930-c531a6d10474	track	+3V3A	97bde474392bae36
+ITEM	c2f4926b-5bb9-421b-b778-3d32502eb400	track	/Load-cell amplifiers/WT2_VBG	a5542b5b57e2b91b
+ITEM	c30b3475-fe98-550d-bb09-f2d600385a9a	via	GND	3f1da8df5abf1432
+ITEM	c311362c-90a4-572e-a76f-c9d7d51c704a	zone	/Pump drives/PUMP_C_GATE_R2	ba40c714f6640dea
+ITEM	c38dc572-cf3d-5b38-92ac-660f94e08ac3	track	/Controller/USB_DP	41acaa8576abd2aa
+ITEM	c3bab9b3-b2ff-43ed-891d-0ee309c42e41	track	/Controller/VREF+	c385284c67f0d72c
+ITEM	c3d57163-1bb4-4ea6-9ce3-7d86cff7b84e	track	/In-stream temperature converters/PT2_FORCE2	6524f6c2f4debc50
+ITEM	c3e0bb1a-9dfe-4661-980e-f0626ec838f2	via	/In-stream temperature converters/PT2_FORCEN_SRC	1b1f108df519f8dc
+ITEM	c4264b2f-5404-41f0-a9b7-b95445c5c3e6	via	/SPI3_MOSI	9b9aba7ea9cd7a0b
+ITEM	c433ed66-b41e-5efd-9cbf-add648c43429	zone	/Mains entry and load feed/LINE_IN	358800d46cc6dd0b
+ITEM	c4519eb5-492b-540b-b80f-f898029e7178	track	/Load-cell amplifiers/WT1_SP_RAW	a50eeb37d5e663cf
+ITEM	c45264dd-41c5-5650-bec9-7ce2d33cf8c8	via	+3V3	ce51e261c29dab3c
+ITEM	c4636d92-bf8f-53e1-8b84-afa103fa4f17	track	/Load-cell amplifiers/WT1_SP_RAW	a87a8235a8c96e56
+ITEM	c4c76e74-39e0-4ae6-acb9-1f438d1557a6	track	/Load-cell amplifiers/WT2_INA_P	e84e049f832da356
+ITEM	c4c87e31-b47e-48cc-8b05-b3453aa9cef1	track	+3V3A	a6a914b41daf5bc0
+ITEM	c4e7244b-3805-49f9-8114-128579f7d10f	track	/WT2_DATA	3ee45724a50be144
+ITEM	c4f03095-1466-4f86-8baf-108a558a82ba	via	+3V3	f4e12fc3eb2b9c33
+ITEM	c517cc93-60ac-4d6a-859a-0d56652f4652	via	+3V3	7c579cdbb5c9d028
+ITEM	c526776e-4058-50b3-979b-93492d95c2d9	via	GND	a73144317f5be988
+ITEM	c561346e-02ef-430c-9756-1e1d77d3821a	track	/Logic supply/+5V_MOD	5daa430a94b426ce
+ITEM	c5a5ad27-5ee8-5035-8e6d-17546b1c1518	track	/In-stream temperature converters/PT1_FORCEP	d17ee65b76c97d1a
+ITEM	c5aa4322-6e84-58c9-8669-979fe777894a	track	/SPI3_MOSI	0875a71233c1cbba
+ITEM	c5bbaae3-c7e8-47bc-ac43-293a3b8b672e	via	/Logic supply/+3V3A_FB	b28f20dbfa13fc44
+ITEM	c5bcf535-6bc2-52fd-b368-b68130477930	via	/SPI3_MISO	48fa6ae6773f1629
+ITEM	c5c190af-3aa6-5f98-bb2a-388e485cc87b	via	GND	beb2ba31c77720e0
+ITEM	c5deb9d3-ccd8-4a6c-94a4-efa4e1b77789	track	/Controller/LSE_IN	aeeaf0beb57d1636
+ITEM	c6037ba0-1ab3-423f-85bc-2ca7b748b38f	track	/In-stream temperature converters/PT2_BIAS	cdfe0fa961ebbb62
+ITEM	c62a37ef-f654-45c2-a84a-104836d5db4e	via	+5V	c05ee275069ab138
+ITEM	c662ec06-cfac-4d39-98e7-7c95141d2e4a	track	/In-stream temperature converters/PT1_RTDINP	7b466ed5913292ec
+ITEM	c6aed194-3713-5ee6-b32b-0afb0f8fc2b3	track	+5V	5fbb5c3a56987a16
+ITEM	c6d839cb-611e-43d8-8a63-8319df82d0b5	via	/Controller/VREF+	0cd813a77166bfdc
+ITEM	c79153d4-9510-5be1-ae6a-7860f3508eda	track	/SPI3_SCK	cb339a09537ee93c
+ITEM	c795a4e7-f701-4869-99c5-b6483cf1358e	track	/AMC_RESET	7276f61dcc9f5479
+ITEM	c7d5a439-ffde-567f-9899-9826b72f4046	track	/Valve drives/VALVE_COM	1f7bd36ed472cd87
+ITEM	c8290479-0b52-49d3-b6f1-8fa5b7282037	track	+5V	f416d82743136456
+ITEM	c82cbe47-1899-5fe5-8057-8bb517b67632	track	/CURR1_AN	2f78a98934a6b6a4
+ITEM	c85b8781-f502-5639-a4e3-25e78b45bcb7	via	GND	1a08a378bf6eaa6c
+ITEM	c86267f9-0ab0-548c-96f5-0475910b1da3	track	/Supply voltage and current measurement/AMC_HLDO_OUT	9cb496682006681b
+ITEM	c878d687-9ae8-4cdd-8abd-e85cfcb3721b	track	+3V3A	54fb91bea4109615
+ITEM	c8799508-3af9-41aa-9a9f-74eede636fed	track	/PT2_CS	360afca48de75cd8
+ITEM	c87ccb6e-e95e-418d-bb73-63eb094d6d42	track	/In-stream temperature converters/PT2_FORCEN_SRC	1869a05e5b380adf
+ITEM	c8850040-0d88-5ba8-9800-250ee7161f70	track	GND	3b57ff915ceb8fff
+ITEM	c8c41a0f-6660-4864-b4b5-37213c564cc0	via	GND	a35bab979df7d1c7
+ITEM	c9116d5d-3a31-49fc-98ff-9b927dac91d6	track	+3V3	087f8822edac17f2
+ITEM	c9436b9b-a75c-46ba-b0e8-5b0140cd5aa3	via	/Supply voltage and current measurement/AMC_CLKIN	9064f9cca88185bf
+ITEM	c94d247f-c7f8-56fb-9f20-4bdc1c9ea633	zone	/Pump drives/PUMP_S_GATE_R2	2300153715bb7981
+ITEM	c96beed8-1ce4-4c1f-a526-25da40759792	via	/AMC_DRDY	1d71f3c7f9d7e787
+ITEM	c976cc37-866b-4de4-a5eb-a7370d274048	track	/In-stream temperature converters/PT2_RTDINP	3db353463131f271
+ITEM	c979ec31-89e3-59a4-8157-aeec338fd96f	track	+5V	98814be0cbadb309
+ITEM	c9ae9a73-3ade-5d33-875b-465d3e7b4c9b	via	/SPI3_MOSI	dcc8a22cb88c3d9f
+ITEM	c9b407dc-ae67-528b-9049-fd81459c657b	track	/SHUNT_SENSE_NEUTRAL	486db9b49a59a4ef
+ITEM	c9bef002-55ac-51aa-9864-a2f9d391e128	via	+5V	3c8a5d72048e15a0
+ITEM	ca535801-b5a3-5d84-a6a9-dc238411c93b	via	+5V	f75072568bd6410a
+ITEM	ca65f1bc-00eb-594f-9832-880e4a5890f6	track	GND	666e87eb6e6c446f
+ITEM	ca6eb666-ca0b-4242-a443-185f7f98008c	via	GND	69dd55140261a0bc
+ITEM	ca7af8c5-1a8e-54a4-9dfa-2774628a87d3	track	+5V	9ddb5b490f566f4a
+ITEM	cadfdd92-67a7-57b6-b187-585349860c6c	track	/Flow, pressure and spare analogue inputs/SPAN2_DIV	3b3189db636ca308
+ITEM	cb003f18-eee6-43bf-b97b-d49560718ea5	track	/Load-cell amplifiers/WT2_INA_N	4f20f24f024800af
+ITEM	cb325932-d7ed-4284-bb3c-521243d1ddf8	track	/Logic supply/+5V_MOD	f41ab261e3a16e81
+ITEM	cb5a6274-c10b-59dc-b248-a26ce06946b7	track	/Supply voltage and current measurement/AMC_HGND	5290defeb9dbedf1
+ITEM	cb5d61d1-17cc-52a5-bee3-599ec06b44f4	track	/NTC_COF	3b646d3e59ed3ae3
+ITEM	cc02f708-c309-5992-87d4-cea567a3118a	track	/Supply voltage and current measurement/AMC_HGND	25ec15003e587c77
+ITEM	cc4beb1a-9aa6-51c9-bcd3-ad4fc81aef26	track	/Supply voltage and current measurement/AMC_CS_PIN	af78e2833855304c
+ITEM	cc6ff2c4-0c96-43d1-9243-65bb05473e87	track	GND	2d8ab57a24aad543
+ITEM	ccae3262-a30c-4739-a167-95ac1d69e276	track	/Load-cell amplifiers/WT2_INA_P	cb10c996249ced99
+ITEM	ccd8c54d-5180-5d9f-96e5-caaef11ab3f8	track	/In-stream temperature converters/PT1_FORCEP	f3dc6f0e3fa2856f
+ITEM	ccda1342-1486-5659-9075-804730dfe59a	track	/CURR2_AN	4b9b052955a5c596
+ITEM	cce92fa2-3340-4a64-afe5-0e894d0028bb	track	/In-stream temperature converters/PT2_RTDINP	e4681b41dc7d3be4
+ITEM	ccf14fc2-df83-5905-a45d-7daffb5f0d88	track	/Load-cell amplifiers/WT1_SN_RAW	f6bf5d008dfaee74
+ITEM	ccfcf4ce-44e4-49e6-95f8-548377a070f2	track	/Supply voltage and current measurement/AMC_HLDO_IN	b751f00ccf125f4a
+ITEM	cd0d9d78-97ca-4822-b605-2d5343ce0590	track	/In-stream temperature converters/PT2_RTDINN	0cb3a0e343de38a6
+ITEM	cd41705a-5b4f-4bf8-8b53-c05f262d3dda	via	+3V3	9b5e5b6f56767343
+ITEM	cd5e2a31-123c-54c6-8430-fd393ec4d1d2	track	/SPI3_MOSI	de16ba6c588ffc82
+ITEM	cd65a1d9-1038-47bb-973f-958b6759d4f5	track	+5V	16225b2f8b10eb5e
+ITEM	cd8040d6-2f2c-4993-ac8c-32fec27dbfc8	via	/PT1_CS	7eb82e48e5e4b46c
+ITEM	cd816ee8-5630-43a0-9a98-de081648df86	track	/CURR1_AN	6dc898179285c05b
+ITEM	cd95ccf4-4312-44fd-9204-05fa1917c013	track	GND	7ebaa48e7f7e7384
+ITEM	cdba8f30-63f7-4111-819a-091ed80fb835	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	26e84578e4aca488
+ITEM	cdd7c746-9f71-4054-bc93-faf920b05341	track	/SPI3_MOSI	fcecf21e08af0733
+ITEM	ce2a17e9-76de-4423-8239-b11b7425496f	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	9ed0aea334bcd54d
+ITEM	ce54c6cd-4b20-4947-b260-1a765df0ff68	track	/SPI3_MISO	bdfa3f475782a103
+ITEM	ce6864c0-751d-5576-b84e-5ce99cabbf33	track	/Thermistor inputs/NTC_STM_SENS	fd28b025212a34e3
+ITEM	ce6bced3-b1d7-413d-bca9-f9c852c4b053	track	/In-stream temperature converters/PT1_RTDINP	79ec411b18a87a02
+ITEM	ced22459-7c59-5eb6-bc69-26c557100736	via	/NTC_COF	bd480d0bb6cb7420
+ITEM	ced4e6cd-7ff9-4bb7-b393-b0d422c7fb1a	track	/In-stream temperature converters/PT2_BIAS	e7329e802845bc58
+ITEM	cf8cb808-3f74-4aae-8900-70997654e412	track	/PT1_CS	959da1984b963ca9
+ITEM	cfb1b766-ac25-4a3a-ad0f-56fc074539b1	via	/Supply voltage and current measurement/AMC_CS_PIN	2ef8ad10f3a1e877
+ITEM	d02008a0-9608-5fcb-9f6a-cc833e9d732b	track	+3V3	95f70f13afd63a66
+ITEM	d05b621c-f166-587e-9245-867420c50a95	track	/NTC_COF	623137ea1dda6765
+ITEM	d073ba99-1a67-48cf-b655-d0a225eb0998	track	/SPARE_AN2	e1dcd27ded734e27
+ITEM	d0aa949d-6dd3-5170-ae57-fda8751e7667	track	+5V	2b68f5515509cc95
+ITEM	d0b41cec-68e4-56ab-8e36-63ef50d415d9	via	/NTC_WAND	3eb637bc9ceca530
+ITEM	d0bb2228-60b2-4990-b8f9-2d671b89b39f	track	+3V3A	bd7812da235161bb
+ITEM	d0dac33d-b1b1-4973-baf5-a439b7769754	via	GND	ea1d542830a27c80
+ITEM	d0fe98f7-c5d4-5420-a613-982df3245f90	track	/Valve drives/VALVE_COM	9ec8edd184a22f78
+ITEM	d1237774-aee8-43ef-92c0-ab9c246c56c2	track	/Logic supply/+3V3_REG	7916c9e460a6e36a
+ITEM	d1297a5b-d114-5e42-8cf8-7c465add20e6	track	/Current sensing inputs/CURR1_DIV	d02b605ac5a02c6a
+ITEM	d154a68d-af5e-55c8-87db-6bfc54129fe8	via	+3V3	be875be897723f00
+ITEM	d18c8f0d-fd6d-48f5-80ae-03d481a965aa	track	+3V3	698bbf5d8947dd7a
+ITEM	d1dc0c47-eaed-54dd-bb33-d55af594efb0	track	/CURR2_AN	a0ca12af41273402
+ITEM	d1ea7b90-a150-414e-bc2f-f8a0b51c2b08	track	/AMC_RESET	813060f8819d2970
+ITEM	d1efc136-bf14-563a-97b0-aa2c9f6280a2	track	+3V3	9d09ac4559b5a95b
+ITEM	d1fcbaf7-0f78-400f-b510-935b07b0761a	track	/In-stream temperature converters/PT1_FORCEP	c58886074538a208
+ITEM	d292e26a-40ae-4277-8cdf-30d70fdcb2cb	track	/BREW_AN	b176e8d32bae44fd
+ITEM	d2a76fa7-23c5-532f-b5c1-baaa12f52f8f	track	/AMC_RESET	ae9e31e22336869f
+ITEM	d2fd6c7d-6585-45d0-943f-5f6725fd8e91	track	+5V	8047b799a0c940ac
+ITEM	d37040cf-3d3a-43ac-aa28-f706e2c61b65	track	/BREW_AN	48b37dd34155a861
+ITEM	d3b0ecc6-865d-5fe8-8cc9-7171ad50c7c2	track	/Supply voltage and current measurement/AMC_DCDC_HGND	c684babbf1344902
+ITEM	d3c4b2bd-9662-4efe-82fa-9c3bb8a4eb10	track	/In-stream temperature converters/PT1_RTDINN	167d89c044152ac6
+ITEM	d3e6af8c-967b-56a1-be61-8d2b0f6541d9	track	GND	4793d1295c98e954
+ITEM	d42dcc07-8a52-4cb0-8992-75a9d2e02e3a	track	/In-stream temperature converters/PT2_FORCEN	bdf8c871737efe72
+ITEM	d451f56a-cc46-511c-9a54-3efe3f5c9d7f	track	/Supply voltage and current measurement/VMEAS_DIV	debda14c2bf8919c
+ITEM	d45a5fb9-5b3e-4574-87f3-e7a7e5990bdd	via	/NTC_STM	2c8626baec51300e
+ITEM	d468e015-5303-4a13-a3aa-8e1b272ab953	via	+3V3	4b21226759f72897
+ITEM	d496c018-c378-56c2-855b-07ca8a1a3248	track	/Controller/LSE_OUT	33f4fbb244511b11
+ITEM	d49eecc9-8cc3-5437-b685-c9e1e95cbb9b	track	/In-stream temperature converters/PT2_BIAS	bb59882b2cfa9a76
+ITEM	d4cedb62-671a-53f3-9fcd-837df91ddd26	via	+5V	a47a0acb92d2012a
+ITEM	d4da8e94-f027-5008-be01-1fc9003cf122	via	/LINE	d3bab7d1db8a14ec
+ITEM	d4ed34f9-3e44-5b62-b0d9-d6c6cb7ad0b3	track	+5V	2d82d2922da48c4f
+ITEM	d4ed97a5-3760-5683-bb5d-3dba029423f3	track	/Load-cell amplifiers/WT1_INA_P	e34363021d0812d4
+ITEM	d4f8636f-7d56-5584-9050-5199bbc4446e	track	+5V	c0c3370f147a5dda
+ITEM	d4fc212c-3c9d-4f92-a90b-fa89808c459e	via	+3V3A	172b4295cb1bb105
+ITEM	d5035ad0-53d0-478a-9b07-38aae9fac172	track	/Load-cell amplifiers/WT2_VBG	bf2bc552878f4818
+ITEM	d50f1784-c8fb-4fa8-80ee-8247f4975f4e	track	+5V	283a07cad4a2f1ee
+ITEM	d54398ff-8c9c-41d6-861e-2cc5cdbb2723	via	+5V	08a4c49604a8bed7
+ITEM	d56f3bc4-b0b6-42a5-aff2-db3960dedf1d	track	/Controller/LSE_IN	9871987cf735bc7f
+ITEM	d585c3e7-5ec4-537d-9afe-19f16ce884c8	track	+3V3A	87d2bc7c01290761
+ITEM	d5b5a081-46cd-539d-83c5-e3267ac560bf	track	/Logic supply/LINE_MOD	f1e96665ee3124d6
+ITEM	d5ce29c9-b9d1-55de-9145-f2d0d3840ba8	via	GND	8f565919dc7e02eb
+ITEM	d5e4ec06-c31e-575c-bcd3-2355b14c8100	via	GND	62431d207e106828
+ITEM	d5e765e1-e653-547b-b2e1-a1e133c72e5e	track	+5V	d6854c335b78ddc8
+ITEM	d5f6764b-7d5a-4b3c-8fef-678626b4eb38	track	/Controller/USB_DM	8dcf041801f1cce7
+ITEM	d64c2ae4-999e-532b-a340-a0291bb1d892	via	/In-stream temperature converters/PT1_BIAS	d93304f109c81c2f
+ITEM	d66dce73-89c1-462e-8f1e-1a91c539cff8	track	/SPI3_MISO	1334a31a59ed24a5
+ITEM	d6a12951-0e7d-48f1-b3b3-e20ab8a50e70	track	/SPARE_AN2	9b186561718ba60c
+ITEM	d6aa1b02-86b2-5b37-9665-b4b859cc33dd	track	/SHUNT_SENSE_NEUTRAL	2026792155ae2d6a
+ITEM	d6aa6cf4-f599-44ee-b52d-e99bc5918ef8	track	+5V_GAUGE	aa429cb139e1004b
+ITEM	d6bfa034-df08-5dd5-893b-ae5f633904d2	track	/Thermistor inputs/NTC_WAND_SENS	e55e3b65a8a3937e
+ITEM	d6c51766-66d3-4304-ba59-82f33d5a351e	track	/Controller/VCAP	80da8f21af38c414
+ITEM	d6cec0e1-8041-4074-95a7-0cecf1f22284	track	/NTC_STM	e9ff826155b4d2a3
+ITEM	d6d81182-8b79-4450-b97c-f821e17226d6	via	/In-stream temperature converters/PT1_FORCEP	24c5aef23436dd65
+ITEM	d6e1af80-26e0-5d22-b025-a1ca5ceca596	track	/Thermistor inputs/NTC_WAND_SENS	1fce00db784aa092
+ITEM	d6fd91ec-df49-4a82-8165-b6e786d861b3	track	+5V	b434ddc9bf8cb42f
+ITEM	d70ed04c-4d34-590a-b7dc-dca906fab728	track	+3V3A	45807859478fb9da
+ITEM	d72c0026-8742-4022-98f5-693404c57cbf	track	/WT2_DATA	2f13809fe3aa1190
+ITEM	d73595ef-e6c0-42e4-a9c4-a52b380ad06d	via	/BREW_AN	0e094b824500485f
+ITEM	d75a95b9-2bdb-537e-8ca1-5dba9ab61c22	track	/Current sensing inputs/CURR1_DIV	649adc3fa10a8858
+ITEM	d79e56e7-f106-5ab0-bf29-95b6b70d16c6	via	+3V3	6c5ed04a36d9e9e0
+ITEM	d7b31909-1817-429d-a8f3-527b11312fcf	track	/In-stream temperature converters/PT2_FORCEN_SRC	4d09342fc3e7a0e9
+ITEM	d7d3865d-a346-5810-a06a-9b4d2ef1fb00	track	/Flow, pressure and spare analogue inputs/SPAREA_DIV	90951e0034fcbc62
+ITEM	d7fba50e-2307-471c-a58c-d9e25ac693ed	track	+3V3	2e1072b51506a060
+ITEM	d8230561-52a0-427e-99a1-0c220c7fbfa4	via	+3V3	b3bb715e5f4eb923
+ITEM	d8668e40-8db0-4265-9525-6a36acf8e3e0	track	/Logic supply/+3V3A_FB	725f3bd937fd2c6d
+ITEM	d87db64e-6774-511d-810f-42243f326fc3	via	/Zero-crossing detector/ZC_LED_A	b56ddae3204ed237
+ITEM	d8ca3981-a919-4faf-927f-03c28fff8068	track	/NTC_STM	fea8d48e1f49659b
+ITEM	d8d9420f-e042-5f16-aa9e-32d969792674	via	/Pump drives/PUMP_C_MT2	63c8dad948350cd1
+ITEM	d900e408-505a-4e4d-aa68-9a8e5b16722c	track	/In-stream temperature converters/PT2_FORCEN	3f01a3d1aa934c20
+ITEM	d9238879-ccf3-5bc9-ac14-94103a1eaa91	via	/COFVALVE	1a4cd822f76dc2a8
+ITEM	d929f11b-033c-4bb8-99f3-45fca84c5755	track	/Controller/USB_DP	a0b1ea34febc3346
+ITEM	d92ee09c-90f0-4bed-91bb-961854c9a78a	track	/Logic supply/+5V_MOD	bf32aec09dcdab30
+ITEM	d95ff2c4-6c4c-5b64-ba79-d1e71cdeaa5e	track	/Thermistor inputs/NTC_STM_SENS	39797a71bd30f8af
+ITEM	d97f9dfe-30e1-4929-ad85-9ae1b11ef561	via	GND	c2cd62b94d44bf8a
+ITEM	d981a390-fdb9-4f3c-b8f4-ce551b0029c8	track	/In-stream temperature converters/PT2_RTDINN	ec995998abb3dc36
+ITEM	d9d1873a-4fd6-5803-9b89-ac40d1919057	via	/In-stream temperature converters/PT1_FORCEN_SRC	bd01e8f9b735e0fe
+ITEM	d9ec7b0a-6157-5938-9eeb-609aee593b86	track	/Flow, pressure and spare analogue inputs/BREWA_RAW	496b6105b03fa9a8
+ITEM	da48eb87-8eed-5e4b-9fb2-1e09c929020c	via	+5V	4d8baec42649f1c6
+ITEM	da71468b-01fd-47c1-b9e2-e8f7cd18ea8e	track	GND	a50d3cbec129ee93
+ITEM	da90b447-9fe2-5228-80e0-304c2c6534c8	track	/NTC_COF	a9896430839f2ffd
+ITEM	daa12a10-8144-4f2b-8d0b-dc7627345192	track	/In-stream temperature converters/PT2_RTDINP	134c644d86502c9a
+ITEM	daa3fa56-aeff-4eb7-bdc5-535cf57ede30	track	/NTC_STM	9ab95a772ec062a5
+ITEM	db132b2b-fad4-5fcb-88e6-c7ba283a0821	via	/NTC_COF	ceacd7a5d9c54118
+ITEM	db218d87-6659-5c15-af11-94cfec5c45a6	track	/Pump drives/PUMP_S_OPTO_MT	06536b87d1e1179e
+ITEM	db48783b-5a61-5e2c-9d7c-9575e51605a0	track	/Supply voltage and current measurement/AMC_CS_PIN	e27fc6bc4e3497cd
+ITEM	db48d9ae-50b9-4fbe-97b6-e0e208f5ccf7	track	/WT1_CLK	db709ad37716ce95
+ITEM	db56fc77-b7c4-4d34-a3f4-94e51c58dac5	track	/Supply voltage and current measurement/AMC_DCDC_OUT	323794883f8efb1b
+ITEM	db57ae49-340d-5457-8a8c-bb867a14df80	track	/SHUNT_SENSE_IN	3c81038e05dbfb90
+ITEM	db61a344-3571-4c97-9599-8e8cf6473395	track	GND	c7349cf1f62040b4
+ITEM	dbc8b22f-c356-5a5e-94b3-598efcec417a	zone	/LINE1	35106a42245cf21f
+ITEM	dbf9972a-10c0-4156-8e0b-5494733d2175	track	/In-stream temperature converters/PT1_BIAS	f9f7d23a7b3244b6
+ITEM	dc1f95b3-d6e1-5b3b-9a84-e9525cb1ddf4	track	/Supply voltage and current measurement/AMC_HGND	731474267e41e700
+ITEM	dc7426fe-b6ea-5acc-9f50-52645e9fc0d3	track	/Zero-crossing detector/ZC_LED_A	3bdd7f082b12ebcc
+ITEM	dcc27375-63dd-4d2e-988b-b9592f68c508	track	/WT1_DATA	8f637e80e91ba8cf
+ITEM	dcde81f7-a9e9-5a08-ada4-363d02535f10	track	/Controller/HSE_IN	47a4f83425e59d5b
+ITEM	dcf0a577-c827-4018-9e13-97d5f5758f83	track	/PT1_CS	b3218d1dd12f8132
+ITEM	dd0cbf9d-5b3e-5416-ad41-02a305dc4b08	via	/Pump drives/PUMP_C_MT2	b9952ce91791ba94
+ITEM	dd1af702-e3f6-408b-a1af-43600f45c325	via	/Controller/VCAP	a1fb6ed303d316dc
+ITEM	dd1cda1d-a3ac-5ef2-943a-547e51cdfdd6	via	/NEUTRAL	bcf5bfc5196f83ff
+ITEM	dd2da527-708a-424c-b7c9-d75ff1443fbd	track	/USB_VBUS_F	e1cc490662c6e841
+ITEM	dd466b42-6211-51e8-9ac1-d45d027b1924	track	/CURR1_AN	bc8bf73c79efe81a
+ITEM	dd54788e-59d5-5690-9612-1e486994da5d	via	/NEUTRAL	4c92987f738f7dc3
+ITEM	dd7afd2a-58e4-5fee-977a-641ea6594d4d	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	c438377f6dcc56cd
+ITEM	ddbbf374-cec3-4ad0-a545-064417f76a52	via	/USB_VBUS_F	7923f6b086fc6cf9
+ITEM	ddbd73d4-53c4-59d3-8bb5-fa7f6692560b	track	/NTC_WAND	eed0c6d4503bd869
+ITEM	ddcee3f5-c4c5-452e-b12c-8c397ef55819	track	/NTC_STM	2966ef1350f596d3
+ITEM	de18a52d-91e9-5677-a1a5-842a73c2cde5	track	/SPI3_SCK	79a32da5c74429d7
+ITEM	de7187a8-039c-4378-aa4e-d98d527fd458	track	/AMC_CS	5c2947d0b215cdd8
+ITEM	de9fdd63-2bdb-53f1-9e0b-c1fe22bde947	via	/Pump drives/PUMP_C_MT2	26b5f17280a243f7
+ITEM	dee511ce-f36c-42d9-9607-6373d6f43d0c	via	GND	964d074a4c4084cc
+ITEM	dee97ecb-d848-59d8-8116-4207b21aee97	via	+5V	a3708f8682b5f0e3
+ITEM	df236433-07c9-569a-9815-845da852e789	via	/SHUNT_SENSE_IN	07d378d7e647d7cf
+ITEM	df2ceaba-d196-4b39-96bf-4048b48c1832	via	/In-stream temperature converters/PT2_RTDINN	5019eb50453e939a
+ITEM	df50b776-d642-4e69-8bdd-9464e6abd132	via	/SPARE_AN2	2da3611e1244a1ab
+ITEM	df616753-05a7-5565-b1e2-6083248d802f	track	/Load-cell amplifiers/WT1_SP_RAW	0e269f586c64a972
+ITEM	df9e91bc-dbe3-5b84-ab1d-39594a140b49	track	/SHUNT_SENSE_IN	742219a616ecccc8
+ITEM	df9fc462-ccce-52d9-ba19-52af0584547e	track	/Supply voltage and current measurement/VMEAS_DIV	3a96caeea14d8080
+ITEM	dfcd0201-6285-4332-b8cb-1c5b61058e8b	track	/In-stream temperature converters/PT2_RTDINN	f3178957f611457a
+ITEM	e03000f4-6658-4d0e-86aa-247d35458c35	track	+3V3	4db3eeb4e903e6f7
+ITEM	e0449add-9ddf-4c57-a5ca-3b64f66727a7	via	GND	77caed828251b9bc
+ITEM	e052abbc-73c9-55e7-b537-2eb3e589b8a7	track	/Thermistor inputs/NTC_WAND_SENS	529f3aa76ec66de4
+ITEM	e0ba2e63-163f-50de-83ef-a0dca1bf05a5	track	/Load-cell amplifiers/WT1_INA_N	2ea780ee245e2b9c
+ITEM	e0c81f86-738c-458e-8aa8-d8c6c95bb620	track	+3V3	522edbf49de81d7f
+ITEM	e0e09ef5-ef7f-51d1-a7dd-947cd1a8ffea	via	/Supply voltage and current measurement/VMEAS_DIV	b974675d9fdc555a
+ITEM	e10fb10a-c3e8-51ed-9638-2738045d415e	track	/Controller/USB_DP	6cbaec9e422b87e7
+ITEM	e125001f-f1f9-5bb1-b0c5-461c96dbae3f	track	+3V3	ccd47b1c8486279f
+ITEM	e136307e-f954-5f97-912d-2e701fe5b28a	track	/Flow, pressure and spare analogue inputs/SPAREA_3V3_SRC	36987df84b204d0a
+ITEM	e14f0a53-1481-5db6-9bef-5ac269551ca8	track	/Pump drives/PUMP_S_OPTO_MT	8d98891b5208cc29
+ITEM	e15a1018-edfd-417b-a48b-1ad8b21b3a5d	track	+3V3A	d1fe339cc44765a8
+ITEM	e1a51fb5-1aa5-47d0-9023-847ee23b5b0c	via	+5V	93f5d9c0cf1f2682
+ITEM	e1bde155-4018-5de6-bb38-4aecb9a03efc	track	/In-stream temperature converters/PT2_RTDINP	07a0ee62fa095c54
+ITEM	e211a2fe-258e-5e62-bf89-564df94755ab	track	/NTC_WAND	881a5eec543f4761
+ITEM	e21833d6-64a8-5941-aaa4-852f6dda5bf4	via	/Load-cell amplifiers/WT1_SN_RAW	b786b745f4a3d32f
+ITEM	e2198077-f297-4d72-9831-7e6138db9731	track	/WT1_CLK	924b49b8b2165212
+ITEM	e247c57c-b785-54cf-a0b6-37cbe1bd4e0d	track	+3V3	1926e6f1b6f0b618
+ITEM	e28fd0a2-06fa-4869-a9db-f679c37cf7f5	track	+3V3A	8ef8ced04515ece6
+ITEM	e30e8c0d-c636-49fb-9d40-ea7ab9998835	via	/CURR1_AN	0c53465ee5cee93d
+ITEM	e30fdd2b-cbe0-5409-9045-4bcb65aa8ba2	track	/Logic supply/LINE_BR	7edb63cb7fe1ded5
+ITEM	e384e550-50ce-44b0-8c65-0fb5343e2e60	track	+3V3	ecfe2f331244ce3a
+ITEM	e3971bc0-8772-494b-910b-8c16d02efbc7	track	/BREW_AN	264d389b20d02760
+ITEM	e399d095-363e-48d9-bcce-ee7f14a78120	via	GND	6835cbaa3b4fc76e
+ITEM	e3d2550e-ddb3-5392-ab2d-c27eb7a84afa	track	/Supply voltage and current measurement/AMC_HGND	9485c42c6ef02cf9
+ITEM	e3f334e5-01dd-5a7f-9bf8-f59450269c40	track	+5V	6c476706569be015
+ITEM	e474ebba-dfe6-5c24-9f67-90fe64946d75	zone	/Pump drives/PUMP_C_MT2	dcd120bb0754f9f6
+ITEM	e4c52f95-22aa-440c-a3c2-68b9b18d3677	track	/In-stream temperature converters/PT1_RTDINN	e0961a30e3e764dc
+ITEM	e500be73-dab2-4620-ba7e-32b4e5a2a45c	track	/Load-cell amplifiers/WT2_VBG	0a8bcb79399508e0
+ITEM	e53002f7-688c-4309-a7a1-165e76af7a44	track	/In-stream temperature converters/PT2_FORCEN	5aae32cfb48f8c08
+ITEM	e53f9cea-5ba6-4b6a-b402-a5d67d639922	track	+3V3	4c0956127f124c38
+ITEM	e559ff98-d831-41e8-b523-2b08f42a6e59	track	/BREW_AN	3b01097d4cdcd8f1
+ITEM	e55abe5d-074c-44f5-9211-ccaab3137d72	track	/USB_VBUS_F	334b277877d8e1b7
+ITEM	e5fc45d2-b585-4964-a7c4-f4258c20cd37	track	/Load-cell amplifiers/WT2_SN_RAW	bd554e0402fa25f2
+ITEM	e623e5c4-cf93-5e59-9cd2-9d3c2c3b24f4	track	+5V_WB	05f282c5066bdd39
+ITEM	e6292f37-11af-51af-bd6a-f97967ea5d1e	track	/Logic supply/LINE_BR	9506007a95bdd9eb
+ITEM	e64facb1-fe28-5983-b180-a520099c0ca0	track	GND	931dda1eee53a6f1
+ITEM	e65f041f-89f5-4e56-8c08-c5da4e9ab60b	track	/SPI3_MOSI	e25774dcd2500568
+ITEM	e66455fd-d76d-509d-a982-bfae7f7f54ad	track	GND	db474768bb244cc0
+ITEM	e6654fdc-d822-4f81-a129-abc4a830656a	track	/SPI3_MISO	13474c8d6bc19167
+ITEM	e677cd79-f0f1-551e-be36-719267fb7131	track	/SPI3_MISO	b6751852fec0d0a3
+ITEM	e6921ff0-a29f-4c55-9055-da1cbeda6d01	track	+3V3	ac964540f3f58d63
+ITEM	e6dcf60d-a964-40db-84b3-602434f0382e	track	/NTC_STM	191655312b26005f
+ITEM	e6e9eaf5-6620-5977-8e86-aad0c77a35e5	track	/Supply voltage and current measurement/AMC_DOUT_PIN	1687cfe55b08845c
+ITEM	e6fabc54-c2e7-5586-87d4-aa5c55592ece	via	GND	a7e13e02073cfb40
+ITEM	e79239b2-64e7-4f75-8720-be8bc3d12248	track	/In-stream temperature converters/PT2_RTDINP	519aa24af8be9d48
+ITEM	e79458d7-8bcf-5a52-9c68-e903ccc990b9	track	/Mains entry and load feed/DISCH_B	154c0b3abec14314
+ITEM	e7abec9a-8cdb-54e3-9077-fadba611b888	via	GND	78b7c7a796d6f128
+ITEM	e7b7d0fd-1489-5475-b35b-f08da051c457	track	/Load-cell amplifiers/WT1_INA_N	b86a9e66a5765ce4
+ITEM	e7b89669-cedf-544f-84f8-4b4bdfdd1bf9	track	+5V	dc73dc450fba4ac7
+ITEM	e7d7f071-eb2a-5f43-b427-5684e6352d3f	track	+5V	ae6f652a754c8827
+ITEM	e816f193-b0e4-4872-a716-305e7a16c439	zone	GND	31a984a7e28ef544
+ITEM	e891c723-f1fd-5d3a-9d97-248181a2226c	via	GND	34f6ff7ef809765d
+ITEM	e8b588aa-83e9-4662-97f8-167f9f40b912	track	+3V3A	fd857ef42d4d33ce
+ITEM	e8bbd4c3-39d0-4aa0-8842-cd305af42204	track	+3V3	9de393ef1bf67ecd
+ITEM	e8ef0449-9c1c-5b05-81c2-6042d880e2c5	track	/NTC_COF	8ad7eed1828d8f31
+ITEM	e8f401e9-d56b-5223-9d7b-38527d6916c0	track	/SHUNT_SENSE_NEUTRAL	0f245fda2598a227
+ITEM	e8f7906b-0a4e-5d08-b4af-047698079de3	via	+3V3	c2adab8a1d0cfaa8
+ITEM	e8fb40f5-021d-5eff-8629-e79fcf2ca749	track	GND	c7c0c5ec38359bb6
+ITEM	e936bfa0-cc95-53f3-849e-0c028557dc94	track	+3V3	1c30715ac3a8ccaa
+ITEM	e9415fc3-b936-50eb-9ae6-5f16b90dddfd	track	/NTC_WAND	426a687b72b821f2
+ITEM	e994564c-8a8b-4fac-bd2b-27b40cb88efb	track	/In-stream temperature converters/PT1_RTDINN	43245dd487e188eb
+ITEM	e9a752b3-75dc-5bc0-ab91-9b659a1b7902	track	/Controller/USB_DM	28809b84da2186ae
+ITEM	e9e3bde3-bcd6-5f63-b8c5-1dc2de9c9f4d	track	/In-stream temperature converters/PT1_BIAS	a2af510df68067a9
+ITEM	e9efea07-cf4e-4160-82ad-5af8d9725cec	track	/Logic supply/+3V3_REG	a4ec0a8a63db35b9
+ITEM	e9f6b46f-f561-43c3-ab2b-28645a3449c4	track	/Logic supply/+5V_MOD	b6b32a680eac39d9
+ITEM	ea1377a1-62da-5ef7-981f-40b7a61e10e9	track	/Logic supply/LINE_BR	196bb08497881ba3
+ITEM	ea796cd4-0a8f-4196-beb9-eb53eae2eebb	track	GND	df888d50aeedb468
+ITEM	ea80e676-494a-5962-a199-8aa232714444	track	/NTC_COF	0c918d69cfdddc0d
+ITEM	ea85db4f-99f4-42c0-8bef-136958a32ed0	track	/In-stream temperature converters/PT2_RTDINP	fa8c1a2ebabc4cd7
+ITEM	ea9633b6-5b4d-58af-bd31-392b2d788293	via	+3V3	abd17ea17efff8ff
+ITEM	eaa9a7bc-4f9a-515e-b011-874bc2eb8de2	via	GND	d27c6fa14bf1ae83
+ITEM	eb35b1f1-6ce5-4301-955c-714cd9192505	track	/Logic supply/+3V3A_FB	2f457807fc88f1f8
+ITEM	eb3afc44-28ed-4960-885c-5bec548942df	track	GND	6806b72455bcf79c
+ITEM	eb422208-fc96-5516-960e-d21f5a375707	zone	/LINE	486f14fda1a4d478
+ITEM	eb4e96c4-26db-4749-a881-79d81c8a9807	track	/In-stream temperature converters/PT1_FORCEN	ad3a1224ba9e53e2
+ITEM	ebb6e4e5-aadf-476a-9b29-624fcee38049	track	/Load-cell amplifiers/WT2_INA_N	4b6553d579e870cd
+ITEM	ebec097d-f140-4e68-a4c0-0d4031556f4d	via	GND	11b35772d8de4fc0
+ITEM	ebf56bc5-a603-5dfd-a7a0-a6e86f6f1132	track	+5V	fbcecd0630ff11d3
+ITEM	ec36d833-4c1f-4932-80c4-e003eb28e545	via	/In-stream temperature converters/PT2_FORCEN_SRC	150865bf5f152a37
+ITEM	ec64b6e4-c3c5-44f6-bb39-56a0ff0e3212	track	/Supply voltage and current measurement/AMC_CS_PIN	6ff3bb5d43526d82
+ITEM	ec6e714b-0005-4c6a-b2ad-e41bd4083eb2	track	GND	75cb30c9b28cb193
+ITEM	ec78cc0a-2e8b-46bc-8542-a6e1110292ee	track	/Load-cell amplifiers/WT2_INA_P	58b7104349aa6c4b
+ITEM	eca9a0b8-85c2-42f0-8415-b85f89abe2e3	track	/Load-cell amplifiers/WT2_INA_N	0f83cc916d6e3ad1
+ITEM	ecb01d20-0bbf-4df8-8fa5-d62d001ba5c6	track	/In-stream temperature converters/PT2_FORCEN	421be34b1b8e1b55
+ITEM	ecf8f8f5-3860-5fa1-9c36-bfcaace7c8a2	track	+5V_WB	d43223057ace4291
+ITEM	ecfb8a66-c00f-4d05-986e-e9e45bd1edfe	track	/Logic supply/+5V_MOD	2341a6eeac9b1573
+ITEM	ed7fb2dd-19a2-5e6c-b1f3-d2f1c6d9643a	track	GND	7762532f2ec3653c
+ITEM	eda31ca6-876c-54e8-87e6-b2f7ce345c6b	track	GND	6fc1325989dcb2d6
+ITEM	edcfe7d8-efab-5f15-aaba-605f23794c7f	track	+5V	2603b770415591d2
+ITEM	ee0b8e61-8656-4c2d-bd5d-84ec37deaa2e	track	/Supply voltage and current measurement/AMC_DOUT_PIN	c0f7c2050ac96b63
+ITEM	ee1346c7-1f9d-4340-9b07-3f119882f936	track	/In-stream temperature converters/PT2_FORCEP	18e23f06bd88248d
+ITEM	ee23c249-bfaa-50d6-88a2-96144b954ed1	track	/AMC_RESET	95bb85a36b8df94f
+ITEM	ee5f3a61-55f9-5607-a2ba-13e45956e97c	via	/Pump drives/PUMP_C_MT2	cebe25aa8f94773e
+ITEM	ee95687b-482e-46d6-b639-088a09e8f257	track	/WT2_DATA	bbeba54373e09a10
+ITEM	ee99ab18-9870-46a9-974d-eb71d872e51e	track	/In-stream temperature converters/PT1_FORCEP	40a0b085124f4dcb
+ITEM	ee9c332b-4a83-5bfc-83c3-80168d749e56	track	/Thermistor inputs/NTC_WAND_SENS	0d3e43804bbc14cf
+ITEM	eecf49b0-d714-4f96-adf2-bfc203a06720	via	GND	abadc0def85345ff
+ITEM	eef7a818-9ed3-584b-820b-81db8a218ae7	via	+5V	fd9fbc9e3dbae527
+ITEM	ef1a7d22-d7dd-4f11-bfd4-25a0a33fb377	track	/In-stream temperature converters/PT2_FORCEP	77562f0efaee7d49
+ITEM	ef391908-7d5d-42d9-bf2e-f934d8ac9dd4	track	/Controller/HSE_OUT	8674aa48dbcd5541
+ITEM	ef6c28af-a3ce-5b14-8834-e5dece45397f	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	3e7bfa00a4156919
+ITEM	efbaa23b-28c2-5277-af0b-03829c787765	track	/Supply voltage and current measurement/AMC_HGND	57e2d5cca438057f
+ITEM	efcb8ea1-c93d-4550-8b93-b3b10e612bca	track	/SPI3_MOSI	190c8b1506355953
+ITEM	f0033968-262d-4fa7-ade8-7282aaff1038	via	/Supply voltage and current measurement/AMC_CLKIN	dc8b590a2ab69a03
+ITEM	f092606a-7194-4a9f-81fb-af37710cb512	track	/Logic supply/+3V3A_FB	cce7575eff23435f
+ITEM	f099c86e-ce6f-4c65-99fe-11796c7be30b	track	/In-stream temperature converters/PT1_RTDINN	03b2b65ccff0c717
+ITEM	f0ac4299-03f0-515e-b594-34ec0ac26415	zone	/LINE	4026cf1e5455120c
+ITEM	f0adc37d-41cd-43da-9e24-bec78469adbc	track	/Controller/USB_DP	fb1b3d9514d83b11
+ITEM	f0e27c75-c458-54be-8ad7-d23f1863ea45	via	/NEUTRAL	985619d5ec18cb7a
+ITEM	f0f6ca65-6e28-5396-b1a7-3d32ef6cedac	track	/Pump drives/PUMP_C_OPTO_MT	43fa737987cb762a
+ITEM	f107316d-1b1a-418f-88b2-7fca1df5d53f	track	+5V	7b02fb12f256a85e
+ITEM	f11e15d5-62e6-5023-99b1-7e075a54500c	via	/NEUTRAL	532d80c6c578b682
+ITEM	f1406bd8-6154-5bcd-bad3-9f79fda7ed5c	track	/In-stream temperature converters/PT1_FORCEP	6a7418ff2930dd79
+ITEM	f161a42d-4109-553c-be0a-46d6fc9bf855	via	+3V3A	69657d2c6e004e81
+ITEM	f162a0eb-09c0-5466-be4a-38a8f1733f86	track	/STEAMPUMP	6706204cdc6cd34e
+ITEM	f1730b54-94b0-5c03-8eae-75f1b5f71861	track	/Load-cell amplifiers/WT1_SP_RAW	40e78eab1d553924
+ITEM	f17fdabf-c97e-5515-a9ab-1230551e8a18	track	/In-stream temperature converters/PT1_FORCE2	15e558d0c9559215
+ITEM	f18b6d50-a266-5ec4-b9d2-60ad77b840c9	track	+5V	a9f6502f08432609
+ITEM	f1d6ce9f-0843-5d54-b760-c4e22ed986a4	track	/Pump drives/PUMP_C_OPTO_MT	d63da917c8589c19
+ITEM	f1f0ad1e-a52b-5031-9b9e-527ced14698f	track	+5V	6ef6a0ad6ab550b2
+ITEM	f1f6c6c7-b55c-4ca3-b32b-675ea4ae7c90	track	/Controller/USB_DM	213c2e50a24f9893
+ITEM	f210bbb6-5453-51c5-b39e-ad839c23ad71	via	/NTC_COF	de109d5ff65f75f7
+ITEM	f24392ce-b932-5721-8438-5f46600834ba	track	/SPI3_SCK	26cc0b1c524d0049
+ITEM	f274b08b-0523-53c0-8a1b-441c79421865	via	GND	032507849fab24f6
+ITEM	f27538ee-0549-483d-920d-fe52c5fcd6df	track	+5V	37a311fb64d56a62
+ITEM	f28e33d8-4757-4a24-aae0-a57ea2490fe5	track	+3V3	4703ef4c809ea8c0
+ITEM	f295167d-22d1-4338-80d0-d096ed70e08e	track	+5V	2fb973a3de9dffca
+ITEM	f2ce7795-7d41-43f1-96b1-f38c1add33d2	track	/SPI3_MISO	e4f4710eab1d81b3
+ITEM	f2f05e50-c867-4712-b4aa-09ecece8b0f9	track	/Supply voltage and current measurement/AMC_DCDC_OUT	add695e9853a65ac
+ITEM	f2f8e79b-6bd3-42d5-9b9b-f399275b7c8a	track	/WT1_DATA	1b96c6ccab0e124b
+ITEM	f3098b3e-a89e-433e-8fdb-b111b344a083	track	GND	68c3ce90227e20af
+ITEM	f321f48d-295c-54fa-9afe-66816676e41a	track	/SPARE_AN2	af0beec68470736c
+ITEM	f347eea6-162a-40ad-8059-9c9b5be3f248	via	GND	6dcd8f178a712ec3
+ITEM	f3608957-5e0a-4c45-9490-368b8349e29a	track	/Controller/VCAP	e0cbfbe135e885a9
+ITEM	f368f5dc-1a4f-4bbb-830f-2b29f4f2e79c	track	+5V	fb6d0def6d9859c0
+ITEM	f3972822-3933-5770-80d6-9299bae60b40	track	/Thermistor inputs/NTC_WAND_SENS	4ab699b9475481a1
+ITEM	f3bb8e1e-4243-514e-9dcd-95d6c17f9dd1	via	+5V	eca83e6f42cdc577
+ITEM	f3fd33d2-9a61-5a2b-9884-98d3ee6920ee	via	/Pump drives/PUMP_S_MT2	27e05a90a5f1141e
+ITEM	f447f444-bfda-4684-b933-c0c28811131e	track	/WT1_CLK	e68d26ca37413272
+ITEM	f4571b8b-f37a-5ba4-9bff-55073090bebf	via	/Flow, pressure and spare analogue inputs/SPAN2_DIV	6776282db52372e1
+ITEM	f45cc093-4ae4-49a1-b49d-d83301bd08ff	track	GND	52f038bc1ce02570
+ITEM	f45efe50-b1db-491d-9801-a33b056bc92f	via	GND	051579a19aa50b68
+ITEM	f4885136-4b3e-5495-a77e-62eeead8bebc	via	/Pump drives/PUMP_C_MT2	50335262cc94a699
+ITEM	f49c2c96-2faf-47aa-ad08-14b1b7f5b628	track	/WT1_DATA	a57db6baab8cc388
+ITEM	f4a11481-a55b-4ff4-8e03-187fc60bf856	track	+3V3A	a2ea332d0bcd111f
+ITEM	f4ea437c-b8de-5295-8a88-75a3d7ca8222	track	/SHUNT_SENSE_NEUTRAL	d3b9e3e7ed625f0a
+ITEM	f500ac02-3040-4acf-a862-3e6a7e8b21dc	via	/Controller/VCAP	7174a5e1e9db0922
+ITEM	f53af4af-5e25-448e-bd50-8fff70a1ce31	via	/SPI3_MOSI	50e97c580cdf7452
+ITEM	f5708432-bb0f-4b43-b3df-dabe4a27e903	track	/Supply voltage and current measurement/AMC_CLK_OUT	ffe2b2ae399e92f7
+ITEM	f5a1fcb3-2e1c-51bb-8332-7e152cb93806	via	/NEUTRAL	45a628a774b8ab92
+ITEM	f5fb2e5d-ce39-598d-b7a9-76e3b0228b74	via	GND	cee310e091cda34f
+ITEM	f600a374-a9e2-45fe-b7d3-6979af6465cd	track	GND	8cc5d7c01feafb50
+ITEM	f60d243a-3275-55fb-839a-895a247c11ed	track	/In-stream temperature converters/PT1_FORCEP	d0f962af1be38341
+ITEM	f63b3fb7-5eb1-4d93-86c8-51a3ae87c5c4	via	GND	4124bda91100818c
+ITEM	f6455a27-98d3-4eac-9347-f4b1b1331116	track	GND	d3375534ffe9a328
+ITEM	f6be1b82-b3f0-4f6e-9ded-f3c7dd6131fd	track	/In-stream temperature converters/PT1_RTDINN	f4388db4512652ef
+ITEM	f6c3a481-02e4-5a3f-8169-66e6efe0497e	track	+3V3A	ba47341ac0ea2307
+ITEM	f6e8c2ad-a7a3-44d3-a632-9d86b66f9234	via	/PT1_CS	184cf996bc444c3b
+ITEM	f70cd5ff-bf96-4460-ba9c-d03e9a43d879	track	+3V3	7bb21269b0f34b11
+ITEM	f738972f-4b24-50c0-8184-15bf76bed53c	track	/Load-cell amplifiers/WT2_SN_RAW	a44216f3aa2ee903
+ITEM	f7cfb6f7-2554-5f4f-b596-ea1d764bd088	via	/SHUNT_SENSE_NEUTRAL	b38f0040dd44ec91
+ITEM	f7df8b60-a7cf-4d60-b74f-da6fdac4474d	track	/In-stream temperature converters/PT2_RTDINP	e6617b44b4d18b76
+ITEM	f7e406c6-ac9f-5d27-add0-92a243440b75	track	/In-stream temperature converters/PT2_BIAS	9068d78d26f5a044
+ITEM	f803826a-1db5-427a-8ac2-28f58e464caa	via	/In-stream temperature converters/PT2_RTDINP	7ebf54c71dfe48ed
+ITEM	f83d762a-e77a-4478-9449-cdce1d2dabb4	track	/STMP_AN	e2bc406e0a6d5de6
+ITEM	f85a389e-f134-5c55-9ab3-826965e4a74d	via	GND	29ea3a7d89e96667
+ITEM	f86ba280-c693-474d-aac6-145779c6829c	track	+3V3	9a684269e905d37b
+ITEM	f8e23bf9-0fac-493d-a988-ef1200d90357	track	GND	d0f3eede058a9864
+ITEM	f909700e-b825-5c65-8a18-293f94ad2d78	track	+5V	c0d9c62f1194ce33
+ITEM	f928c51b-d1d3-5840-b1e6-ea6a610e36ec	track	/Thermistor inputs/NTC_STM_SENS	bf76a6d398b4be62
+ITEM	f92f3be6-df34-4640-84e2-386868b099df	track	/In-stream temperature converters/PT2_FORCEN	a2c381be9791167d
+ITEM	f9c215da-7a3c-593c-a216-10268fd88533	track	+5V	27fdbfa5e1f75003
+ITEM	f9ccd7d6-9ce9-46e6-a94c-bd175d1c2db6	via	/Load-cell amplifiers/WT2_INA_P	ae664676cd75fd15
+ITEM	fa1c9b04-4597-4008-83cc-1af18ef2eb18	track	/AMC_CS	7fcc1bc086bc0de9
+ITEM	fa24d7ce-e8c0-556f-94bf-abb233b1e8b7	via	/PT1_CS	ad37caba9f7b50b5
+ITEM	fa645a61-725b-4395-908c-7711c9ba6cc3	track	/NTC_STM	7fec2900acfe8015
+ITEM	fa76b9d0-b2dd-5495-983f-fabd9f2879be	via	/Pump drives/PUMP_C_MT2	4b0f7c0af4c972cb
+ITEM	fa8d41b4-7da4-5e31-9a05-4dfadbb74613	via	GND	efaa2ff63b24f4cb
+ITEM	fa902bcf-9349-42f0-9e62-c9d999187626	track	/Load-cell amplifiers/WT2_INA_P	6cb5f81a96b3d271
+ITEM	faf32d2b-50f4-52ab-a670-0bc660233377	track	+3V3A	2d3458c4299bd169
+ITEM	fb0db36b-580b-4b7c-94f8-b7654d595a4b	track	/Supply voltage and current measurement/AMC_CLKIN	5b0f1906a4889ce1
+ITEM	fb0f2b7a-003b-478f-a53a-077131539a0a	via	GND	c4f0184942dde8dd
+ITEM	fb0f59c5-cff2-5702-9cc5-3d1c242dba22	track	+5V	69eb985afc1f7292
+ITEM	fb3b377d-b6a9-5684-9e6a-474e34995ed0	track	GND	4c79bf9f6d113f2e
+ITEM	fb405608-b62e-43a8-952f-b4be9684c3e7	track	GND	5824f049cb87ea41
+ITEM	fb93dddb-43d8-4bca-9818-f7c01da94f71	zone	GND	f5df8791dcdb6168
+ITEM	fb98ba59-f86c-4b8b-94d2-32da950738c0	track	/NTC_STM	15952447717f2964
+ITEM	fbb2871a-312f-50ad-8e49-45b52f597ea0	track	/Pump drives/PUMP_C_MT2	803abe695b3c42d2
+ITEM	fc193135-5c78-42d9-a34f-afb7dd277d04	track	/SPI3_SCK	3cb648ae854b5dfd
+ITEM	fc46590d-13b8-541d-bbc7-0cf7a1139ed5	track	/NTC_WAND	bc080f1f1370f253
+ITEM	fc5747ea-15fd-520b-ac6a-3b29f6eeac4f	track	+5V	f626ed54eb2c7458
+ITEM	fc723b82-6790-5dd5-aa2a-51729743bba4	track	+3V3A	1f994c6f8f2e5266
+ITEM	fc7e9172-0d72-4488-b256-cc375efc66ad	track	GND	78b360d9bff28d3f
+ITEM	fcae0d56-612d-45ad-865a-ab26585fc7d1	track	/Controller/VREF+	2bbfc53acaaac4b4
+ITEM	fcb0ad01-127e-5618-83bc-b2da10e74aea	track	+3V3	41a7d627c0253368
+ITEM	fcbea838-2ed7-57c8-815b-533b5a4607f3	track	/AMC_CS	d25c5cd7f2a63df1
+ITEM	fcf1b7b1-7ad1-4d14-993d-24b7c70e4f75	via	/WT1_CLK	daeb14b2b45ef69b
+ITEM	fcfb95f5-f1fc-5698-a525-1b4fc819b838	track	GND	bb8b701e3a7ef4ee
+ITEM	fd136c5d-2e19-4aa2-a587-55cf593bc1c3	track	+3V3	ef2191c451501372
+ITEM	fd252157-b4d9-5845-be51-8609a6927aed	track	/In-stream temperature converters/PT1_FORCE2	bd46c581bdce4418
+ITEM	fd6f9f2e-74ca-4c13-805d-4ae45a84659e	track	+5V_GAUGE	184b0b7d1d56d6ff
+ITEM	fdd11a21-5749-5a3b-bddc-4e669da55ee1	track	/Pump drives/PUMP_S_TRIAC_G	ec5ff0ea3cd23f81
+ITEM	fdd95a7c-9403-4ba7-a067-32dad23287de	track	GND	55100c98848d367e
+ITEM	fded9e8a-ba31-5395-bd73-cf08b581332d	track	/Current sensing inputs/CURR2_DIV	5366bc7b08a24e86
+ITEM	fe480b2d-6850-46dc-aea1-1bf7a867bdd5	track	+3V3	2ba19d79dfa24414
+ITEM	fe4c905c-7f10-5e9f-ba2f-0fbe3315ae91	track	/In-stream temperature converters/PT2_RTDINP	60c330e1e901e16c
+ITEM	fe959e87-c7e2-59b1-9915-3faa2057d003	track	/Logic supply/LINE_MOD	0fb802cb287b2d0a
+ITEM	ff10c197-c6c1-58d4-ad6b-3f6ac4e85c27	track	/Flow, pressure and spare analogue inputs/SPAREA_3V3	947cf58b210f35b3
+ITEM	ff172d7a-ad55-4be3-ac2c-eb614e0c8add	via	GND	06a4216ea65bb165
+ITEM	ff2e977c-7203-518b-ad57-45dfe39cc0e1	track	/Zero-crossing detector/ZC_LED_A	076c2eba2ae7d037
+ITEM	ff7d8e53-6ab1-5139-bbfd-0ced617c42ab	track	/Flow, pressure and spare analogue inputs/SPAREA_RAW	ccec0a40f69c3176
+ITEM	ffa3fab6-d58a-41a1-80e3-a3d2c18cdcec	track	/In-stream temperature converters/PT1_FORCEN	2f11f976f38560fd
+ITEM	ffaa4f69-ede4-5018-95d0-1b5bfb67cb41	via	GND	1cebfd1d71f482d5
+ITEM	ffb62fb0-8a8f-4227-af74-9b7d9b0c5e13	via	+3V3	fb6d9930884b996b
+ITEM	ffcc41ef-beda-54ec-9ca6-d2c6993d0ecd	track	/Current sensing inputs/CURR1_SIG	b16ce700590953c6
+ITEM	ffd07225-aa2f-5b4b-8118-3067aed77870	via	/Pump drives/PUMP_C_MT2	4b1b61c9ce146269
+ITEM	ffe23f3f-b791-4fe6-8a42-387add6b1492	track	GND	d9382101d1cd133b
+CHANGED	0fbf56b8-d0d4-4914-9377-c0033390fc2d	track	+5V_GAUGE
+CHANGED	177cd0aa-a201-5c56-a92b-3cbc51f7680e	via	GND
+CHANGED	27bee3db-7cc8-5c16-8cb3-7d3d4fc6b5fa	via	GND
+CHANGED	29c7037b-5b91-584f-9609-14ee9dc352d8	track	GND
+CHANGED	2b4f30d2-fcf2-500d-a682-d52e16141f60	track	+5V_GAUGE
+CHANGED	2e288415-a4f2-573e-a6db-f1e11a99639d	track	GND
+CHANGED	33f7d365-8290-513f-bb96-e8df58470f31	track	GND
+CHANGED	35234ce5-7423-4406-8ebc-05fbd5692921	track	GND
+CHANGED	4184a7bf-b104-42c8-bae0-b943a024a944	track	+5V_GAUGE
+CHANGED	4a0f13f5-71c9-42bd-ae49-1df46522b731	track	+5V_GAUGE
+CHANGED	53fb8586-5aca-50d8-b686-4b0716dcc54d	track	GND
+CHANGED	59a2d1c4-ed3e-5347-af90-ecdaaa3ca877	track	GND
+CHANGED	626a24a2-330d-5df5-833b-7b7aa26dfe93	track	GND
+CHANGED	69ce79cc-5803-56da-8c33-e33ad03704e6	via	GND
+CHANGED	756c3949-969f-4f8d-add1-09416a7e8425	track	+5V
+CHANGED	889e9497-9197-5a54-b33d-1d8115bf6ab9	via	GND
+CHANGED	90b03d26-ba7f-5b34-8b38-63b927d511cf	via	GND
+CHANGED	96ba9fc3-713b-45c6-b0fd-2c19efcf2daf	track	+5V_GAUGE
+CHANGED	a4031bc9-d6e2-4da0-b8bf-6db59708d098	track	GND
+CHANGED	d5e4ec06-c31e-575c-bcd3-2355b14c8100	via	GND
+CHANGED	d6aa6cf4-f599-44ee-b52d-e99bc5918ef8	track	+5V_GAUGE
+CHANGED	e66455fd-d76d-509d-a982-bfae7f7f54ad	track	GND
+CHANGED	e891c723-f1fd-5d3a-9d97-248181a2226c	via	GND
+CHANGED	ed7fb2dd-19a2-5e6c-b1f3-d2f1c6d9643a	track	GND
+CHANGED	f85a389e-f134-5c55-9ab3-826965e4a74d	via	GND
+ADDED	078df7c9-bf2b-4be2-bc18-7be99349c2c1	track	GND
