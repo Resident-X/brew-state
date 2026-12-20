@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: test
-text: |-
-  The board design method's item GROUND-5 and its rule row state that the plated-hole spacing figure holds every pair of plated pads that belong to different parts and no pair of pads of one part, and GROUND-4 states that the merged openings of one part's own pins are judged by the measured rule of this leaf. Each board's rules file carries the GROUND-5 rule with a condition that leaves out pairs of pads of one footprint. KiCad's layout rule check on each board in the repository reports no plated-hole spacing violation between pads of one part, and on a seeded design still reports a pair of holes of two different parts closer than the figure. Out of scope is the figure's value.
+text: |
+  The layout practice states that GROUND-5's plated-hole spacing figure holds every pair of plated pads belonging to different parts and no pair of pads of one part, and GROUND-4 states that the merged openings of one part's own pins are judged by this leaf's crossing rule. On every board in the repository the pre-order check reports no plated-hole spacing shortfall between pads of one part, and on a seeded design it still reports a pair of holes of two different parts closer than the figure. Out of scope is the figure's value.
 links:
   - target: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART
     type: criterion-of
