@@ -110,3 +110,18 @@ An AI agent ran a hygiene round on the board and committed only `main-board.kica
 ## Known and not fixed
 
 Three parity nits are new in this run: the D402 Description and U201 Datasheet field differences, and NT601's hidden reference. They are listed as known and not fixed. Fixing them changes a design file after the layout review's closing round and would need a third full check. They are recorded as one open item in `layout-plan.md`.
+
+## Run of 2026-12-20: the Sherlock 9-way headers
+
+`python3 hardware/tools/board_check.py --root . --kicad-cli <kicad-cli 10.0.7> --design hardware/sunbeam-em7000/main-board/main-board.kicad_pro`, the command `task hw:verify` runs for each design, on commit `4fd3f7e7` (the Sherlock headers at J791 and J821, `sherlock-header-record.md`), and on `fbc5160c`, the commit the change branched from, in a worktree of its own.
+
+| Line | `fbc5160c` | `4fd3f7e7` |
+|---|---|---|
+| ACCEPTED spacing_exception | 61 | 61 (the 16 same-connector hole lines of J791 and J821 at 1.2 mm measured against 1.2 mm accepted) |
+| ACCEPTED derating_exception | 13 | 13 |
+| ACCEPTED workmanship_acceptance | 424 | 423 (J791's two starved-thermal lines and its J761 courtyard line gone, C791's two pad stubs added) |
+| WARNING silk_overlap | 27 | 25 |
+| WARNING designator_astray, reference_off_silkscreen, ground_return, silk_edge_clearance, test_point_courtyard, track_width | 80, 129, 24, 13, 64, 1 | the same |
+| VIOLATION | none (PASS) | 4: parts_catalogue and parts_lifecycle for J791 and J821 |
+
+The four violations are the header's catalogue entry and nothing in the layout: C563771 (Molex 35362-0950) shows stock 0 in JLCPCB's parts library and LCSC on 2026-12-20, and Molex marks the part not recommended for new designs, and the check fails a placed part with no stock or with that status. Whether and how the order sources the header is the owner's ordering decision (`SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS`); the design is not changed to suit stock, and no part of another family mates the retained plugs. Until that decision is recorded the main board does not pass its pre-order check.

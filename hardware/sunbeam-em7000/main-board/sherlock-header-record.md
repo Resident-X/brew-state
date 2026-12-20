@@ -75,7 +75,7 @@ Every plug clears every neighbouring part and every neighbouring header's plug.
 
 **Records that pin the board file.** The signal study is re-run with its own script (`signal-study/run_study.py`, ngspice 47) and its manifest re-pinned (below); the pre-order check result is re-recorded.
 
-**Design rule check and the pre-order check.** See *DRC before and after* below.
+**Design rule check and the pre-order check.** See *DRC before and after* below: the layout passes; the check fails on the header's catalogue stock and lifecycle only.
 
 ## C4: the records naming the part
 
@@ -105,4 +105,10 @@ The separation basis record's same-connector entries for J791 and J821 state 1.2
 
 ## DRC before and after
 
-PENDING
+The layout rule check is KiCad's own, run by the pre-order check on the refilled board with the board's own rules and the signed separation basis appended (`pre-order-check-result.md`, *Run of 2026-12-20*), on `fbc5160c` and on the changed board `4fd3f7e7`:
+
+- Copper, clearance, creepage, hole and courtyard lines: the same set both times, matched on rule and items, apart from the lines the change removes (J791's two starved-thermal lines and its courtyard overlap with J761) and the two short pad stubs of C791, signed; no line names a moved part's clearance, no unconnected item either time, and the 16 plated-hole lines of J791 and J821 are each accepted at 1.2 mm measured against the 1.2 mm entries.
+- Silkscreen overlaps 27 before, 25 after; every other warning class the same count.
+- The check fails the changed design on four lines only, all of the header's catalogue entry: C563771 shows no stock and the maker's status *not recommended for new designs* (parts_catalogue and parts_lifecycle at J791 and J821). They are not a layout finding and are left to the owner's ordering decision; **until it is recorded, the main board does not pass its pre-order check, and C3's last clause is open.**
+
+A standalone `kicad-cli pcb drc` of each board, with KiCad's creepage test over the whole board, did not finish in 90 minutes and was stopped; the check's own run, which takes the creepage test in a pass of its own, is the evidence.
