@@ -9102,7 +9102,7 @@ sheets:
     from: Drawn from Molex's sales drawing SD-35362-002 revision F3 for the Sherlock header 35362-0950 (vertical, 9 circuits, 2.00 mm pitch); no stock KiCad footprint draws it.
     detail: Nine plated pads at 2.0 mm pitch along X, pad 1 a rounded rectangle and the others ovals, each 1.2 mm along the row by 1.6 mm across it, drill 0.80 mm (the drawing's drilled-board hole, 0.8 +/-0.05 mm; hole edge
       to hole edge 1.20 mm). Body 20.3 mm long, 2.15 mm beyond the end pins; the back outer face 2.95 mm from the pin row on +y and the bump face (end ears and lock bumps) 2.55 mm on -y; courtyard the body plus 0.25 mm; fabrication
-      outline the body; silkscreen 0.15 mm along the back and the ends only, clear of the clamps on the bump side; pin-1 mark inside the body behind pin 1. Used by J791 and J821.
+      outline the body; silkscreen 0.15 mm across the two ends only, clear of the clamps on the bump side and of the labels behind the back face; pin-1 mark inside the body behind pin 1. Used by J791 and J821.
   power_flags: []
   drawing_notes: 'Signal flows left to right: controller nets (GAUGE_RST, GAUGE_STEP1, GAUGE_DIR1, GAUGE_STEP2, GAUGE_DIR2) -> 1 k series -> buffer input (10 k to ground) -> buffer output -> 470 ohm -> SP2. Unused buffer inputs
     A5-A7 and both output enables to ground; Y5-Y7 unconnected. SP2 (J791) pin map from connector-pinouts.md, contact 1 nearest the top edge of the board: 1 +5V_GAUGE (from +5V through the resettable fuse F791, net +5V_GAUGE_SRC,
@@ -10225,7 +10225,7 @@ custom_footprints:
   from: Drawn from Molex's sales drawing SD-35362-002 revision F3 for the Sherlock header 35362-0950 (vertical, 9 circuits, 2.00 mm pitch); no stock KiCad footprint draws it.
   detail: Nine plated pads at 2.0 mm pitch along X, pad 1 a rounded rectangle and the others ovals, each 1.2 mm along the row by 1.6 mm across it, drill 0.80 mm (the drawing's drilled-board hole, 0.8 +/-0.05 mm; hole edge
     to hole edge 1.20 mm). Body 20.3 mm long, 2.15 mm beyond the end pins; the back outer face 2.95 mm from the pin row on +y and the bump face (end ears and lock bumps) 2.55 mm on -y; courtyard the body plus 0.25 mm; fabrication
-    outline the body; silkscreen 0.15 mm along the back and the ends only, clear of the clamps on the bump side; pin-1 mark inside the body behind pin 1. Used by J791 and J821.
+    outline the body; silkscreen 0.15 mm across the two ends only, clear of the clamps on the bump side and of the labels behind the back face; pin-1 mark inside the body behind pin 1. Used by J791 and J821.
   sheet: Gauge drive
 - name: REED_PADS_P20.00mm
   from: docs/sunbeam-em7000/controller-board-division.md, The tank reed (pads 20.0 mm apart along Y) and connector-pinouts.md (leads 20 mm apart, through holes)

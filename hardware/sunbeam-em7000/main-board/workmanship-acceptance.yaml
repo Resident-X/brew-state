@@ -37,7 +37,8 @@
 # day found used by no line (the nets and parts listed in its report: U302, U402, J571 and J761 among them) were removed, and no entry was
 # added: the neatness lines the board now reports that no entry covers stand as failures for the owner to accept or the layout to fix.
 #
-# REMOVED 2026-12-20: the courtyards_overlap entry at J791 (J791 against J761, 0.17 mm) is removed, since the Sherlock header J791 now stands 0.60 mm
+# REMOVED 2026-12-20: the starved_thermal entry at J791 (pin 2's In2 relief) is removed, since the Sherlock header's pin 2 now keeps both
+# spokes and the check reports no such line; and the courtyards_overlap entry at J791 (J791 against J761, 0.17 mm) is removed, since the Sherlock header J791 now stands 0.60 mm
 # west and 0.20 mm north and its courtyard clears J761's by 0.08 mm, so the check reports no such line and would fail the entry as used by none;
 # the removal excuses nothing and relaxes nothing (sherlock-header-record.md).
 #
@@ -209,14 +210,6 @@ accepted_workmanship:
   - rule: starved_thermal
     scope: "J635"
     count: 1
-    reason: "A ground through-hole pad inside the +3V3 pour of In2 whose In2 or In4 thermal relief has one spoke where the rule asks 2. The pad keeps its ground on F.Cu, B.Cu and In1 (4 spokes on In1), and the owner accepted this at the pour design (DESIGN_POUR.md)."
-    bounded_by: "the pad's ground connection on F.Cu, B.Cu and In1.Cu is unchanged; In1 is a solid plane"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # starved_thermal at J791: 2 line(s) on the board. e.g. Thermal relief connection to zone incomplete (layer In2.Cu; zone min spoke count 2; actual 1)
-  - rule: starved_thermal
-    scope: "J791"
-    count: 2
     reason: "A ground through-hole pad inside the +3V3 pour of In2 whose In2 or In4 thermal relief has one spoke where the rule asks 2. The pad keeps its ground on F.Cu, B.Cu and In1 (4 spokes on In1), and the owner accepted this at the pour design (DESIGN_POUR.md)."
     bounded_by: "the pad's ground connection on F.Cu, B.Cu and In1.Cu is unchanged; In1 is a solid plane"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
