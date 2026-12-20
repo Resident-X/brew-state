@@ -38,6 +38,6 @@ links:
   - target: DEC-MAINTENANCE-CONTINUOUS-LANE
     type: justified-by
 brief_confirmation:
-  confirmer: claude-opus-5-5 (brief reviewer, independent fresh context)
-  fingerprint: b57e728cc3fa01d7772269f465f487e80c4dab6c1edde9a5a2c56df1ba157d66
+  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-8abc020f22ced3b6)
+  fingerprint: 30feb8199d70a2e4432846ade939bc5cb89bbe96b0532112b20a66f163b42893
   gating_profile: ""
