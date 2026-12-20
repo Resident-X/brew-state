@@ -131,11 +131,11 @@ accepted_workmanship:
   # track_segment_length at GND: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3750 mm) (workmanship item WORK-5 no jog); count raised from 1 to 5 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 4 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "GND"
-    count: 5
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
+    count: 6
+    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.32 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-20"
 
   # ---- 0.2 mm ground stubs at the controller's pins ----
   # workmanship_width at GND: 2 line(s) on the board. e.g. WORK-8 one track width for each net class along a route: the track is 0.2 mm wide, narrower than its net class's 0.45 mm, along 1.16 mm of route off i
@@ -1075,11 +1075,11 @@ accepted_workmanship:
   # track_segment_length at +5V: 4 line(s) on the board of 15cde79c
   - rule: track_segment_length
     scope: "+5V"
-    count: 4
-    reason: "Jog of 0.2 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    count: 5
+    reason: "Jog of 0.2 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.25 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
     bounded_by: "4 lines of track_segment_length at +5V; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
+    accepted_on: "2026-12-20"
   # track_segment_length at +3V3: 1 line(s) on the board of 15cde79c
   - rule: track_segment_length
     scope: "+3V3"
