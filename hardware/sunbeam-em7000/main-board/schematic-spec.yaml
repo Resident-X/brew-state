@@ -81,9 +81,9 @@ totals:
   parts: 469
   nets: 243
   parts_by_catalogue_class:
-    extended: 175
+    extended: 173
     basic: 206
-    none: 80
+    none: 82
     preferred: 8
   hand_fitted_refs:
   - C101
@@ -116,6 +116,8 @@ totals:
   - J628
   - J630
   - J635
+  - J791
+  - J821
   - J862
   - JP301
   - JP302
@@ -8466,10 +8468,11 @@ sheets:
     footprint: main-board:Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
     mpn: 35362-0950
     maker: Molex
-    lcsc: C563771
-    class: extended
-    hand: false
-    function: gauge assembly harness header
+    lcsc: none
+    class: none
+    hand: true
+    function: 'gauge assembly harness header; bought and fitted by the owner (Molex 35362-0950 from a distributor that stocks it): the catalogue entry C563771 had no stock and is not recommended for new design on 2026-12-20,
+      so the position carries no catalogue number and the assembler leaves it empty'
     mains: false
     sim_exclude: true
   - ref: R791
@@ -9122,10 +9125,11 @@ sheets:
     footprint: main-board:Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
     mpn: 35362-0950
     maker: Molex
-    lcsc: C563771
-    class: extended
-    hand: false
-    function: operator panel harness header
+    lcsc: none
+    class: none
+    hand: true
+    function: 'operator panel harness header; bought and fitted by the owner (Molex 35362-0950 from a distributor that stocks it): the catalogue entry C563771 had no stock and is not recommended for new design on 2026-12-20,
+      so the position carries no catalogue number and the assembler leaves it empty'
     mains: false
     sim_exclude: true
   - ref: Q821

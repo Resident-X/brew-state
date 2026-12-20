@@ -5414,7 +5414,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C563771"
+		(property "LCSC" "none"
 			(at 330.2 114.3 0)
 			(hide yes)
 			(effects

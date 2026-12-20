@@ -125,3 +125,17 @@ Three parity nits are new in this run: the D402 Description and U201 Datasheet f
 | VIOLATION | none (PASS) | 4: parts_catalogue and parts_lifecycle for J791 and J821 |
 
 The four violations are the header's catalogue entry and nothing in the layout: C563771 (Molex 35362-0950) shows stock 0 in JLCPCB's parts library and LCSC on 2026-12-20, and Molex marks the part not recommended for new designs, and the check fails a placed part with no stock or with that status. Whether and how the order sources the header is the owner's ordering decision (`SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS`); the design is not changed to suit stock, and no part of another family mates the retained plugs. Until that decision is recorded the main board does not pass its pre-order check.
+
+## Run of 2026-12-20, the headers owner-fitted
+
+The owner ruled on 2026-12-20 that the two headers, Molex 35362-0950, are bought from a distributor that stocks them and fitted by hand, so J791 and J821 are owner-fitted with no catalogue number on either position, as J862 and JP303 are (`sherlock-header-record.md`, *Fitting*). The same command was run on the change that makes them so (the commit that adds this section, on `8cbef1bc`), with kicad-cli 10.0.7, on 2026-12-20.
+
+`DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 336 warnings` and `RESULT | PASS | all 1 designs passed`.
+
+| Line | `4fd3f7e7` | owner-fitted |
+|---|---|---|
+| ACCEPTED spacing_exception, derating_exception, workmanship_acceptance | 61, 13, 423 | the same |
+| WARNING designator_astray, ground_return, reference_off_silkscreen, silk_edge_clearance, silk_overlap, test_point_courtyard, track_width | 80, 24, 129, 13, 25, 64, 1 | the same |
+| VIOLATION | 4: parts_catalogue and parts_lifecycle for J791 and J821 | none |
+
+Every accepted and warning line is the one of the earlier run, matched on rule, location and figures; three accepted mains lines list the same shortfalls in another order. The four violations are gone because neither position carries a catalogue number now, so the check holds neither to the extract; nothing in the layout changed (the change sets the two footprints' LCSC field to `none` and adds `exclude_from_pos_files`, as JP303's). The AGED line of the manufacturer limits record (read 2026-11-05) is reported as before and is not failed. The main board passes its pre-order check.

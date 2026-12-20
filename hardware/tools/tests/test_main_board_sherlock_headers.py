@@ -5,14 +5,18 @@ but the test points, no courtyard over either header's, and each clamp on its pi
 from __future__ import annotations
 
 import copy
+import datetime
 import os
+import re
 import sys
+import types
 import unittest
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(TESTS)
 sys.path.insert(0, TOOLS)
 
+import board_check  # noqa: E402
 import board_geometry  # noqa: E402
 import sexpr  # noqa: E402
 
@@ -40,11 +44,80 @@ NEAR = 0.002
 UNIT_READS = {
     "paths": [
         "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/main-board/parts-specification.yaml",
+        "hardware/sunbeam-em7000/main-board/catalogue-extract.yaml",
+        "hardware/sunbeam-em7000/main-board/schematic-spec.yaml",
+        "hardware/sunbeam-em7000/main-board/sheets/730-gauge-drive.yaml",
+        "hardware/sunbeam-em7000/main-board/sheets/740-operator-panel-and-indicators.yaml",
+        "hardware/sunbeam-em7000/main-board/730-gauge-drive.kicad_sch",
+        "hardware/sunbeam-em7000/main-board/740-operator-panel-and-indicators.kicad_sch",
+        "hardware/sunbeam-em7000/main-board/fabrication-notes.md",
+        "hardware/sunbeam-em7000/main-board/sherlock-header-record.md",
     ],
     "tools": [
         "python",
     ],
 }
+
+
+#: The catalogue entry read for the header on 2026-12-20, which no position carries since the owner buys and fits it.
+READ_NUMBER = "C563771"
+#: The sheet each header is drawn on.
+SHEETS = {"J791": "730-gauge-drive", "J821": "740-operator-panel-and-indicators"}
+
+
+def record(name):
+    yaml = board_check.require_yaml()
+    with open(os.path.join(BOARD, name), encoding="utf-8") as handle:
+        return board_check.strict_yaml(yaml, handle.read())
+
+
+def text(name):
+    with open(os.path.join(BOARD, name), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def drawn_field(sheet_text, reference, field):
+    """The value of a field of the placed symbol carrying `reference` in a schematic sheet's text."""
+    at = sheet_text.find(f'(property "Reference" "{reference}"')
+    start = sheet_text.rfind("\n\t(symbol\n", 0, at)
+    end = sheet_text.find("\n\t(symbol\n", at)
+    found = re.search(rf'\(property "{field}" "([^"]*)"', sheet_text[start:end if end > 0 else None])
+    return found.group(1) if found else None
+
+
+def owner_fitting_problems(positions, spec_parts, drawn, board_parts, extract_numbers):
+    """What departs from both headers being owner-fitted with no catalogue number, in each record that carries the
+    position: the parts specification, the schematic specification, the drawn symbol and the board footprint."""
+    problems = []
+    for header in HEADERS:
+        position = positions.get(header) or {}
+        if position.get("fitted_by") != "owner":
+            problems.append(f"{header}: the parts specification gives fitted_by {position.get('fitted_by')!r}")
+        if str(position.get("lcsc")).strip() != "none":
+            problems.append(f"{header}: the parts specification gives the catalogue number {position.get('lcsc')!r}")
+        if board_check.is_assembler_fitted(position):
+            problems.append(f"{header}: the check reads the position as assembler-fitted")
+        part = spec_parts.get(header) or {}
+        if str(part.get("lcsc")).strip() != "none" or part.get("hand") is not True or part.get("class") != "none":
+            problems.append(f"{header}: the schematic specification gives lcsc {part.get('lcsc')!r}, hand {part.get('hand')!r}, class {part.get('class')!r}")
+        if (part.get("maker"), str(part.get("mpn"))) != ("Molex", "35362-0950"):
+            problems.append(f"{header}: the schematic specification names {part.get('maker')!r} {part.get('mpn')!r}")
+        if drawn.get(header) != "none":
+            problems.append(f"{header}: the drawn LCSC field is {drawn.get(header)!r}")
+        node = board_parts.get(header)
+        if node is None:
+            problems.append(f"{header}: not on the board")
+            continue
+        fields = {str(p[1]): str(p[2]) for p in sexpr.children(node, "property")}
+        if fields.get("LCSC") != "none":
+            problems.append(f"{header}: the board footprint's LCSC field is {fields.get('LCSC')!r}")
+        attributes = [str(a) for a in (sexpr.child(node, "attr") or [])[1:]]
+        if "exclude_from_pos_files" not in attributes or "exclude_from_bom" in attributes:
+            problems.append(f"{header}: the board footprint's attributes are {attributes}")
+    if READ_NUMBER in extract_numbers:
+        problems.append(f"the catalogue extract holds {READ_NUMBER}, which no position uses")
+    return problems
 
 
 def board():
@@ -221,6 +294,57 @@ class SherlockHeaders(unittest.TestCase):
                 if end[0] > 130:
                     sexpr.child(node, "end")[1] = "129.5"
         self.assertTrue(any(p.startswith("D794: ") for p in clamp_problems(tree)), clamp_problems(tree))
+
+
+class OwnerFittedHeaders(unittest.TestCase):
+    def test_both_headers_are_owner_fitted_with_no_catalogue_number_and_the_records_name_the_entry_read(self):
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C4: The parts specification, catalogue extract, schematic, generated component documents and the board's records give the 9-way part as Molex 35362-0950, fitted by the owner with no catalogue number on either position, and name C563771 as the catalogue entry read, with its stock, price and lifecycle status read at build and dated, and give C791 as its 0402 catalogue part with its stock read at build and dated. They give each moved part at its new position wherever a position is recorded. The component documents' check passes on the regenerated documents. No record names the JST PH 9-way header or its housing for J791 or J821. Out of scope: records of other connectors.
+        positions = {p["reference"]: p for p in record("parts-specification.yaml")["positions"]}
+        spec_parts = {p["ref"]: p for s in record("schematic-spec.yaml")["sheets"] for p in s["parts"]}
+        sheet_parts = {h: next(p for p in record(f"sheets/{SHEETS[h]}.yaml")["parts"] if p["ref"] == h) for h in HEADERS}
+        drawn = {h: drawn_field(text(f"{SHEETS[h]}.kicad_sch"), h, "LCSC") for h in HEADERS}
+        parts = footprints(board())
+        numbers = {str(e["lcsc"]).strip() for e in record("catalogue-extract.yaml")["entries"]}
+        self.assertEqual(owner_fitting_problems(positions, spec_parts, drawn, parts, numbers), [])
+        # the sheet sources the schematic specification is built from say the same
+        self.assertEqual(owner_fitting_problems(positions, sheet_parts, drawn, parts, numbers), [])
+        # the check judges neither position against the extract, and would refuse the entry read had it stayed on them
+        design = types.SimpleNamespace(project="main-board.kicad_pro")
+        stale = board_check.Extract({READ_NUMBER: 0}, {READ_NUMBER: {"status": "not recommended for new designs", "source": "s",
+                                                                    "read_on": datetime.date(2026, 12, 20)}}, 36500)
+        today = datetime.date(2026, 12, 20)
+        for header in HEADERS:
+            self.assertEqual(board_check.catalogue_judgement(design, header, positions[header]["lcsc"], stale, today), [])
+            refused = {v.rule for v in board_check.catalogue_judgement(design, header, READ_NUMBER, stale, today)}
+            self.assertEqual(refused, {"parts_catalogue", "parts_lifecycle"})
+            self.assertIsNotNone(board_check.fitter_problem("assembler", positions[header]["lcsc"]))
+        # each near miss is found: an assembler fitter, a catalogue number left on a record, an attribute missing, the entry kept
+        for name, spoil in (
+                ("fitter", lambda p, s, d, b, n: p["J791"].update(fitted_by="assembler")),
+                ("record number", lambda p, s, d, b, n: p["J821"].update(lcsc=READ_NUMBER)),
+                ("sheet number", lambda p, s, d, b, n: s["J821"].update(lcsc=READ_NUMBER, hand=False)),
+                ("drawn number", lambda p, s, d, b, n: d.update(J791=READ_NUMBER)),
+                ("position file", lambda p, s, d, b, n: sexpr.child(b["J791"], "attr").remove("exclude_from_pos_files")),
+                ("bill of materials", lambda p, s, d, b, n: sexpr.child(b["J821"], "attr").append("exclude_from_bom")),
+                ("extract", lambda p, s, d, b, n: n.add(READ_NUMBER))):
+            with self.subTest(near_miss=name):
+                p, s, d, b, n = (copy.deepcopy(x) for x in (positions, spec_parts, drawn, parts, numbers))
+                spoil(p, s, d, b, n)
+                self.assertTrue(owner_fitting_problems(p, s, d, b, n))
+        # the records name the part by maker and part number for the purchase, and the entry read with its stock, price, status and date
+        for name in ("parts-specification.yaml", "catalogue-extract.yaml", "fabrication-notes.md", "sherlock-header-record.md"):
+            with self.subTest(record=name):
+                body = text(name)
+                self.assertIn("35362-0950", body)
+                self.assertIn(READ_NUMBER, body)
+                self.assertIn("2026-12-20", body)
+                self.assertIn("not recommended for new design", body)
+                self.assertRegex(body, r"stock 0")
+                self.assertIn("0.2602 USD", body)
+        notes = text("fabrication-notes.md")
+        self.assertIn("### Harness headers J791 and J821, bought and fitted by hand", notes)
+        for header in HEADERS:
+            self.assertIn(f"# {header}: maker Molex; MPN 35362-0950", text("parts-specification.yaml"))
 
 
 if __name__ == "__main__":

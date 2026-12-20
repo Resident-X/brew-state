@@ -4,7 +4,7 @@ Records the checks behind `SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-S
 
 ## What changed
 
-- **The part.** J791 (gauge harness, `SP2`) and J821 (operator panel harness, `CON2`) are the Molex Sherlock header 35362-0950 (LCSC C563771) in place of the JST PH header B9B-PH-K-S (LCSC C157968). The retained plugs are the Sherlock housing 35507-0900: a positive-lock latch lever with a hook at each end, which engages two bumps on the header's face; a PH header has neither (`docs/sunbeam-em7000/connector-pinouts.md`, *Family*).
+- **The part.** J791 (gauge harness, `SP2`) and J821 (operator panel harness, `CON2`) are the Molex Sherlock header 35362-0950 in place of the JST PH header B9B-PH-K-S (LCSC C157968), bought and fitted by the owner (*Fitting* below). The retained plugs are the Sherlock housing 35507-0900: a positive-lock latch lever with a hook at each end, which engages two bumps on the header's face; a PH header has neither (`docs/sunbeam-em7000/connector-pinouts.md`, *Family*).
 - **The footprint.** `main-board.pretty/Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical.kicad_mod`, in the board's own library; the board's two footprints are that library item. A project copy of KiCad's 9-way connector symbol without the stock footprint filter (`main-board.kicad_sym`, `Conn_01x09`) carries both, as `Conn_01x05` does for J630 and J635.
 - **The moves** (board millimetres, x right, y down), each rigid and each no larger than the solution's plan and in its direction:
 
@@ -91,25 +91,31 @@ Every plug clears every neighbouring part and every neighbouring header's plug.
 
 **Records that pin the board file.** The signal study is re-run with its own script (`signal-study/run_study.py`, ngspice 47) and its manifest re-pinned (below); the pre-order check result is re-recorded.
 
-**Design rule check and the pre-order check.** See *DRC before and after* below: the layout passes; the check fails on the header's catalogue stock and lifecycle only.
+**Design rule check and the pre-order check.** See *DRC before and after* below: the layout passes, and with the headers owner-fitted the main board passes its pre-order check (`pre-order-check-result.md`, *Run of 2026-12-20, the headers owner-fitted*).
 
 ## C4: the records naming the part
 
 | Record | Change |
 |---|---|
-| `parts-specification.yaml` | J791 and J821: Molex 35362-0950, C563771; C791: Samsung CL05B104KB54PNC, C307331, 0402 |
-| `catalogue-extract.yaml` | C157968 removed (no position uses it); C563771 and C307331 added, each read 2026-12-20 through JLCPCB's parts search: C563771 extended, stock 0, 0.2602 USD at 1 to 49 (LCSC's own listing: stock 0, 0.2547 USD at 5, the same day); C307331 basic, stock 23 275 448, 0.0085 USD at 1 to 999 |
-| `sheets/730-gauge-drive.yaml`, `sheets/740-operator-panel-and-indicators.yaml`, `schematic-spec.yaml` (by `spec-tools/build_spec.py`), `730-gauge-drive.kicad_sch`, `740-operator-panel-and-indicators.kicad_sch`, `main-board.kicad_sym` | footprint, part number, maker, catalogue number and rating; the project symbol `Conn_01x09` |
+| `parts-specification.yaml` | J791 and J821: Molex 35362-0950, fitted by the owner, no catalogue number on the position (`lcsc: none`, `fitted_by: owner`), the comment naming C563771 as the catalogue entry read; C791: Samsung CL05B104KB54PNC, C307331, 0402, assembler-fitted |
+| `catalogue-extract.yaml` | C157968 removed (no position uses it); C307331 added, read 2026-12-20 through JLCPCB's parts search: basic, stock 23 275 448, 0.0085 USD at 1 to 999. C563771 was read the same day (extended, stock 0, 0.2602 USD at 1 to 49; LCSC's own listing stock 0, 0.2547 USD at 5; Molex's status not recommended for new designs) and its entry then removed when the positions became owner-fitted, since no position uses it; the dated comment keeps the reading |
+| `sheets/730-gauge-drive.yaml`, `sheets/740-operator-panel-and-indicators.yaml`, `schematic-spec.yaml` (by `spec-tools/build_spec.py`), `730-gauge-drive.kicad_sch`, `740-operator-panel-and-indicators.kicad_sch`, `main-board.kicad_sym` | footprint, part number, maker, catalogue number (`none` on J791 and J821, owner-fitted: the sheets' `hand: true`, class `none`) and rating; the project symbol `Conn_01x09` |
 | `part-bodies.yaml` | the Sherlock entry in place of the PH header's |
 | `layout-plan.md` | the CONN-1 row's stale sentence that the key lines have no suppressor is corrected; BOARD-24 gives the new pin-1 positions |
+| `main-board.kicad_pcb`, the Sherlock library footprint | J791's and J821's LCSC field `none` and the `exclude_from_pos_files` attribute, as JP303's: listed in the bill of materials with no assembler part number, left out of the position file |
+| `fabrication-notes.md` | *Harness headers J791 and J821, bought and fitted by hand*, beside J862 and JP303 |
 | `circuit-verdicts.md`, `open-items.md`, `owner-sign-off.md` (S-109), `workmanship-acceptance.yaml` | family, the settled open item, the choices made on the owner's behalf, the stale J791 courtyard and starved-thermal entries removed |
 | `schematic-review.md`, `layout-review.md`, `independent-review.md` | annotated: their rounds reviewed the PH header |
 | `docs/sunbeam-em7000/controller-board-division.md` | annotated (a dated record) |
 | `docs/sunbeam-em7000/connector-pinouts.md` (from its template by `task docs:regenerate`) | the families, C1 |
 
-`task docs:check` passes on the regenerated documents. No record gives the JST PH 9-way header or its housing as the part of J791 or J821; the review records and the review folders' file lists name it only as what their rounds saw. The header's stock reads 0 at JLCPCB and LCSC on 2026-12-20: an ordering matter for the owner at the order date, as the solution settles; the design is not changed to suit it.
+`task docs:check` passes on the regenerated documents. No record gives the JST PH 9-way header or its housing as the part of J791 or J821; the review records and the review folders' file lists name it only as what their rounds saw. The header's stock read 0 at JLCPCB and LCSC on 2026-12-20 and Molex marks it not recommended for new designs; the owner buys and fits it (*Fitting*); the design is not changed to suit stock.
 
 **Stale figures in frozen sections.** The placement candidates and critical routing passes of `layout-plan.md` are frozen (`hw:frozen-passes`) and keep their figures: the candidates' "J791 at (128.14, 19.08) and J821 at (111.64, 31.04)" (now 127.54, 18.88 and 111.35, 31.04) and Pass 1's "C791 5.6" (C791's pad 1 now stands 1.7 mm, centre to centre, from U791's supply pin 20, on the same horizontal run).
+
+## Fitting: the owner buys and fits the two headers
+
+The catalogue entry read for the header is LCSC C563771 (Molex 35362-0950): on 2026-12-20 JLCPCB's parts library showed library class extended, stock 0 and 0.2602 USD at its first tier (1 to 49 pieces), LCSC's own listing stock 0 and 0.2547 USD at 5 pieces, and Molex's status, as a distributor reproduces it, *not recommended for new designs*. The pre-order check refuses an assembler-fitted part with that status whatever its stock. The owner ruled on 2026-12-20 that the two headers, Molex 35362-0950, with spares, are bought from a distributor that stocks them and fitted by hand. J791 and J821 are therefore owner-fitted with no catalogue number on the position, as J862 and JP303 are: `fitted_by: owner` and `lcsc: none` in `parts-specification.yaml`, the drawn LCSC field `none`, the board footprints' LCSC field `none` and `exclude_from_pos_files`, as JP303's. The assembler's parts match leaves both empty and the order's lists carry no row for them. The mating housing 35507-0900 is not on the board and is not bought; Molex's suggested replacement 53253-0970 has no face bumps, does not mate the retained plugs and is not used. `fabrication-notes.md` lists the purchase and the hand fitting.
 
 ## C5: the hole spacing
 
@@ -125,6 +131,6 @@ The layout rule check is KiCad's own, run by the pre-order check on the refilled
 
 - Copper, clearance, creepage, hole and courtyard lines: the same set both times, matched on rule and items, apart from the lines the change removes (J791's two starved-thermal lines and its courtyard overlap with J761) and the two short pad stubs of C791, signed; no line names a moved part's clearance, no unconnected item either time, and the 16 plated-hole lines of J791 and J821 are each accepted at 1.2 mm measured against the 1.2 mm entries.
 - Silkscreen overlaps 27 before, 25 after; every other warning class the same count.
-- The check fails the changed design on four lines only, all of the header's catalogue entry: C563771 shows no stock and the maker's status *not recommended for new designs* (parts_catalogue and parts_lifecycle at J791 and J821). They are not a layout finding and are left to the owner's ordering decision; **until it is recorded, the main board does not pass its pre-order check, and C3's last clause is open.**
+- On `4fd3f7e7` the check failed the changed design on four lines only, all of the header's catalogue entry: C563771 showed no stock and the maker's status *not recommended for new designs* (parts_catalogue and parts_lifecycle at J791 and J821). They were not a layout finding. The owner ruled on 2026-12-20 that the headers are bought and fitted by hand (*Fitting*), so neither position carries a catalogue number and the check judges neither against the extract; the re-run on the owner-fitted positions passes, with every other line as before (`pre-order-check-result.md`, *Run of 2026-12-20, the headers owner-fitted*).
 
 A standalone `kicad-cli pcb drc` of each board, with KiCad's creepage test over the whole board, did not finish in 90 minutes and was stopped; the check's own run, which takes the creepage test in a pass of its own, is the evidence.

@@ -111,9 +111,16 @@
 #   same day; C307331 library class base so basic, stock 23275448, 0.0085 USD (1 to 999 pieces). With no stock the header is an ordering matter for the owner
 #   at the order date, as its solution records; the design is not changed to suit stock. C157968 has no position now and its entry is removed; C14663 keeps its
 #   entry, since other positions still use it, so the extract holds 108 numbers. Each new entry carries its own lifecycle read_on.
+# 2026-12-20, later the same day: C563771 has no position now and its entry is removed, so the extract holds 107 numbers. The maker's status read with the
+#   reading above was not recommended for new designs (Molex's part listing as a distributor reproduces it, read 2026-12-20), which the pre-order check
+#   refuses for an assembler-fitted part whatever its stock, and LCSC and JLCPCB held none. The owner ruled on 2026-12-20 to buy the two headers,
+#   Molex 35362-0950, with spares, from a distributor that stocks them and fits them by hand, so J791 and J821 are owner-fitted with no catalogue number on
+#   the position, as J862 and JP303 are (parts-specification.yaml), and the assembler leaves them empty. The reading of C563771 stands here as the record
+#   of the catalogue entry read for the part: library class extended, stock 0, 0.2602 USD at 1 to 49 pieces, lifecycle not recommended for new designs,
+#   all read 2026-12-20.
 #
-# The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
-# hand-fitted wire) have no catalogue entry to read; the check as written looks every
+# The 82 positions whose catalogue number is "none" (test points, owner-fitted links,
+# hand-fitted wire, the two owner-fitted 9-way headers J791 and J821) have no catalogue entry to read; the check as written looks every
 # position's number up, so it does not find "none" here.
 # The window (max_age_days) is not a claim of freshness: the design is held, and the read that matters is the one made on the order date, which re-reads this extract and re-dates it (SOL-HW-CONTROLLER-BOARDS-ORDERED.C10).
 read_on: 2026-11-14
@@ -373,15 +380,6 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-12-02
-  - lcsc: C563771
-    comment: "Molex 35362-0950 - Molex Sherlock 2.00 mm pitch 9-way vertical header"
-    library_class: extended
-    stock: 0
-    unit_price: 0.2602
-    lifecycle:
-      status: not recommended for new designs
-      source: Molex's part listing as a distributor reproduces it (status Not Recommended For New Design); JLCPCB parts-library search record for the stock and price
-      read_on: 2026-12-20
   - lcsc: C307331
     comment: "Samsung Electro-Mechanics CL05B104KB54PNC - capacitor 100 nF X7R 50 V 0402"
     library_class: basic

@@ -205,6 +205,13 @@ The live between the fuse F101 and everything it feeds is continuous copper: the
 1. First power: run it through a dim-bulb tester in the mains cord (a 60 W to 100 W, 230 V lamp in series with the live conductor); no part on the board is touched for it, and the tester is removed once the first-power steps in `bring-up-provision.md` are done.
 2. JP303: fit a 1.5 mm2 copper wire link between the two holes, its insulation rated for the 253 V rms working voltage and a 70 degC enclosure air (no component-lead off-cut: its insulation and cross-section are not stated); remove it if the inrush thermistor RT301 is ever fitted, never both (`open-items.md`).
 
+### Harness headers J791 and J821, bought and fitted by hand
+
+The two 9-way harness headers, J791 (gauge, `SP2`) and J821 (operator panel, `CON2`), are the Molex Sherlock header 35362-0950, the family the retained plugs latch onto (`sherlock-header-record.md`). The owner buys them and fits them by hand (the owner's ruling of 2026-12-20): the catalogue entry read for the part, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at 1 to 49 pieces and the maker's status not recommended for new designs, all on 2026-12-20, and the pre-order check refuses an assembler-fitted part with that status. Neither position carries a catalogue number. Each is left out of the position file (the footprint carries `exclude_from_pos_files`) and listed in the bill of materials without an assembler part number, as JP303 is, so the assembler leaves both empty; neither is marked "exclude from bill of materials", for the reason given for JP303 above.
+
+1. Buy two Molex 35362-0950 headers, with spares, from a distributor that stocks them, by maker and part number. The mating housing 35507-0900 is the retained harness's and is not bought. Molex's suggested replacement 53253-0970 has no face bumps, does not latch the retained plugs and is not a substitute.
+2. Fit each header on the front side with its bump face towards its clamp column, as the silkscreen's pin-1 mark and the footprint's outline show, seated flat, and solder its nine pins on the back.
+
 ## Unresolved before ordering
 
 Both are unresolved in the records and must be checked at the quote, not assumed:
