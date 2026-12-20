@@ -3321,12 +3321,12 @@ positions:
     lcsc: C436096
     class: integrated circuit
     fitted_by: assembler
-  # C791: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
+  # C791: maker Samsung Electro-Mechanics; MPN CL05B104KB54PNC; catalogue class basic
   - reference: C791
     value: 100n
-    package: C_0603_1608Metric
-    rating: 10% X7R 50V 0603
-    lcsc: C14663
+    package: C_0402_1005Metric
+    rating: 10% X7R 50V 0402
+    lcsc: C307331
     class: capacitor
     fitted_by: assembler
   # C792: maker KNSCHA; MPN RST47UF16V034; catalogue class extended
@@ -3361,14 +3361,15 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J791: maker JST; MPN B9B-PH-K-S(LF)(SN); catalogue class extended
+  # J791: maker Molex; MPN 35362-0950; catalogue class none (bought and fitted by the owner, no catalogue number on the position)
+  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 and JP303 are owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
   - reference: J791
     value: SP2
-    package: JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical
-    rating: 9-way 2.0 mm keyed header JST B9B-PH-K-S, 2 A; harness family inferred as JST PH from the measured 1.96 +/-0.1 mm pitch and 0.5 mm pins (owner test fit of a PHR-9 housing identifies it)
-    lcsc: C157968
+    package: Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
+    rating: "9-way 2.0 mm Molex Sherlock header 35362-0950, vertical, 2 A; the harness plug is the Sherlock housing 35507-0900, identified from the owner's photographs of the retained plugs (a positive-lock latch lever with a hook at each end, which engages the two bumps on the header's face) against the maker's drawings"
+    lcsc: none
     class: none
-    fitted_by: assembler
+    fitted_by: owner
   # R791: maker UNI-ROYAL; MPN 0603WAF4700T5E; catalogue class basic
   - reference: R791
     value: '470'
@@ -3629,14 +3630,15 @@ positions:
     fitted_by: assembler
 
   # ---- sheet: Operator panel and indicators
-  # J821: maker JST; MPN B9B-PH-K-S(LF)(SN); catalogue class extended
+  # J821: maker Molex; MPN 35362-0950; catalogue class none (bought and fitted by the owner, no catalogue number on the position)
+  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 and JP303 are owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
   - reference: J821
     value: CON2
-    package: JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical
-    rating: 9-way 2.0 mm keyed header JST B9B-PH-K-S, 2 A; harness family inferred as JST PH from the measured 1.96 +/-0.1 mm pitch and 0.5 mm pins (owner test fit of a PHR-9 housing identifies it)
-    lcsc: C157968
+    package: Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
+    rating: "9-way 2.0 mm Molex Sherlock header 35362-0950, vertical, 2 A; the harness plug is the Sherlock housing 35507-0900, identified from the owner's photographs of the retained plugs (a positive-lock latch lever with a hook at each end, which engages the two bumps on the header's face) against the maker's drawings"
+    lcsc: none
     class: none
-    fitted_by: assembler
+    fitted_by: owner
   # Q821: maker Alpha & Omega Semiconductor; MPN AO3400A; catalogue class basic
   - reference: Q821
     value: AO3400A

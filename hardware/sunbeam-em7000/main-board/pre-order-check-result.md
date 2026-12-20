@@ -110,3 +110,38 @@ An AI agent ran a hygiene round on the board and committed only `main-board.kica
 ## Known and not fixed
 
 Three parity nits are new in this run: the D402 Description and U201 Datasheet field differences, and NT601's hidden reference. They are listed as known and not fixed. Fixing them changes a design file after the layout review's closing round and would need a third full check. They are recorded as one open item in `layout-plan.md`.
+
+## Run of 2026-12-20: the Sherlock 9-way headers
+
+`python3 hardware/tools/board_check.py --root . --kicad-cli <kicad-cli 10.0.7> --design hardware/sunbeam-em7000/main-board/main-board.kicad_pro`, the command `task hw:verify` runs for each design, on commit `4fd3f7e7` (the Sherlock headers at J791 and J821, `sherlock-header-record.md`), and on `fbc5160c`, the commit the change branched from, in a worktree of its own.
+
+| Line | `fbc5160c` | `4fd3f7e7` |
+|---|---|---|
+| ACCEPTED spacing_exception | 61 | 61 (the 16 same-connector hole lines of J791 and J821 at 1.2 mm measured against 1.2 mm accepted) |
+| ACCEPTED derating_exception | 13 | 13 |
+| ACCEPTED workmanship_acceptance | 424 | 423 (J791's two starved-thermal lines and its J761 courtyard line gone, C791's two pad stubs added) |
+| WARNING silk_overlap | 27 | 25 |
+| WARNING designator_astray, reference_off_silkscreen, ground_return, silk_edge_clearance, test_point_courtyard, track_width | 80, 129, 24, 13, 64, 1 | the same |
+| VIOLATION | none (PASS) | 4: parts_catalogue and parts_lifecycle for J791 and J821 |
+
+The four violations are the header's catalogue entry and nothing in the layout: C563771 (Molex 35362-0950) shows stock 0 in JLCPCB's parts library and LCSC on 2026-12-20, and Molex marks the part not recommended for new designs, and the check fails a placed part with no stock or with that status. Whether and how the order sources the header is the owner's ordering decision (`SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS`); the design is not changed to suit stock, and no part of another family mates the retained plugs. Until that decision is recorded the main board does not pass its pre-order check.
+
+## Run of 2026-12-20, the headers owner-fitted
+
+The owner ruled on 2026-12-20 that the two headers, Molex 35362-0950, are bought from a distributor that stocks them and fitted by hand, so J791 and J821 are owner-fitted with no catalogue number on either position, as J862 and JP303 are (`sherlock-header-record.md`, *Fitting*). The same command was run on the change that makes them so, `9b3050ee` (the commit that adds this section), with kicad-cli 10.0.7, on 2026-12-20.
+
+`DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 336 warnings` and `RESULT | PASS | all 1 designs passed`.
+
+| Line | `4fd3f7e7` | owner-fitted |
+|---|---|---|
+| ACCEPTED spacing_exception, derating_exception, workmanship_acceptance | 61, 13, 423 | the same |
+| WARNING designator_astray, ground_return, reference_off_silkscreen, silk_edge_clearance, silk_overlap, test_point_courtyard, track_width | 80, 24, 129, 13, 25, 64, 1 | the same |
+| VIOLATION | 4: parts_catalogue and parts_lifecycle for J791 and J821 | none |
+
+Every accepted and warning line is the one of the earlier run, matched on rule, location and figures; three accepted mains lines list the same shortfalls in another order. The four violations are gone because neither position carries a catalogue number now, so the check holds neither to the extract; nothing in the layout changed (the change sets the two footprints' LCSC field to `none` and adds `exclude_from_pos_files`, as JP303's). The AGED line of the manufacturer limits record (read 2026-11-05) is reported as before and is not failed. The main board passes its pre-order check.
+
+## Run of 2026-12-20, TP835 moved clear of J821's ground pin
+
+The independent review's finding S1 (back-side test point TP835 0.265 mm from J821's ground pad 9) is fixed by moving TP835, its stub end and its `KEY5` back-silk label 0.30 mm west (`sherlock-header-record.md`, *The moves*). The same command was run on the changed board, with kicad-cli 10.0.7, on 2026-12-20, the commit that adds this section.
+
+`DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 336 warnings` and `RESULT | PASS | all 1 designs passed`, every ACCEPTED and WARNING count the same as the owner-fitted run above and no VIOLATION.

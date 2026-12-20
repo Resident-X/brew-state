@@ -136,7 +136,7 @@ Largest number of threshold re-crossings in any run (both signals, every corner,
 
 | Figure | Value |
 |---|---|
-| sense4.0.8_to_2_mm | 568.93 |
+| sense4.0.8_to_2_mm | 571.92 |
 | sense4.mains_within_2_mm | 0.0 |
 | sense4.nets | 54.0 |
 | sense4.noisy_fast_5v_mains_3v3_within_0.8_mm | 135.65 |

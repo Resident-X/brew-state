@@ -1,0 +1,12 @@
+id: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART.C4
+type: criterion
+title: The two decisions that defined and read the same-connector exception form are amended to retire it
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  DEC-BOARD-SEPARATION-BASIS-RECORD no longer defines the same-connector entry form as live and DEC-BOARD-PRE-ORDER-RULE-READINGS no longer states a reading of it: each is amended in place, with a version bump, to say the form was retired on this owner ruling and that the GROUND-5 and crossing rules of this leaf hold instead. No active node other than delivered history describes the same-connector exception class as live. Out of scope is any other entry form those decisions define.
+links:
+  - target: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART
+    type: criterion-of

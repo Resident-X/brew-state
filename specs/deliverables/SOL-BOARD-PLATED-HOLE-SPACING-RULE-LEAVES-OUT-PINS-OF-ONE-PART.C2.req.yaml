@@ -1,0 +1,12 @@
+id: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART.C2
+type: criterion
+title: The pre-order check fails a track crossing between one part's merged pin openings in a ground plane
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The pre-order check fails a design in which a track on a copper layer adjacent to a filled ground-net zone crosses the strip between two plated pads of one part whose holes stand closer, edge to edge, than the GROUND-5 figure the board states for that plane, naming the part, the two pads, the track's net and layer, whatever the net's speed; and passes a design where no track crosses such a strip. A seeded fault proves both, together with a near miss of a track that runs beside the strip without crossing it. Every design in the repository passes it. Out of scope are pads of different parts, which GROUND-5 holds.
+links:
+  - target: SOL-BOARD-PLATED-HOLE-SPACING-RULE-LEAVES-OUT-PINS-OF-ONE-PART
+    type: criterion-of

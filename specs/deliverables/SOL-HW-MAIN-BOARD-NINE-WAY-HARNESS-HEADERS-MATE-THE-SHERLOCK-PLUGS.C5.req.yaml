@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C5
+type: criterion
+title: The separation basis record holds both 9-way headers at the 1.20 mm hole spacing of the 0.80 mm drill, re-accepted
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The separation basis record's same-connector hole spacing entries for J791 and J821 each state 1.20 mm, give the 0.80 mm drill of the maker's drawing as their reason, and carry the date of the owner's re-acceptance, and the record's header note states the change from 1.25 mm. An entry for J791 or J821 left at 1.25 mm, or one without the re-acceptance date, fails. The pre-order check passes both headers' hole spacing against the record. Out of scope: entries of other connectors.
+links:
+  - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS
+    type: criterion-of

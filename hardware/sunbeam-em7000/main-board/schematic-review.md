@@ -2,6 +2,8 @@
 
 This record holds every round of the schematic review of `main-board.kicad_sch`, as `docs/board-design-method.md` (section "Schematic review") requires.
 
+**Annotated 2026-12-20 (the Sherlock headers).** Rows below that name J791 and J821 as the JST B9B-PH-K-S header (LCSC C157968), their PH footprint or a PH housing record the part reviewed in their round. Since 2026-12-20 both are the Molex Sherlock header 35362-0950 (2 A, 125 V; bought and fitted by the owner with no catalogue number on either position, since the catalogue entry read, LCSC C563771, showed stock 0 and the maker's status not recommended for new designs on 2026-12-20), the family the retained panel and gauge plugs latch onto, on a footprint of the board's own library drilled 0.80 mm; every pin keeps its net, C791 is the 0402 part C307331 of the same 100 nF X7R 50 V rating, and the moves are in `sherlock-header-record.md`. No round below was run on that change: it is a design change for the order's re-review of changes since the independently reviewed commit (SOL-HW-CONTROLLER-BOARDS-ORDERED.C11).
+
 The converter clock, sampling time, acquisition and settling figures that rows of the rounds below quote for the controller's own converter (810.5 cycles at 10 MHz among them) are what the records said when each round judged them. The settings the firmware must keep and each of those channels' settling verdict are in `docs/sunbeam-em7000/converter-resolution-and-settling.md`, which governs them.
 
 ## Round 1

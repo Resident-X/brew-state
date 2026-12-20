@@ -37,6 +37,11 @@
 # day found used by no line (the nets and parts listed in its report: U302, U402, J571 and J761 among them) were removed, and no entry was
 # added: the neatness lines the board now reports that no entry covers stand as failures for the owner to accept or the layout to fix.
 #
+# REMOVED 2026-12-20: the starved_thermal entry at J791 (pin 2's In2 relief) is removed, since the Sherlock header's pin 2 now keeps both
+# spokes and the check reports no such line; and the courtyards_overlap entry at J791 (J791 against J761, 0.17 mm) is removed, since the Sherlock header J791 now stands 0.60 mm
+# west and 0.20 mm north and its courtyard clears J761's by 0.08 mm, so the check reports no such line and would fail the entry as used by none;
+# the removal excuses nothing and relaxes nothing (sherlock-header-record.md).
+#
 # SIGNED 2026-12-03 (on the owner's behalf, standing instruction of 2026-11-07): the structural residue of the re-laid low-voltage half, in the
 # two blocks at the end of the list; the second block holds the sense, clock and decoupling-related lines for the owner to confirm.
 #
@@ -126,11 +131,11 @@ accepted_workmanship:
   # track_segment_length at GND: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3750 mm) (workmanship item WORK-5 no jog); count raised from 1 to 5 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 4 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "GND"
-    count: 5
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
+    count: 6
+    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.32 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-20"
 
   # ---- 0.2 mm ground stubs at the controller's pins ----
   # workmanship_width at GND: 2 line(s) on the board. e.g. WORK-8 one track width for each net class along a route: the track is 0.2 mm wide, narrower than its net class's 0.45 mm, along 1.16 mm of route off i
@@ -205,14 +210,6 @@ accepted_workmanship:
   - rule: starved_thermal
     scope: "J635"
     count: 1
-    reason: "A ground through-hole pad inside the +3V3 pour of In2 whose In2 or In4 thermal relief has one spoke where the rule asks 2. The pad keeps its ground on F.Cu, B.Cu and In1 (4 spokes on In1), and the owner accepted this at the pour design (DESIGN_POUR.md)."
-    bounded_by: "the pad's ground connection on F.Cu, B.Cu and In1.Cu is unchanged; In1 is a solid plane"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # starved_thermal at J791: 2 line(s) on the board. e.g. Thermal relief connection to zone incomplete (layer In2.Cu; zone min spoke count 2; actual 1)
-  - rule: starved_thermal
-    scope: "J791"
-    count: 2
     reason: "A ground through-hole pad inside the +3V3 pour of In2 whose In2 or In4 thermal relief has one spoke where the rule asks 2. The pad keeps its ground on F.Cu, B.Cu and In1 (4 spokes on In1), and the owner accepted this at the pour design (DESIGN_POUR.md)."
     bounded_by: "the pad's ground connection on F.Cu, B.Cu and In1.Cu is unchanged; In1 is a solid plane"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -1078,11 +1075,11 @@ accepted_workmanship:
   # track_segment_length at +5V: 4 line(s) on the board of 15cde79c
   - rule: track_segment_length
     scope: "+5V"
-    count: 4
-    reason: "Jog of 0.2 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    count: 5
+    reason: "Jog of 0.2 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.25 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
     bounded_by: "4 lines of track_segment_length at +5V; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
+    accepted_on: "2026-12-20"
   # track_segment_length at +3V3: 1 line(s) on the board of 15cde79c
   - rule: track_segment_length
     scope: "+3V3"
@@ -1486,14 +1483,7 @@ accepted_workmanship:
     bounded_by: "1 line of workmanship_direction at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
-  # courtyards_overlap at J791: 1 line on the board of the 2026-12-03 physical-fit polish (.stage0/layout-tools/polish_fit.py)
-  - rule: courtyards_overlap
-    scope: "J791"
-    count: 1
-    reason: "The courtyards of the gauge header J791 (JST PH, 9 way) and the wall-board header J761 (JST XH, 10 way), both at the east edge, overlap by 0.17 mm along the edge: each courtyard is its body plus 0.5 mm, and the two housings themselves stand 0.72 mm apart (fabrication outlines), with the mating plugs no longer than their headers along the row (PHR and XHP housings, the same row length as the B9B-PH-K and B10B-XH-A bodies), so both plugs seat and both headers solder and rework by hand. J761 cannot go south (CLOCK-4 holds it 10.06 mm from the Y401 courtyard and the LV-entry distance holds it from moving away), nor east (the board edge); J791 going 0.2 mm north would jog every one of its nine fan-out runs to the gauge drive."
-    bounded_by: "1 line of courtyards_overlap between J791 and J761; the parts and copper are unchanged, and clearance, hole spacing and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
+
 
   # ---- Signed 2026-12-03 by the owner after review: mains-class lines the owner chose to accept ----
   # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HGND: 1 line(s) on the board of the 2026-12-03 re-laid layout

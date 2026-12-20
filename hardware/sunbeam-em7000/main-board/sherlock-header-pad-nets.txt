@@ -1,0 +1,62 @@
+# The net of every pad of each part the Sherlock header change moved or replaced (J791, J821, C791, D791 to D798,
+# D822 to D826, R801 to R805), on the main board as it stood at fbc5160c, the commit the change branched from.
+# Made with: git show fbc5160c:hardware/sunbeam-em7000/main-board/main-board.kicad_pcb > base.kicad_pcb;
+#   python3 hardware/tools/pad_nets.py export --design base.kicad_pcb
+# keeping the lines of those parts as the export printed them. hardware/tools/tests/test_main_board_sherlock_headers.py
+# holds the committed board's pads of those parts to exactly these nets.
+PAD | C791.1 | +5V
+PAD | C791.2 | GND
+PAD | D791.1 | +5V_GAUGE
+PAD | D791.2 | GND
+PAD | D792.1 | /Gauge drive/GAUGE_RST_B
+PAD | D792.2 | GND
+PAD | D793.1 | /Gauge drive/GAUGE_STEP1_B
+PAD | D793.2 | GND
+PAD | D794.1 | /Gauge drive/GAUGE_DIR1_B
+PAD | D794.2 | GND
+PAD | D795.1 | /LOWWATER_CATHODE
+PAD | D795.2 | GND
+PAD | D796.1 | /Gauge drive/ANODE_GAUGE
+PAD | D796.2 | GND
+PAD | D797.1 | /Gauge drive/GAUGE_DIR2_B
+PAD | D797.2 | GND
+PAD | D798.1 | /Gauge drive/GAUGE_STEP2_B
+PAD | D798.2 | GND
+PAD | D822.1 | /KEY1
+PAD | D822.2 | GND
+PAD | D823.1 | /KEY2
+PAD | D823.2 | GND
+PAD | D824.1 | /KEY3
+PAD | D824.2 | GND
+PAD | D825.1 | /KEY4
+PAD | D825.2 | GND
+PAD | D826.1 | /KEY5
+PAD | D826.2 | GND
+PAD | J791.1 | +5V_GAUGE
+PAD | J791.2 | GND
+PAD | J791.3 | /Gauge drive/GAUGE_RST_B
+PAD | J791.4 | /Gauge drive/GAUGE_STEP1_B
+PAD | J791.5 | /Gauge drive/GAUGE_DIR1_B
+PAD | J791.6 | /LOWWATER_CATHODE
+PAD | J791.7 | /Gauge drive/ANODE_GAUGE
+PAD | J791.8 | /Gauge drive/GAUGE_DIR2_B
+PAD | J791.9 | /Gauge drive/GAUGE_STEP2_B
+PAD | J821.1 | /Operator panel and indicators/BUZZER_P
+PAD | J821.2 | /Operator panel and indicators/BUZZER_N
+PAD | J821.3 | /KEY1
+PAD | J821.4 | /KEY2
+PAD | J821.5 | /KEY3
+PAD | J821.6 | /KEY4
+PAD | J821.7 | /ANODE_RAIL
+PAD | J821.8 | /KEY5
+PAD | J821.9 | GND
+PAD | R801.1 | /Gauge drive/GAUGE_RST_IN
+PAD | R801.2 | GND
+PAD | R802.1 | /Gauge drive/GAUGE_STEP1_IN
+PAD | R802.2 | GND
+PAD | R803.1 | /Gauge drive/GAUGE_DIR1_IN
+PAD | R803.2 | GND
+PAD | R804.1 | /Gauge drive/GAUGE_STEP2_IN
+PAD | R804.2 | GND
+PAD | R805.1 | /Gauge drive/GAUGE_DIR2_IN
+PAD | R805.2 | GND
