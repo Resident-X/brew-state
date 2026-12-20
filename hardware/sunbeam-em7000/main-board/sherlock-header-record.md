@@ -23,6 +23,22 @@ Records the checks behind `SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-S
 - **The copper** follows the moves by script, in KiCad's own interpreter on the closed board, with every coordinate worked in nanometres from the board's own values (no router). Each track to a moved pad has its end moved with the pad and its neighbouring 45-degree segment re-ended on the same line, so no segment or bend is added except where a corner would otherwise fall inside a pad: J791 pin 1's north run and pin 9's south run now leave their pad by the same 0.9 mm 45-degree exit as before and run 0.60 mm further west, their far 45-degree run re-ended; C791's ground pad takes a 45-degree exit onto the existing run to its via (one added segment, locked like the run); its two pad stubs, 0.25 mm (+5V) and 0.32 mm (GND), are the room the 0402 has between U791 and J791 split evenly, and the workmanship record's +5V and GND short-piece counts each rise by one for them, signed on the owner's behalf. The zones are refilled with `hardware/tools/zone_refill.py`.
 - **The pin-1 marks** the silkscreen tool placed beside each header (the text `1`) and the back-side name `KEY3` beside J821's pad 5 move with the header. The header's silkscreen draws its two ends only, so no line runs along the bump face beside the clamps or along the back face through the labels placed behind it.
 
+## C1: the connector record
+
+Checked clause by clause in `docs/sunbeam-em7000/connector-pinouts.md` as regenerated from its template:
+
+| Clause | Where it stands |
+|---|---|
+| The panel 9-way plug and its original header `CON2` are Sherlock-type | § Front panel, *Family: Molex Sherlock (identified)*: housing `35507-0900`, `CON2` the Sherlock header |
+| The gauge 9-way plug and its header `SP2` are Sherlock-type | § Gauge and water-indicator board, *The connector*: the same family on the same evidence |
+| The knob-switch 4-way plug is PH-type | § Knob microswitches, *Family: JST PH (identified)*, `PHR-4`; J861 already matches |
+| The thermistor 2-way and flow-meter 3-way plugs are XH-type | § Temperature sensors (`XHP-2`, the header's single central lock window) and § Flow meter, *Family: JST XH (identified)* (`XHP-3`) |
+| Each identification states its grade and the photograph or drawing it rests on | each reads *Grade: inspected*, citing its photograph under `photos/` and the drawing (SD-35507-001 and SD-35362-002; JST's PH and XH catalogues, page and copy named) |
+| The owner's comparison is stated as an owner statement | § Front panel: *owner statement, 2026-12-18*, that the plugs match a reference image of the Sherlock family |
+| The photographs are in the photographs folder, each captioned, on the README's terms, released into the public domain | `photos/harness-plug-9-way-sherlock.jpg`, `-4-way-knob-switches.jpg`, `-2-way-thermistor.jpg`, `-3-way-flow-meter.jpg`, each with a row in `photos/README.md`, whose opening states the owner releases each into the public domain and names the four |
+| Each is cropped to the plug, at most 1600 px on its long side, with no metadata | 1027 x 1600, 1266 x 1266, 756 x 778 and 844 x 844 px; re-encoded JPEG quality 70 from the owner's originals (not committed) with no EXIF or other metadata block (read back: JFIF header only) |
+| No sentence still gives PH as the 9-way family or leaves a named family unidentified | the PH reading appears only as the superseded earlier reading in § Front panel and in the grades note; § Knob, § Flow meter and § Temperature sensors no longer say *not identified* |
+
 ## C2: the footprint and the part-body entry against the drawing
 
 Source: Molex sales drawing SD-35362-002 revision F3 (35362-0950, document status P1, released 2020-04-23), the owner's copy, read 2026-12-20. Rendered at 800 dots per inch; the scale was taken from the drawing's own 2.0 mm pitch and its 5.5 mm overall depth and agrees between them (78.7 pixels per millimetre).
