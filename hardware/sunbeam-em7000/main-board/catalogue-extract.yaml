@@ -104,6 +104,13 @@
 #   BAS70W-04, the same SOT-323 series pair, the same pin order, the same ratings and figures within the proof's margins): read with the same search service and the same
 #   exact match (extended, stock 434, the price its first tier, 1 to 199 pieces, lists), with its own lifecycle read_on. C53114121 has no position now and its entry was
 #   removed, so the extract still holds 107 numbers.
+# 2026-12-20, the two 9-way harness headers J791 and J821 move from C157968 (JST B9B-PH-K-S) to C563771 (Molex 35362-0950, the Sherlock header the retained
+#   plugs latch onto), and C791 moves from the 0603 C14663 to the 0402 C307331 (Samsung CL05B104KB54PNC, 100 nF X7R 50 V, the same rating in the smaller body the
+#   larger header leaves room for). Both were read on 2026-12-20 (about 03:28 UTC) with the same search service and the same exact match: C563771 library class
+#   expand so extended, stock 0, the price its first tier lists 0.2602 USD (1 to 49 pieces); LCSC's own listing showed stock 0 and 0.2547 USD at 5 pieces the
+#   same day; C307331 library class base so basic, stock 23275448, 0.0085 USD (1 to 999 pieces). With no stock the header is an ordering matter for the owner
+#   at the order date, as its solution records; the design is not changed to suit stock. C157968 has no position now and its entry is removed; C14663 keeps its
+#   entry, since other positions still use it, so the extract holds 108 numbers. Each new entry carries its own lifecycle read_on.
 #
 # The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
 # hand-fitted wire) have no catalogue entry to read; the check as written looks every
@@ -366,15 +373,24 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-12-02
-  - lcsc: C157968
-    comment: "JST B9B-PH-K-S(LF)(SN) - JST PH 2.00 mm pitch 9-way vertical header"
+  - lcsc: C563771
+    comment: "Molex 35362-0950 - Molex Sherlock 2.00 mm pitch 9-way vertical header"
     library_class: extended
-    stock: 9958
-    unit_price: 0.1401
+    stock: 0
+    unit_price: 0.2602
+    lifecycle:
+      status: not recommended for new designs
+      source: Molex's part listing as a distributor reproduces it (status Not Recommended For New Design); JLCPCB parts-library search record for the stock and price
+      read_on: 2026-12-20
+  - lcsc: C307331
+    comment: "Samsung Electro-Mechanics CL05B104KB54PNC - capacitor 100 nF X7R 50 V 0402"
+    library_class: basic
+    stock: 23275448
+    unit_price: 0.0085
     lifecycle:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
+      read_on: 2026-12-20
   - lcsc: C158012
     comment: "JST B2B-XH-A(LF)(SN) - JST XH 2.50 mm pitch 2-way vertical header"
     library_class: extended

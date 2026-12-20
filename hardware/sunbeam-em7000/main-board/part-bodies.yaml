@@ -7,9 +7,9 @@
 # An entry with `from: courtyard` has no maker drawing: its body is taken as the footprint's own
 # courtyard, and the audit's report names the part and its verdict counts it as a stand-in. That is J862
 # (reed pads) alone: the parts list names no part for it (maker and part number not stated, no catalogue
-# number), so there is no maker document to read. J791 and J821 (JST B9B-PH-K-S),
-# J761 (JST B10B-XH-A, C144400) and U401 (STM32H743VIT6, LQFP-100) carry maker
-# readings, read 2026-11-19. Every other footprint on the board, passives and small parts included, has no entry,
+# number), so there is no maker document to read. J761 (JST B10B-XH-A, C144400) and U401
+# (STM32H743VIT6, LQFP-100) carry maker readings, read 2026-11-19, and J791 and J821 (Molex 35362-0950)
+# one read 2026-12-20. Every other footprint on the board, passives and small parts included, has no entry,
 # so the audit names such a part as missing when it is asked to measure it.
 #
 # Footprints the committed board uses that this table has no maker reading for: J101 to J103 and
@@ -19,17 +19,21 @@
 # (RV_Disc_14D471K_P7.5mm) carry the maker's body dimensions, read 2026-11-19 from the maker
 # documents the parts specification cites; a rectangle uses the maker's maximum tolerance.
 footprints:
-  Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical:
+  main-board:Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical:
     kind: stock/other
     hand_fitted: false
-    height_mm: 6.0
-    source: 'JST PH connector catalogue (jst-mfg.com ePH, datasheet.lcsc.com
-      6c6fce4367275d84ec6a99bf09f1250f.pdf, the page the catalogue lists for LCSC C157968) p.2, through-hole
-      top entry B9B-PH-K-S: B 19.9, A 16.0, 1.95 beyond the end pins, 4.5 deep with the pin row 1.7 from
-      the edge nearer pin 1''s side, 6 high above the board (8 mated); the 2.8 mm side lies on +y as the
-      KiCad footprint''s own outline draws it'
+    height_mm: 8.5
+    source: 'Molex sales drawing SD-35362-002 revision F3 (35362-0950, the owner''s copy, read 2026-12-20) p.1: A 20.3 for
+      9 circuits, 2.15 beyond the end pins; section K-K'' overall depth 5.5, scaled against that figure and the 2.0 pitch
+      (78.7 pixels per millimetre at 800 dpi), the back outer face 2.95 from the pin row on +y and the bump face, at the end
+      ears, 2.55 on -y (the top view gives 2.96 and 2.55 to 2.59); 8.5 high above the board, mated height 8.5 (the mated
+      view, W 6.4). The access zone is the mated plug from Molex SD-35507-001 revision G2 p.1 (35507-0900): C 20.3 long, its
+      back flush with the header''s back face and its latch lever 2.4 beyond its body on the bump side, so the plug reaches
+      3.45 on -y at its thumb pad, 7.25 to 8.5 above the board, and its hooks 2.80 at 0.7 to 2.2 above it'
     rects:
-    - {name: body, x0: -1.95, y0: -1.7, x1: 17.95, y1: 2.8, height_mm: 6.0}
+    - {name: body, x0: -2.15, y0: -2.55, x1: 18.15, y1: 2.95, height_mm: 8.5}
+    access_zones:
+    - {name: mated plug, x0: -2.15, y0: -3.45, x1: 18.15, y1: 2.95, height_mm: 8.5}
   Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical:
     kind: stock/other
     hand_fitted: false

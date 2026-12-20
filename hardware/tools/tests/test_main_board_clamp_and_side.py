@@ -1378,6 +1378,35 @@ class FullCheck(Committed):
             self.assertTrue(found[0].endswith(f"on /{net}"), found)
 
 
+class SherlockHeadersInTheFullCheck(Committed):
+    def test_the_two_sherlock_headers_hole_spacing_is_accepted_at_1_20_mm_by_their_own_entries_and_by_no_other_line(self):
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C5: The separation basis record's same-connector hole spacing entries for J791 and J821 each state 1.20 mm, give the 0.80 mm drill of the maker's drawing as their reason, and carry the date of the owner's re-acceptance, and the record's header note states the change from 1.25 mm. An entry for J791 or J821 left at 1.25 mm, or one without the re-acceptance date, fails. The pre-order check passes both headers' hole spacing against the record. Out of scope: entries of other connectors.
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C3: With both headers replaced, no part's courtyard overlaps either header's courtyard, and no part is placed on the back side. A recorded comparison of each pad's net on the board before and after the change, and of the schematic's exported netlist before and after, shows that no pin of any part changed net. Each gauge clamp D791 to D798 and key clamp D822 to D826 stands at its connector on the front side, on its pin's line with no via or other branch between the pin and the clamp, as the layout check CONN-1 requires and findings M41 and M44 place them. A recorded comparison of the board's locked critical copper before and after names every changed item and shows none unlocked or missing. Each retained plug, housing 35507-0900 mated on its header with its latch lever over the bump face, clears every neighbouring part and the mated plug of every neighbouring header, J761's at J791 and J523's at J821 included, by figures read from the maker's housing drawing, and the check and its figures are recorded in the leaf's record. Every check and record that pins the main board file's content is regenerated in the same change and passes. The main board passes its pre-order check, design rule check included, on the changed design. Out of scope: parts the change does not move.
+        lines, _, _ = committed_full_check()
+        self.assertEqual(sherlock_spacing_problems(lines, self.tree), [])
+        # the check can fail: a header's lines missing, a line at the old 1.25 mm, and a failing line are each found
+        for header in ("J791", "J821"):
+            accepted, _ = plated_hole_lines(lines, header)
+            self.assertTrue(sherlock_spacing_problems([line for line in lines if line not in accepted], self.tree))
+            self.assertTrue(sherlock_spacing_problems([line.replace("accepted down to 1.2 mm", "accepted down to 1.25 mm") for line in lines], self.tree))
+            failing = accepted[0].replace("ACCEPTED", "VIOLATION", 1)
+            self.assertTrue(sherlock_spacing_problems(lines + [failing], self.tree))
+
+
+def sherlock_spacing_problems(lines, tree):
+    """What the full check's result lacks of the two Sherlock headers' plated-hole spacing: each pair of their 2.0 mm-pitch holes
+    accepted once, at the measured 1.2 mm against the entry's 1.2 mm, and no failing line naming either."""
+    problems = []
+    for header in ("J791", "J821"):
+        accepted, failed = plated_hole_lines(lines, header)
+        pairs = plated_pairs_at_pitch(tree, header)
+        if pairs != 8 or len(accepted) != pairs:
+            problems.append(f"{header}: {len(accepted)} accepted lines for {pairs} pairs at pitch, not 8")
+        problems += [f"{header}: failing line {line}" for line in failed]
+        problems += [f"{header}: not at 1.2 mm against 1.2 mm: {line}" for line in accepted
+                     if "measures 1.2 mm, accepted down to 1.2 mm" not in line]
+    return problems
+
 class OneFullCheck(unittest.TestCase):
     # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C4: The clamp and side test module runs the main board's full pre-order check once, inside the empty user configuration its callers use now, and both tests that read its result use that one run; the tests' assertions are unchanged and each still fails when its checked property is absent from the result. Out of scope: the module's other tests.
     def test_both_readers_of_the_full_check_share_one_run_in_an_empty_user_configuration_and_each_fails_on_a_result_lacking_its_property(self):

@@ -5,7 +5,7 @@
 	(uuid "6edee025-75f9-49f9-a352-b18a5b9d6fd6")
 	(paper "A3")
 	(lib_symbols
-		(symbol "Connector_Generic:Conn_01x09"
+		(symbol "main-board:Conn_01x09"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -69,17 +69,6 @@
 				)
 			)
 			(property "ki_keywords" "connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2993,7 +2982,7 @@
 		(uuid "3b4dcc12-b397-43b2-aebc-3b3e4b08ed07")
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x09")
+		(lib_id "main-board:Conn_01x09")
 		(at 330.2 100.33 0)
 		(unit 1)
 		(in_bom yes)
@@ -3016,7 +3005,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical"
+		(property "Footprint" "main-board:Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical"
 			(at 330.2 100.33 0)
 			(hide yes)
 			(effects
@@ -3043,7 +3032,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C157968"
+		(property "LCSC" "C563771"
 			(at 330.2 100.33 0)
 			(hide yes)
 			(effects
@@ -3052,7 +3041,7 @@
 				)
 			)
 		)
-		(property "MPN" "B9B-PH-K-S(LF)(SN)"
+		(property "MPN" "35362-0950"
 			(at 330.2 100.33 0)
 			(hide yes)
 			(effects
@@ -3061,7 +3050,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "JST"
+		(property "Manufacturer" "Molex"
 			(at 330.2 100.33 0)
 			(hide yes)
 			(effects
@@ -3070,7 +3059,7 @@
 				)
 			)
 		)
-		(property "Rating" "9-way 2.0 mm keyed header JST B9B-PH-K-S, 2 A; harness family inferred as JST PH from the measured 1.96 +/-0.1 mm pitch and 0.5 mm pins (owner test fit of a PHR-9 housing identifies it)"
+		(property "Rating" "9-way 2.0 mm Molex Sherlock header 35362-0950, vertical, 2 A; the harness plug is the Sherlock housing 35507-0900, identified from the owner's photographs of the retained plugs (a positive-lock latch lever with a hook at each end, which engages the two bumps on the header's face) against the maker's drawings"
 			(at 330.2 100.33 0)
 			(hide yes)
 			(effects
