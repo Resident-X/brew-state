@@ -139,3 +139,9 @@ The owner ruled on 2026-12-20 that the two headers, Molex 35362-0950, are bought
 | VIOLATION | 4: parts_catalogue and parts_lifecycle for J791 and J821 | none |
 
 Every accepted and warning line is the one of the earlier run, matched on rule, location and figures; three accepted mains lines list the same shortfalls in another order. The four violations are gone because neither position carries a catalogue number now, so the check holds neither to the extract; nothing in the layout changed (the change sets the two footprints' LCSC field to `none` and adds `exclude_from_pos_files`, as JP303's). The AGED line of the manufacturer limits record (read 2026-11-05) is reported as before and is not failed. The main board passes its pre-order check.
+
+## Run of 2026-12-20, TP835 moved clear of J821's ground pin
+
+The independent review's finding S1 (back-side test point TP835 0.265 mm from J821's ground pad 9) is fixed by moving TP835, its stub end and its `KEY5` back-silk label 0.30 mm west (`sherlock-header-record.md`, *The moves*). The same command was run on the changed board, with kicad-cli 10.0.7, on 2026-12-20, the commit that adds this section.
+
+`DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 336 warnings` and `RESULT | PASS | all 1 designs passed`, every ACCEPTED and WARNING count the same as the owner-fitted run above and no VIOLATION.

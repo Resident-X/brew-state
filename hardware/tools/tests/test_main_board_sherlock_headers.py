@@ -42,6 +42,8 @@ CLAMPS = {"D791": ("J791", "1"), "D792": ("J791", "3"), "D793": ("J791", "4"), "
 #: The parts the change moved or replaced, besides the headers and the clamps.
 MOVED = ("C791", "R801", "R802", "R803", "R804", "R805")
 NEAR = 0.002
+#: The least copper gap a back-side test point off ground keeps to a header ground pad, for a soldering iron between them.
+TEST_POINT_GAP = 0.5
 #: The one footprint a part on the back may carry: the bare test-point pad.
 BACK_FOOTPRINT = "main-board:TestPoint_Pad_D1.0mm_Tight"
 #: The net of every pad of the parts the change moved or replaced, taken from the board at fbc5160c.
@@ -323,6 +325,24 @@ HEIGHTS = {"Diode_SMD:D_SOD-882": 0.5, "Diode_SMD:D_SOD-323": 1.1, "Package_TO_S
 PLUGGED = ("J523", "J761")
 
 
+def test_point_ground_gaps(tree):
+    """The copper gap of every back-side test point not on ground to every ground pad of J791 and J821: [(test point, header, pad, gap)]."""
+    table = board_geometry.net_table(tree)
+    found = []
+    for name, node in sorted(footprints(tree).items()):
+        if layer(node) != "B.Cu" or not name.startswith("TP"):
+            continue
+        for tp in board_geometry.footprint_pads(node, table):
+            if tp.net == "GND":
+                continue
+            radius = tp.size[0] / 2
+            for header in HEADERS:
+                for pad in board_geometry.footprint_pads(footprints(tree)[header], table):
+                    if pad.net == "GND" and pad.on("B.Cu"):
+                        found.append((name, header, pad.number, pad.distance(tp.centre) - radius))
+    return found
+
+
 def bodies():
     return record("part-bodies.yaml")["footprints"]
 
@@ -600,6 +620,18 @@ class SherlockHeaders(unittest.TestCase):
         node = next(n for n in sexpr.children(moved, "segment") if str(sexpr.child(n, "uuid")[1]) == target)
         sexpr.child(node, "end")[1] = str(float(sexpr.child(node, "end")[1]) + 0.05)
         self.assertEqual(locked_copper_comparison(table, moved)[1], changed | {target})
+
+    def test_every_back_side_test_point_off_ground_keeps_half_a_millimetre_of_copper_gap_to_the_headers_ground_pads(self):
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C3: With both headers replaced, no part's courtyard overlaps either header's courtyard, and no part is placed on the back side. A recorded comparison of each pad's net on the board before and after the change, and of the schematic's exported netlist before and after, shows that no pin of any part changed net. Each gauge clamp D791 to D798 and key clamp D822 to D826 stands at its connector on the front side, on its pin's line with no via or other branch between the pin and the clamp, as the layout check CONN-1 requires and findings M41 and M44 place them. A recorded comparison of the board's locked critical copper before and after names every changed item and shows none unlocked or missing. Each retained plug, housing 35507-0900 mated on its header with its latch lever over the bump face, clears every neighbouring part and the mated plug of every neighbouring header, J761's at J791 and J523's at J821 included, by figures read from the maker's housing drawing, and the check and its figures are recorded in the leaf's record. Every check and record that pins the main board file's content is regenerated in the same change and passes. The main board passes its pre-order check, design rule check included, on the changed design. Out of scope: parts the change does not move.
+        gaps = test_point_ground_gaps(self.tree)
+        self.assertTrue(any(name == "TP835" and header == "J821" for name, header, _, _ in gaps))
+        self.assertEqual([g for g in gaps if g[3] < TEST_POINT_GAP], [])
+        # near miss, in a copy of the board: TP835 put back 0.25 mm east, a 0.2 mm gap too narrow to hand-solder, is found
+        moved = copy.deepcopy(self.tree)
+        at = sexpr.child(footprints(moved)["TP835"], "at")
+        at[1] = str(float(at[1]) + 0.3)
+        narrow = [g for g in test_point_ground_gaps(moved) if g[3] < TEST_POINT_GAP]
+        self.assertEqual([(n, h, p) for n, h, p, _ in narrow], [("TP835", "J821", "9")])
 
     def test_each_mated_plug_clears_every_neighbouring_part_and_every_neighbouring_headers_plug(self):
         # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C3: With both headers replaced, no part's courtyard overlaps either header's courtyard, and no part is placed on the back side. A recorded comparison of each pad's net on the board before and after the change, and of the schematic's exported netlist before and after, shows that no pin of any part changed net. Each gauge clamp D791 to D798 and key clamp D822 to D826 stands at its connector on the front side, on its pin's line with no via or other branch between the pin and the clamp, as the layout check CONN-1 requires and findings M41 and M44 place them. A recorded comparison of the board's locked critical copper before and after names every changed item and shows none unlocked or missing. Each retained plug, housing 35507-0900 mated on its header with its latch lever over the bump face, clears every neighbouring part and the mated plug of every neighbouring header, J761's at J791 and J523's at J821 included, by figures read from the maker's housing drawing, and the check and its figures are recorded in the leaf's record. Every check and record that pins the main board file's content is regenerated in the same change and passes. The main board passes its pre-order check, design rule check included, on the changed design. Out of scope: parts the change does not move.
