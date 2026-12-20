@@ -310,6 +310,11 @@ def locked_copper_comparison(table, tree):
 #: access zone, from THUMB_FLOOR up to the mated height. Molex SD-35507-001 revision G2 and SD-35362-002 revision F3.
 HOOK_REACH = -2.80
 THUMB_FLOOR = 7.25
+#: The lowest the hooks stand above the board (mm), SD-35507-001 as the record reads it, and the least a plug's floor
+#: must stand above a part it overlaps, or lies within HOOK_NEAR of in plan, which the courtyard figures are only a proxy for.
+HOOK_FLOOR = 0.7
+MIN_SEPARATION = 0.2
+HOOK_NEAR = 0.2
 #: The most each part under a header's thumb pad rises above the board (mm), from its package's maximum.
 HEIGHTS = {"Diode_SMD:D_SOD-882": 0.5, "Diode_SMD:D_SOD-323": 1.1, "Package_TO_SOT_SMD:SOT-23": 1.2,
            "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm": 1.2, "Resistor_SMD:R_0603_1608Metric": 0.55,
@@ -363,26 +368,41 @@ def mated_plug_clearances(tree, table, heights=HEIGHTS):
         zone = next(z for z in table[str(node[1])]["access_zones"] if z["name"] == "mated plug")
         lower = placed_box(node, (zone["x0"], HOOK_REACH, zone["x1"], zone["y1"]))
         thumb = placed_box(node, (zone["x0"], zone["y0"], zone["x1"], HOOK_REACH))
-        courtyard, plug, under, beside = [], [], [], []
+        courtyard, plug, under, beside, hooks = [], [], [], [], []
         for reference, other in sorted(parts.items()):
             if reference == header or layer(other) != "F.Cu":
                 continue
             box = courtyard_box(other)
+            if box is None:
+                origin = board_geometry.placement(other, "a footprint")[:2]
+                reach = (min(lower[0], thumb[0]) - 1, min(lower[1], thumb[1]) - 1, max(lower[2], thumb[2]) + 1, max(lower[3], thumb[3]) + 1)
+                if reach[0] <= origin[0] <= reach[2] and reach[1] <= origin[1] <= reach[3]:
+                    problems.append(f"{reference} stands by {header}'s plug with no courtyard")
             if box is not None:
                 courtyard.append((round(gap(lower, box), 3), reference))
+                if reference not in PLUGGED and gap(lower, box) <= HOOK_NEAR:
+                    height = heights.get(str(other[1]))
+                    if height is None:
+                        problems.append(f"{reference} stands by {header}'s plug hooks with no known height")
+                    elif HOOK_FLOOR - height < MIN_SEPARATION - 1e-9:
+                        problems.append(f"{reference}, {height} mm high, is within {MIN_SEPARATION} mm of {header}'s plug hooks at {HOOK_FLOOR} mm")
+                    else:
+                        hooks.append((round(HOOK_FLOOR - height, 3), reference))
                 if min(overlap(thumb, box)) > 1e-6:
                     height = heights.get(str(other[1]))
                     if height is None:
                         problems.append(f"{reference} stands under {header}'s plug thumb pad with no known height")
                     elif height >= THUMB_FLOOR:
                         problems.append(f"{reference}, {height} mm high, meets {header}'s plug thumb pad at {THUMB_FLOOR} mm")
+                    elif THUMB_FLOOR - height < MIN_SEPARATION - 1e-9:
+                        problems.append(f"{reference}, {height} mm high, is within {MIN_SEPARATION} mm of {header}'s plug thumb pad at {THUMB_FLOOR} mm")
                     else:
                         under.append((round(THUMB_FLOOR - height, 3), reference))
                 else:
                     beside.append((round(gap(thumb, box), 3), reference))
             if reference in PLUGGED:
                 plug.append((round(gap(lower, neighbour_body(other, table)), 3), reference))
-        for kind, found in (("courtyard", courtyard), ("plug", plug), ("under", under), ("beside", beside)):
+        for kind, found in (("courtyard", courtyard), ("plug", plug), ("under", under), ("beside", beside), ("hooks", hooks)):
             if not found:
                 continue
             least = min(g for g, _ in found)
@@ -572,6 +592,7 @@ class SherlockHeaders(unittest.TestCase):
         self.assertEqual(figures, {
             ("J791", "courtyard"): (0.113, clamps791), ("J791", "plug"): (0.823, ("J761",)),
             ("J791", "under"): (6.75, clamps791), ("J791", "beside"): (0.323, ("J761",)),
+            ("J791", "hooks"): (0.2, clamps791), ("J821", "hooks"): (0.2, clamps821),
             ("J821", "courtyard"): (0.001, clamps821), ("J821", "plug"): (0.799, ("J523",)),
             ("J821", "under"): (6.05, ("Q823",)), ("J821", "beside"): (0.313, ("J570",))})
         record_text = text("sherlock-header-record.md")
@@ -600,6 +621,20 @@ class SherlockHeaders(unittest.TestCase):
         self.assertIn("Q823, 7.25 mm high, meets J821's plug thumb pad at 7.25 mm", mated_plug_clearances(self.tree, table, tall)[0])
         unknown = {k: v for k, v in HEIGHTS.items() if k != "Diode_SMD:D_SOD-882"}
         self.assertIn("D791 stands under J791's plug thumb pad with no known height", mated_plug_clearances(self.tree, table, unknown)[0])
+        # the courtyard gap is a plan-view proxy: the hooks (0.7 mm up) stand 0.2 mm over the 0.5 mm clamps beside them
+        taller = dict(HEIGHTS, **{"Diode_SMD:D_SOD-882": 0.55})
+        self.assertIn("D822, 0.55 mm high, is within 0.2 mm of J821's plug hooks at 0.7 mm", mated_plug_clearances(self.tree, table, taller)[0])
+        level = dict(HEIGHTS, **{"Diode_SMD:D_SOD-882": HOOK_FLOOR})
+        self.assertIn("D822, 0.7 mm high, is within 0.2 mm of J821's plug hooks at 0.7 mm", mated_plug_clearances(self.tree, table, level)[0])
+        # a front part beside a plug with no courtyard is refused, not skipped
+        stripped = copy.deepcopy(self.tree)
+        node = footprints(stripped)["D795"]
+        for kind in ("fp_rect", "fp_line", "fp_poly"):
+            for item in list(sexpr.children(node, kind)):
+                if str(sexpr.child(item, "layer")[1]) == "F.CrtYd":
+                    node.remove(item)
+        self.assertIsNone(courtyard_box(node))
+        self.assertIn("D795 stands by J791's plug with no courtyard", mated_plug_clearances(stripped, table)[0])
 
 
 class OwnerFittedHeaders(unittest.TestCase):
