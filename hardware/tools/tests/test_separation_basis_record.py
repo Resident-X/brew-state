@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME)
 DESIGN = board_check.Design(os.path.join("hardware", "sunbeam-em7000", "board", "board.kicad_pro"))
 #: The day the reader is told it is: the day the record was signed. A date after it reads as unsigned.
-TODAY = datetime.date(2026, 12, 9)
+TODAY = datetime.date(2026, 12, 20)
 #: How many entries the record holds before its net-pair and same-part entries: the four triac creepage entries and the five connector entries.
 ORIGINAL_ENTRIES = 9
 #: The opto-triacs whose unconnected pin 5 has two same-part pairs each, held to the full mains figures: a creepage and a clearance entry per pair.
@@ -47,6 +47,11 @@ DRAFTED_EXCEPTIONS, USED_BY_A_SHORTFALL, REMOVED_AS_USED_BY_NONE = 98, 29, 69
 C606_REMOVED, R105_STALE_REMOVED, R606_REMOVED = 1, 2, 1
 #: The signature the record and every exception carry: the owner, with the note that Claude entered it on the owner's written instruction.
 OWNER = "David Baker"
+#: The owner's re-signing of 2026-12-20, in his words "fine accept": the record's own day, and the day of the same-connector entries of the two
+#: 9-way harness headers, which moved from the JST PH header's 0.75 mm drill (1.25 mm between hole edges) to the Molex Sherlock header's 0.80 mm (1.20 mm).
+RECORD_DAY = "2026-12-20"
+SHERLOCK_HEADERS = ("J791", "J821")
+SHERLOCK_ACCEPTED_BY = 'David Baker (owner), accepted in session 2026-12-20, words "fine accept"'
 
 
 UNIT_READS = {
@@ -135,14 +140,14 @@ class SeparationBasisRecord(unittest.TestCase):
         for broken, what in ((dict((k, v) for k, v in data.items() if k != "accepted_by"), "accepted_by"),
                              (dict((k, v) for k, v in data.items() if k != "accepted_on"), "accepted_on"),
                              (dict(data, accepted_by="tbd"), "accepted_by"), (dict(data, accepted_by="<owner>"), "accepted_by"),
-                             (dict(data, accepted_on="2026-12-10"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
+                             (dict(data, accepted_on="2026-12-21"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
             found, problems = reading(broken)
             self.assertIsNone(found, (what, broken.get(what)))
             self.assertTrue(any(p.location.endswith(what) and "unsigned" in p.message for p in problems), (what, broken.get(what)))
         # an exception signed later than the record is no acceptance the record covers
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-12-10"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 10)))
+        late[0]["accepted_on"] = "2026-12-21"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 21)))
         for field, value in (("accepted_by", ""), ("accepted_by", "TBD"), ("accepted_on", "2099-01-01"), ("accepted_on", "")):
             self.assertIsNotNone(board_check.entry_unsigned(dict(data["accepted_exceptions"][0], **{field: value}), board_check.iso_date(data["accepted_on"]), TODAY), (field, value))
 
@@ -212,7 +217,8 @@ class SeparationBasisRecord(unittest.TestCase):
         # the removed barrier is recorded as functional insulation, with its reason
         self.assertIn("functional\n# insulation, and no barrier is declared for it", text)
         self.assertIn("DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL", text)
-        self.assertEqual(data["accepted_on"], "2026-12-09")
+        # the record's own day follows its latest re-signing (2026-12-20, the Sherlock headers); the 2026-12-09 signing stays in accepted_by
+        self.assertEqual(data["accepted_on"], RECORD_DAY)
         self.assertIn("Sign both (Recommended)", data["accepted_by"])
         strongest = max(types.values(), key=board_check.STRENGTH.get)
         self.assertEqual(strongest, "reinforced")
@@ -795,6 +801,41 @@ class BoughtPartsJudged(unittest.TestCase):
         assert_reads_clean(self, problems)
 
 
+#: Each 2.0 mm-pitch harness header's plated-hole drill, the footprint its reason names, and the day its entry was last accepted.
+SAME_CONNECTOR_DRILLS = {"J630": (0.85, "own project footprint", "2026-11-18"), "J635": (0.85, "own project footprint", "2026-11-18"),
+                         "J791": (0.80, "Molex Sherlock footprint", RECORD_DAY), "J821": (0.80, "Molex Sherlock footprint", RECORD_DAY),
+                         "J861": (0.75, "JST PH footprint", "2026-11-18")}
+
+
+def sherlock_entry_problems(data, header):
+    """What the record lacks of the two Sherlock headers' same-connector entries and of its header note on the change from 1.25 mm."""
+    problems = []
+    for connector in SHERLOCK_HEADERS:
+        found = [e for e in data["accepted_exceptions"] if e.get("pair") == "same_connector_pins" and e.get("connector") == connector]
+        if len(found) != 1:
+            problems.append(f"{connector}: {len(found)} same_connector_pins entries, not one")
+            continue
+        entry = found[0]
+        if entry.get("accepted_mm") != 1.2:
+            problems.append(f"{connector}: accepted_mm {entry.get('accepted_mm')}, not 1.20")
+        reason = " ".join(str(entry.get("reason", "")).split())
+        for phrase in ("0.80 mm drill of its Molex Sherlock footprint", "the maker's drawing SD-35362-002", "1.20 mm between the edges"):
+            if phrase not in reason:
+                problems.append(f"{connector}: reason lacks {phrase!r}")
+        if str(entry.get("accepted_on")) != RECORD_DAY:
+            problems.append(f"{connector}: accepted_on {entry.get('accepted_on')}, not the re-acceptance day {RECORD_DAY}")
+        if entry.get("accepted_by") != SHERLOCK_ACCEPTED_BY:
+            problems.append(f"{connector}: accepted_by {entry.get('accepted_by')!r}, not the owner's re-acceptance")
+    if str(data.get("accepted_on")) != RECORD_DAY or '"fine accept"' not in str(data.get("accepted_by")):
+        problems.append("the record is not re-signed on the re-acceptance day in the owner's words")
+    for phrase in ("On 2026-12-20 the two 9-way harness headers J791 and J821 changed from the JST PH header (0.75 mm drill) to the Molex Sherlock header 35362-0950",
+                   "drilled 0.80 mm", "changed from 1.25 mm to 1.20 mm", 'in his words "fine accept"', "J861 is unchanged at 0.75 mm and 1.25 mm",
+                   "J861 is the maker's own 0.7 +0.1 mm part and keeps the 0.75 mm drill and 1.25 mm"):
+        if phrase not in header:
+            problems.append(f"the header lacks {phrase!r}")
+    return problems
+
+
 class SameConnectorRecord(unittest.TestCase):
     """The committed record's same_connector_pins entries, one for each 2.0 mm-pitch harness header, read through the check's own reader."""
 
@@ -807,6 +848,8 @@ class SameConnectorRecord(unittest.TestCase):
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C10: The committed record's two same-connector hole_to_hole entries for the Kinghelm load-cell headers J630 and J635 each state accepted_mm 1.15, each state in their reason the 0.80 +0.10/-0.00 mm hole the maker's sheet asks for, and each carry accepted_on 2026-11-18. The record's three same-connector hole_to_hole entries for the JST headers J791, J821 and J861 keep accepted_mm 1.25. The record's header states that the plated holes of J630 and J635 become 0.85 mm, that the entries stand at 1.15 mm in place of 1.25 mm, that they carried the day 2026-11-14 until the acceptance of 2026-11-18, and that the other three headers keep their 0.75 mm drill and 1.25 mm. An entry of a Kinghelm header left at an earlier day is refused. Out of scope is any entry of another connector.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2: The committed record's accepted_exceptions holds 42 entries: 4 pump-triac tab-to-lead creepage entries at 2.0 mm, 5 same-connector hole_to_hole entries, 3 at 1.25 mm for J791, J821 and J861 and 2 at 1.15 mm for J630 and J635, 7 net-pair entries, 6 same-part creepage entries, 12 same-part clearance entries, 4 opto-triac pin-5 creepage entries at 0.76 mm for U701 and U711, and 4 gate-resistor creepage entries. The test states why the count is 42 and not the 98 drafted before the layout was finished: 29 entries were used by a shortfall of the finished layout and the other 69 are removed, the 4 gate-resistor entries were added to the 29, the C606 pad-pair entry was removed on 2026-11-07 (SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED), the 2 R105 creepage entries the re-laid mains side no longer reports short were removed on 2026-11-14, and the 12 same-part clearance entries that layout reports short were added on 2026-11-14. Every entry's pair is mains_to_mains or same_connector_pins, every entry has a non-empty reason and bounding element, and each between entry names two pads of one part. Out of scope is any figure not named here.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C1: The committed separation-basis.yaml holds accepted_by and accepted_on at its top level, accepted_by non-empty, naming the owner and not a placeholder, accepted_on a calendar date written YYYY-MM-DD no later than the day the check runs; every entry of accepted_exceptions holds the same two fields under the same tests and dated no later than the record; and the check's own reader reads the record with no problem of any kind and returns it signed. The signed figures equal those the criteria it carries name: mains_to_mains clearance_mm 1.5, terminal_clearance_mm 2.0, creepage_mm 2.6, creepage_ahead_of_fuse_mm 2.6 and entry_fuse F101, mains_to_low_voltage clearance_mm 3.0 and creepage_mm 10.0, pollution degree 2, material group IIIa. A record with its acceptance removed, a placeholder or a future date is read as unsigned by the same reader. Out of scope is the owner's instruction itself.
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C5: The separation basis record's same-connector hole spacing entries for J791 and J821 each state 1.20 mm, give the 0.80 mm drill of the maker's drawing as their reason, and carry the date of the owner's re-acceptance, and the record's header note states the change from 1.25 mm. An entry for J791 or J821 left at 1.25 mm, or one without the re-acceptance date, fails. The pre-order check passes both headers' hole spacing against the record. Out of scope: entries of other connectors.
+        # The 1.25 mm and the day the earlier criteria here state for J791 and J821 are superseded: since 2026-12-20 those two entries stand at 1.20 mm for the 0.80 mm drill of the Molex Sherlock header, re-accepted that day.
         _, data = committed()
         assert_signed(self, data)
         entries = self.entries(data)
@@ -816,19 +859,51 @@ class SameConnectorRecord(unittest.TestCase):
                 self.assertEqual(sorted(entry), sorted(board_check.SAME_CONNECTOR_KEYS))
                 self.assertEqual((entry["constraint"], entry["pitch_mm"]), ("hole_to_hole", 2.0))
                 # the pitch less the drill of the header's footprint, and below the plated-hole figure the layout practice derives:
-                # the 0.75 mm drill of the JST PH footprint leaves 1.25 mm, the 0.85 mm drill of the Kinghelm headers' own footprint 1.15 mm
-                narrowed = entry["connector"] in KINGHELM_HEADERS
-                self.assertEqual(entry["accepted_mm"], 1.15 if narrowed else 1.25)
-                self.assertAlmostEqual(entry["pitch_mm"] - entry["accepted_mm"], 0.85 if narrowed else 0.75)
-                self.assertIn("0.85 mm drill of its own project footprint" if narrowed else "0.75 mm drill of its JST PH footprint", entry["reason"])
-                self.assertIn("1.15 mm between the edges" if narrowed else "1.25 mm between the edges", entry["reason"])
-                self.assertEqual(entry["accepted_on"], "2026-11-18")
+                # the 0.75 mm drill of the JST PH footprint leaves 1.25 mm, the 0.85 mm drill of the Kinghelm headers' own footprint 1.15 mm,
+                # and the 0.80 mm drill of the Molex Sherlock footprint of the two 9-way harness headers 1.20 mm
+                drill, footprint, day = SAME_CONNECTOR_DRILLS[entry["connector"]]
+                self.assertAlmostEqual(entry["accepted_mm"], round(entry["pitch_mm"] - drill, 2))
+                self.assertIn(f"{drill:.2f} mm drill of its {footprint}", entry["reason"])
+                self.assertIn(f"{entry['pitch_mm'] - drill:.2f} mm between the edges", entry["reason"])
+                self.assertEqual(entry["accepted_on"], day)
                 self.assertIn("slow signals only", entry["reason"])
                 self.assertIn("no fast signal crosses its strip", entry["reason"])
                 self.assertIn("the owner makes, which the tool does not check", entry["reason"])
                 self.assertIn(entry["connector"], entry["reason"])
                 self.assertTrue(entry["bounded_by"].strip())
                 self.assertIn(OWNER, entry["accepted_by"])
+
+    def test_the_two_sherlock_headers_stand_at_1_20_mm_on_the_0_80_mm_drill_re_accepted_and_the_header_states_the_change(self):
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C5: The separation basis record's same-connector hole spacing entries for J791 and J821 each state 1.20 mm, give the 0.80 mm drill of the maker's drawing as their reason, and carry the date of the owner's re-acceptance, and the record's header note states the change from 1.25 mm. An entry for J791 or J821 left at 1.25 mm, or one without the re-acceptance date, fails. The pre-order check passes both headers' hole spacing against the record. Out of scope: entries of other connectors.
+        import copy
+        _, data = committed()
+        header = CoatAfterBringUpAndTheReSigning.header()
+        self.assertEqual(sherlock_entry_problems(data, header), [])
+        _, problems = reading()
+        assert_reads_clean(self, problems)
+        # J861 keeps its own statement and figure
+        j861 = next(e for e in data["accepted_exceptions"] if e.get("connector") == "J861")
+        self.assertEqual((j861["accepted_mm"], str(j861["accepted_on"])), (1.25, "2026-11-18"))
+        # the check is real: each Sherlock header's entry left at 1.25 mm, carrying the old 0.75 mm reason, without the re-acceptance day, or with the
+        # old signer, and a record not re-signed or a header that does not state the change, are each caught
+        for connector in SHERLOCK_HEADERS:
+            at = next(i for i, e in enumerate(data["accepted_exceptions"]) if e.get("connector") == connector)
+            for change in ({"accepted_mm": 1.25}, {"reason": data["accepted_exceptions"][at]["reason"].replace("0.80 mm drill of its Molex Sherlock footprint", "0.75 mm drill of its JST PH footprint")},
+                           {"accepted_on": "2026-11-18"}, {"accepted_by": CoatAfterBringUpAndTheReSigning.ACCEPTED_BY}):
+                broken = copy.deepcopy(data)
+                broken["accepted_exceptions"][at].update(change)
+                with self.subTest(connector=connector, change=sorted(change)):
+                    self.assertTrue(sherlock_entry_problems(broken, header))
+            stale = copy.deepcopy(data)
+            del stale["accepted_exceptions"][at]["accepted_on"]
+            self.assertTrue(sherlock_entry_problems(stale, header))
+        self.assertTrue(sherlock_entry_problems(dict(data, accepted_on="2026-12-09"), header))
+        self.assertTrue(sherlock_entry_problems(data, header.replace("changed from 1.25 mm to 1.20 mm", "stay at 1.25 mm")))
+        # the check refuses each Sherlock entry as unsigned under a record that was not re-signed, its day being after the record's
+        for connector in SHERLOCK_HEADERS:
+            entry = next(e for e in data["accepted_exceptions"] if e.get("connector") == connector)
+            self.assertIsNone(board_check.entry_unsigned(entry, board_check.iso_date(data["accepted_on"]), TODAY), connector)
+            self.assertIsNotNone(board_check.entry_unsigned(entry, board_check.iso_date("2026-12-09"), TODAY), connector)
 
     def test_the_checks_own_reader_accepts_each_entry_as_a_form_and_refuses_a_broken_one(self):
         # SOL-PRE-ORDER-CHECK-JUDGES-SAME-CONNECTOR-PLATED-HOLE-SPACING-EXCEPTIONS.C6: The committed record holds one same_connector_pins entry for each of J630, J635, J791, J821 and J861 with pitch_mm 2.0, an accepted_mm drafted from the schematic and the division record, the reason that the header carries slow signals only and no fast signal crosses its strip, a bounding element, and the entry's own accepted_by and accepted_on empty. The five entries are read through the check's own reader from the committed record in whatever acceptance state the record as a whole is in, and each is accepted as a form; the test asserts nothing about whether the record as a whole reads signed or unsigned.
@@ -1209,13 +1284,15 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
     @classmethod
     def day_and_signer_hold(cls, case, data):
         """The record and each of its entries read the owner's acceptance of 2026-11-18, day and signer; the three entries that name R630 and R631 still state the 59 kohm feed."""
-        case.assertEqual(data["accepted_on"], "2026-12-09")
+        case.assertEqual(data["accepted_on"], RECORD_DAY)
         case.assertTrue(data["accepted_by"].startswith(cls.ACCEPTED_BY[:-1]), data["accepted_by"])
         case.assertIn("2026-11-28", data["accepted_by"])
         entries = data["accepted_exceptions"]
         case.assertEqual(len([e for e in entries if "R630" in e["reason"]]), 3)
         for position, entry in enumerate(entries):
-            if position < EARLIER_EXCEPTIONS:
+            if entry.get("connector") in SHERLOCK_HEADERS:
+                case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (RECORD_DAY, SHERLOCK_ACCEPTED_BY), position)
+            elif position < EARLIER_EXCEPTIONS:
                 case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (cls.ACCEPTED, cls.ACCEPTED_BY), position)
             else:
                 case.assertEqual(entry["accepted_on"], cls.RESIGNED_FOR_ITEM_PAIRS, position)
@@ -1326,8 +1403,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         assert_reads_clean(self, problems)
         # a record dated before its exceptions, or an exception dated after the record, is not signed
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-12-10"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 10)))
+        late[0]["accepted_on"] = "2026-12-21"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 21)))
         # the check is real: an entry on any earlier day, with another signer, or a record on an earlier day is caught
         for position in range(len(data["accepted_exceptions"])):
             for day in (self.RESIGNED, self.ZERO_CROSS_DAY, self.RELAID):
@@ -1351,9 +1428,11 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         entries = data["accepted_exceptions"]
         case.assertEqual(len(entries), EXCEPTION_COUNT)
         days = collections.Counter(str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries)
-        case.assertEqual(days, collections.Counter({"2026-11-18": EARLIER_EXCEPTIONS, "2026-11-28": ITEM_PAIR_ENTRIES}))
-        case.assertEqual([str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries[:EARLIER_EXCEPTIONS]], ["2026-11-18"] * EARLIER_EXCEPTIONS)
-        case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-12-09")
+        case.assertEqual(days, collections.Counter({"2026-11-18": EARLIER_EXCEPTIONS - len(SHERLOCK_HEADERS), "2026-11-28": ITEM_PAIR_ENTRIES,
+                                                    RECORD_DAY: len(SHERLOCK_HEADERS)}))
+        case.assertEqual([str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries[:EARLIER_EXCEPTIONS]],
+                         [RECORD_DAY if entry.get("connector") in SHERLOCK_HEADERS else "2026-11-18" for entry in entries[:EARLIER_EXCEPTIONS]])
+        case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), RECORD_DAY)
 
     def test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated(self):
         # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
@@ -1393,7 +1472,7 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
             self.assertIn("0.80 +0.10/-0.00 mm hole the Kinghelm KH-PH-5P-Z sheet asks for", entry["reason"])
         header = self.header()
         for phrase in ("the plated holes of J630 and J635 become 0.85 mm", "the stock 0.75 mm is below it", "at the 1.15 mm that a 2.0 mm pitch leaves with that drill",
-                       "in place of 1.25 mm", "they carried accepted_on 2026-11-14 until the acceptance of 2026-11-18", "J791, J821 and J861 are the maker's own 0.7 +0.1 mm part and keep the 0.75 mm drill and 1.25 mm, and kept the day 2026-11-06 until the acceptance of 2026-11-18"):
+                       "in place of 1.25 mm", "they carried accepted_on 2026-11-14 until the acceptance of 2026-11-18", "J861 is the maker's own 0.7 +0.1 mm part and keeps the 0.75 mm drill and 1.25 mm, and kept the day 2026-11-06 until the acceptance of 2026-11-18; J791 and J821 did the same until the change of 2026-12-20 below"):
             self.assertIn(phrase, header, phrase)
         self.assertIn("J630 and J635 are at 1.15 mm (0.85 mm drill of their own project footprint)", " ".join(record_text().split()).replace("# ", ""))
         # the check can fail: a header of the old figure, or an entry left at the old day, is caught
@@ -1703,6 +1782,8 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
                 self.assertEqual(bool(twin), ref not in DISCHARGE_RESISTOR_REFS)
 
     def test_the_record_holds_42_entries_each_signed_and_the_earlier_entries_are_unchanged(self):
+        # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C5: The separation basis record's same-connector hole spacing entries for J791 and J821 each state 1.20 mm, give the 0.80 mm drill of the maker's drawing as their reason, and carry the date of the owner's re-acceptance, and the record's header note states the change from 1.25 mm. An entry for J791 or J821 left at 1.25 mm, or one without the re-acceptance date, fails. The pre-order check passes both headers' hole spacing against the record. Out of scope: entries of other connectors.
+        # The 1.25 mm and the day the earlier criteria here state for J791 and J821 are superseded: since 2026-12-20 those two entries stand at 1.20 mm for the 0.80 mm drill of the Molex Sherlock header, re-accepted that day.
         # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
         # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2: The committed record's accepted_exceptions holds 42 entries: 4 pump-triac tab-to-lead creepage entries at 2.0 mm, 5 same-connector hole_to_hole entries, 3 at 1.25 mm for J791, J821 and J861 and 2 at 1.15 mm for J630 and J635, 7 net-pair entries, 6 same-part creepage entries, 12 same-part clearance entries, 4 opto-triac pin-5 creepage entries at 0.76 mm for U701 and U711, and 4 gate-resistor creepage entries. The test states why the count is 42 and not the 98 drafted before the layout was finished: 29 entries were used by a shortfall of the finished layout and the other 69 are removed, the 4 gate-resistor entries were added to the 29, the C606 pad-pair entry was removed on 2026-11-07 (SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED), the 2 R105 creepage entries the re-laid mains side no longer reports short were removed on 2026-11-14, and the 12 same-part clearance entries that layout reports short were added on 2026-11-14. Every entry's pair is mains_to_mains or same_connector_pins, every entry has a non-empty reason and bounding element, and each between entry names two pads of one part. Out of scope is any figure not named here.
@@ -1738,7 +1819,7 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         earlier = [(e["pair"], e["constraint"], tuple(e.get("between") or ()), e.get("connector"), e["accepted_mm"]) for e in entries[:ORIGINAL_ENTRIES]]
         expected = ([("mains_to_mains", "creepage", pads, None, 2.0) for pads in (
             ("T701.2", "T701.1"), ("T701.2", "T701.3"), ("T711.2", "T711.1"), ("T711.2", "T711.3"))]
-                    + [("same_connector_pins", "hole_to_hole", (), connector, 1.15 if connector in KINGHELM_HEADERS else 1.25) for connector in ("J630", "J635", "J791", "J821", "J861")])
+                    + [("same_connector_pins", "hole_to_hole", (), connector, round(2.0 - SAME_CONNECTOR_DRILLS[connector][0], 2)) for connector in ("J630", "J635", "J791", "J821", "J861")])
         self.assertEqual(earlier, expected)
         # the count can fail: an entry dropped or added is a different record from the one the reader signs
         self.assertNotEqual(len(entries[:-1]), EARLIER_EXCEPTIONS)
@@ -1888,9 +1969,9 @@ class LaminateConditionAtPollutionDegree2(unittest.TestCase):
         items, _ = laminate_condition(comment_text())
         self.assertEqual([item[3:item.index(":")] for item in items], ["Enclosure", "Degree", "Laminate", "Slots", "Humidity", "Signature"])
         _, data = committed()
-        self.assertEqual(str(data["accepted_on"]), "2026-12-09")
+        self.assertEqual(str(data["accepted_on"]), RECORD_DAY)
         earlier = [entry for entry in data["accepted_exceptions"] if str(entry["accepted_on"]) == "2026-11-18"]
-        self.assertEqual(len(earlier), EARLIER_EXCEPTIONS)
+        self.assertEqual(len(earlier), EARLIER_EXCEPTIONS - len(SHERLOCK_HEADERS))
         self.assertEqual(data["mains_to_low_voltage"]["creepage_mm"], 10.0)
         _, problems = reading()
         assert_reads_clean(self, problems)
