@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-20T16:32:07.865068Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/sherlock-header-record.md::C2
+  artifact_version: 36dd0ec5c17682064aa144383c893bd60407ca77
+attested_by: crun-0d69212187b69694
+links:
+  - target: SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C2
+    type: satisfies
