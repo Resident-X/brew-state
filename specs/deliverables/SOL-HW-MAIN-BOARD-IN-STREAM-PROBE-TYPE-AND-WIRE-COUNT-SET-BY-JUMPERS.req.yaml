@@ -1,0 +1,30 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+type: deliverable
+category: solution
+title: Jumpers set each in-stream temperature converter on the main board to PT100 or PT1000 and to 2, 3 or 4 wires
+status: active
+version: 1
+text: |-
+  Why this exists. DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED settles that the in-stream probes are PT100 and that each converter channel is set by jumpers to the element type and wire count. The main board as delivered sizes both channels' reference resistor for a PT1000, and chooses 3-wire against 2-wire and 4-wire by which of two 0 ohm links is soldered.
+
+  What it does. Changes both temperature converter channels on the main board so that jumpers alone select PT100 or PT1000 and 2, 3 or 4 wires, and brings every live record into agreement.
+
+  Settled before build.
+
+  - Jumpers are push-on shorting caps on 2.54 mm pin headers, the parts the board's other jumpers use. A smaller pitch is allowed only where the build shows that 2.54 mm cannot be placed on the board, with the shortfall measured and recorded, and the owner told before the order.
+  - The input filter capacitors C640 and C645 are 100 nF for both element types. For a PT1000 this departs from the 10 nF of the converter maker's typical circuit: the time to wait after switching the bias on grows to about 2.8 ms, and the converter's automatic fault detection is expected to be invalid, so software uses the manual cycle. The build confirms both figures against the maker's datasheet.
+  - A starting arrangement from a feasibility study, not yet trial routed, which the build may improve on: the 4.02 kohm reference stays and a jumper puts 453 ohm 0.1 percent in parallel for PT100 (407 ohm); the wire jumper becomes a four-pin strip of GND, FORCE2, FORCE+ and RTDIN+; it replaces J622 and J627; J623 and J628 stay; the four 0 ohm links R642, R643, R647 and R648 go.
+  - A trial on a scratch copy of the board on 2026-12-22 placed and routed that arrangement with 2.54 mm headers and no mains part or copper moved, with nothing unconnected and no new clearance or courtyard violation. It put the four-pin strips at (85.33, 100.85) for probe 1 and (74.07, 100.85) for probe 2, the reference jumpers at (93.19, 125.0) and (77.55, 122.12) with their 453 ohm resistors at (88.55, 123.95) and (79.85, 126.1), moved C676 3.9 mm to (76.75, 97.93) and R640 1.0 mm to (88.55, 125.6), and rerouted both channels' BIAS, FORCE+, RTDIN+ and FORCE2 with local reroutes of neighbouring nets. It did not check creepage, the sensing-to-noisy clearance or the full pre-order check, and it left one ground pad with too few spokes, silkscreen and region-list entries to tidy, and one reference jumper 0.1 mm of courtyard from J521. The bring-up limit on probe and cable capacitance falls with the 100 nF capacitor, estimated at about 0.40 uF from 0.50 uF.
+
+  Out of scope: the software that reads the converters; the probes, their fittings and their calibration; the heater wall board; the order.
+rationale: |
+  The owner is fitting PT100 probes, which the delivered front end reads over a fraction of its range, and wants either element and any wire count chosen without soldering or removing parts. Making the change before the order costs a layout change and its re-proving; making it afterwards means a second board or hand rework. This is a change to delivered work ahead of the order, so it sits in the maintenance lane against REQ-HARDWARE-HEADROOM-001.C3, under which a deferred capability does not force parts already bought to be re-selected.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-HEADROOM-001.C3
+    type: targets
+  - target: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
+    type: justified-by
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4
+type: criterion
+title: Every live record agrees with the jumper-selected PT100 front end
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  DEC-IN-STREAM-PROBES-ANTICIPATED is retired as superseded, and no live record cites it as current or states a PT1000-only front end, the 10 nF value, the removed 0 ohm links or the replaced J622 and J627 headers, or a figure that follows from them: the machine tables, templates and the documents generated from them, the controller board division, the steam path assembly, the main board's schematic, parts, proof, error budget, open items, bring-up and production records, the circuit verdicts, traceability, severity policy, silkscreen marks, workmanship acceptances, catalogue extract, design rules, and the tests that pin them. Where DEC-MAIN-BOARD-ROUTING-RELAXATIONS-SIGNED-FOR-SLOW-NETS-AND-BRING-UP-AIDS rests on a removed link, it is brought up to date. A dated owner sign-off entry is history and is not rewritten. Generated documents are regenerated with their tools. Dated history, sealed nodes and past evidence are not edited. Out of scope: dated history, sealed nodes and past evidence.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

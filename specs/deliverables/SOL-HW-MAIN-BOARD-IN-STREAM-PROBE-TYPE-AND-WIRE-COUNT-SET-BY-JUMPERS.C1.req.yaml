@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C1
+type: criterion
+title: Jumper caps alone set each converter channel to either element type and any wire count
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  For each of the two converter channels, every combination of PT100 or PT1000 with a 2-wire, 3-wire or 4-wire probe is set by fitting and removing push-on shorting caps, with no part soldered, removed or left to the assembler to choose. The headers are 2.54 mm pitch, or the leaf's record shows by measurement that 2.54 mm could not be placed. Where 2.54 mm could not be placed, the owner has been told before the order. The settings are tabled on a record the fitter reads, which also states the number of caps to buy and the setting the board is first fitted to, a PT100 probe. Out of scope: how the headers are routed, and software that is told the setting.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of
