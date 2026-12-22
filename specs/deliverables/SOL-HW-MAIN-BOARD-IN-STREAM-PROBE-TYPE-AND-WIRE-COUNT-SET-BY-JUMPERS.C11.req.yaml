@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C11
+type: criterion
+title: The planned capacitors, moved parts and vias, and front ground test point are in the finished board file
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  In the finished board file a 100 nF capacitor stands at the 5 V supply pin of each load-cell amplifier; D527 clears the lid's screw boss by a distance stated against the boss radius of 3.6 to 3.85 mm read from photographs; controller pin 11 has its own supply via; no via or front pour lies under the crystal Y402; and one ground test point can be reached from the front with the board mounted. Each is listed with its measured position. If no legal place is found for the ground test point, the obstacle is recorded with the ground point the bring-up record names for a front probe instead. Out of scope: whether Y402 is fitted, and any other test point.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

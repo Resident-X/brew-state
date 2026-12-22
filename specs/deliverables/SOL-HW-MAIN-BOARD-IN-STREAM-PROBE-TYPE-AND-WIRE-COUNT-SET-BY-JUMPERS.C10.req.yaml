@@ -1,12 +1,12 @@
 id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C10
 type: criterion
-title: The planned ground copper, capacitors, clearances and ground test point are in the finished board file
+title: The ground planes and the planned ground vias are in the finished board file
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
 text: |
-  In the finished board file: the In4 ground plane has no cut-out left from the older layout and its edge beside the pump opto-triacs is still at x 64.9; the In2 ground cut-out is reduced; the ground vias are in, each with its distance to mains copper recorded at 10.0 mm or more; a 100 nF capacitor stands at the 5 V supply pin of each load-cell amplifier; D527 clears the lid's screw boss by a distance stated against the boss radius of 3.6 to 3.85 mm read from photographs; controller pin 11 has its own supply via; no via or front pour lies under the crystal Y402; and one ground test point can be reached from the front with the board mounted. Each is listed with its measured position. A ground via the final routing leaves no room for is recorded with the obstacle. Out of scope: ground copper for the reed switch box, more vias than the plan's, and clamps with no legal place for a via of their own.
+  In the finished board file the In4 ground plane has no cut-out left from the older layout and its edge beside the pump opto-triacs is still at x 64.9. The In2 ground cut-out no longer covers x 112.5 to 126, y 43.5 to 86.3. The planned ground vias are in, each listed with its position and its distance to mains copper, 10.0 mm or more, and none stands in the strip cleared under the opto-triacs. A via the final routing leaves no room for is recorded with the obstacle. Out of scope: ground copper for the reed switch box, more vias than the plan's, and clamps with no legal place for a via of their own.
 links:
   - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
     type: criterion-of

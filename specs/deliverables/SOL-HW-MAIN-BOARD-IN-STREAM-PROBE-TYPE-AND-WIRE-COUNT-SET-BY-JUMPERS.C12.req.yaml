@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C12
+type: criterion
+title: Each changed part and fitted mark reads the same in the schematic, the board file and the parts records
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The schematic, the board file, the parts record, the catalogue extract and the parts list agree on each of these: R542, R543 and R544 not fitted, with R540 and R541 fitted; D502, D504 and D506 BAS70W-04 (C77309); R202 a 10 nF capacitor (C1589), drawn as a capacitor; R402 220 ohm (C22962); RV101 TMOV14RP300E (C1527424), with TMOV14RP320E (C444866) recorded as the only alternate; and C302 RST47UF25V036 (C4747959). RV101's holes have not moved. Its body record and footprint outline are at the maker's maximum, 17 by 11 by 22 mm, and any courtyard line this raises against C101 or F301 is accepted by a record that cites the fitting note. The fabrication notes carry that note for the assembler: fitted after C101 and soldered last by hand with a heat clip, 350 degC and 5 s a joint at most, the body 3 mm above the board and at least 1 mm from C101, with no substitute. Out of scope: whether the assembler follows the note, and which parts the order's files leave to the owner to fit.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of
