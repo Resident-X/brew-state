@@ -1,0 +1,40 @@
+id: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
+type: decision
+category: operational
+title: The two anticipated in-stream probes are PT100, with each channel's element type and wire count set by jumpers
+status: active
+version: 1
+decided_by: david
+text: |
+  Two in-stream temperature probes are anticipated channels the controller reserves room for: one in the delivered brew water at the brew outlet and one in the steam at the steam outlet. Each is a platinum resistance element read by an RTD-to-digital converter of the MAX31865 class on a shared serial bus with its own chip select. The probes are PT100. Each channel's front end is set by jumpers alone to a PT100 or a PT1000 element and to a 2-wire, 3-wire or 4-wire probe. The operator settled the two channels on 2026-10-23, and the PT100 probes and the jumper selection on 2026-12-22. This decision fits no probe and places none.
+rationale: |
+  Context: REQ-HARDWARE-HEADROOM-001.C1 asks that sensing channels of the kinds already anticipated can be added without replacing the controller, C3 that a deferred capability does not force parts already bought to be re-selected, and REQ-MEASUREMENT-001.C9 requires the temperature of the water leaving each heated mass to be known to the accuracy its delivery is held to. The casting sensors sit one lag away from the water. The operator stated on 2026-10-23 that two in-stream probes are expected, and on 2026-12-22 that he will fit PT100 probes, 3 mm across and 30 mm long, because he finds that size hard to get as PT1000, and that he will calibrate them in ice and in boiling water. He wants the probe element and the wire count chosen by jumpers, of the kind the board's other jumpers use, with nothing soldered or removed. These are owner statements (David Baker). A different probe class changes only the counted pins and conversion inputs.
+
+  Trade-offs: A PT1000 makes a given lead resistance a tenth as large a share of the reading, which matters only for a 2-wire probe, and a 3-wire or 4-wire probe removes most or all of it. A front end fixed for PT100 alone would close the PT1000 choice until a resistor was re-soldered, and a front end fixed for PT1000 cannot read the probes being bought at full resolution. Selecting both by jumper costs headers, one resistor per channel and a board change before the order. NTC probes would reuse the conversion inputs the casting sensors use, at a cost of two conversion inputs each carrying a divider, and read less linearly and less accurately from cold water to steam than a platinum element. Leaving the probes unrecorded would let the controller be chosen without room for them.
+
+  Reversibility: High for the probe bought, which the jumpers follow. The jumper provision itself is fixed once the board is made.
+
+  Consequences: The reference resistance, the input filter and the wiring links of both converter channels change on the main board, with the records that state a PT1000 front end. A wrong jumper setting gives a wrong or faulted reading, so the settings are stated on a record the fitter reads, and software reading the channel has to be told the element type and wire count. The component specification's room for the two channels, about five digital pins and no conversion input, is unchanged.
+options_considered:
+  - option: Two PT100 probes on RTD-to-digital converters whose front ends jumpers set to PT100 or PT1000 and to 2, 3 or 4 wires
+    reason_rejected: ""
+  - option: A front end fixed for PT1000 probes, taking a 2-wire or 3-wire probe
+    reason_rejected: The probes being bought are PT100, which a reference sized for PT1000 reads at a fraction of its range
+  - option: A front end fixed for PT100 probes alone
+    reason_rejected: Going back to PT1000 would need a resistor re-soldered
+  - option: Leave the in-stream probes unrecorded
+    reason_rejected: The controller could be chosen without room for them
+  - option: Two NTC probes on conversion inputs
+    reason_rejected: They cost two conversion inputs and read less accurately over the span from cold water to steam
+chosen: Two PT100 probes on RTD-to-digital converters whose front ends jumpers set to PT100 or PT1000 and to 2, 3 or 4 wires
+links:
+  - target: REQ-HARDWARE-HEADROOM-001.C1
+    type: addresses
+  - target: REQ-HARDWARE-HEADROOM-001.C2
+    type: addresses
+  - target: REQ-HARDWARE-HEADROOM-001.C3
+    type: addresses
+  - target: REQ-MEASUREMENT-001.C9
+    type: addresses
+  - target: DEC-IN-STREAM-PROBES-ANTICIPATED
+    type: supersedes

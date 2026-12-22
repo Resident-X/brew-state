@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C2
+type: criterion
+title: Each jumper setting gives a proven front end and no setting can damage the converter
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  The circuit proof shows, for each setting, that the converter's reference resistance suits the element from 0 to 205 degC, the highest temperature the steam path design records, that the probe connects as the maker's circuit for that wire count, and that each broken probe lead the delivered design detects is still detected, stating the time detection takes with the 100 nF capacitor and whether the bias must be held on for it. It shows that no combination of caps, wrong ones included, takes any converter pin outside its ratings. The 100 nF input capacitor is justified for both element types, with the bias wait and the fault detection method it requires stated from the maker's datasheet. The current the PT100 reference draws is carried through the converter supply load, the rail budget, the probe's self-heating and the derating of the reference and added resistors, and each record that states those figures is redone. Out of scope: the accuracy of any probe and its calibration.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of
