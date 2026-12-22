@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C5
+type: criterion
+title: The surface path from the pump opto-triacs' mains pins to low voltage is at least 5.06 mm, or its shortfall is signed by the owner
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  No ground pour stands on the front or back copper in x 58.1 to 63.0, y 9.9 to 38.0, U602 pin 3 is grounded by a track, and U602 has not moved. The analysis lists the shortest surface path from each mains pin of U701 and U711 to low-voltage copper, with the part body counted as bridging the slot, at the lowest and the nominal body stand-off, with the method stated. Every path is at least 5.06 mm at the lowest stand-off except U701 pin 4 to U602 pin 3 and U711 pin 6 to U602 pin 4, at 4.51 mm or more. Each of those two pairs carries its own entry in the separation basis record, stating the least distance, the ground for accepting it and the independent element that bounds the fault, and signed by the owner himself. The owner has not signed either, and this criterion is not met until he does or the gap is closed another way. Out of scope: moving U602, changing the opto-triac part, and any credit for the conformal coat.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

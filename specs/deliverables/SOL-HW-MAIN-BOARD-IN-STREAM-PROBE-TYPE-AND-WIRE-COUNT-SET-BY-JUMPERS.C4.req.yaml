@@ -1,12 +1,12 @@
 id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4
 type: criterion
-title: Every live record agrees with the jumper-selected PT100 front end
+title: Every live record agrees with the changed main board
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
-text: |-
-  DEC-IN-STREAM-PROBES-ANTICIPATED is retired as superseded, and no live record cites it as current or states a PT1000-only front end, the 10 nF value, the removed 0 ohm links or the replaced J622 and J627 headers, or a figure that follows from them: the machine tables, templates and the documents generated from them, the controller board division, the steam path assembly, the main board's schematic, parts, proof, error budget, open items, bring-up and production records, the circuit verdicts, traceability, severity policy, silkscreen marks, workmanship acceptances, catalogue extract, design rules, and the tests that pin them. Where DEC-MAIN-BOARD-ROUTING-RELAXATIONS-SIGNED-FOR-SLOW-NETS-AND-BRING-UP-AIDS rests on a removed link, it is brought up to date. A dated owner sign-off entry is history and is not rewritten. Generated documents are regenerated with their tools. Dated history, sealed nodes and past evidence are not edited. Out of scope: dated history, sealed nodes and past evidence.
+text: |
+  DEC-IN-STREAM-PROBES-ANTICIPATED is retired as superseded, and no live record cites it as current or states a value, part, net or distance this item changes, or a figure that follows from one. The search covers the machine tables, templates and generated documents, the board division, the steam path assembly, and the main board's schematic, parts, pin-limit, proof, derating, error budget, open items, bring-up, fabrication and production records, circuit verdicts, traceability, severity policy, silkscreen table, workmanship acceptances, catalogue extract, design rules, layout plan, separation basis, and the tests that pin them. Notes that state one fact change together: the interlock decks, timeout, rest-state and single-fault rows for R202, with R201 shown as the only pull-down; the proof row for the debug reference; the thermistor clamp row, worked at the regulator's 3.4 V maximum; and the expected reading of the strip at K201 pin 14. The clauses of DEC-MAIN-BOARD-ROUTING-RELAXATIONS-SIGNED-FOR-SLOW-NETS-AND-BRING-UP-AIDS on R647 and of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER on the J523, J524 and J525 feeds are brought up to date. New dated sign-off entries restate S-34, S-75, S-95, S-100 and S-105 for the new copper and names. S-100 was the owner's own decision not to widen the strip at K201, so its restatement is his and is not signed for him. Generated documents are regenerated with their tools. Out of scope: editing dated sign-off entries, sealed nodes or past evidence.
 links:
   - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
     type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C6
+type: criterion
+title: The mains entry copper outlasts the entry fuse when the varistor fails short
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  The varistor feed on LINE and NEUTRAL, the LINE and LINE_IN pours at F101 and the NEUTRAL_IN pour under R105 pad 1 are drawn in the layout scripts, and the board's mains pours rebuild from those scripts exactly. The analysis states, for a shorted varistor, the let-through energy at which the narrowest copper of each path starts to melt, and shows it above the 500 A2s at which F101 melts, with the current, the starting temperature and the share carried by each face stated. It says that the fuse's maker publishes no clearing figure, so the margin is over the melting figure alone. Every spacing of the new copper to another mains net is at least 2.6 mm, LINE to LINE1 is at least 3.0 mm straight and 11.0 mm round the slot tip, and the R105 pour overlaps the pad instead of meeting its edge. Any pair the new copper adds under a signed exception is named and shown to be covered by it. Out of scope: a different varistor or fuse, and the temperature F101's pads reach in service, which bring-up reads.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

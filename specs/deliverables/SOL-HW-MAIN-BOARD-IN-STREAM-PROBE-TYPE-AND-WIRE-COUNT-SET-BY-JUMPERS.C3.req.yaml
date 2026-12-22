@@ -1,12 +1,12 @@
 id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C3
 type: criterion
-title: The changed main board passes its pre-order check and reviews
+title: The main board carrying every edit of this item passes its pre-order check, a body-counting surface-path check and its reviews
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
-text: |-
-  The main board passes its pre-order check, design rule check included, with the changed converter channels. The circuit checklist and verdicts and the layout checklist from rendered views are redone for what the change moves and pass. The change is recorded for the order's re-review of changes since the independently reviewed commit, which this leaf does not run. A recorded comparison of each pad's net before and after shows no net changed outside the two converter channels and the parts moved for them change no net. Locked critical copper is compared before and after and every changed item is named. Every check and record that pins the board file's content is regenerated in the same change and passes. Out of scope: parts and copper the change does not move.
+text: |
+  All the copper, silkscreen and part edits of this item are in one board file before any of the checks below is run, and every check is run on that file. The board passes its pre-order check, design rule check and creepage included. A second surface-path check counts each part's body as bridging a gap under 1 mm, which the pre-order check does not do, and takes in the ground pours, which its creepage pass leaves out; it finds no path between mains and low voltage under 5.06 mm at the lowest body stand-off except the two pairs at U602 that C5 names. The 13 clamps that exceed the voltage rule once R642 and R647 are gone pass by signed entries or a stated policy class. The circuit checklist and verdicts, the layout checklist from rendered views and the signal study are redone for what the change touches, mains copper included, and pass. A comparison of each pad's net before and after names every net that changed and finds none this item does not call for. Locked critical copper is compared before and after and every changed item is named. Every check and record that pins the board file's content is regenerated in the same change and passes. The change is recorded for the order's re-review of changes since the independently reviewed commit. Out of scope: running that re-review, and teaching the pre-order check to count part bodies.
 links:
   - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
     type: criterion-of
