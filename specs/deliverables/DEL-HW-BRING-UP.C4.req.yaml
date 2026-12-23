@@ -2,16 +2,18 @@ id: DEL-HW-BRING-UP.C4
 type: criterion
 title: Mains is first connected only after the hold-off, interlock, isolation and arrival checks pass
 status: active
-version: 4
+version: 5
 measurement_type: binary
 verification: demonstration
 closes_by: cascade
 text: |
-  Nothing reaches mains potential that has not been shown working without it: the low-voltage functions, every load held off, removal of heater power on loss of proof of life, with the interlock open no load's live lead continuous with the supply's live, the isolation test and the arrival inspection all pass first, and for each heated load the protective device that keeps power off once it has operated, as the bench inspection identified or supplied it, is fitted in series with that load, because a fault the interlock cannot remove rests on it.
+  Nothing reaches mains potential that has not been shown working without it: the low-voltage functions, every load held off, removal of heater power on loss of proof of life, with the interlock open no load's live lead continuous with the supply's live, the isolation test, the arrival inspection, the protective continuity reading (DEL-HW-BRING-UP.C6), the 10 A run through the mains entry (DEL-HW-BRING-UP.C30) and the check of the mains wiring (DEL-HW-BRING-UP.C31) all pass first, and for each heated load the protective device that keeps power off once it has operated, as the bench inspection identified or supplied it, is fitted in series with that load, because a fault the interlock cannot remove rests on it.
 
-  The first connection is made by one person working alone through a residual-current-protected supply with the current limited, for which a series lamp limiter suffices, so a fault shows as a trip or a limited current rather than as damage.
+  The first connection is made by one person working alone through a supply protected by a residual-current device of 30 mA or less, with the current limited, for which a series lamp limiter suffices, so a fault shows as a trip or a limited current rather than as damage.
 
   The touch current from each accessible conductive part is read at the isolation test and at that current-limited first connection and compared with the limit the owner states for that route, and a reading outside it fails.
+
+  After the main fuse F101 has opened for any reason, mains is not reconnected until a meter shows the interlock relay's contact open with the controller unpowered, because the current that opened the fuse can weld that contact.
 links:
   - target: DEL-HW-BRING-UP
     type: criterion-of

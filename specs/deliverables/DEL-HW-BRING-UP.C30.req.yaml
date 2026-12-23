@@ -1,0 +1,15 @@
+id: DEL-HW-BRING-UP.C30
+type: criterion
+title: The mains entry carries 10 A from a low-voltage supply before mains is connected, with its fuse's joints inside their temperature limit
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+closes_by: direct_evidence
+text: |
+  With no mains anywhere and the interlock held closed by the bring-up firmware on the bench supply, a floating low-voltage supply drives 10 A into J102 and out of J101 for fifteen minutes. The voltage across F101 is read, and a thermocouple on each of its two leads records the rise over the surrounding air. By calculation 55 to 100 mV and a rise under 40 K are expected. More than 120 mV, or a rise above 45 K, fails. The 45 K is the 55 K limit the owner set for F101's joints on 2026-12-23, taken at the 10.96 A of every load on together at 253 V and scaled to 10 A by the square of the current.
+
+  On a failure the joints are remade or F101 is changed, and the run is repeated before mains. Each reading is recorded for that board with the date. Out of scope: the tabs, the return path and the heater wall board's joints, which are read with mains present.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of

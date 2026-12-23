@@ -1,0 +1,19 @@
+id: DEL-HW-BRING-UP.C32
+type: criterion
+title: Each temperature sensor and each load is shown, one at a time, to be the one its channel or command names
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: direct_evidence
+text: |
+  The machine's three thermistor plugs are alike and each fits any of the three headers. With two exchanged, a heater can run until its thermostat opens while the controller reads another sensor.
+
+  Before mains, each thermistor is warmed by hand in turn and only its own channel moves. The curve constants read from the fitted thermistors are in the conversion before either heater is driven.
+
+  With mains connected, each load is then run alone with every other commanded off: the valves and pumps first, through the series lamp, then a filament lamp in place of each heating element, then each real element for a pulse of 2 s with the series lamp removed. Only the commanded load runs, and after each element's pulse the reading of its own block rises and the other block's does not.
+
+  A wrong channel moving, a wrong load running or anything staying on stops the work until the wiring is corrected and the run repeated. The result for each sensor and load is recorded. Out of scope: the accuracy of the readings, and the firmware's own check of a reading that contradicts the machine's state.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of

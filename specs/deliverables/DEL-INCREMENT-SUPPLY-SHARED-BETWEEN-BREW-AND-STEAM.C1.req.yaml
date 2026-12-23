@@ -2,12 +2,12 @@ id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C1
 type: criterion
 title: Commanded draw stays within the supply budget over any window the supplying protection responds to
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |-
-  Transitions between demands are inside the window.
+text: |
+  Transitions between demands are inside the window. For this machine the budget is 10 A, the rating of its mains plug and of its entry fuse, declared with its origin. In the simulated machine at 253 V, with both heaters, both pumps and both valves asked for at once, 10.96 A in all, commanded draw stays at or below 10 A over the window. A run that declares a larger circuit is still held to 10 A, and a run that declares a smaller budget is held to the smaller one.
 links:
   - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
     type: criterion-of

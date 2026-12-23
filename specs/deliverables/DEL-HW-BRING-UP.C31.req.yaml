@@ -1,0 +1,21 @@
+id: DEL-HW-BRING-UP.C31
+type: criterion
+title: With every lead fitted and the plug out, the machine's mains wiring is shown to be the wiring its record gives before mains is connected
+status: active
+version: 1
+measurement_type: threshold
+verification: inspection
+closes_by: direct_evidence
+text: |
+  Each mains lead carries a mark matching the tab the record gives it. J110, which is neutral and looks like the load tabs, takes only the heater wall board's return lead, and that lead ends in an insulated terminal of a different form.
+
+  With the interlock open, a meter reads about 0.47 Mohm between line and neutral at the plug: the board's two 2 Mohm discharge strings and its 0.9 Mohm voltage divider in parallel. A meter whose test voltage lights the zero-crossing detector's opto also reads that detector's 118 kohm, and shows less, down to about 0.09 Mohm. Near zero is a short circuit. Between J101 and J103 the meter reads more than 50 kohm with the probes either way round. Near zero there means the leads of J101 and J941 are exchanged, and a load's own resistance means a load's lead is on the return tab, where nothing could switch it off.
+
+  Each heater's thermostat is shown by meter to stand between the live feed and its element, so that it still cuts the power when an element leaks to its earthed body. Warmed past its setting, with no mains used on it, each is seen to open. The machine's record places both on the lead that goes to the heater switch, which is the return side. One found there is moved to the live side by exchanging the two leads at that thermoblock, and the record is corrected. One that does not open is replaced.
+
+  Each mains lead is tied within about 40 mm of its terminal, and the low-voltage cable to the heater wall board is sleeved in insulation rated for mains where it runs beside mains leads.
+
+  A reading outside these figures, or an item missing, stops the first connection. Each result is recorded with the date. Out of scope: protective continuity and the temperature sensors' plugs, which have criteria of their own.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of

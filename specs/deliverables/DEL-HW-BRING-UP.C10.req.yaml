@@ -2,12 +2,14 @@ id: DEL-HW-BRING-UP.C10
 type: criterion
 title: Arrived boards are inspected before they are first powered
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: inspection
 closes_by: cascade
-text: |-
+text: |
   Each rail's resistance to ground is checked and polarised parts are checked for orientation, since assembly errors are cheapest found before power. On the delivered main board the six through-hole pads set to carry no inner-layer copper (K201 pads 13 and 14, two pads of each number, and J102 pad 1, two pads) are inspected for plating continuity and a sound barrel, the board maker's treatment of such holes being unconfirmed and the owner having decided on 2026-11-29 to proceed on its default handling; a fault returns to the owner as a decision.
+
+  The main board's surge varistor RV101 carries the mark of the thermally protected part ordered, P4T300E, or that of an alternate the owner has agreed, and its body stands at least 1 mm from C101. One that stands closer is eased away on its leads, and a board whose varistor carries another mark is not powered. RT301 is fitted and JP303 is open. Every fuse link in a holder is a ceramic one of the rating printed at the holder, never glass, because a glass link may not break the fault current an outlet can deliver.
 links:
   - target: DEL-HW-BRING-UP
     type: criterion-of
