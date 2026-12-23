@@ -9,7 +9,7 @@ closes_by: direct_evidence
 text: |
   The machine's three thermistor plugs are alike and each fits any of the three headers. With two exchanged, a heater can run until its thermostat opens while the controller reads another sensor.
 
-  Before mains, each thermistor is warmed by hand in turn and only its own channel moves. The curve constants read from the fitted thermistors are in the conversion before either heater is driven.
+  Before mains, each temperature sensor, the two in-stream probes included where they are fitted, is warmed in turn and only its own channel moves. The curve constants read from the fitted thermistors are in the conversion before either heater is driven.
 
   With mains connected, each load is then run alone with every other commanded off: the valves and pumps first, through the series lamp, then a filament lamp in place of each heating element, then each real element for a pulse of 2 s with the series lamp removed. The lamp in place of an element is of lower wattage than the series lamp, 40 W behind 60 to 100 W for example, or the controller's own supply is starved and the interlock opens. Only the commanded load runs, and after each element's pulse the reading of its own block rises and the other block's does not.
 
