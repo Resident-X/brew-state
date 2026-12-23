@@ -11,7 +11,9 @@ text: |
 
   Before mains, each thermistor is warmed by hand in turn and only its own channel moves. The curve constants read from the fitted thermistors are in the conversion before either heater is driven.
 
-  With mains connected, each load is then run alone with every other commanded off: the valves and pumps first, through the series lamp, then a filament lamp in place of each heating element, then each real element for a pulse of 2 s with the series lamp removed. Only the commanded load runs, and after each element's pulse the reading of its own block rises and the other block's does not.
+  With mains connected, each load is then run alone with every other commanded off: the valves and pumps first, through the series lamp, then a filament lamp in place of each heating element, then each real element for a pulse of 2 s with the series lamp removed. The lamp in place of an element is of lower wattage than the series lamp, 40 W behind 60 to 100 W for example, or the controller's own supply is starved and the interlock opens. Only the commanded load runs, and after each element's pulse the reading of its own block rises and the other block's does not.
+
+  The plug is out for every change of a lead or lamp. Once the element leads are refitted, the meter readings of DEL-HW-BRING-UP.C31 are repeated and pass before mains returns without the series lamp.
 
   A wrong channel moving, a wrong load running or anything staying on stops the work until the wiring is corrected and the run repeated. The result for each sensor and load is recorded. Out of scope: the accuracy of the readings, and the firmware's own check of a reading that contradicts the machine's state.
 links:

@@ -13,7 +13,7 @@ text: |
 
   It advances REQ-STORED-DATA-INTEGRITY-001.C3, the budget that fails verification, which the stored-data increment closes.
 
-  This increment is a must. The requirement it completes is one, and at 253 V, the top of the declared supply span, the two heaters alone draw 10.18 A and every load together 10.96 A, against a mains plug and an entry fuse of 10 A. Until the limit is shown working on the built machine its two heaters are not run together (DEL-HW-BRING-UP.C33).
+  This increment is a must. The requirement it completes is one, and at 253 V, the top of the declared supply span, the two heaters alone draw 10.18 A and every load together 10.96 A, against a mains plug and an entry fuse of 10 A. Until the limit is shown working on the built machine, on the firmware image it runs, its two heaters are not run together (DEL-HW-BRING-UP.C33). The increments this one depends on are therefore needed as well, whatever priority they carry themselves.
 links:
   - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C4
     type: derives-from

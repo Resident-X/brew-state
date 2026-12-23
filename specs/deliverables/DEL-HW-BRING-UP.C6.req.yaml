@@ -1,9 +1,9 @@
 id: DEL-HW-BRING-UP.C6
 type: criterion
-title: Protective continuity of touchable parts is measured on the finished installation
+title: Protective continuity of touchable parts is measured before mains is connected and again on the finished installation
 status: active
 version: 3
-measurement_type: binary
+measurement_type: threshold
 verification: test
 closes_by: cascade
 text: |
@@ -13,7 +13,7 @@ text: |
 
   The reading is taken before mains is first connected and again on the finished installation. The machine keeps its fixed mains lead, so it is taken to the earth pin of that lead's plug, with the lead's own earth resistance taken off.
 
-  The metal bar that carries the heater switches is one of the parts read, because their insulation to it is a single layer and it is bolted to the machine's outside metal wall. The bar has an earth conductor of its own, at least 1.5 mm2, to the mains lead's earth, fixed on bare metal, so that its earth does not depend on the wall's finish and screws.
+  The metal bar that carries the heater switches is one of the parts read, because their insulation to it is a single layer and it is bolted to the machine's outside metal wall. It is read to the same limit however it is bonded. The bond recommended is an earth conductor of its own to the mains lead's earth, at least 1.5 mm2 and fixed on bare metal, so that it does not depend on the wall's finish and screws. The owner's choice between that and the wall alone is recorded, as SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON.C10 asks, before the first reading.
 
   The declared figure is 0.1 ohm at a test current of 10 A, which is 1 V across the path. It is the limit of clause 27.5 of IS 302-1:2008, the Indian standard based on IEC 60335-1, and of the same standard's routine test A-1, which is made at 10 A or more; both leave the supply cord's resistance out of the 0.1 ohm. That standard is free to read at https://law.resource.org/pub/in/bis/S05/is.302.1.2008.pdf. The edition in force where the machine is used was not read. A part over the figure fails, its joint is remade and it is read again.
 

@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Transitions between demands are inside the window. For this machine the budget is 10 A, the rating of its mains plug and of its entry fuse, declared with its origin. In the simulated machine at 253 V, with both heaters, both pumps and both valves asked for at once, 10.96 A in all, commanded draw stays at or below 10 A over the window. A run that declares a larger circuit is still held to 10 A, and a run that declares a smaller budget is held to the smaller one.
+  Transitions between demands are inside the window. For this machine the budget is 10 A, the rating of its mains plug and of its entry fuse, declared with its origin. In the simulated machine at 253 V, with both heaters, both pumps and both valves asked for at once, 10.96 A in all, commanded draw, taken as root-mean-square current because the joints heat with its square, stays at or below 10 A over any window of the declared length. That length is declared as a figure with its source, and is no longer than the shorter of the time the supply's protection integrates over and the thermal time constant of the weakest joint in the mains entry. A run that declares a larger circuit is still held to 10 A, and a run that declares a smaller budget is held to the smaller one.
 links:
   - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
     type: criterion-of
