@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-ORDERED.C13
+type: criterion
+title: The via filling, the close placement of two parts and the assembler's placement error are answered and recorded before payment
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Before payment the order record of the main board holds three answers, each with its source and date. The order asks for vias to be filled and plated over, and the maker confirms that this is what it will make; an answer that leaves the via beside pad 4 of U701 open is taken to the owner before payment. The assembler confirms that it can place U711 and U602, whose bodies stand 0.49 mm apart at nominal size and 0.05 mm with both at full length. The assembler states its placement error, or the record says that it gave none; a figure over the 0.2 mm the insulation analysis assumes at U601, U602, U701 and U711 is worked through that analysis, and the order is not paid for if a path then falls under the distance the owner accepted for it. Out of scope: moving a part or a via, and the finish of the other vias, which C4 covers.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-ORDERED
+    type: criterion-of

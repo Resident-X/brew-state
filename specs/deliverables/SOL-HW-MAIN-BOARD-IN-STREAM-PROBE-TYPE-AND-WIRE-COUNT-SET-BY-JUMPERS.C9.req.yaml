@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C9
+type: criterion
+title: The firmware holds the proof-of-life output low for at least 150 us before each rising edge
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The target firmware's proof-of-life output holds its low phase for at least 150 us and its high phase for at least 50 us before each edge that follows. The test that pins the two phases to the main board's record asserts both figures and fails on a low phase of 100 us. The simulated machine's interlock accepts a pulse only at the phases the board's record states, so firmware that shortens the low phase loses load power there. The bring-up reading of the output is stated at the same two figures. Out of scope: the 10 ms refresh, the 100 ms removal interval and every other firmware change.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

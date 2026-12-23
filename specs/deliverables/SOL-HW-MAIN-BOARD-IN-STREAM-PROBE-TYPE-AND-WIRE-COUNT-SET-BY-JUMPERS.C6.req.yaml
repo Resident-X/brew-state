@@ -1,0 +1,16 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C6
+type: criterion
+title: The mains copper this item draws outlasts the fuse that protects it
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  The varistor feed on LINE and NEUTRAL, the LINE and LINE_IN pours at F101 and the NEUTRAL_IN pour under R105 pad 1 are drawn in the layout scripts, and the board's mains pours rebuild from those scripts exactly. The analysis states, for a shorted varistor, the let-through energy at which the narrowest copper of each path starts to melt, and shows it above the 500 A2s at which F101 melts, with the current, the starting temperature and the share carried by each face stated. It says that the fuse's maker publishes no clearing figure, so the margin is over the melting figure alone.
+
+  For HOTVALVE, the hot-water valve's feed, the track is 0.6 mm wide along its whole length, the short piece on the front at J109 included, and the analysis shows that it starts to melt above the melting energy of the 0.5 A link in F731 and of the common 0.4 A and 0.5 A slow-blow links of other makers, with the figures and their sources stated. The neutral pour above it is cut back so that they overlap by no more than 5 mm2, and the pour is still one piece with its narrowest width measured.
+
+  The new pours have the corners of the outlines this item gives, and every edge drawn stands straight or at 45 degrees; the scoops the layout scripts cut round the vias beside NT601 are not drawn edges. Measured on the finished file, LINE from RV101 to K201 is at least 5.0 mm wide, LINE from F101 to K201 at least 5.0 mm on the back and 4.4 mm on the front, NEUTRAL from RV101 to J110 at least 3.7 mm, and the pour at F101 pad 1 is no smaller on either face than the outline this item gives. Every spacing of the new copper to another mains net is at least 2.6 mm, except among the nets that ride on neutral, which the separation basis's signed 0.4 mm entry for that set covers and where NEUTRAL_IN stands at 1.54 mm from SHUNT_SENSE_IN and 1.77 mm from NEUTRAL at R105, LINE to LINE1 is at least 3.0 mm straight and 11.0 mm round the slot tip, and the R105 pour overlaps the pad instead of meeting its edge. Any pair the new copper adds under a signed exception is named and shown to be covered by it. Out of scope: a different fuse, and the temperature F101's joints reach in service, which bring-up row M18 reads.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

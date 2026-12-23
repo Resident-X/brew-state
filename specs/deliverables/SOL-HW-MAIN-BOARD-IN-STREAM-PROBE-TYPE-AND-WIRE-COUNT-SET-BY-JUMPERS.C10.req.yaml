@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C10
+type: criterion
+title: The ground planes, the planned ground vias and R575's second ground connection are in the finished board file
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  In the finished board file the In4 ground plane has no cut-out left from the older layout and its edge beside the pump opto-triacs is still at x 64.9. The In2 ground cut-out no longer covers x 112.5 to 126, y 43.5 to 86.3. The planned ground vias are in, each listed with its position and its distance to mains copper, 10.0 mm or more, and none stands in the strip cleared under the opto-triacs. R575's ground pad has a second connection, a track to a ground via of its own beside the spoke of the pour. A via the final routing leaves no room for is recorded with the obstacle. Out of scope: ground copper for the reed switch box, more vias than the plan's, and clamps with no legal place for a via of their own.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: criterion-of

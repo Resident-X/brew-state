@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-ORDERED.C12
+type: criterion
+title: Six 800 V pump triacs are bought and held at the assembler before the boards are paid for
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The assembler's parts account shows six ST T835-800B, tube or tape and reel (T835-800B-TR), under C2971290 or the number the assembler gives the sourced part, received and held for this order before the boards are paid for: four for T701 and T711 on the two assembled boards and two spares. The order record names the sourcing order, its date, its cost, which counts in the running total, and the arrival date. If the assembler assembles more boards, the number rises to two for each board and two spares. No other triac is listed or offered for T701 and T711 on the main board's parts list; a part the owner has not decided on stops the order. Out of scope: choosing another triac, and the triacs' behaviour in a surge.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-ORDERED
+    type: criterion-of
