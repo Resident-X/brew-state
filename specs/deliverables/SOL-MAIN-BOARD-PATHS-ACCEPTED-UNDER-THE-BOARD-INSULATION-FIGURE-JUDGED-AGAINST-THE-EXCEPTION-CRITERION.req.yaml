@@ -14,7 +14,7 @@ text: |
   - The reading is the owner's to choose, because C16 is a safety criterion and one reading passes a path that nothing else bounds. He is given both readings with the list of paths each one passes and fails.
   - Recommended to him: C16 says that a lower distance the owner sets for a named place is a distance the basis states only where the basis names the place and the parts, gives the least distance left at the makers' limits, says that no independent element bounds a breakdown there, and sets the distance no lower than twice basic insulation at the declared working voltage. Any other lower distance stays a shortfall and needs the element.
   - If he chooses the other reading, the paths without an element fail C16. The item then records them as failing and brings him the ways to add an element or to change the part. It does not choose one.
-  - The path between two mains nets from U602 pin 2 to U701 pin 4 has a bounding element, the gate fuse F702, and is judged on C16 as it reads today.
+  - The path between two mains nets from U602 pin 2 to U701 pin 4 has a bounding element, the gate fuse F702. It is judged with the others, on C16 as it reads once the owner has chosen.
   - The distances judged are those the finished board's body-counting check lists, not the trial's.
   - The other open item on C16 is SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT, which corrects the wall board's entries. Neither item needs the other, and C16 is attested once both are done.
   - The order of the boards does not wait for this item: the owner has accepted the distances, and what is open is how the criterion reads them.
