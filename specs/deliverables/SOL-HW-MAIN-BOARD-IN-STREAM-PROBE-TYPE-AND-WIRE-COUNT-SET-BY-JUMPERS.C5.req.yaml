@@ -1,18 +1,22 @@
 id: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C5
 type: criterion
-title: Every surface path from the pump opto-triacs' mains pins to low voltage meets a figure the owner has signed
+title: The surface paths under the pump opto-triacs meet the owner's signed 5.06 mm, and the two gaps at U602 are shown to meet it on each built board
 status: active
 version: 1
 measurement_type: binary
 verification: analysis
 text: |-
-  No ground pour stands on the front or back copper in x 58.1 to 63.0, y 9.9 to 38.0, U602 pin 3 is grounded by a track, and U602 has not moved. The analysis lists the shortest surface path from each mains pin of U701 and U711 to low-voltage copper, with the part body and the metal feet counted as bridging the slot, at the lowest and the nominal body stand-off, with the method and its grid stated.
+  No ground pour stands on the front or back copper in x 58.1 to 63.0, y 9.9 to 38.0, U602 pin 3 is grounded by a track, and U602 has not moved. The analysis lists the shortest surface path from each mains pin of U701 and U711 to low-voltage copper, with the part body and the metal feet counted as bridging the slot, the opto-triac's bent lead above its pad included, at the lowest and the nominal body stand-off, with the feet at their nominal size and at their makers' limits, and with the method and its grid stated.
 
-  Every one of those paths is at least 5.06 mm at the lowest stand-off, 0.38 mm. That includes U701 pin 4 to U602 pin 3 and U711 pin 6 to U602 pin 4, which are brought there in copper and are not excused by an entry. The pads that face those two gaps are circles, ovals, rectangles or rounded rectangles, the shapes the pre-order check can measure.
+  Every one of those paths but the two at U602 is at least 5.06 mm at the lowest stand-off, 0.38 mm, with the feet at their makers' limits.
 
-  The separation basis record holds the owner's entry of 2026-12-23 that sets 5.06 mm, twice the 2.53 mm of basic insulation at 253 V, as the figure for a mains to low-voltage path under U701 and U711 that the part's body bridges. The entry says that this is under the 10.0 mm signed for the board and the 6.4 mm floor, and lists each pair that relies on it with its distance on the finished file.
+  The two gaps at U602, U701 pin 4 to U602 pin 3 and U711 pin 6 to U602 pin 4, are at least 5.06 mm at the lowest stand-off with feet of nominal size. At the makers' limits they fall short of it, so no analysis passes them alone. The analysis gives the least height of the opto-triac's body off the board at which both gaps reach 5.06 mm with the feet at their limits. The bring-up record carries a row, read before mains is first connected, that measures that height at U701 and U711 on each assembled board and does not let a board under it be connected to mains. The owner's recorded answer accepts this check before the boards are ordered.
 
-  If a U602 gap falls under 5.06 mm on the finished file, this criterion is not met and the gap goes back to the owner as its own question. Out of scope: moving U602, changing the opto-triac part, and any credit for the conformal coat.
+  The pads that face those two gaps are circles, ovals, rectangles or rounded rectangles, the shapes the pre-order check can measure.
+
+  The separation basis record states, in its header and its pump-drive barrier text, the owner's decision of 2026-12-23 that sets 5.06 mm, twice the 2.53 mm of basic insulation at 253 V, as the figure for a mains to low-voltage path under U701 and U711 that the part's body bridges. The statement says that this is under the 10.0 mm signed for the board and the 6.4 mm floor and that no independent element bounds a breakdown there, and lists each pair that relies on it with its distance on the finished file.
+
+  If the finished file gives less than 5.06 mm at any of these paths, the U602 gaps at nominal size included, or the owner does not accept the check on each board, this criterion is not met. Out of scope: moving U602, changing the opto-triac part, and any credit for the conformal coat.
 links:
   - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
     type: criterion-of
