@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-PATHS-ACCEPTED-UNDER-THE-BOARD-INSULATION-FIGURE-JUDGED-AGAINST-THE-EXCEPTION-CRITERION.C1
+type: criterion
+title: The exception criterion says how a distance the owner sets for one place is read
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  REQ-ELECTRICAL-INSTALL-001.C16 states whether a distance between mains and low voltage that the owner sets for a named place, below the board's own figure, is a distance the separation basis states or a shortfall that needs an independent bounding element, and on what conditions. The wording is the reading the owner chose, with his choice and its date recorded in DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER. DEC-BOARD-SEPARATION-BASIS-RECORD, and the separation basis's own notes on exceptions, say the same. Out of scope: the figures themselves.
+links:
+  - target: SOL-MAIN-BOARD-PATHS-ACCEPTED-UNDER-THE-BOARD-INSULATION-FIGURE-JUDGED-AGAINST-THE-EXCEPTION-CRITERION
+    type: criterion-of

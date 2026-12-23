@@ -1,0 +1,35 @@
+id: SOL-MAIN-BOARD-PATHS-ACCEPTED-UNDER-THE-BOARD-INSULATION-FIGURE-JUDGED-AGAINST-THE-EXCEPTION-CRITERION
+type: deliverable
+category: solution
+title: Each main-board path the owner accepted under the board's insulation figure is judged against the exception criterion, on a reading that criterion states
+status: active
+version: 1
+text: |
+  Why this exists. REQ-ELECTRICAL-INSTALL-001.C16 lets a distance under what the separation basis states pass only where the owner accepts it for the one pair and names an independent element that bounds the fault. SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS leaves the main board with paths between mains and low voltage at U601, U602, U701, U711 and K731 that are under the board's 10.0 mm once the parts' bodies are counted. The owner accepted each on 2026-12-23. No independent element bounds a breakdown there, because the low-voltage ground is not earthed. C16 does not say whether a distance the owner sets for one place is a distance the basis states, which these paths then meet, or a shortfall, which then needs such an element. Until it does, C16 can be neither met nor refuted for this board, and that item leaves it open.
+
+  What it does. Settles that reading in C16's own text, on the owner's decision, and judges every such path of the finished main board against it.
+
+  Settled before build.
+
+  - The reading is the owner's to choose, because C16 is a safety criterion and one reading passes a path that nothing else bounds. He is given both readings with the list of paths each one passes and fails.
+  - Recommended to him: C16 says that a lower distance the owner sets for a named place is a distance the basis states only where the basis names the place and the parts, gives the least distance left at the makers' limits, says that no independent element bounds a breakdown there, and sets the distance no lower than twice basic insulation at the declared working voltage. Any other lower distance stays a shortfall and needs the element.
+  - If he chooses the other reading, the paths without an element fail C16. The item then records them as failing and brings him the ways to add an element or to change the part. It does not choose one.
+  - The path between two mains nets from U602 pin 2 to U701 pin 4 has a bounding element, the gate fuse F702, and is judged on C16 as it reads today.
+  - The distances judged are those the finished board's body-counting check lists, not the trial's.
+  - The other open item on C16 is SOL-HEATER-WALL-BOARD-EXCEPTIONS-STATE-WHAT-THE-STUCK-ON-DETECTION-RESOLVES-AND-WHAT-IT-DOES-NOT, which corrects the wall board's entries. Neither item needs the other, and C16 is attested once both are done.
+  - The order of the boards does not wait for this item: the owner has accepted the distances, and what is open is how the criterion reads them.
+
+  Out of scope: moving copper or changing a part, the distances the owner has accepted, and the heater wall board's entries.
+rationale: |
+  The item that changes the board targets C16 and cannot close it, so without this one the open criterion would have no owner once that item is finished. It is separate because that item is a board change that must be proved before the order, while this is a change to a criterion's wording that needs the owner's choice and the finished board's figures. Rewording C16 now, without him, would let the project pass its own shortfall. It sits in the maintenance lane because the delivered board already had such paths, which its records gave at the makers' figures. The wall board's open item targets the same criterion for other entries and leaves the main board out, so it is not the home.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-ELECTRICAL-INSTALL-001.C16
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+  - target: DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER
+    type: justified-by
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
+    type: depends-on
