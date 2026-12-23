@@ -5,14 +5,14 @@ status: active
 version: 1
 measurement_type: binary
 verification: analysis
-text: |
-  No ground pour stands on the front or back copper in x 58.1 to 63.0, y 9.9 to 38.0, U602 pin 3 is grounded by a track, and U602 has not moved. The analysis lists the shortest surface path from each mains pin of U701 and U711 to low-voltage copper, with the part body counted as bridging the slot, at the lowest and the nominal body stand-off, with the method stated.
+text: |-
+  No ground pour stands on the front or back copper in x 58.1 to 63.0, y 9.9 to 38.0, U602 pin 3 is grounded by a track, and U602 has not moved. The analysis lists the shortest surface path from each mains pin of U701 and U711 to low-voltage copper, with the part body and the metal feet counted as bridging the slot, at the lowest and the nominal body stand-off, with the method and its grid stated.
 
-  The separation basis record holds one entry that sets 5.06 mm, twice the 2.53 mm of basic insulation at 253 V, as the figure for a mains to low-voltage path that a part's body bridges. The entry says that this is under the 10.0 mm signed for the board and the 6.4 mm floor, and lists with its measured distance every pair that relies on it: U701 pin 6, U711 pin 6 and U711 pin 4 to ground, and any other the surface-path check of C3 finds.
+  Every one of those paths is at least 5.06 mm at the lowest stand-off, 0.38 mm. That includes U701 pin 4 to U602 pin 3 and U711 pin 6 to U602 pin 4, which are brought there in copper and are not excused by an entry. The pads that face those two gaps are circles, ovals, rectangles or rounded rectangles, the shapes the pre-order check can measure.
 
-  Every path is at least 5.06 mm at the lowest stand-off, except that U701 pin 4 to U602 pin 3 and U711 pin 6 to U602 pin 4 may stand at 4.51 mm or more under an entry of their own. Each such entry states the least distance, the owner's ground for accepting it and the independent element that bounds the fault. A pair for which no such element can be named is brought to 5.06 mm in copper instead.
+  The separation basis record holds the owner's entry of 2026-12-23 that sets 5.06 mm, twice the 2.53 mm of basic insulation at 253 V, as the figure for a mains to low-voltage path under U701 and U711 that the part's body bridges. The entry says that this is under the 10.0 mm signed for the board and the 6.4 mm floor, and lists each pair that relies on it with its distance on the finished file.
 
-  The owner signs each entry himself. He has signed none, and this criterion is not met until he does. Out of scope: moving U602, changing the opto-triac part, and any credit for the conformal coat.
+  If a U602 gap falls under 5.06 mm on the finished file, this criterion is not met and the gap goes back to the owner as its own question. Out of scope: moving U602, changing the opto-triac part, and any credit for the conformal coat.
 links:
   - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
     type: criterion-of

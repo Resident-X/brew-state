@@ -11,11 +11,14 @@ text: |
   - the interlock decks, timeout, rest-state and single-fault rows for R202, with R201 shown as the only pull-down;
   - the proof row for the debug reference, and the thermistor clamp row, worked at the regulator's 3.4 V maximum;
   - the statements that U701 and U711 are held at "at least 7 mm", in the separation basis (header and pump-drive barrier), open-items (e) and the circuit verdicts;
+  - the hot-water valve track, in DEC-MAIN-BOARD-TWO-MAINS-NETS-ARE-ROUTED-ON-IN3, the layout plan and sign-off entries S-37, S-39 and S-41: its width, its melting energy, its overlap with the neutral pour, its crossing area over the steam pump's track, and the pour's narrowest width, all measured on the finished file;
+  - the rows and notes that call RT301, Y402, C416 and C417 not fitted or JP303 fitted, with the inrush and module-short figures worked for a fitted RT301;
+  - the valve fuse's rating wherever 0.4 A is given for F731, spare links and the fuse texts of the silkscreen table included, with the note that only a 0.5 A slow-blow ceramic link goes in;
   - the surge entry F4 and every row that takes its clamp figures, at about 810 V for 1 kV and 955 V for 2 kV;
-  - row M18, with 55 K for F101's pads and leads and 40 K for the tabs, each with its source, and the rows that quote its limit;
+  - row M18, with 55 K for F101's pads and leads, 40 K for the tabs and the mark its fuse body is read against, each with its source, and the rows that quote its limit;
   - the expected reading of the strip at K201 pin 14.
 
-  DEC-MAIN-BOARD-ROUTING-RELAXATIONS-SIGNED-FOR-SLOW-NETS-AND-BRING-UP-AIDS is brought up to date on R647, and DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER on the opto-triacs' creepage, the J523, J524 and J525 feeds and the surge clamp. New dated sign-off entries restate S-34, S-75, S-95, S-100 and S-105 for the new copper, names and probe circuit. Three of these are the owner's own to give and are not signed for him: S-100, where he decided himself not to widen the strip at K201; the 55 K limit; and the surge level at the corrected clamp figures. This criterion is not met until he gives all three. Generated documents are regenerated with their tools. Out of scope: editing dated sign-off entries, sealed nodes or past evidence.
+  DEC-MAIN-BOARD-ROUTING-RELAXATIONS-SIGNED-FOR-SLOW-NETS-AND-BRING-UP-AIDS is brought up to date on R647, and DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER on the opto-triacs' creepage, the J523, J524 and J525 feeds, the fitted RT301, the surge clamp and the voltage at the pump switches. New dated sign-off entries restate S-33, S-34, S-37, S-39, S-41, S-72, S-75, S-95, S-100, S-102 and S-105 for the new copper, parts, names and probe circuit. The owner's decisions of 2026-12-23 are each entered as his own, with that date: the wider mains copper in place of his S-100 ruling, 55 K for F101's joints, the surge level at the corrected clamp figures, the fitted marks of RT301, Y402 and JP303, and the pump triacs and harness clamps kept. Generated documents are regenerated with their tools. Out of scope: editing dated sign-off entries, sealed nodes or past evidence.
 links:
   - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS
     type: criterion-of
