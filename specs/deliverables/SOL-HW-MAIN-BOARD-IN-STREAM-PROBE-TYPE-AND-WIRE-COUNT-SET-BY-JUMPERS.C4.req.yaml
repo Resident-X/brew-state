@@ -14,7 +14,10 @@ text: |
   - the hot-water valve track, in DEC-MAIN-BOARD-TWO-MAINS-NETS-ARE-ROUTED-ON-IN3, the layout plan and sign-off entries S-37, S-39 and S-41: its width, its melting energy, its overlap with the neutral pour, its crossing area over the steam pump's track, and the pour's narrowest width, all measured on the finished file;
   - the rows and notes that call RT301, Y402, C416 and C417 not fitted or JP303 fitted, with the inrush and module-short figures worked for a fitted RT301;
   - the valve fuse's rating wherever 0.4 A is given for F731, spare links and the fuse texts of the silkscreen table included, with the note that only a 0.5 A slow-blow ceramic link goes in;
-  - the owner's 5.06 mm for U701 and U711, in the separation basis record's header and pump-drive barrier text, and the measured pad-row distances of U601 and U602 with his answer on them;
+  - the owner's 5.06 mm for U701 and U711, in the separation basis record's header and pump-drive barrier text, and the distances C5 lists at U602 and the pad-row distance of U601, with his answer on them, in those parts' barrier texts and in the division record's row for U602;
+  - the separation basis entries for pin 5 of U701 and U711, whose stated distances to pins 4 and 6 (0.76 mm, now 1.54 mm) and to the gate and pump tracks change with the pads, with the test that lists them, and a note of the mains to mains path from U602 pin 2 to U701 pin 4;
+  - the zero-crossing feed ZC_LED_A, in DEC-MAIN-BOARD-TWO-MAINS-NETS-ARE-ROUTED-ON-IN3 and the layout plan: its front track, its overlap with the neutral pour and its via's distance to U602, with that decision's rejected option of moving U602;
+  - the relay coil pin record's rows for the pins of U701 and U711, measured again for the new places and pads;
   - the surge entry F4 and every row that takes its clamp figures, at about 810 V for 1 kV and 955 V for 2 kV;
   - row M18, with 55 K for F101's pads and leads, 40 K for the tabs and the mark its fuse body is read against, each with its source, and the rows that quote its limit;
   - the expected reading of the strip at K201 pin 14.
