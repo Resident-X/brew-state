@@ -1772,8 +1772,10 @@ ITEM	ffb62fb0-8a8f-4227-af74-9b7d9b0c5e13	via	+3V3	fb6d9930884b996b
 ITEM	ffcc41ef-beda-54ec-9ca6-d2c6993d0ecd	track	/Current sensing inputs/CURR1_SIG	b16ce700590953c6
 ITEM	ffd07225-aa2f-5b4b-8118-3067aed77870	via	/Pump drives/PUMP_C_MT2	4b1b61c9ce146269
 ITEM	ffe23f3f-b791-4fe6-8a42-387add6b1492	track	GND	d9382101d1cd133b
+CHANGED	036ac4cf-d961-45b4-96d6-f42af0db1359	zone	GND
 CHANGED	0426a940-9c58-565c-95ce-b85454fe30f7	zone	/NEUTRAL
 CHANGED	0fbf56b8-d0d4-4914-9377-c0033390fc2d	track	+5V_GAUGE
+CHANGED	1185f141-3a2f-55bf-9654-1dcec11195ed	via	GND
 CHANGED	177cd0aa-a201-5c56-a92b-3cbc51f7680e	via	GND
 CHANGED	241b961c-28ba-55fc-8071-38e18c553bd3	zone	/Mains entry and load feed/NEUTRAL_IN
 CHANGED	27bee3db-7cc8-5c16-8cb3-7d3d4fc6b5fa	via	GND
@@ -1812,6 +1814,7 @@ CHANGED	c433ed66-b41e-5efd-9cbf-add648c43429	zone	/Mains entry and load feed/LIN
 CHANGED	d5e4ec06-c31e-575c-bcd3-2355b14c8100	via	GND
 CHANGED	d6aa6cf4-f599-44ee-b52d-e99bc5918ef8	track	+5V_GAUGE
 CHANGED	e66455fd-d76d-509d-a982-bfae7f7f54ad	track	GND
+CHANGED	e816f193-b0e4-4872-a716-305e7a16c439	zone	GND
 CHANGED	e891c723-f1fd-5d3a-9d97-248181a2226c	via	GND
 CHANGED	eb422208-fc96-5516-960e-d21f5a375707	zone	/LINE
 CHANGED	ed7fb2dd-19a2-5e6c-b1f3-d2f1c6d9643a	track	GND
@@ -1835,12 +1838,14 @@ ADDED	0e991364-c6f6-4d94-8c20-a4ce0294c228	track	/PT2_CS
 ADDED	0ef9e07a-1e9f-4a2c-85de-cfdbdb8ca275	track	/SPI3_SCK
 ADDED	0ff8c16f-117d-4959-856e-3187a9611f81	track	/In-stream temperature converters/PT1_FORCEP
 ADDED	10ac6f44-1842-4867-be81-d1914d20ca90	via	/In-stream temperature converters/PT1_BIAS
+ADDED	13614329-e877-4556-8499-39e5145f1e4f	track	+5V
 ADDED	14f3fe22-1382-4e66-9783-3e862a285391	track	/In-stream temperature converters/PT2_FORCEP
 ADDED	1569c8aa-385c-5993-bcec-2f8012588561	via	/Pump drives/PUMP_C_OPTO_MT
 ADDED	161a912e-c73b-41e2-8a2c-97e19ff39b58	track	+3V3
 ADDED	1700ba2c-399f-424c-a8d6-b26c841ba497	track	/In-stream temperature converters/PT2_FORCEN_SRC
 ADDED	1827dd37-f262-499c-94fc-6b3e00a37f4e	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	184dc35a-bad9-46e7-abc5-b76c2b2bbf21	track	/In-stream temperature converters/PT2_BIAS
+ADDED	1bfb84ac-e078-4db1-a16c-c3acae2eceac	track	GND
 ADDED	1c07523c-ffcd-4823-853f-1aef52d24fba	track	/In-stream temperature converters/PT1_FORCE2
 ADDED	1c3bd381-6948-4253-bbf6-25e84bdc46bd	via	/In-stream temperature converters/PT1_BIAS
 ADDED	1c504ce6-38e1-48d5-bf9f-d5e0649ce900	track	/In-stream temperature converters/PT1_FORCE2
@@ -1850,7 +1855,9 @@ ADDED	1d745cfc-36a5-45d5-b577-c7fb3287b8ea	via	GND
 ADDED	1dced67b-e223-5b67-879c-825084b3bd4f	via	/NEUTRAL
 ADDED	1eac17b6-2275-4f46-a645-43ef0015885a	via	GND
 ADDED	1ec4c9bc-1ea8-43e6-ab88-c0cc98a06381	track	GND
+ADDED	1fb04efe-63fa-4ab6-9e92-31463ab3bbdb	track	GND
 ADDED	209b02cb-1f0c-4565-9d85-961096293184	track	/In-stream temperature converters/PT2_FORCEN
+ADDED	20e6acf3-1ffc-4599-a0d7-422655a5c38e	track	GND
 ADDED	2122223f-4193-4887-852c-df56e0ade83a	track	+3V3
 ADDED	21423e18-2f5a-41bc-bd89-6d92628c06b3	via	GND
 ADDED	21d37dda-d052-4ee8-8754-01b0320e03f0	track	GND
@@ -1887,6 +1894,7 @@ ADDED	38c43573-252e-4916-bb9b-060f9e33e760	track	/In-stream temperature converte
 ADDED	3954d737-0742-4ddd-9f3b-96b8b3c9493e	track	/In-stream temperature converters/PT1_FORCE2
 ADDED	3a2a76a6-7acf-4719-a0a4-60c8fd6426aa	track	/PT1_CS
 ADDED	3a4fd325-fc69-53b1-8c75-0bf0b30786db	track	/Pump drives/PUMP_C_TRIAC_G
+ADDED	3b19586d-c13b-4bf6-afe0-b5b4d13cfcb4	track	GND
 ADDED	3c1ec174-a989-4902-8472-a8d7704eda73	track	/In-stream temperature converters/PT1_FORCEP
 ADDED	3d1ff64b-52c7-409b-84e8-d076fa502d25	track	/PT2_CS
 ADDED	3de7019b-8faa-4b2d-af1a-8147fc18da75	track	/In-stream temperature converters/PT2_FORCE2
@@ -1899,6 +1907,7 @@ ADDED	4377c102-cb01-4cbd-a7d1-fe1300c48219	track	/In-stream temperature converte
 ADDED	462f48e5-9991-4513-93e9-ba25d9b41ad0	via	GND
 ADDED	472056b5-281e-4db2-92de-be90cea4b60e	via	GND
 ADDED	47933f10-3bf2-43ce-a792-0a7bed8cc2ec	track	/In-stream temperature converters/PT1_RTDINP
+ADDED	49ddfadb-bcc7-4d05-8d24-cb3c690cb08f	track	GND
 ADDED	4b1d23cd-34ad-423f-92a6-9c52b111d91b	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	4b5cb80e-4a66-41b1-aba0-a78f466b1e7b	via	/In-stream temperature converters/PT2_FORCEN_SRC
 ADDED	4ce37296-afe0-4473-b6b7-2c966dd3a071	via	GND
@@ -1926,6 +1935,7 @@ ADDED	62118d40-61a4-4424-84d9-9557b6ca0e02	track	/In-stream temperature converte
 ADDED	62e1e10e-261d-4fea-9ed0-b7dd62575d70	via	GND
 ADDED	6498af02-5926-4942-aea4-d1232e1af023	track	/In-stream temperature converters/PT1_RTDINN
 ADDED	652f7a02-5a48-467d-a031-53c240884dc9	track	+3V3
+ADDED	65a291c3-a45e-4467-a53f-7e0fc416896a	track	GND
 ADDED	65e51c6c-07e2-4c4c-a16a-f4904a0b1cbc	track	/In-stream temperature converters/PT1_BIAS
 ADDED	67dd646b-92fb-4b68-ad9e-a7e14314a65e	track	/In-stream temperature converters/PT2_FORCE2
 ADDED	67fab094-62a7-4577-85fe-65c849dfefc8	track	/In-stream temperature converters/PT1_RTDINN
@@ -1940,10 +1950,12 @@ ADDED	737c39d8-96b7-4c73-b798-b75b3452d845	track	/SPI3_SCK
 ADDED	743bc967-41af-41bf-911a-57eff13172a0	via	GND
 ADDED	75612117-2320-4dc9-9ef1-768e4ff49d0b	track	/In-stream temperature converters/PT1_FORCE2
 ADDED	77f2a1c7-ac33-47c6-b976-f45429b35d53	via	/In-stream temperature converters/PT1_BIAS
+ADDED	787179c0-3127-4c58-9cea-bac343171992	track	GND
 ADDED	794092c9-78d1-423f-94ef-9b18b33e15c6	track	/In-stream temperature converters/PT2_FORCE2
 ADDED	79599f5e-449f-42f3-a8c0-9a32b73dad53	track	/Logic supply/+3V3A_FB
 ADDED	7c5b8494-b8b4-4534-9821-6c5c2e2eef57	track	/PT2_CS
 ADDED	7e1bf7fe-bb9e-4d34-a3f6-77983930a682	track	/In-stream temperature converters/PT1_BIAS
+ADDED	7e36ad91-f06a-4885-8754-04c175ff25d3	track	GND
 ADDED	7e754f54-4328-4648-a54a-116d096975c1	via	GND
 ADDED	7f64e225-9a9f-4976-a0f9-6a5ca66faf8e	track	/In-stream temperature converters/PT1_RTDINP
 ADDED	7fb381f9-750a-4306-837c-6c12f40237bd	track	/In-stream temperature converters/PT1_BIAS
@@ -1955,6 +1967,7 @@ ADDED	817f3506-e58e-4545-bc58-e922dcd4450b	track	/In-stream temperature converte
 ADDED	81da3fc3-cc89-4cbc-b521-42ef8affe4c4	via	GND
 ADDED	82834beb-4f8d-4fa0-8c4d-1c4fbac30966	via	/In-stream temperature converters/PT1_FORCE2
 ADDED	82b6d2cc-fd85-410e-9d8d-ec996ae60e12	track	/In-stream temperature converters/PT1_FORCE2
+ADDED	83187433-de00-446d-9bc5-c731aef29d50	via	GND
 ADDED	8379f5d0-6b48-4845-bab6-538c9d2e9b24	track	/In-stream temperature converters/PT1_BIAS
 ADDED	844aa8b0-06a4-4e65-b73c-bd4c6adbb20f	track	/In-stream temperature converters/PT1_RTDINN
 ADDED	855a7da2-241c-44db-ad5e-007b11c25e67	track	/In-stream temperature converters/PT2_FORCEP
@@ -1965,7 +1978,11 @@ ADDED	8a6c088e-9ebe-4011-9d34-bb3a4329c1cf	via	GND
 ADDED	8ba3c71b-a76d-412e-b367-157571253523	track	/In-stream temperature converters/PT2_RTDINN
 ADDED	8c44c862-6ee4-496a-b00b-f76ee5e80b7e	track	/SPI3_SCK
 ADDED	8c4956a8-1a24-4f7b-b4bc-194c66dc8631	track	/In-stream temperature converters/PT1_FORCEP
+ADDED	8e442c62-c229-42f3-9a9b-7635d6a94322	track	GND
 ADDED	9002fb97-08b1-4479-b36f-06741041ef51	track	/In-stream temperature converters/PT1_FORCEP
+ADDED	90c72820-34c5-4f96-a397-8e2493fbba81	via	GND
+ADDED	93071841-0c65-4483-8e09-2740ec0f1adb	track	GND
+ADDED	94b08709-508d-4c3c-9dae-f0b0eb2f2e34	via	GND
 ADDED	94c92146-b753-42ac-9eee-6b906648b764	track	/In-stream temperature converters/PT1_RTDINN
 ADDED	9586f4df-d831-483a-afa5-deff75cea151	via	GND
 ADDED	959c4f5c-89f5-4be3-98fc-e1e8d6870a16	track	/In-stream temperature converters/PT1_FORCEP
@@ -1974,6 +1991,7 @@ ADDED	985150a0-8788-439d-b6a8-c1dc4ebb4011	via	GND
 ADDED	99671de7-cb3b-523a-b185-798e9cc77367	via	/NEUTRAL
 ADDED	9aa838b2-4fd4-4dac-a282-9314fd15c585	track	/Logic supply/+3V3A_FB
 ADDED	9b75913d-56d8-50d0-8e9b-55519fdb4f92	track	/Pump drives/PUMP_C_OPTO_MT
+ADDED	9b7651b4-a5cf-443c-831c-baff5bcb1a75	via	GND
 ADDED	9bd33245-22fb-45a5-a9cd-73176a873e70	track	/In-stream temperature converters/PT1_RTDINN
 ADDED	9c07de7d-370e-44a2-a563-0a928bdc22d0	track	/In-stream temperature converters/PT2_BIAS
 ADDED	9cb24905-3e57-4bd9-8b59-6bf169dcab34	track	/PT1_CS
@@ -1984,6 +2002,7 @@ ADDED	9f757f73-49fe-4980-b5a9-95270e3a7141	track	/In-stream temperature converte
 ADDED	a1b09c16-6123-40ea-981b-e4b29327d5f4	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	a27e63d0-fa6e-4f4c-8058-91e1da0dc50a	track	/In-stream temperature converters/PT1_BIAS
 ADDED	a3936df0-5ba4-5c9c-97ac-08b498cb6299	track	/Pump drives/PUMP_C_TRIAC_G
+ADDED	a40bb356-1fcc-4a4a-a751-97a6370feb4c	track	GND
 ADDED	a4bdb116-4b63-47a4-a5b0-616243ab0f3f	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	a61145fd-5686-4d07-9129-fc569e5e5017	track	/In-stream temperature converters/PT1_BIAS
 ADDED	a71afc54-fe1b-45eb-b836-39ee628d3ed2	track	/In-stream temperature converters/PT1_FORCE2
@@ -2004,6 +2023,7 @@ ADDED	bb40d1c2-f042-576f-a9f0-0fc72f4f0057	track	/Pump drives/PUMP_S_TRIAC_G
 ADDED	bbe3341c-f757-4b83-ba5c-e4c977b33288	track	/In-stream temperature converters/PT2_RTDINN
 ADDED	bd1152c8-59f8-4d6d-b531-b895e9858d39	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	bdbf067f-b2c5-5b19-a908-91712b7c9596	track	/Zero-crossing detector/ZC_LED_A
+ADDED	bedf388f-7066-4f41-b762-52bd5cc62aed	via	GND
 ADDED	c09a6975-2e2d-43f0-b910-40bf4ade86ba	track	/In-stream temperature converters/PT1_FORCE2
 ADDED	c0d94196-f781-4fb0-9753-e8e3f182ccad	track	/In-stream temperature converters/PT2_BIAS
 ADDED	c18b1e55-89f4-43cd-bf72-fcddf1e58f02	track	/PT2_CS
@@ -2023,19 +2043,21 @@ ADDED	ca9b0060-ad25-42c8-8815-d25edbc0bc4b	track	/In-stream temperature converte
 ADDED	cad40e9a-cf5b-4f3c-8687-28a50e2fd68d	via	GND
 ADDED	cbfafd37-200f-4e37-828c-f21ae790a253	track	/In-stream temperature converters/PT2_BIAS
 ADDED	cdcb1de4-42e7-499f-b737-8e5bb2f1b839	track	/PT2_CS
+ADDED	cf6018c5-1c06-41c4-aba2-bafd8a0bf863	via	GND
 ADDED	cfd2cf20-d946-42b5-b5e6-68db6f9e9c97	track	/In-stream temperature converters/PT2_RTDINN
 ADDED	cff050ba-fff2-482f-bf0b-32088c2532c7	track	/SPI3_MOSI
 ADDED	d0034c22-8888-4c6c-a502-abd7f225e346	via	GND
 ADDED	d0ed7de7-e6ff-43fc-9006-ab78b213fa57	track	/In-stream temperature converters/PT2_RTDINN
-ADDED	d1091163-3d11-4e1f-bd08-d0a319f0ef1f	via	GND
 ADDED	d356f94b-588f-4061-b9ee-f5315a90cacf	track	/SPI3_SCK
 ADDED	d3844f15-463b-4e5f-bd2b-00bc09468240	via	GND
+ADDED	d38becb3-58cf-4f78-bfcf-373c86b74d1d	via	GND
 ADDED	d3f179d1-7753-42ae-951d-3e93d9541d0d	track	/In-stream temperature converters/PT1_RTDINP
 ADDED	d4034866-8621-4530-a771-c9cf04b90576	via	/PT2_CS
 ADDED	d49fa32f-95ec-462f-939a-f7a55becf9cc	via	GND
 ADDED	d6c0336a-11a1-449c-ade0-018d61d6e052	track	/In-stream temperature converters/PT2_BIAS
 ADDED	d6c83c12-5573-43b3-8ff4-dcba40be0a77	track	/In-stream temperature converters/PT1_RTDINN
 ADDED	d9d3fe11-254f-4b25-abb4-3b218ac9800b	track	/In-stream temperature converters/PT1_FORCEN
+ADDED	dace283f-13df-482d-ada5-63f8e0464b84	via	GND
 ADDED	dacf617e-d22d-4117-810d-652597bb268b	track	/In-stream temperature converters/PT2_FORCE2
 ADDED	dce3b59f-59c4-4d52-9c44-14028a32198c	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	de229b5a-1e61-4fbf-9d1f-f6839b2576bb	track	/In-stream temperature converters/PT1_RTDINP
@@ -2043,13 +2065,17 @@ ADDED	ded864ce-df81-4b99-a191-475b267f8759	track	/In-stream temperature converte
 ADDED	e0887511-a0b3-4c5b-8233-2f251b010845	track	/In-stream temperature converters/PT2_FORCEP
 ADDED	e0949560-317b-41f0-baf7-d931f655f069	via	/In-stream temperature converters/PT1_BIAS
 ADDED	e10b0897-62fe-4458-b383-733525b7f08c	via	/In-stream temperature converters/PT1_FORCE2
+ADDED	e260f6da-51fb-4c5a-a595-0277ef3ec4fb	track	GND
 ADDED	e381224c-c4bd-4608-bb5f-c855e98599d0	track	/In-stream temperature converters/PT1_BIAS
+ADDED	e3b71edb-e720-42c3-9051-b1b9391d276d	via	GND
 ADDED	e4d5a1d5-54b2-4779-bbfe-6eed179d0432	track	/In-stream temperature converters/PT2_FORCEN_SRC
 ADDED	e515e37c-d14f-4009-8757-1e401abd078c	track	/Logic supply/+3V3A_FB
 ADDED	e6834be4-56fb-4533-ae6b-35a09e011e39	track	/PT1_CS
 ADDED	e714df45-ec06-4b95-ba3a-b7397757c595	track	/SPI3_MOSI
 ADDED	e721888c-23c1-4523-8435-ab3e783cea02	track	/In-stream temperature converters/PT1_RTDINN
+ADDED	e7665e8f-7448-47aa-9031-1c3da69ad747	track	+5V
 ADDED	e8380960-e2cc-4181-819c-26e0b1d3c252	track	/PT1_CS
+ADDED	eb5b675b-6086-4d58-a5fe-406def8f2284	track	GND
 ADDED	ec0a59f6-ed2b-55aa-aa7c-6c35910ea659	track	/Pump drives/PUMP_C_OPTO_MT
 ADDED	eda19deb-59c2-4031-a666-e88c4c43073c	track	/In-stream temperature converters/PT1_FORCEP
 ADDED	eebc0d39-289e-44cb-978e-0dea339e237c	via	GND
@@ -2072,6 +2098,7 @@ ADDED	f69f2a10-ae46-4cb5-8dfd-6d5c4da3dfdb	track	/In-stream temperature converte
 ADDED	f71c2638-86b1-4e9c-bdae-c6507b712fbb	via	GND
 ADDED	f72578a1-5e76-4d78-96f4-c2a67b0c7113	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	f8f9f3af-4a28-4b46-8d7e-5e1106afc8d1	track	/In-stream temperature converters/PT1_BIAS
+ADDED	f8fdd671-137f-4a8c-89e9-63c9a3a4d09b	track	+5V
 ADDED	f98695cc-84eb-49f9-9453-b80105a77588	track	/In-stream temperature converters/PT2_BIAS
 ADDED	f99418e1-586e-4b74-a4b5-507691014922	track	/In-stream temperature converters/PT1_BIAS
 ADDED	f9f042ba-6ae3-48c5-af18-691b8cd89064	track	/In-stream temperature converters/PT1_BIAS
@@ -2080,6 +2107,7 @@ ADDED	fb8643eb-a805-45f1-8305-07c4fa5f7829	via	/In-stream temperature converters
 ADDED	fba870dd-572a-4022-95a7-4096252de19a	track	/In-stream temperature converters/PT2_RTDINP
 ADDED	fd1e59fe-ce58-449b-bed9-04b9984c0437	track	/In-stream temperature converters/PT1_BIAS
 ADDED	ff22d8b6-abf8-41a5-a398-47d30fb1270b	track	/In-stream temperature converters/PT1_RTDINN
+ADDED	ff302c1d-b413-4c87-b96a-9a644becfa7d	via	GND
 REMOVED	00f53d78-bd6d-482a-b9f7-c2cb142193db	track	/In-stream temperature converters/PT2_FORCEP
 REMOVED	0104c6c3-0cbf-4c7a-b5bb-6052afb617e1	via	GND
 REMOVED	019a29da-ea40-4bf9-a6e2-dfdc922540b2	track	/In-stream temperature converters/PT2_RTDINP
@@ -2089,6 +2117,7 @@ REMOVED	02a1bcd9-ee4c-4863-879a-c6ca242e21e7	track	GND
 REMOVED	02b95f43-3ad0-48b1-b1df-da498c47963f	track	/SPI3_SCK
 REMOVED	03ecb5db-3c04-4af1-8c40-2e05cc8fe463	track	/In-stream temperature converters/PT2_RTDINN
 REMOVED	046e3221-90eb-4406-afd8-432edc19ac9c	track	/In-stream temperature converters/PT1_RTDINN
+REMOVED	0525695a-d5fb-5035-aeef-18c1be56fba9	track	GND
 REMOVED	0634758d-85eb-4bbf-ac9a-b5c4458a279c	track	/In-stream temperature converters/PT2_FORCEP
 REMOVED	081a7ce7-4c9e-4d7e-b1f5-452a00f4f75d	track	/In-stream temperature converters/PT1_RTDINN
 REMOVED	099d89bf-d395-4268-8e05-3bc4532bfbd9	track	/In-stream temperature converters/PT2_RTDINP
@@ -2222,7 +2251,9 @@ REMOVED	8c9862c8-25da-4c14-b950-a10cf6937214	track	/SPI3_SCK
 REMOVED	8cf01974-af5d-44bf-85f8-26db96f74cbb	track	/In-stream temperature converters/PT2_RTDINN
 REMOVED	8dc0785f-e13b-44a3-af19-2d89f9399c43	track	/In-stream temperature converters/PT2_RTDINP
 REMOVED	8e20cc0c-fc96-532c-b7cd-f649cc187e10	via	/In-stream temperature converters/PT2_RTDINP
+REMOVED	903b338a-c4e1-4c76-a0ed-75ae4d4c05d5	track	+5V
 REMOVED	907b1807-23df-5bc8-b38f-761b5ec1fb7d	track	/Pump drives/PUMP_C_TRIAC_G
+REMOVED	90b37cfe-f9bc-5109-a196-491cee7c9544	track	GND
 REMOVED	9125eeea-73b3-4632-815a-2f1f8ed5c8b5	track	/In-stream temperature converters/PT2_RTDINP
 REMOVED	927f5c09-1d9b-497d-9b5b-2ae0af4caa97	via	/In-stream temperature converters/PT2_FORCEN
 REMOVED	947d4258-4d10-49a5-b9bb-548c6b87763b	track	/In-stream temperature converters/PT2_FORCEN_SRC

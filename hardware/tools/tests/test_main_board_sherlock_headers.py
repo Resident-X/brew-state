@@ -605,7 +605,7 @@ class SherlockHeaders(unittest.TestCase):
         table = recorded_locked(text("sherlock-header-locked-copper.tsv"))
         nets, items, changed, added, removed = table
         self.assertEqual((len(items), len(nets)), (1753, 130))
-        self.assertEqual((len(changed), len(added), len(removed)), (45, 263, 254))
+        self.assertEqual((len(changed), len(added), len(removed)), (48, 288, 257))
         self.assertLessEqual(removed, set(items))
         problems, now_changed, now_added = locked_copper_comparison(table, self.tree)
         self.assertEqual(problems, [])

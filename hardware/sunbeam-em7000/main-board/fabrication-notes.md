@@ -20,11 +20,11 @@ Maker figures are from JLCPCB's published capabilities page (https://jlcpcb.com/
 
 | Via | Count in the placed board | Annular width | Use |
 |---|---|---|---|
-| 0.6 mm pad, 0.3 mm drill | 555 | (0.6 - 0.3) / 2 = 0.15 mm (the maker's absolute minimum, below its 0.20 mm recommendation) | every ordinary via: signal, ground and supply nets |
+| 0.6 mm pad, 0.3 mm drill | 564 | (0.6 - 0.3) / 2 = 0.15 mm (the maker's absolute minimum, below its 0.20 mm recommendation) | every ordinary via: signal, ground and supply nets |
 | 0.7 mm pad, 0.3 mm drill | 1 | (0.7 - 0.3) / 2 = 0.20 mm (the maker's recommended figure) | one on `+5V` |
 | 0.75 mm pad, 0.3 mm drill | 59 | 0.225 mm | mains-class vias (the `Mains` classes' routing default) |
 
-The board has 617 vias, read from the board file on 2026-12-24; the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via is placed in a surface-mount pad on purpose, but the hole of one meets the edge of a pad at C403 pin 1 and stands in the pad at F571 pin 1, and one stands in the back test pad TP671; one more, at (55.0, 29.34), has its hole 0.016 mm from U701 pin 4. Solder can run into such a hole if the maker does not fill it, so the order asks for the vias to be filled and plated over. The board setup's minimum annular width is 0.15 mm, the ring of the 555 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
+The board has 624 vias, read from the board file on 2026-12-24; the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via is placed in a surface-mount pad on purpose, but the hole of one meets the edge of a pad at C403 pin 1 and stands in the pad at F571 pin 1, and one stands in the back test pad TP671; one more, at (55.0, 29.34), has its hole 0.016 mm from U701 pin 4. Solder can run into such a hole if the maker does not fill it, so the order asks for the vias to be filled and plated over. The board setup's minimum annular width is 0.15 mm, the ring of the 564 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
 
 ## Plated holes with no inner-layer copper
 
@@ -280,7 +280,7 @@ The two 9-way harness headers, J791 (gauge, `SP2`) and J821 (operator panel, `CO
 
 Both are unresolved in the records and must be checked at the quote, not assumed:
 
-1. **Finish of vias over 0.55 mm at six layers.** The maker fills and plates over vias of 0.15 to 0.55 mm diameter by default at six layers and above; the page says nothing about a via over 0.55 mm. The board has 617 vias, all with a pad over that range (557 of 0.6 mm, 1 of 0.7 mm, 59 of 0.75 mm) and a 0.3 mm hole, none of 0.55 mm or less. Four of them stand in or against a pad that is soldered or probed (Vias and drills, above), so the order asks for filled and plated-over vias in words.
+1. **Finish of vias over 0.55 mm at six layers.** The maker fills and plates over vias of 0.15 to 0.55 mm diameter by default at six layers and above; the page says nothing about a via over 0.55 mm. The board has 624 vias, all with a pad over that range (564 of 0.6 mm, 1 of 0.7 mm, 59 of 0.75 mm) and a 0.3 mm hole, none of 0.55 mm or less. Four of them stand in or against a pad that is soldered or probed (Vias and drills, above), so the order asks for filled and plated-over vias in words.
 2. **The six-layer engineering and board fee and the ENIG charge at 131 x 125.6 mm.** Only the quote reads them; the cost estimate carries an estimate, not a quote.
 
 ## Deviations carried by this board, all signed
@@ -293,6 +293,6 @@ Every one of these is signed. None changes a signed figure of the basis (accepte
 
 ## The board as it stands
 
-- Board file `main-board.kicad_pcb`, sha256 176232133d57864165d3b205fbb9261b149701d5b5a9199f15320a93c0b65f56 (the board of 2026-12-24).
-- 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-24), 617 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
+- Board file `main-board.kicad_pcb`, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759 (the board of 2026-12-24).
+- 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-24), 624 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
 - The back silkscreen carries the test points' net names, the probe settings table with the names of its caps, the functions of the connectors whose front has no room for them, and `MOD` and `USB` at the two positions of the selector JP301. It once carried the text "JLCJLCJLCJLC" at about (100, 8) mm on B.SilkS, drawn as the placeholder for the maker's order number; the maker's page on marking a board (https://jlcpcb.com/help/article/How-to-mark-on-PCB) states the order number has not been available since May 2026 and that the text must not be added to a silkscreen layer for that purpose, so on the next order it would print as those letters. The text is removed from the board file and from `silkscreen.yaml`; it was silkscreen only, so no copper, mask or drill changed. The owner's earlier decision on whether to pay to have it removed no longer arises.

@@ -72,8 +72,8 @@ fixed_texts:
   - {id: barrier-10-low-voltage, text: "LOW VOLTAGE", side: B, size: 1.5, at: [60.2871, 28.0357], angle: 90}
   - {id: barrier-11-mains, text: "MAINS", side: B, size: 1.5, at: [59.7872, 85.0359], angle: 90}
   - {id: barrier-12-low-voltage, text: "LOW VOLTAGE", side: B, size: 1.5, at: [65.2871, 85.0357], angle: 90}
-  - {id: reed-body-back, text: "REED BODY THIS SIDE", side: B, size: 1.0, at: [118.6764, 101.5722], angle: 90}
-  - {id: reed-solder-front, text: "REED: SOLDER THIS SIDE", side: F, size: 1.0, at: [119.623, 101.5151], angle: 90}
+  - {id: reed-body-back, text: "REED BODY THIS SIDE", side: B, size: 1.0, at: [120.376, 101.672], angle: 90}
+  - {id: reed-solder-front, text: "REED: SOLDER THIS SIDE", side: F, size: 1.0, at: [125.123, 103.315], angle: 90}
   # Placed by hand on the finished board of 2026-12-24, each where it stands there: the inlet names clear of each other's tabs, the old
   # board's plug names, the settings legend of the in-stream probe headers, the low-voltage connector names that have room only on the
   # back, and the names the placer loses or moves when it rebuilds the print. After a rebuild compare the print with the committed board.
@@ -127,9 +127,18 @@ fixed_texts:
   - {id: r10-j524-brew-a, text: "J524 BREW A", side: B, size: 1.0, at: [112.05, 96.65], angle: 90, max_move: 0.5}
   - {id: r10-j525-spare-an2, text: "J525 SPARE AN2", side: B, size: 1.0, at: [101.98, 20.09], angle: 0, max_move: 0.5}
   - {id: r10-j861-knob, text: "J861 KNOB", side: B, size: 1.0, at: [89.13, 40.99], angle: 0, max_move: 0.5}
-  - {id: r10-j522-brew-p, text: "BREW P", side: F, size: 1.0, at: [124.22, 120.01], angle: 0, max_move: 0.5}
   - {id: r10-j523-spare-a, text: "J523 SPARE A", side: B, size: 1.0, at: [105.23, 25.99], angle: 0, max_move: 0.5}
   - {id: r10-j761-wall-board, text: "J761 WALL BOARD", side: B, size: 1.0, at: [126.62, 42.81], angle: 90, max_move: 0.5}
   - {id: r10-j635-wt2, text: "J635 WT2", side: B, size: 1.0, at: [103.86, 108.92], angle: 0, max_move: 0.5}
   - {id: r10-j630-wt1, text: "WT1", side: F, size: 1.0, at: [101.01, 101.87], angle: 90, max_move: 0.5}
   - {id: r10-j402-usb, text: "J402 USB", side: B, size: 1.0, at: [82.23, 83.05], angle: 0, max_move: 0.5}
+  # Seated on 2026-12-24 for layout review round 11: the rating of F701 along its own holder, the name of J522 clear of the lid screw's head, what
+  # the boot, wall-board supply and reset parts are for, a plus mark of C302 that its body does not cover, and a name moved off a new via.
+  - {id: r11-jp401-leave-open, text: "LEAVE OPEN", side: B, size: 0.8, at: [104.45, 47.75], angle: 0, max_move: 0.5}
+  - {id: r11-jp761-link, text: "LINK", side: F, size: 0.8, at: [123.75, 66.2], angle: 0, max_move: 0.5}
+  - {id: r11-valve-3w-drv, text: "VALVE_3W_DRV", side: B, size: 1.0, at: [81.19, 53.82], angle: 0, max_move: 0.5}
+  - {id: r11-jp401-boot0, text: "BOOT0", side: B, size: 0.8, at: [103.55, 50.05], angle: 0, max_move: 0.5}
+  - {id: r11-t800ma-250v, text: "T800mA 250V", side: F, size: 1.0, at: [12.7, 31.1], angle: 90, max_move: 0.5}
+  - {id: r11-reset, text: "RESET", side: F, size: 0.8, at: [131.1, 72.75], angle: 90, max_move: 0.5}
+  - {id: r11-c302-plus, text: "+", side: F, size: 1.0, at: [93.95, 59.0], angle: 0, max_move: 0.5}
+  - {id: r11-j522-brew-p, text: "J522 BREW P", side: B, size: 1.0, at: [115.21, 125.38], angle: 0, max_move: 0.5}
