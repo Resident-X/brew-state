@@ -229,6 +229,6 @@ links:
   - target: REQ-ELECTRICAL-INSTALL-001.C19
     type: targets
 brief_confirmation:
-  confirmer: claude-opus-5-6, independent brief reviewer
-  fingerprint: 4e9a753ab64e2aa4e2ed3c1eef962cbc9766e9628484194f62e619222b653a24
+  confirmer: claude-opus-5-6 (independent brief reviewer)
+  fingerprint: aced6d8287243146535b56b8666b48be007b0cec399a1e07d1c8aa0f6f3e87d2
   gating_profile: ""
