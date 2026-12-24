@@ -3,10 +3,10 @@ type: decision
 category: strategic
 title: The proof-of-life interlock is built into the first controller hardware
 status: active
-version: 1
+version: 2
 decided_by: david
 text: |
-  The interlock that makes heater power depend on the controller demonstrably running is built into the first controller hardware the project makes, rather than deferred to a later revision or left as reserved space. The graph already requires that power to the heaters is available only while the controller is demonstrably running, and that loss of that proof removes power without further action; until now nothing delivered it, and a heater switch that failed closed was covered only by the machine's retained thermostats and thermal fuse.
+  The interlock that makes heater power depend on the controller demonstrably running is built into the first controller hardware the project makes, rather than deferred to a later revision or left as reserved space. The graph already requires that power to the heaters is available only while the controller is demonstrably running, and that loss of that proof removes power without further action; until now nothing delivered it, and a heater switch that failed closed was covered only by the machine's retained thermostats.
 
   This decides when the interlock is delivered, not how it works: the mechanism, its timing bound and where it sits on the boards are design work inside the controller hardware.
 rationale: |
@@ -21,7 +21,7 @@ options_considered:
   - option: Build the interlock into the first controller hardware
     reason_rejected: ""
   - option: Reserve space and connections but do not fit it
-    reason_rejected: leaves a heater switch that fails closed covered only by the thermostats and thermal fuse in the machine as built, and fitting it later still needs its own design, verification and bring-up
+    reason_rejected: leaves a heater switch that fails closed covered only by the thermostats in the machine as built, and fitting it later still needs its own design, verification and bring-up
   - option: Leave it deferred
     reason_rejected: adding it after the boards exist means another board revision
 chosen: Build the interlock into the first controller hardware

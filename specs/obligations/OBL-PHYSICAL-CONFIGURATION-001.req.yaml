@@ -6,9 +6,9 @@ status: active
 priority: must
 authority: internal
 managed: true
-version: 2
+version: 3
 text: |
-  Much of what this machine will be made of is inherited from a machine of unknown history, and the parts that matter most are among them. The protective chain in particular is largely reused: thermostats bonded to castings, a one-shot device of unknown age, conductors that have been hot and wet for years.
+  Much of what this machine will be made of is inherited from a machine of unknown history, and the parts that matter most are among them. The protective chain in particular is largely reused: thermostats of unknown age bonded to castings, conductors that have been hot and wet for years.
 
   A configuration held in memory diverges from the machine the first time a part is substituted at the bench, and it diverges silently. That silence matters most in the one case it must not: a substituted protective device changes the safety argument without changing anything anyone wrote down.
 rationale: |

@@ -1,0 +1,19 @@
+id: DEL-HW-BRING-UP.C33
+type: criterion
+title: The two heaters are run together on the built machine only once its total draw is shown held to 10 A
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+closes_by: direct_evidence
+text: |
+  Until this is shown, whatever firmware runs on the boards drives at most one heater at a time, the bring-up firmware included. It is shown by asking for both heaters, both pumps and both valves together and reading the mains current channel calibrated under DEL-HW-BRING-UP.C22. The root-mean-square current over any window of the length declared for the supply budget (DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C1), scaled from the supply voltage read at the time to 253 V, stays at or below 10 A. The calibrated reading is judged as it stands: the 1.6 % and 1.0 % that DEL-HW-BRING-UP.C22 allows the two channels could hide a draw of about 10.3 A, still under the 10.96 A at which the entry fuse's joints are judged. A higher reading ends the run, and the machine returns to one heater at a time.
+
+  The result is recorded with the firmware image it was shown on and holds for that image alone. Any other image drives at most one heater at a time until this is shown again on that image.
+
+  Every bring-up run that needs both heaters is made after this and with the limit working, those of DEL-HW-BRING-UP.C11, DEL-HW-BRING-UP.C13 and DEL-HW-BRING-UP.C17 and the full-load joint readings the board records carry among them. Its full load is therefore the most the limit lets the machine draw. Where a record states a joint's temperature-rise limit at a higher current, the rise read is multiplied by the square of the ratio of that current to the one flowing before it is compared.
+
+  A limit carried by the bring-up firmware meets this for the bring-up image only, with its window declared by the same rule. Out of scope: how the limit shares the supply between brew and steam.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of
