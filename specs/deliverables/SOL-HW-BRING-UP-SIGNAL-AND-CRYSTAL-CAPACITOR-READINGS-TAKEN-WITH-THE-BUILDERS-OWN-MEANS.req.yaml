@@ -3,19 +3,19 @@ type: deliverable
 category: solution
 title: The main board's bring-up signal readings and crystal capacitor reading are ones the builder can carry out, or are closed by analysis before order
 status: active
-version: 1
+version: 2
 text: |
   Brings the main board's bring-up signal readings, and its incoming reading of the controller crystal load capacitors, to a state the builder can carry out.
 
   Why it is needed. Found while redoing the signal study (SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED). DEL-HW-BRING-UP.C21 asks for readings that need an oscilloscope. The builder (PER-BUILDER-001) works with a multimeter and freely available software, with a bench supply and a debugger on the bench; an oscilloscope is not assumed, and a method the builder cannot execute is a method the project does not have. The instrument was assumed and never required. Separately, the bring-up provision still gives limits for the crystal load capacitors' earlier values.
 
   Facts the build starts from.
-  - SPI3 overshoot: closed by analysis on the controller maker's IBIS model (signal-study.md section 2): 0.17 to 0.22 V at the MAX31865 pins at pin speed Low, fast corner, against 0.3 V. The verdict holds only while the pins stay at speed Low.
+  - SPI3 overshoot at the MAX31865 pins: settled before order by the 68 ohm resistors fitted in their two branches (R655, R656) and closed by analysis on the controller maker's IBIS model (signal-study.md section 2): 0.09 V at most at the controller's fastest speed and lowest output impedance, against 0.3 V. It does not rest on the pin speed. The AMC131M02's pins on the same bus do: 0.10 V at speed Low, 1.0 V at the fastest.
   - MAX31865 read-back margin: can be shown functionally, by error-free read-back at the firmware's clock and at 4 MHz, observed through the debugger.
   - +3V3 ripple (50 mV peak to peak at C401): no multimeter reads it, and the study models the rail's impedance but not its voltage. It needs a home method or an analysis.
-  - 32.768 kHz crystal: Y402 is not fitted and nothing relies on it. If one is fitted by hand, the firmware's LSE-ready flag is a home method.
+  - 32.768 kHz crystal: Y402 is fitted and nothing relies on it. The firmware's LSE-ready flag is a home method.
   - Load-cell pickup (100 ppm of full scale): the HX711 reads it itself.
-  - Crystal load capacitors: the parts record and circuit-verdicts.md give 30 pF for C414 and C415 (fitted) and 18 pF for C416 and C417 (not fitted).
+  - Crystal load capacitors: the parts record and circuit-verdicts.md give 30 pF for C414 and C415 and 18 pF for C416 and C417, all fitted.
 
   Before order. A reading closed by analysis is closed before the main board is ordered. Where neither a home reading nor an analysis can show a limit met, the owner's acceptance of the stated consequence is recorded instead, as REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 allows. A shortfall that needs a board or firmware behaviour change is not absorbed into a reading's limit.
 
