@@ -1,0 +1,24 @@
+id: EV-SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T18:01:33.904758Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/signal-study/citers.md
+    - hardware/sunbeam-em7000/main-board/signal-study.md
+  artifact_version: b65db44105781897b83d3fcd96a45a83ac60be3a
+attested_by: crun-fb90299f8af5f7ae
+text: |-
+  Each live node and record that describes the clock and data branches to U620 and U621, or gives a figure for them, read against the redone study.
+
+  - DEL-HW-BRING-UP.C21, DEL-HW-MAIN-BOARD-DESIGNED.C30, traceability.md (row M18 and the select note), circuit-proof.md row E1.8, circuit-verdicts.md, the layout plan and signal-study/citers.md give the fitted 68 ohm parts, the redone overshoot (0.09 V at the worst converter pin) and the redone read-back margins (1.6 ns at 5 MHz, 26.6 ns at 4 MHz, 151.6 ns at 2 MHz). A search found none that says the branches are unterminated or carry no resistor, outside finished nodes and dated records.
+  - signal-study.md section 2 says the analysis settles the overshoot before the board is ordered, that no scope reading is needed, and what R655 and R656 are for.
+  - One exception, stated so that it is seen from here. Two lines of circuit-proof/E_spi_bus.py and its log place R655 and R656 after the bus's 33 ohm parts and give 101 ohm, 3.23 ns and 101 uV. The path holds 68 ohm alone: 2.18 ns and 68 uV. They give no overshoot figure, and the margins printed beside them are worked from the study's 3.25 ns. circuit-proof.md row E1.8, which cites the script, states the correction. The script's own words wait for the next change to the board's design files, held by SOL-MAIN-BOARD-UNFITTED-LINK-FIELDS-AND-SPECIFICATION-GENERATOR-TEXTS-CORRECTED-WITH-THE-NEXT-DESIGN-CHANGE, because the review history check counts the script as one.
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C3
+    type: satisfies

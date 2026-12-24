@@ -1,0 +1,27 @@
+id: EV-SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED-C2-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-24T18:01:33.58663Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/signal-study.md
+    - hardware/sunbeam-em7000/main-board/signal-study/figures.json
+  artifact_version: b65db44105781897b83d3fcd96a45a83ac60be3a
+attested_by: crun-fb90299f8af5f7ae
+text: |-
+  The worst reading at a converter's clock or data pin against the limit of 0.3 V beyond the supply, from signal-study/figures.json, undershoot included.
+
+  - Driver at its fastest corner, taken from the controller maker's IBIS model: edge 0.56318 ns x 80/60 = 0.751 ns, output 0.1 V / 14.206 mA = 7.039 ohm, package pin in series. Dielectric heights 0.07, 0.10 and 0.20 mm.
+  - With the receivers' clamp diodes left out: 0.0781 V. With them: 0.0883 V. Both are inside 0.3 V, by 0.21 V at the least.
+  - At the study's earlier 1 ns, 15 ohm corner: 0.004 V.
+  - The mains measurement chip's own pins are outside this criterion: they ring by 0.10 V at the Low speed DEL-HW-MAIN-BOARD-DESIGNED.C30 holds, and would by 1.0 V at the fastest speed. signal-study.md section 2 says so.
+
+  The study was run again whole on the delivered commit with hardware/tools/signal_study_check.py: every pinned board file matches and every figure is reproduced.
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C2
+    type: satisfies

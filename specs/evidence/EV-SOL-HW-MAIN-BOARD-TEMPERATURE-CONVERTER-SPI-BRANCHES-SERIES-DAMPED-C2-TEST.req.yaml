@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED-C2-TEST
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-24T18:01:33.69243Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_signal_study_ibis_corner.py::test_every_clock_and_data_deck_drives_the_converters_through_the_damping_resistor,test_the_converters_pins_stay_inside_the_limit_at_the_fastest_edge_and_lowest_output_impedance
+  artifact_version: b65db44105781897b83d3fcd96a45a83ac60be3a
+attested_by: crun-fb90299f8af5f7ae
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C2
+    type: satisfies

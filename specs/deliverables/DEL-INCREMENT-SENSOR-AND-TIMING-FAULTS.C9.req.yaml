@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS.C9
+type: criterion
+title: A reading no working sensor could give is rejected on every channel the controller acts on
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  An open or shorted lead, or noise, gives a reading outside its channel's declared bounds, and that reading is rejected: it is not averaged in, and neither the switch-on checks nor the control that follows them acts on it. In the controller image each thermistor's reading follows its curve, so an open lead and a shorted one do read outside the bounds. A reading at a bound is accepted and one step past it is not. This holds for every channel the switch-on checks, the estimator or a control law reads.
+links:
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: criterion-of
