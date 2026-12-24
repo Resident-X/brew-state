@@ -278,17 +278,17 @@ The hits of step 2 other than the amended lines above, with the figure that matc
 
 ## Claims added with the maker's driver corner
 
-The claims of `signal-study.md` added or changed when the SPI3 overshoot was graded on the controller maker's IBIS model, each with what backs it.
+The claims of `signal-study.md` made when the SPI3 overshoot was graded on the controller maker's IBIS model, each with what backs it. The figures are those of the study as it stands, with 68 ohm in each branch to the converters (R655 and R656).
 
 | Claim | Backed by |
 |---|---|
 | Source archive, file, model, revision, date and hashes; the LQFP100 file's missing 3.3 V entry and the sibling packages' mapping | `ibis-low-speed.yaml` (`source`, `model`) |
-| Edge 8.94 ns, 7.0 ohm, package 6.6 and 6.1 nH | `ibis-low-speed.yaml` (`ramp`, `output_resistance`, `package_pins`, `driver_corner`); `test_signal_study_ibis_corner.py` holds the corner to the extracted figures and the decks to the corner |
-| Pins U620, U621: 0.20 and 0.22 V; 0.17 to 0.22 V across heights; worst 0.2245 V; about 3.5 V peak (3.3 + 0.22) | `figures.json` `{sck,mosi}.h*.ibis.clamp*.U62[01].*`; `results.md`; `test_signal_study_ibis_corner.py` |
-| AMC pins 0.15 and 0.16 V; pads 0.16 V; no re-crossing | `figures.json` `*.ibis.clamp*.U601.*`, `*.R61[01].1.*`; `results.md` |
-| Swept pad figures 0.43, 0.22, 0.09, 0.04 V, and the worst pad reading under the worst pin | `figures.json` `*.R61[01].1.*`; `results.md` section 2 |
+| Speed Low: edge 8.94 ns, 7.0 ohm, package 6.6 and 6.1 nH; fastest speed: edge 0.751 ns behind the same output resistance and package | `ibis-low-speed.yaml` and `ibis-fastest-speed.yaml` (`ramp`, `output_resistance`, `package_pins`, `driver_corner`); `test_signal_study_ibis_corner.py` holds each corner to the extracted figures and the decks to the corners |
+| Pins U620, U621: worst 0.0033 V at speed Low and 0.0883 V at the fastest speed | `figures.json` `{sck,mosi}.h*.{ibis,fastest}.clamp*.U62[01].*`; `results.md`; `test_signal_study_ibis_corner.py` |
+| AMC pins 0.10 V and pads 0.10 V at speed Low, 1.00 V and 1.04 V at the fastest speed; no re-crossing | `figures.json` `*.{ibis,fastest}.clamp*.U601.*`, `*.R61[01].1.*`; `results.md`; `test_signal_study_ibis_corner.py` |
+| Swept pad figures: 0.23 V at the 1 ns, 15 ohm corner and 0.00 V at every slower or weaker one | `figures.json` `*.R61[01].1.*`; `results.md` section 2; `test_signal_study_ibis_corner.py` |
 | Resolved by analysis; C21's scope reading no longer closes it | REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7; the figures above against the 0.3 V of DEL-HW-BRING-UP.C21 and the MAX31865 absolute maximum of DVDD + 0.3 V (that criterion's 0.3 V limit is not changed) |
-| The verdict holds at speed Low | `firmware/src/hw/stm32/hw_stm32.c`; DEL-HW-MAIN-BOARD-DESIGNED.C30 |
+| The verdict on the converters' pins holds at any pin speed; the mains measurement chip's pins need speed Low, which the firmware sets | the fastest-speed figures above; `firmware/src/hw/stm32/hw_stm32.c`; DEL-HW-MAIN-BOARD-DESIGNED.C30 |
 | HX711 supply capacitors are a known, closed finding | `independent-review.md` row M58 (owner, 2026-12-01) |
 
 ### Absence claims, each searched in the repository

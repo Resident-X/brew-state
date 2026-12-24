@@ -33,6 +33,7 @@ CORNERS = {"ibis": "ibis-low-speed.yaml", "fastest": "ibis-fastest-speed.yaml"}
 UNIT_READS = {
     "paths": [
         "hardware/sunbeam-em7000/main-board/signal-study.md",
+        "hardware/sunbeam-em7000/main-board/signal-study/citers.md",
         "hardware/sunbeam-em7000/main-board/signal-study/conditions.yaml",
         "hardware/sunbeam-em7000/main-board/signal-study/decks/*",
         "hardware/sunbeam-em7000/main-board/signal-study/figures.json",
@@ -151,6 +152,22 @@ class VerdictAgreesWithTheFiguresTest(unittest.TestCase):
                           for signal, pad in PADS.items() for h in HEIGHTS for kind in ("overshoot", "undershoot")]
                 cells.append(f"{max(values):.2f}")
         self.assertIn("| Pads R610.1, R611.1 (before the 33 ohm) | none | " + " | ".join(cells) + " |", study)
+
+    def test_the_record_of_the_studys_claims_quotes_the_figures_the_study_gives_now(self):
+        # SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C3: Every live graph node and board record that gives a figure for, or describes, the SCK and MOSI branches to the two MAX31865 temperature converters agrees with the parts fitted and with the redone signal study: none says the branches are unterminated or carry no series resistor, and each overshoot figure and each read-back margin it gives for them is the redone study's. The live statement of the study's figures in the main board's design criteria, the bring-up criterion for the signal readings and the board's traceability record are among them. The study's section states that the analysis settles the overshoot before the board is ordered, so a builder without a scope can rely on the fitted parts, and says what the parts are for. Dated records of what an earlier board or study found stay as they were.
+        found = figures()
+        claims = text_of(STUDY, "citers.md").split("## Claims added with the maker's driver corner", 1)[1].split("\n### ", 1)[0]
+        low, fast = (max(worst(found, signal, pins, corner) for signal, pins in PINS.items()) for corner in ("ibis", "fastest"))
+        self.assertIn(f"| Pins U620, U621: worst {low:.4f} V at speed Low and {fast:.4f} V at the fastest speed |", claims)
+        chip = {"sck": ("U601.18",), "mosi": ("U601.20",)}
+        cells = [max(worst(found, signal, nodes[signal], corner) for signal in PINS)
+                 for corner in ("ibis", "fastest") for nodes in (chip, {signal: (pad,) for signal, pad in PADS.items()})]
+        self.assertIn("| AMC pins {:.2f} V and pads {:.2f} V at speed Low, {:.2f} V and {:.2f} V at the fastest speed; no re-crossing |".format(*cells), claims)
+        swept = {(rout, edge): max(found[f"{signal}.h{h}.tr{edge}.r{rout}.clamp{c}.{pad}.{kind}_v"]
+                                   for signal, pad in PADS.items() for h in HEIGHTS for c in (0, 1) for kind in ("overshoot", "undershoot"))
+                 for rout in (15, 50) for edge in ("1", "2.5", "5", "10")}
+        corner = swept.pop((15, "1"))
+        self.assertIn(f"| Swept pad figures: {corner:.2f} V at the 1 ns, 15 ohm corner and {max(swept.values()):.2f} V at every slower or weaker one |", claims)
 
 
 if __name__ == "__main__":
