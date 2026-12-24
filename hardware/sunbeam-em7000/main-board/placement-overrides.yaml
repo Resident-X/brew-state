@@ -17,7 +17,7 @@ overrides:
   x: 52.8
   y: -115.6
   rotation: 270
-  reason: 'Pad numbers match (2 pads, C97946) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.15 mm) leaves the farthest pad 0.118 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
+  reason: 'Pad numbers match (2 pads, C274377) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.15 mm) leaves the farthest pad 0.118 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
 - reference: C203
   x: 64.434
   y: -124.441
@@ -27,7 +27,7 @@ overrides:
   x: 56.534
   y: -111.658
   rotation: 180
-  reason: 'Pad numbers match (2 pads, C97946) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.15 mm) leaves the farthest pad 0.118 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
+  reason: 'Pad numbers match (2 pads, C274377) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.15 mm) leaves the farthest pad 0.118 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
 - reference: C205
   x: 60.66
   y: -116.875

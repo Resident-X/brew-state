@@ -29,7 +29,7 @@ R105 is a 1 mohm Kelvin shunt. Its pin 1 is the plug-side neutral tab (`NEUTRAL_
 - The valve relays K731 and K741 return through `VALVE_COM`, F731 and `NEUTRAL`.
 - The heater wall board's return lands on the `NEUTRAL` pour (sheet 101 puts that landing above the shunt), so heater on and off is also seen.
 - The logic supply module U301 (IRM-20), the zero-crossing optocoupler U602, the X2 capacitor C101 across line and neutral, the varistor RV101, the discharge strings R101 to R104 and the voltage divider return are all downstream of R105 and flow in the shunt.
-- Not through R105: current that leaves by protective earth, and any wire a harness joins to the plug neutral outside the board. The netlist shows none on the board; the plug-side neutral tab carries only R105 and test points.
+- Not through R105: current that leaves by protective earth, and any wire a harness joins to the plug neutral outside the board. The netlist shows none on the board; the plug-side neutral tab carries only its connector J103 and R105, and no test point.
 - The pump triacs carry no snubber (the unfitted positions R706 with C701 and R716 with C711 were removed on 2026-11-14). The TVS clamp across each triac (D701, D711, Littelfuse SMCJ400CA) passes 1 uA at most at its 400 V stand-off, above the 358 V peak of the supply, so it adds nothing the channel can see to the off-state baseline of its pump. A triac's own off-state leakage (T835-800B, DS2114 Table 4 p.3: 5 uA at most at 25 degC and 1 mA at most at VDRM and 125 degC; no typical figure is stated) is, at the 1 mA maximum, above the noise-only 3-sigma of one 20 ms estimate (0.59 mA, below) but a tenth of the 10 mA the channel calls marginal and far under the 50 mA it resolves with every output off, because the idle baseline does not repeat to 1 mA; it is not resolved in practice and is harmless.
 
 ## What the channel can resolve
@@ -38,7 +38,7 @@ The shunt gives 1 mV per amp, so 1 uV of signal is 1 mA.
 
 - **Gain.** The converter's gain is a register, so it is a firmware choice. Every board record assumes gain 32: full scale plus or minus 37.5 mV is 37.5 A peak (26.5 A rms), and 15 A rms (21.2 A peak) uses 57 % of it. Gain 64 would clip at the 15 A overload the records require the channel to read, so 32 is the highest gain that meets that.
 - **Quantisation.** 24 bits over 75 mV is 4.5 nV, or 4.5 uA of shunt current. Noise, not quantisation, sets the resolution.
-- **Noise.** The shunt is on channel 0, the channel the converter's datasheet characterises. It gives, for channel 0 at gain 32 with the inputs shorted, 1.75 uV rms at 4 kSPS (typical; SBASA56 Table 7-1, p.15), improving by the square root of 2 in global-chop mode, and a gain error of +-0.2 % at 25 degC (6.8, p.8; channel 1's is +-1 %). It states no maximum noise and nothing for noise picked up in the circuit. The sample rate and chop mode are firmware choices; the board's 8 MHz crystal at the default settings gives about 3.9 kSPS, taken here as 4 kSPS.
+- **Noise.** The shunt is on channel 0, the channel the converter's datasheet characterises. It gives, for channel 0 at gain 32 with the inputs shorted, 1.75 uV rms at 4 kSPS (typical; SBASA56 Table 7-1, p.15), improving by the square root of 2 in global-chop mode, and a gain error of +-0.2 % at 25 degC (6.8, p.8; channel 1's is +-1 %). It states no maximum noise and nothing for noise picked up in the circuit. The sample rate and chop mode are firmware choices; the board's 8 MHz oscillator Y601 at the default settings gives about 3.9 kSPS, taken here as 4 kSPS.
 - **Front end.** R607 and R608 are now 470 ohm. With C602 (4.7 nF across the pair) the corner is 36.0 kHz, far above 50 or 60 Hz, so the filter does not limit resolution.
 - **Offset.** 100 uV typical (330 uV at most) without chopping is 100 mA (330 mA); with global chop, 6 uV typical (100 uV at most). It matters only if the DC component of the reading is kept. With the mean over whole mains cycles removed, offset drops out. After the calibration of `DEL-HW-BRING-UP.C22`, only drift remains: for 30 degC from the calibration temperature, at most 15 mA without chopping and 9 mA with it.
 - **Windowing.** The converter's clock is not locked to the mains, so a window must end on a voltage zero crossing (channel 1, the voltage channel, samples the voltage at the same moment; the zero-crossing detector of sheet E2 also gives an edge at every crossing). A partial cycle adds an error comparable to the leak.
@@ -62,7 +62,7 @@ The shunt R105 is read by channel 0 of U601 (sheet E1: R607 and R608 to pins 9 a
 | Shunt signal for a 50 mA leak | 50 uV rms (1 mohm, 1 uV per mA) | R105, 1 mohm |
 | Converter noise, channel 0, gain 32, 4 kSPS, inputs shorted, 25 degC | 1.75 uV rms, typical, so 1.75 mA rms per sample | SBASA56 (September 2023) Table 7-1 p.15, OSR 1024 row, gain 32 column |
 | Signal to single-sample noise | 28.6 | 50 uV / 1.75 uV |
-| Data rate on the board | 3906 SPS (8.000 MHz crystal, NDIV = 2, OSR 1024), a little under the table's 4 kSPS row; noise is taken as stated | Y601 on sheet E1 |
+| Data rate on the board | 3906 SPS (8.000 MHz oscillator, SiT8008B, NDIV = 2, OSR 1024), a little under the table's 4 kSPS row; noise is taken as stated | Y601 on sheet E1 |
 | 1 sigma of one estimate, 20 ms window (78 samples) | 0.198 mA; 3 sigma 0.59 mA | 1.75 mA / sqrt(78) |
 | 3 sigma of a change against a baseline taken the same way, 20 ms | 0.84 mA, so 50 mA is 59 times it | times sqrt(2) |
 | Same, 200 ms (781 samples) | 0.27 mA, so 50 mA is 188 times it | |
@@ -81,7 +81,7 @@ No record holds an idle current figure. The estimate below is derived here and i
 |---|---|
 | IRM-20 supply module (about 0.3 to 0.5 A of 5 V load: controller, interlock coil, indicators; 78 % efficient; the rms current of a capacitor-input front end about twice its real component) | 20 to 40 mA |
 | C101, 0.1 uF across line and neutral, 253 V at 50 Hz (7.2 mA at 230 V; 8.7 mA at 60 Hz and 230 V, 9.5 mA at 60 Hz and 253 V) | 7.9 mA, in quadrature with the voltage |
-| Zero-crossing detector, about 143 kohm | 1.8 mA |
+| Zero-crossing detector, 118 kohm (R630 and R631, 59 kohm each) | 2.1 mA |
 | Voltage divider, 253 V over 0.9 Mohm | 0.28 mA |
 | Discharge strings R101 to R104, 1 Mohm | 0.25 mA |
 | Total | roughly 30 to 55 mA, mostly the module |

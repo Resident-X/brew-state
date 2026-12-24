@@ -83,7 +83,7 @@ key_signals:
 - name: converter data ready
   net: AMC_DRDY
   test_point: U601
-  block: 'AMC131M02: falls when a new pair of readings is ready; shows the converter is clocked, enabled and converting. IC pins only, no pad and no passive on the net: probe U601 pin 16 (SOIC-20W, 1.27 mm pitch) or U401 pin 57 (LQFP-100, 0.5 mm pitch) directly, with a fine-tip probe or a clip made for the package, taking care not to bridge a neighbouring leg'
+  block: 'AMC131M02: falls when a new pair of readings is ready; shows the converter is clocked, enabled and converting. IC pins only, no pad and no passive on the net: probe U601 pin 16 (SOIC-20W, 1.27 mm pitch) or U401 pin 63 (LQFP-100, 0.5 mm pitch) directly, with a fine-tip probe or a clip made for the package, taking care not to bridge a neighbouring leg'
 - name: converter clock
   net: AMC_CLKIN
   test_point: TP602

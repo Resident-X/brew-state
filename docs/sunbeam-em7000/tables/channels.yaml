@@ -752,12 +752,12 @@ rows:
   header and controller pins: none
   controller hardware: none
   origin: none
-  standing: Not fitted, no decision has added it
+  standing: 'No function uses one, and no decision has added one. The crystal for the controller''s own clock, Y402 with C416 and C417, is fitted on the main board by the owner''s decision of 2026-12-23'
   harness: none
   harness reason: none
   provenance:
     grade: owner statement
-    basis: 'reference-machine.md § Already fitted: "Not fitted: ... real-time clock"; no decision has added it'
+    basis: 'reference-machine.md § Already fitted: "Not fitted: ... real-time clock"; no decision has added it. The crystal: hardware/sunbeam-em7000/main-board/owner-sign-off.md, S-113'
 - id: current-sensing
   channel: Mains current sensing, the main board's aggregate current channel
   status: fitted on the main board

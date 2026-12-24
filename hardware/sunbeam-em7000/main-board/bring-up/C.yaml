@@ -45,15 +45,15 @@ connector_pins:
   - {pin: "J522.3", net: "BREW_SCL_X", class: signal, why: "USART1 TX of the controller (PB6), 3.3 V logic"}
   - {pin: "J522.4", net: "BREW_SDA_X", class: signal, why: "USART1 RX of the controller (PB7), 3.3 V logic"}
   - {pin: "J523.1", net: "+5V_SPAREA", class: power_leaving, why: "5 V supply of an analogue sensor through the PTC F526 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
-  - {pin: "J523.2", net: "SPAREA_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
+  - {pin: "J523.2", net: "SPAREA_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC F522, only if the link R542 is fitted; R542 is not fitted, so this pin is not fed"}
   - {pin: "J523.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J523.4", net: "SPAREA_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
   - {pin: "J524.1", net: "+5V_BREWA", class: power_leaving, why: "5 V supply of an analogue sensor through the PTC F527 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
-  - {pin: "J524.2", net: "BREWA_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
+  - {pin: "J524.2", net: "BREWA_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC F523, only if the link R543 is fitted; R543 is not fitted, so this pin is not fed"}
   - {pin: "J524.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J524.4", net: "BREWA_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
   - {pin: "J525.1", net: "+5V_SPAN2", class: power_leaving, why: "5 V supply of an analogue sensor through the PTC F528 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
-  - {pin: "J525.2", net: "SPAN2_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
+  - {pin: "J525.2", net: "SPAN2_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC F524, only if the link R544 is fitted; R544 is not fitted, so this pin is not fed"}
   - {pin: "J525.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J525.4", net: "SPAN2_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
   - {pin: "J570.1", net: "+5V_CURR1", class: power_leaving, why: "5 V supply of the current sensor through the PTC F570 (PTC 0.20 A hold) from +5V; nothing can power the board through it. Plug nothing into J570 until a sensor and lead are chosen and traced contact by contact: its order is +5V, signal, GND, where the flow header J520 with the same housing has +5V, GND, signal"}

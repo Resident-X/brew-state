@@ -9,8 +9,10 @@
 #   - KiCad cuts the track_angle and track_segment_length lists at 199; those classes are not here. silk_overlap is cut at 199 by KiCad too;
 #     the check treats it as capped only when the list reaches 199; below that the count is exact.
 #
-# BOARD: the neat low-voltage routing of this design, sha256 7d2345fef4d5080f2a34544aa8124c656171f8013d149f1b5588aaa1b455ba81 of the board file after the mains copper was re-laid, the low-voltage nets re-joined and the silkscreen rebuilt (2026-11-14). Counts are the lines
-# the check reports on it, with the creepage constraint left out of the copy of the rules KiCad read. After a change to the board take the
+# BOARD: the counts are the lines the check reports on the board of 2026-12-24, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759 of the
+# board file. The policy was first signed on the board of 2026-11-14, sha256 7d2345fef4d5080f2a34544aa8124c656171f8013d149f1b5588aaa1b455ba81, after the mains
+# copper was laid again, the low-voltage nets joined again and the silkscreen rebuilt. Counts are taken
+# with the creepage constraint left out of the copy of the rules KiCad read. After a change to the board take the
 # check's own lines again: a count above the recorded one fails, a count below is fine (lowering is the owner's).
 # IMPORT 2026-11-14: three more classes are marked WARNING with a count and a reason: test_point_courtyard, ground_return and
 # reference_off_silkscreen. The per-place neatness lines (pad corner, pad entry, detour, decoupling via, starved thermal, the Y402 library

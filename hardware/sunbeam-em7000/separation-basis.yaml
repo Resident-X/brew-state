@@ -783,7 +783,7 @@ accepted_exceptions:
     constraint: creepage
     between: ["R605.1", "R605.2"]
     accepted_mm: 0.85
-    reason: "The pitch of R605 forces the gap: its pads 1 (on VMEAS_DIV) and 2 (on AMC_AIN0P) stand 0.85 mm apart edge to edge in the committed layout, on the land pattern the part is drawn with. Both nets are in set N, the nets that ride on mains neutral, so the voltage across the gap is under 10 V rms at the top of the declared span. The part is not changed, and the entry excuses only this pair of pads."
+    reason: "The pitch of R605 forces the gap: its pads 1 (on VMEAS_DIV) and 2 (on AMC_AIN1P) stand 0.85 mm apart edge to edge in the committed layout, on the land pattern the part is drawn with. Both nets are in set N, the nets that ride on mains neutral, so the voltage across the gap is under 10 V rms at the top of the declared span. The part is not changed, and the entry excuses only this pair of pads."
     bounded_by: "The energy the neutral-referenced circuit can supply (the AMC131M02's isolated high-side supply, the shunt and the divider resistors), and for any path from these nets to the line the entry fuse F101 and the branch fuses; proposed by the drafter for the owner to accept or correct."
     accepted_by: "David Baker (owner), accepted in session 2026-11-18, words \"I accept the separation basis record as signed.\""
     accepted_on: "2026-11-18"
@@ -791,7 +791,7 @@ accepted_exceptions:
     constraint: creepage
     between: ["R607.1", "R607.2"]
     accepted_mm: 0.85
-    reason: "The pitch of R607 forces the gap: its pads 1 (on SHUNT_SENSE_IN) and 2 (on AMC_AIN1P) stand 0.85 mm apart edge to edge in the committed layout, on the land pattern the part is drawn with. Both nets are in set N, the nets that ride on mains neutral, so the voltage across the gap is under 10 V rms at the top of the declared span. The part is not changed, and the entry excuses only this pair of pads."
+    reason: "The pitch of R607 forces the gap: its pads 1 (on SHUNT_SENSE_IN) and 2 (on AMC_AIN0P) stand 0.85 mm apart edge to edge in the committed layout, on the land pattern the part is drawn with. Both nets are in set N, the nets that ride on mains neutral, so the voltage across the gap is under 10 V rms at the top of the declared span. The part is not changed, and the entry excuses only this pair of pads."
     bounded_by: "The energy the neutral-referenced circuit can supply (the AMC131M02's isolated high-side supply, the shunt and the divider resistors), and for any path from these nets to the line the entry fuse F101 and the branch fuses; proposed by the drafter for the owner to accept or correct."
     accepted_by: "David Baker (owner), accepted in session 2026-11-18, words \"I accept the separation basis record as signed.\""
     accepted_on: "2026-11-18"
@@ -799,7 +799,7 @@ accepted_exceptions:
     constraint: creepage
     between: ["R608.1", "R608.2"]
     accepted_mm: 0.85
-    reason: "The pitch of R608 forces the gap: its pads 1 (on SHUNT_SENSE_NEUTRAL) and 2 (on AMC_AIN1N) stand 0.85 mm apart edge to edge in the committed layout, on the land pattern the part is drawn with. Both nets are in set N, the nets that ride on mains neutral, so the voltage across the gap is under 10 V rms at the top of the declared span. The part is not changed, and the entry excuses only this pair of pads."
+    reason: "The pitch of R608 forces the gap: its pads 1 (on SHUNT_SENSE_NEUTRAL) and 2 (on AMC_AIN0N) stand 0.85 mm apart edge to edge in the committed layout, on the land pattern the part is drawn with. Both nets are in set N, the nets that ride on mains neutral, so the voltage across the gap is under 10 V rms at the top of the declared span. The part is not changed, and the entry excuses only this pair of pads."
     bounded_by: "The energy the neutral-referenced circuit can supply (the AMC131M02's isolated high-side supply, the shunt and the divider resistors), and for any path from these nets to the line the entry fuse F101 and the branch fuses; proposed by the drafter for the owner to accept or correct."
     accepted_by: "David Baker (owner), accepted in session 2026-11-18, words \"I accept the separation basis record as signed.\""
     accepted_on: "2026-11-18"
