@@ -30,6 +30,6 @@ vpol#branch                                  0
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 60107
-ipeak               =  -1.04958e-01 at=  1.01396e-03
+No. of Data Rows : 60134
+ipeak               =  -1.04958e-01 at=  1.02582e-03
 Note: Simulation executed from .control section 

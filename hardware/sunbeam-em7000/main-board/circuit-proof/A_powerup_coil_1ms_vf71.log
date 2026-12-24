@@ -18,8 +18,8 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                      0
 pol_buf                                      0
-pol_node_a                        -1.05967e-32
-pol_gate_a                         4.01412e-39
+pol_node_a                        -1.06026e-32
+pol_gate_a                         4.01637e-39
 pol_mid                            1.09664e-32
 pol_node_b                        -1.06026e-32
 pol_gate_b                         4.01637e-39

@@ -30,7 +30,7 @@ print("fixed part of the budget: %.2f + %.1f + %.1f = %.2f ms ; with the coil pe
 print("largest coil inductance meeting %.0f ms: (%.0f - %.2f)/%.3f = %.2f H" % (interval, interval, fixed, perH, (interval-fixed)/perH))
 print("at 1.68 H (the record's bound): total %.2f ms, margin %.2f ms" % (fixed + 1.68*perH, interval - fixed - 1.68*perH))
 print("zener shorted (diode alone clamps, BAS116 fit): %.2f ms/H -> %.2f ms + L x %.2f ; largest L meeting 100 ms: %.2f H" % (coil_h_zs, fixed, coil_h_zs, (interval-fixed)/coil_h_zs))
-for c in ("L0_fix","L1_fix","L2_fix","L3_fix","L0_rec"):
+for c in ("L0_fix","L1_fix","L2_fix","L3_fix","L2_fix_4V69","L0_rec"):
     print("hold %s: gate minimum before the next 12 ms edge %.3f V ; time above 1.8 V after an edge %.2f ms ; margin to 12 ms %.2f ms" % (c, val(f"A_hold_{c}.log","gmina"), val(f"A_hold_{c}.log","tabove_after_edge")*1e3, val(f"A_hold_{c}.log","tabove_after_edge")*1e3-12))
 for T in ("25C","70C"):
     v = val(f"A_pickup_{T}.log","vcoil"); p = val(f"A_pickup_{T}.log","vpickup_limit")
@@ -42,8 +42,8 @@ print("surface leakage from +5V to each gate node, output held low after pumping
 for tag in ("20M_fix", "10M_fix", "5M_fix", "2M_fix", "50M_old", "10M_old"):
     n = f"A_leak_{tag}.log"
     print("  %-8s %.3f V, %s" % (tag, val(n, "vgenda"), ("%.2f ms" % (val(n, "tdeca", 0) * 1e3)) if val(n, "tdeca", 0) else "never under 0.6 V"))
-print("minimum pulse phases, shortest-hold corner, rail 4.75 V, edges every 12 ms: gate minimum before the last edge / peak after it (L0 no leakage, L2 datasheet limits)")
-for tag, mode, w in (("fix","high",25),("fix","high",50),("fix","low",50),("fix","low",100),("old","high",25),("old","low",25)):
+print("minimum pulse phases, shortest-hold corner, R202 at 12.65 nF, rail 4.69 V (old: 4.75 V), edges every 12 ms: gate minimum before the last edge / peak after it (L0 no leakage, L2 datasheet limits)")
+for tag, mode, w in (("fix","high",25),("fix","high",50),("fix","low",100),("fix","low",150),("old","high",25),("old","low",25)):
     row = []
     for case in ("L0","L2"):
         try:
@@ -69,4 +69,8 @@ print("faults while the controller toggles, fault at 50 ms, gate decay to 0.6 V 
 for f in ("u201_high", "u201_low", "u203_high", "u203_low", "interstage_open"):
     n = f"A_fault_{f}.log"
     print("  %-16s %.2f ms, %.1e V" % (f, val(n, "tdeca") * 1e3, max(val(n, "vlatea"), val(n, "vlateb"))))
+print("controller pins 63 and 64 bridged, controller in reset (3.6 V pulses of 500 ns every 256 us from U601's data-ready output), rail 5.25 V, FETs at 0.6 V, coil 55.8 ohm:")
+for tag in ("fitted", "open"):
+    n = f"A_bridge_reset_{tag}.log"
+    print("  R202 %-7s U201 input peak %.2f V, gate peak %.2f V, coil current peak %.1f mA" % (tag, val(n, "vinmax"), max(0, val(n, "vgmaxa")), val(n, "icoilmax") * 1e3))
 print("delay from POL_OUT to POL_BUF (50 %% of POL_OUT to 2.6 V of the buffer output, into the pump network): rising %.0f ns, falling %.0f ns, plus the sheet's 2 x 9 ns propagation (SN74AHCT1G14 tPLH/tPHL max, 50 pF, -40..85 C) not in the switch model" % (val("A_delay.log", "tdelay_rise") * 1e9, val("A_delay.log", "tdelay_fall") * 1e9))

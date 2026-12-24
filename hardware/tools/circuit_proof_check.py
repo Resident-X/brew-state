@@ -62,7 +62,10 @@ SCALES = {
 }
 NUMBER = re.compile(r"^([0-9]*\.?[0-9]+(?:e[-+]?[0-9]+)?)(meg|mil|[tgkmunpf])?[a-z]*$", re.IGNORECASE)
 PLAIN_NUMBER = re.compile(r"^-?[0-9]*\.?[0-9]+(?:e[-+]?[0-9]+)?$", re.IGNORECASE)
-DECK_PART = re.compile(r"^\s*([RC][0-9]{3,4})\s+\S+\s+\S+\s+(\S+)", re.IGNORECASE)
+# a deck line for a board part, by the part's designator. A simulator takes an element's kind from its first letter, so a
+# capacitor fitted at a resistor's position R202 is written CR202 and is held to R202; an RC202 is a part's own resistance
+# (the ESR of C202) and is no board part.
+DECK_PART = re.compile(r"^\s*(?:C(?=R[0-9]))?([RC][0-9]{3,4})\s+\S+\s+\S+\s+(\S+)", re.IGNORECASE)
 MEASUREMENT = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\s*=\s*(\S+)")
 PLAIN_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 DECLARED_MEASUREMENT = re.compile(r"^\s*\.?meas(?:ure)?\s+\w+\s+([A-Za-z][A-Za-z0-9_]*)\b", re.IGNORECASE)

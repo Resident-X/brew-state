@@ -12,7 +12,7 @@ range figure (reads 253 V rms = 358 V peak with every tolerance high): MET
 == channel 1: element stress (limiting element voltage, power at 70 degC air)
 each of R601..R603 at 253 V rms: 84.3 V rms (119.2 V peak) against 200 V max working: 42 %
 each: power 23.9 mW against 1000 mW at 70 degC ambient: 2.4 %
-entry varistor clamp 775 V across the chain: 258 V each against 400 V max overload (5 s); above the 200 V working figure for the transient; the maker states no microsecond surge rating
+entry varistor clamp 983 V across the chain: 328 V each against 400 V max overload (5 s); above the 200 V working figure for the transient; the maker states no microsecond surge rating
 one of the three shorted: 126 V rms across each remaining: 63 % of 200 V (two in the chain would leave one at 253 V, over 200 V)
 R604: 216.9 mV rms, 62.7 uW against 100 mW
 derating curve at 70 degC air: 100 % of rating (flat to 70 degC); the part's own rise at 24 mW is 2.4 % of the 1 W it is rated for

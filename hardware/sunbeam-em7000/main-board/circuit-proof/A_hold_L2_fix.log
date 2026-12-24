@@ -30,8 +30,8 @@ vpol#branch                                  0
 vsup#branch                        -4.7468e-05
 
 
-No. of Data Rows : 80702
-vpeaka              =  3.25478e+00 at=  1.18098e-01
-gmina               =  1.96437e+00 at=  1.17997e-01
-tabove_after_edge   =  1.39064e-02 targ=  1.31906e-01 trig=  1.18000e-01
+No. of Data Rows : 81315
+vpeaka              =  3.24891e+00 at=  1.18096e-01
+gmina               =  1.96547e+00 at=  1.17995e-01
+tabove_after_edge   =  1.39171e-02 targ=  1.31917e-01 trig=  1.18000e-01
 Note: Simulation executed from .control section 

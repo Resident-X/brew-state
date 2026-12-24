@@ -112,8 +112,8 @@ for worst in (False, True):
 T_TYP, T_WORST = turnoff(False)[0], turnoff(True)[0]
 # Time available after the supervisor trips (VDD 2.87 V, the lowest trip) until VDD reaches 1.65 V (operating limit with the rail at 5.25 V)
 # and 1.25 V (absolute maximum, 5.25 V - 4.0 V). Load-side +3V3 capacitance 8.3 uF nominal (C401..C409, C422, C521, C609..C611, C641,
-# C642, C646, C647, C673, C678); load 0.293 A, the rail's stated maximum, as a constant current (fastest fall) or as 11.3 ohm.
-C3, I3, R3 = 8.3e-6, 0.293, 3.3 / 0.293
+# C642, C646, C647, C673, C678); load 0.301 A, the rail's stated maximum, as a constant current (fastest fall) or as 11.3 ohm.
+C3, I3, R3 = 8.3e-6, 0.301, 3.3 / 0.301
 
 
 def avail(v_end):

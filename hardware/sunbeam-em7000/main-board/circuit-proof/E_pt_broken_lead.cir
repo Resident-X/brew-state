@@ -1,0 +1,31 @@
+In-stream probe 1 front end: how long a broken RTDIN+ lead takes to show on the reading (4-wire PT1000 at 0 degC, the slowest case of E_pt_combinations.log)
+* Sheet "In-stream temperature converters".  Refs and values are the sheet's; channel 2 is the same.  J622 and J623 off, J624 on pins 1-2, J621 off.
+* The lead on header pin 2 opens at 10 ms.  R649 then charges C640 towards the bias; the reading passes 220 degC, the threshold for D7, at
+* 1831.88 ohm, 0.434095 of the reference.  Ileak is the converter's largest input leakage, 14 nA, in the direction that slows it.
+R640 PT1_BIAS PT1_REFN 4.22k
+R643 PT1_BIAS PT1_REFX 470
+Rj621 PT1_REFX PT1_REFN 1e9
+C640 PT1_RTDINP PT1_RTDINN 100n
+R649 PT1_BIAS PT1_RTDINP 10Meg
+R651 PT1_BIAS PT1_RTDINN 10Meg
+Ileak PT1_RTDINP 0 14n
+Rsp PT1_REFN PT1_FORCEP 50
+Rrtd PT1_RTD_TOP PT1_RTD_BOT 1000
+Rl1 PT1_FORCEP PT1_RTD_TOP 0.3
+Sl2 PT1_RTDINP PT1_RTD_TOP CTL 0 SWL
+Rl3 PT1_RTDINN PT1_RTD_BOT 0.3
+Rl4 PT1_FORCEN PT1_RTD_BOT 0.3
+Rsn PT1_FORCEN 0 50
+Vctl CTL 0 PWL(0 1 10m 1 10.001m 0)
+.model SWL SW(vt=0.5 vh=0.1 ron=0.3 roff=1e13)
+Vb VB 0 PULSE(0 2.0 10u 1u 1u 1 2)
+Rb VB PT1_BIAS 30
+Bq PT1_Q 0 V=(v(PT1_RTDINP)-v(PT1_RTDINN))/(v(PT1_BIAS)-v(PT1_REFN)+1e-9)
+.options abstol=1e-13 gmin=1e-15
+.tran 20u 500m 0 50u
+.control
+run
+meas tran ratio_before FIND v(PT1_Q) AT=9m
+meas tran t_shown TRIG AT=10.001m TARG v(PT1_Q) VAL=0.434095 RISE=1 TD=10.001m
+.endc
+.end

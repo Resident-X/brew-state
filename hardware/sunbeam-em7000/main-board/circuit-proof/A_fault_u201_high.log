@@ -32,10 +32,10 @@ vpol#branch                                  0
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 76341
-vprea               =  3.98938e+00 at=  4.02578e-02
-tdeca               =  4.64350e-02 targ=  9.64350e-02 trig=  5.00000e-02
-tdecb               =  4.64350e-02 targ=  9.64350e-02 trig=  5.00000e-02
-vlatea              =  5.37825e-07 at=  5.00005e-01
-vlateb              =  5.37825e-07 at=  5.00005e-01
+No. of Data Rows : 78294
+vprea               =  3.98935e+00 at=  4.02609e-02
+tdeca               =  4.61411e-02 targ=  9.61411e-02 trig=  5.00000e-02
+tdecb               =  4.61411e-02 targ=  9.61411e-02 trig=  5.00000e-02
+vlatea              =  5.32413e-07 at=  5.00005e-01
+vlateb              =  5.32413e-07 at=  5.00005e-01
 Note: Simulation executed from .control section 

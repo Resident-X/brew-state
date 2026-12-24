@@ -1,33 +1,34 @@
 gate decay, start at the rail top, to 0.6 V (sourced threshold) : 62.86 ms ; to 0.5 V (the record's end point): 68.15 ms
-gate decay, start as pumped, either held level, fixed circuit   : 54.76 ms
-gate decay, record's 19-part circuit: output held low 55.70 ms; output held HIGH 259.3 ms
+gate decay, start as pumped, either held level, fixed circuit   : 54.77 ms
+gate decay, record's 19-part circuit: output held low 55.72 ms; output held HIGH 259.3 ms
 coil decay per henry: sim 5.733 ms/H (diode ~0) ; sim with the BAS116 fit 5.639 ms/H ; analytic 6.159 ms/H
 fixed part of the budget: 62.86 + 1.0 + 8.0 = 71.86 ms ; with the coil per henry 6.159 ms/H the removal time is 71.86 ms + L x 6.159
 largest coil inductance meeting 100 ms: (100 - 71.86)/6.159 = 4.57 H
 at 1.68 H (the record's bound): total 82.21 ms, margin 17.79 ms
 zener shorted (diode alone clamps, BAS116 fit): 26.58 ms/H -> 71.86 ms + L x 26.58 ; largest L meeting 100 ms: 1.06 H
-hold L0_fix: gate minimum before the next 12 ms edge 2.090 V ; time above 1.8 V after an edge 15.76 ms ; margin to 12 ms 3.76 ms
-hold L1_fix: gate minimum before the next 12 ms edge 2.084 V ; time above 1.8 V after an edge 15.66 ms ; margin to 12 ms 3.66 ms
-hold L2_fix: gate minimum before the next 12 ms edge 1.964 V ; time above 1.8 V after an edge 13.91 ms ; margin to 12 ms 1.91 ms
-hold L3_fix: gate minimum before the next 12 ms edge 2.069 V ; time above 1.8 V after an edge 15.42 ms ; margin to 12 ms 3.42 ms
-hold L0_rec: gate minimum before the next 12 ms edge 2.553 V ; time above 1.8 V after an edge 20.79 ms ; margin to 12 ms 8.79 ms
+hold L0_fix: gate minimum before the next 12 ms edge 2.091 V ; time above 1.8 V after an edge 15.77 ms ; margin to 12 ms 3.77 ms
+hold L1_fix: gate minimum before the next 12 ms edge 2.085 V ; time above 1.8 V after an edge 15.67 ms ; margin to 12 ms 3.67 ms
+hold L2_fix: gate minimum before the next 12 ms edge 1.965 V ; time above 1.8 V after an edge 13.92 ms ; margin to 12 ms 1.92 ms
+hold L3_fix: gate minimum before the next 12 ms edge 2.070 V ; time above 1.8 V after an edge 15.43 ms ; margin to 12 ms 3.43 ms
+hold L2_fix_4V69: gate minimum before the next 12 ms edge 1.933 V ; time above 1.8 V after an edge 13.55 ms ; margin to 12 ms 1.55 ms
+hold L0_rec: gate minimum before the next 12 ms edge 2.555 V ; time above 1.8 V after an edge 20.82 ms ; margin to 12 ms 8.82 ms
 pick-up 25C: coil voltage 4.127 V against 3.50 V : margin 0.627 V (17.9 %)
 pick-up 70C: coil voltage 4.312 V against 4.20 V : margin 0.112 V (2.7 %)
-rest states, drawn circuit, gate decay from the last pump to 0.6 V: high 58.90 ms, low 56.14 ms, float 55.33 ms (budget term 62.86 ms)
+rest states, drawn circuit, gate decay from the last pump to 0.6 V: high 58.91 ms, low 56.15 ms, float 55.84 ms (budget term 62.86 ms)
 surface leakage from +5V to each gate node, output held low after pumping, slowest corner, rail 5.25 V: gate level at the end / time from the last edge to 0.6 V (a measure that never triggers means the gate stays above 0.6 V)
-  20M_fix  0.071 V, 58.49 ms
-  10M_fix  0.140 V, 61.17 ms
-  5M_fix   0.273 V, 68.02 ms
+  20M_fix  0.071 V, 58.50 ms
+  10M_fix  0.140 V, 61.18 ms
+  5M_fix   0.273 V, 68.03 ms
   2M_fix   0.633 V, never under 0.6 V
-  50M_old  0.536 V, 104.86 ms
+  50M_old  0.536 V, 104.87 ms
   10M_old  1.904 V, never under 0.6 V
-minimum pulse phases, shortest-hold corner, rail 4.75 V, edges every 12 ms: gate minimum before the last edge / peak after it (L0 no leakage, L2 datasheet limits)
-  fix high phase  25 us: L0 1.889 / 3.039 V; L2 1.747 / 2.985 V
-  fix high phase  50 us: L0 2.020 / 3.246 V; L2 1.886 / 3.205 V
-  fix low  phase  50 us: L0 1.776 / 2.801 V; L2 1.648 / 2.761 V
-  fix low  phase 100 us: L0 1.954 / 3.086 V; L2 1.828 / 3.049 V
-  old high phase  25 us: L0 2.373 / 3.865 V
-  old low  phase  25 us: L0 2.011 / 3.254 V
+minimum pulse phases, shortest-hold corner, R202 at 12.65 nF, rail 4.69 V (old: 4.75 V), edges every 12 ms: gate minimum before the last edge / peak after it (L0 no leakage, L2 datasheet limits)
+  fix high phase  25 us: L0 1.939 / 3.116 V; L2 1.802 / 3.070 V
+  fix high phase  50 us: L0 2.006 / 3.221 V; L2 1.874 / 3.182 V
+  fix low  phase 100 us: L0 1.904 / 3.004 V; L2 1.778 / 2.967 V
+  fix low  phase 150 us: L0 1.957 / 3.090 V; L2 1.832 / 3.053 V
+  old high phase  25 us: L0 2.379 / 3.871 V
+  old low  phase  25 us: L0 1.482 / 2.392 V
 buffer peak current: 105.0 mA at 87.5 ohm, 107.4 mA at the sheet's 77.5 ohm (against +-25 mA continuous, no transient figure stated)
 supply ramps, controller output undriven (reset): rail ramp / gate peak / time above 0.6 V / above 0.73 V / coil current peak, time at or above the 51.3 mA pick-up current (FETs at 0.6 V, coil 68.2 ohm)
      1 ms: 0.823 V, 9.2 ms, 3.5 ms ; coil 6.2 mA, 0.0 ms at or above pick-up current
@@ -45,9 +46,12 @@ supply ramps, controller output driven LOW: 1 ms gate 0.823 V; 20 ms gate 0.810 
 1 ms dips to 0 / 2 / 3 / 4 V and back: output held low gate peak 0.827 V, 0.000 V, 0.000 V, 0.000 V ; output held high 3.309 V, 1.751 V, 0.977 V, 0.215 V
 ramps down, output undriven: gate peak 1 ms 9.3e-09 V, 20 ms 1.5e-07 V, 200 ms 1.0e-06 V
 faults while the controller toggles, fault at 50 ms, gate decay to 0.6 V from the fault, gate at 0.5 s or later:
-  u201_high        46.43 ms, 5.4e-07 V
+  u201_high        46.14 ms, 5.3e-07 V
   u201_low         58.90 ms, 8.3e-07 V
   u203_high        58.90 ms, 8.3e-07 V
-  u203_low         46.43 ms, 5.4e-07 V
+  u203_low         46.14 ms, 5.3e-07 V
   interstage_open  58.90 ms, 8.3e-07 V
-delay from POL_OUT to POL_BUF (50 % of POL_OUT to 2.6 V of the buffer output, into the pump network): rising 7034 ns, falling 37 ns, plus the sheet's 2 x 9 ns propagation (SN74AHCT1G14 tPLH/tPHL max, 50 pF, -40..85 C) not in the switch model
+controller pins 63 and 64 bridged, controller in reset (3.6 V pulses of 500 ns every 256 us from U601's data-ready output), rail 5.25 V, FETs at 0.6 V, coil 55.8 ohm:
+  R202 fitted  U201 input peak 0.24 V, gate peak 0.00 V, coil current peak 0.0 mA
+  R202 open    U201 input peak 3.57 V, gate peak 3.11 V, coil current peak 91.4 mA
+delay from POL_OUT to POL_BUF (50 % of POL_OUT to 2.6 V of the buffer output, into the pump network): rising 18896 ns, falling 22344 ns, plus the sheet's 2 x 9 ns propagation (SN74AHCT1G14 tPLH/tPHL max, 50 pF, -40..85 C) not in the switch model

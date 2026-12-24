@@ -11,6 +11,8 @@ Produced 2026-11-05 from board commit c25f3af6, by Claude agents; models, no phy
 
 "Worst case" means every part at its limit at once; the real error is usually smaller (my estimate: about a third for sums of independent parts).
 
+**Parts changed since (2026-12-24).** The figures below stay as they were worked on 2026-11-05. On the present board the thermistor clamps D502, D504 and D506 are BAS70W-04, so the leakage share in 3.1 falls and the front end's 1.05 degC becomes 0.68 degC (`circuit-proof/C_front_ends.log`); the RTD references R640 and R645 are 4.22 kohm 0.1 % 10 ppm/K, with R643 and R648 (470 ohm 0.1 % 10 ppm/K) beside them for a PT100, and section 3.7's 1.04 degC at 150 degC becomes 0.88 degC (PT100) and 0.86 degC (PT1000) at 205 degC (`circuit-proof/E_pt_combinations.log`, which replaces E_pt_budget).
+
 ## 0. Short answer
 
 - Better resistors matter in **two places**: the **mains voltage divider** (R601-R604) and the **current shunt R105**. Everywhere else they do not change the answer by 20 %.

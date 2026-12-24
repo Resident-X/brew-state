@@ -30,10 +30,10 @@ PASS  pin voltage in a normal brown-out: rail at most +5V; VDD within 0.35 V of 
 == +3V3 lost alone while +5V and the anode rail stay up (a fault-only residual)
    turn-off after reset, typical: supervisor 10.0 + NRST (C418) 24.5 + Q821 gate to plateau 10.6 + Q821 Miller 19.1 + Q822 gate pull-up 30.8 + rail 1.9 us -> 78 us (Miller and pull-up overlap: the longer counted)
    turn-off after reset, worst: supervisor 10.0 + NRST (C418) 27.4 + Q821 gate to plateau 20.0 + Q821 Miller 39.3 + Q822 gate pull-up 41.7 + rail 1.9 us -> 140 us
-   time available after the trip: operating limit 35 to 52 us, absolute maximum 46 to 78 us (constant-current to resistive load)
-   at the typical turn-off (78 us, constant-current load) VDD is 0.13 V: the key pin at 5.25 V is 1.12 V over the absolute maximum (VDD + 4.0 V) and 1.52 V over the operating limit, for 32 us
-   at the worst turn-off (140 us, constant-current load) VDD is 0.00 V: the key pin at 5.25 V is 1.25 V over the absolute maximum (VDD + 4.0 V) and 1.65 V over the operating limit, for 94 us
+   time available after the trip: operating limit 34 to 50 us, absolute maximum 45 to 76 us (constant-current to resistive load)
+   at the typical turn-off (78 us, constant-current load) VDD is 0.05 V: the key pin at 5.25 V is 1.20 V over the absolute maximum (VDD + 4.0 V) and 1.60 V over the operating limit, for 33 us
+   at the worst turn-off (140 us, constant-current load) VDD is 0.00 V: the key pin at 5.25 V is 1.25 V over the absolute maximum (VDD + 4.0 V) and 1.65 V over the operating limit, for 96 us
    current per indicator element meanwhile: at most 5.25 V / 300 ohm = 17.5 mA (330 ohm element 15.9 mA), VF taken as 0 and the pin at 0 V; 35.0 mA on a two-element line
-RESIDUAL  +3V3 lost alone: NOT inside the pin limit by these figures (turn-off 78 us typical, 140 us worst, against 46 to 78 us available to the absolute maximum); a fault-only residual accepted by the owner (S-88 of owner-sign-off.md), held at bring-up by the rule not to remove +3V3 while firmware drives ANODE_GATE
+RESIDUAL  +3V3 lost alone: NOT inside the pin limit by these figures (turn-off 78 us typical, 140 us worst, against 45 to 76 us available to the absolute maximum); a fault-only residual accepted by the owner (S-88 of owner-sign-off.md), held at bring-up by the rule not to remove +3V3 while firmware drives ANODE_GATE
 
 SUMMARY: 0 failing []

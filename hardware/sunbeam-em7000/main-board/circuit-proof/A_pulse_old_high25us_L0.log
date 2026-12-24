@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: interlock pulse phases: high phase 25 us, rest of the 12 ms period the other level, leakage case l0, values old
+Circuit: interlock pulse phases: high phase 25 us, rest of the 12 ms period the other level, leakage case l0, values old, rail 4.75 v
 
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
@@ -30,7 +30,7 @@ vpol#branch                                  0
 vsup#branch                        -4.7468e-05
 
 
-No. of Data Rows : 100822
-gmina               =  2.37332e+00 at=  1.41999e-01
-vpeaka              =  3.86543e+00 at=  1.42025e-01
+No. of Data Rows : 100852
+gmina               =  2.37921e+00 at=  1.41999e-01
+vpeaka              =  3.87149e+00 at=  1.42047e-01
 Note: Simulation executed from .control section 

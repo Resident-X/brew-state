@@ -1,0 +1,68 @@
+copper from 85 degC to the start of melting, no heat lost: 78740 A2s per mm4 (a strip melts at that times its cross-section squared)
+
+Entry copper, RV101 shorted
+LINE_IN, J102 to F101:
+  all faces together, 600 A: 0.92 mohm at 85 degC, starts to melt at 4485 A2s, first at (13.2, 96.9) mm on F.Cu; hottest copper as F101 melts 185 degC
+  all faces together, 1700 A: 0.92 mohm at 85 degC, starts to melt at 3755 A2s, first at (13.2, 96.9) mm on F.Cu; hottest copper as F101 melts 219 degC
+  share of the current at the copper that melts first: F.Cu 52 percent, B.Cu 48 percent
+LINE, F101 to RV101:
+  all faces together, 600 A: 4.37 mohm at 85 degC, starts to melt at 2400 A2s, first at (22.1, 73.6) mm on B.Cu; hottest copper as F101 melts 285 degC
+  all faces together, 1700 A: 4.37 mohm at 85 degC, starts to melt at 1930 A2s, first at (22.1, 73.6) mm on B.Cu; hottest copper as F101 melts 353 degC
+  share of the current at the copper that melts first: F.Cu 0 percent, B.Cu 100 percent
+NEUTRAL, RV101 to R105:
+  all faces together, 600 A: 1.75 mohm at 85 degC, starts to melt at 1895 A2s, first at (5.0, 82.2) mm on F.Cu; hottest copper as F101 melts 262 degC
+  all faces together, 1700 A: 1.75 mohm at 85 degC, starts to melt at 1735 A2s, first at (3.0, 83.2) mm on F.Cu; hottest copper as F101 melts 325 degC
+  share of the current at the copper that melts first: F.Cu 100 percent, In2.Cu 0 percent, B.Cu 0 percent
+NEUTRAL_IN, R105 to J103:
+  all faces together, 600 A: 0.37 mohm at 85 degC, starts to melt at 1645 A2s, first at (8.0, 86.8) mm on F.Cu; hottest copper as F101 melts 343 degC
+  all faces together, 1700 A: 0.37 mohm at 85 degC, starts to melt at 1135 A2s, first at (8.0, 86.8) mm on F.Cu; hottest copper as F101 melts 545 degC
+  share of the current at the copper that melts first: F.Cu 100 percent, B.Cu 0 percent
+One face carrying the whole current, its neighbour carrying none
+LINE_IN, J102 to F101, front: narrowest width clear of the end pads 3.60 mm, a long strip of which melts at 1249 A2s
+  alone, 600 A: 1.78 mohm at 85 degC, starts to melt at 1030 A2s, first at (13.2, 96.9) mm on F.Cu; hottest copper as F101 melts 522 degC
+  alone, 1700 A: 1.78 mohm at 85 degC, starts to melt at 945 A2s, first at (13.5, 96.9) mm on F.Cu; hottest copper as F101 melts 655 degC
+LINE_IN, J102 to F101, back: narrowest width clear of the end pads 3.60 mm, a long strip of which melts at 1249 A2s
+  alone, 600 A: 1.92 mohm at 85 degC, starts to melt at 1025 A2s, first at (13.2, 96.9) mm on B.Cu; hottest copper as F101 melts 526 degC
+  alone, 1700 A: 1.92 mohm at 85 degC, starts to melt at 940 A2s, first at (13.5, 96.9) mm on B.Cu; hottest copper as F101 melts 662 degC
+LINE, F101 to K201, front: narrowest width clear of the end pads 4.40 mm, a long strip of which melts at 1867 A2s
+  alone, 600 A: 1.93 mohm at 85 degC, starts to melt at 1615 A2s, first at (36.6, 96.1) mm on F.Cu; hottest copper as F101 melts 348 degC
+  alone, 1700 A: 1.93 mohm at 85 degC, starts to melt at 1280 A2s, first at (32.6, 98.9) mm on F.Cu; hottest copper as F101 melts 449 degC
+LINE, F101 to K201, back: narrowest width clear of the end pads 5.95 mm, a long strip of which melts at 3417 A2s
+  alone, 600 A: 1.56 mohm at 85 degC, starts to melt at 3110 A2s, first at (36.7, 90.4) mm on B.Cu; hottest copper as F101 melts 218 degC
+  alone, 1700 A: 1.56 mohm at 85 degC, starts to melt at 2370 A2s, first at (43.7, 87.9) mm on B.Cu; hottest copper as F101 melts 272 degC
+LINE, K201 to RV101, back (the front has no copper between them): narrowest width clear of the end pads 5.60 mm, a long strip of which melts at 3020 A2s
+  alone, 600 A: 3.74 mohm at 85 degC, starts to melt at 2325 A2s, first at (22.2, 73.7) mm on B.Cu; hottest copper as F101 melts 288 degC
+  alone, 1700 A: 3.74 mohm at 85 degC, starts to melt at 1875 A2s, first at (22.2, 73.7) mm on B.Cu; hottest copper as F101 melts 356 degC
+NEUTRAL, RV101 to J110, back: narrowest width clear of the end pads 5.36 mm, a long strip of which melts at 2773 A2s
+  alone, 600 A: 1.91 mohm at 85 degC, starts to melt at 1415 A2s, first at (7.5, 62.2) mm on B.Cu; hottest copper as F101 melts 385 degC
+  alone, 1700 A: 1.91 mohm at 85 degC, starts to melt at 1095 A2s, first at (7.5, 62.2) mm on B.Cu; hottest copper as F101 melts 506 degC
+NEUTRAL, J110 to R105, front (R105 stands on the front alone): narrowest width clear of the end pads 4.67 mm, a long strip of which melts at 2102 A2s
+  alone, 600 A: 0.38 mohm at 85 degC, starts to melt at 1830 A2s, first at (4.5, 81.9) mm on F.Cu; hottest copper as F101 melts 304 degC
+  alone, 1700 A: 0.38 mohm at 85 degC, starts to melt at 1545 A2s, first at (4.2, 81.4) mm on F.Cu; hottest copper as F101 melts 370 degC
+NEUTRAL_IN, R105 to J103, front (R105 stands on the front alone): narrowest width clear of the end pads 4.61 mm, a long strip of which melts at 2049 A2s
+  alone, 600 A: 0.37 mohm at 85 degC, starts to melt at 1645 A2s, first at (8.0, 86.8) mm on F.Cu; hottest copper as F101 melts 343 degC
+  alone, 1700 A: 0.37 mohm at 85 degC, starts to melt at 1135 A2s, first at (8.0, 86.8) mm on F.Cu; hottest copper as F101 melts 545 degC
+
+PASS  LINE_IN, J102 to F101: starts to melt at 3755 A2s at the lowest, 3042 with the least copper, against the 500 A2s at which F101 melts (x6.08); its maker gives no clearing figure
+PASS  LINE, F101 to RV101: starts to melt at 1930 A2s at the lowest, 1563 with the least copper, against the 500 A2s at which F101 melts (x3.13); its maker gives no clearing figure
+PASS  NEUTRAL, RV101 to R105: starts to melt at 1735 A2s at the lowest, 1405 with the least copper, against the 500 A2s at which F101 melts (x2.81); its maker gives no clearing figure
+PASS  NEUTRAL_IN, R105 to J103: starts to melt at 1135 A2s at the lowest, 919 with the least copper, against the 500 A2s at which F101 melts (x1.84); its maker gives no clearing figure
+PASS  LINE_IN, J102 to F101, front: starts to melt at 945 A2s at the lowest, 765 with the least copper, against the 500 A2s at which F101 melts (x1.53); its maker gives no clearing figure
+PASS  LINE_IN, J102 to F101, back: starts to melt at 940 A2s at the lowest, 761 with the least copper, against the 500 A2s at which F101 melts (x1.52); its maker gives no clearing figure
+PASS  LINE, F101 to K201, front: starts to melt at 1280 A2s at the lowest, 1037 with the least copper, against the 500 A2s at which F101 melts (x2.07); its maker gives no clearing figure
+PASS  LINE, F101 to K201, back: starts to melt at 2370 A2s at the lowest, 1920 with the least copper, against the 500 A2s at which F101 melts (x3.84); its maker gives no clearing figure
+PASS  LINE, K201 to RV101, back (the front has no copper between them): starts to melt at 1875 A2s at the lowest, 1519 with the least copper, against the 500 A2s at which F101 melts (x3.04); its maker gives no clearing figure
+PASS  NEUTRAL, RV101 to J110, back: starts to melt at 1095 A2s at the lowest, 887 with the least copper, against the 500 A2s at which F101 melts (x1.77); its maker gives no clearing figure
+PASS  NEUTRAL, J110 to R105, front (R105 stands on the front alone): starts to melt at 1545 A2s at the lowest, 1251 with the least copper, against the 500 A2s at which F101 melts (x2.50); its maker gives no clearing figure
+PASS  NEUTRAL_IN, R105 to J103, front (R105 stands on the front alone): starts to melt at 1135 A2s at the lowest, 919 with the least copper, against the 500 A2s at which F101 melts (x1.84); its maker gives no clearing figure
+
+HOTVALVE, the hot-water valve's feed, with the valve's coil shorted
+PASS  HOTVALVE width: 7 tracks, every one [0.6] mm wide, on ['F.Cu', 'In3.Cu'], no via
+  0.6 mm of 15.2 um inner copper starts to melt at 6.55 A2s, at 3.68 A2s at the 11.4 um least that IPC-6012 allows 0.5 oz inner copper; the front piece at J109 at 35 A2s
+PASS  SETfuse SCT520T0.5A250V, F731 as specified: melts at 0.14 A2s; the track stands 46.8 times that, 26.3 times at the least copper
+PASS  Littelfuse 0215.500, 0.5 A: melts at 0.42 A2s; the track stands 15.6 times that, 8.8 times at the least copper
+PASS  Littelfuse 0215.400, 0.4 A: melts at 1.325 A2s; the track stands 4.9 times that, 2.8 times at the least copper
+PASS  HOTVALVE under the NEUTRAL pour: they overlap by 4.59 mm2, limit 5 mm2
+PASS  NEUTRAL pour whole: one filled piece of 1101 mm2, narrowest width 1.22 mm
+
+0 checks failing

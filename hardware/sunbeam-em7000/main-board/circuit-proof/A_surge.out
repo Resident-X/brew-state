@@ -1,0 +1,32 @@
+== 1. the clamp: largest voltage across RV101
+  1 kV surge alone                      :   94 A into RV101,  812 V; energy at most 1.5 J (V x I x 20 us); 6000 A rating is 64 times the current; the alternate TMOV14RP320E holds 862 V
+  2 kV surge alone                      :  523 A into RV101,  954 V; energy at most 10.0 J (V x I x 20 us); 6000 A rating is 11 times the current; the alternate TMOV14RP320E holds 1032 V
+  1 kV on the 358 V crest of the mains  :  238 A into RV101,  881 V; energy at most 4.2 J (V x I x 20 us); 6000 A rating is 25 times the current; the alternate TMOV14RP320E holds 945 V
+  2 kV on the 358 V crest               :  687 A into RV101,  983 V; energy at most 13.5 J (V x I x 20 us); 6000 A rating is 9 times the current; the alternate TMOV14RP320E holds 1067 V
+PASS  surge current and energy: at most 687 A against 4500 A (twice) and 14 J against 125 J (2 ms pulse)
+PASS  continuous: 300 VAC against 253 V (x1.19), 385 VDC and 423 V at 1 mA against the 358 V crest (x1.08, x1.18); full rating to 85 degC ambient against 70 degC
+== 2. the pump switches: node of T701 and U701 (T711 and U711), behind the pump coil, with D701 (D711) across it
+  1 kV surge alone                      : 812 V at the coil's line end drives 0.41 A through its stray capacitance; node 553 V (interpolated, hot): opto-triac 600 V x1.09, triac 800 V x1.45
+  2 kV surge alone                      : 954 V at the coil's line end drives 0.48 A through its stray capacitance; node 558 V (interpolated, hot): opto-triac 600 V x1.08, triac 800 V x1.43
+  1 kV on the 358 V crest of the mains  : 881 V at the coil's line end drives 0.45 A through its stray capacitance; node 555 V (interpolated, hot): opto-triac 600 V x1.08, triac 800 V x1.44
+  2 kV on the 358 V crest               : 983 V at the coil's line end drives 0.50 A through its stray capacitance; node 559 V (interpolated, hot): opto-triac 600 V x1.07, triac 800 V x1.43
+PASS  node under the opto-triacs' 600 V: worst 559 V; the node reaches 600 V only at 1.08 A, 2.2 times the current taken
+  without the coil between (a coil shorted turn to turn), the node would follow RV101: over the opto-triac's 600 V by 212 to 383 V and over the triac's 800 V by 12 to 183 V; the opto-triac then turns on, held to 1.47 to 1.78 A by the gate string
+== 3. the other parts across the mains, at 983 V
+PASS  divider R601 to R603: 328 V each against the 400 V overload figure (5 s); over the 200 V working figure for the microseconds of the surge
+PASS  zero-crossing pair R630, R631: 492 V each against the 500 V overload figure (5 s)
+PASS  K201 open contact: 1000 VAC, 1414 V peak, x1.44
+  U701 U711 insulation, 6000 V peak     : 6.1 to 7.4 times the clamp
+  K201 coil to contact, 10 kV           : 10.2 to 12.3 times the clamp
+  U601 insulation, 7700 V peak          : 7.8 to 9.5 times the clamp
+  U301, 2 kV line to neutral immunity   : 2.0 to 2.5 times the clamp
+== 4. a worn RV101 that draws a steady current
+  F101 carries about 17.5 A for 15 minutes at 70 degC (SETfuse curve, x0.92), so it does not open on any current below that; K201 stands after RV101 and cannot disconnect it
+  0.125 A:   32 W at 253 V; the part's own cut-off opens in about 800 s, typical
+  0.500 A:  126 W at 253 V; the part's own cut-off opens in about 48 s, typical
+  2.500 A:  632 W at 253 V; the part's own cut-off opens in about 32 s, typical
+  5.000 A: 1265 W at 253 V; the part's own cut-off opens in about 30 s, typical
+  no figure from the maker below 0.125 A, above 5 A, for the cut-off's breaking capacity, or as a maximum
+  after the cut-off opens the machine runs on with no surge clamp and nothing shows it: C101 (100 nF) hides the part's 0.4 nF from a meter
+
+SUMMARY: 0 failing []

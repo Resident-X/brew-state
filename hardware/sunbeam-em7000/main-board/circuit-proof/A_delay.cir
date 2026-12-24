@@ -15,6 +15,7 @@ alter C203 = 105.6n
 alter C205 = 105.6n
 alter C202 = 417n
 alter C204 = 417n
+alter CR202 = 12.65n
 run
 meas tran tdelay_rise TRIG v(POL_OUT) VAL=1.65 RISE=1 TARG v(POL_BUF) VAL=2.6 RISE=1
 meas tran tdelay_fall TRIG v(POL_OUT) VAL=1.65 FALL=1 TARG v(POL_BUF) VAL=2.6 FALL=1

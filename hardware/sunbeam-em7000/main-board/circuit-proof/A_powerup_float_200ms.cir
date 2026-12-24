@@ -19,6 +19,7 @@ alter C203 = 105.6n
 alter C205 = 105.6n
 alter C202 = 417n
 alter C204 = 417n
+alter CR202 = 12.65n
 run
 meas tran vgmaxA MAX v(POL_GATE_A)
 meas tran vgmaxB MAX v(POL_GATE_B)

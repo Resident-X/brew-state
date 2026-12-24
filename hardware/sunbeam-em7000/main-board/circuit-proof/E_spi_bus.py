@@ -39,7 +39,7 @@ for d, r in pairs:
         print(f"  {d:16s} -> {r:27s} VDD {v:.1f}: VOH {voh:.2f} >= VIH {vih:.2f} ({voh-vih:+.2f}), VOL {vol:.2f} <= VIL {vil:.2f} ({vil-vol:+.2f})  {'ok' if good else 'FAILS'}")
 print("  levels:", "MET" if ok else "FAILS")
 print("  note: the AMC's VOH/VOL are specified at 1 mA, the MAX31865's at 1.6 mA, the controller's at 8 mA; every receiver input here draws under 1 uA (AMC IIN +/-1 uA, MAX31865 IL +/-1 uA)")
-print("  the 33 ohm series resistors drop %.1f uV at 1 uA: negligible" % (33 * 1e-6 * 1e6))
+print("  the 33 ohm series resistors, with R655 or R656 (68 ohm) after them on the way to U620 and U621, drop %.0f uV at 1 uA: negligible" % (101 * 1e-6 * 1e6))
 print()
 print("== bus clock: the slowest receiver sets it")
 f_max = 5.0e6                                   # MAX31865 tCLK 5.0 MHz; tCL = tCH = 100 ns
@@ -53,6 +53,10 @@ t_rc_mosi = 33.0 * (6e-12 + 20e-12)   # R611 x (AMC/MAX input 6 pF + an assumed 
 print(f"  AMC DOUT -> MCU: tp(SCDO) 20 ns max + 33 ohm x 30 pF ({t_rc_amc*1e9:.2f} ns) + tsu(MI) 2 ns = {20+t_rc_amc*1e9+2:.1f} ns against a half period of {half*1e9:.0f} ns: margin {half*1e9-(20+t_rc_amc*1e9+2):.1f} ns")
 print(f"  MAX31865 SDO -> MCU: tCDD 80 ns max (50 pF load) + tsu(MI) 2 ns = 82 ns against {half*1e9:.0f} ns: margin {half*1e9-82:.0f} ns; the load on MISO must stay within the 50 pF the maker measured at (layout constraint)")
 print(f"  MCU MOSI -> AMC DIN: tv(MO) 3 ns max + 33 ohm RC {t_rc_mosi*1e9:.2f} ns against tsu(DI) 5 ns: setup margin {half*1e9-3-t_rc_mosi*1e9-5:.0f} ns; hold: th(MO) >= 0 and the data lasts one more half period {half*1e9:.0f} ns >= th(DI) 8 ns")
+print("  R655 (68 ohm, clock) and R656 (68 ohm, data in) stand in the branch that U620 and U621 share, after the bus's own 33 ohm: 101 ohm x (two pins of 6 pF + 20 pF of track, assumed) = %.2f ns late, and 3.25 ns for the clock in the signal study of the finished board" % (101 * 32e-12 * 1e9))
+LATE = 3.25
+print(f"  with the clock that late: SDO -> MCU margin {half*1e9-82-LATE:.1f} ns at 5 MHz, {125-82-LATE:.1f} ns at 4 MHz, {250-82-LATE:.1f} ns at 2 MHz on the sheet's 50 pF figure alone; the signal study adds the track, the 33 ohm and the pin and leaves 1.6, 26.6 and 151.6 ns")
+print(f"  into the MAX31865 at 5 MHz: set-up at least {half*1e9-3-LATE:.1f} ns (data late, clock not) >= tDC 35 ns; hold at least {half*1e9-LATE:.1f} ns (clock late, data not) >= tCDH 35 ns; the resistors delay both edges alike, so the high and low times stay {half*1e9:.0f} ns at a 50 % clock against 100 ns, nothing over at 5 MHz and 25 ns over at 4 MHz")
 print(f"  MCU MOSI -> MAX31865 SDI: setup {half*1e9-3:.0f} ns >= tDC 35 ns; hold {half*1e9:.0f} ns >= tCDH 35 ns")
 print(f"  SCLK high/low {half*1e9:.0f} ns >= AMC tw(SCH)=tw(SCL)=20 ns and MAX31865 tCH=tCL=100 ns (equal at 5 MHz exactly: a duty cycle under 50 % breaks the MAX31865's 100 ns, so the SPI kernel clock divider must give 50 %: a firmware constraint)")
 print("  chip select: AMC td(CSSC) 16 ns and tw(CSH) 15 ns; MAX31865 tCC 400 ns CS-to-SCLK, tCWH 400 ns CS inactive, tCDZ 40 ns: the chip selects are plain outputs (PB12 may be hardware NSS); the firmware holds 400 ns")

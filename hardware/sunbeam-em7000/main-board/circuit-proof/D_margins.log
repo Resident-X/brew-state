@@ -30,9 +30,9 @@ PASS  gate fuse carries the firing pulses: pulse 0.639 A for at most 10 us (brin
 PASS  gate fuse opens every gate-loop fault within 120 s: smallest fault current 0.100 A rms = x1.99 of 50 mA, x2.12 of its 47 mA at 70 degC (maker's curve 94 %): the LTC2410TSK sheet's 200 % point opens within 120 s, 400 % within 1 s
    no flame: the CRCW-HP sheet's needle flame test (IEC 60695-11-5, 10 s) gives no burning after 30 s; the resistors carry at most the powers above, for at most 120 s (the fuse) at the low end and until the fuse or the film opens (milliseconds to a second at 4x the fuse) at the high end
    the opto-triac detector in this fault is over its dissipation rating in every full-wave case, so it may fail (open or short) first; either way the fuse ends the gate-loop current within 120 s
-   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x1.14; interpolated surge node 556 V (0.45 A, hot) = x1.08; clamp 648 V at 2.3 A = x0.93; entry varistor RV101 alone 775 V at 50 A = x0.77, 800 to 890 V (1 to 2 kV surges, extrapolated) = x0.75 to x0.67
-   against the triac's VDRM 800 V (T835-800B): 527 V = x1.52; 556 V = x1.44; 648 V = x1.23
-   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / 554 ohm = 1.44 to 1.61 A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)
+   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x1.14; interpolated surge node 559 V (0.50 A, hot) = x1.07; clamp 648 V at 2.3 A = x0.93; entry varistor RV101 alone 812 to 983 V (1 to 2 kV surges, alone and on the mains crest, A_surge.py) = x0.74 to x0.61
+   against the triac's VDRM 800 V (T835-800B): 527 V = x1.52; 559 V = x1.43; 648 V = x1.23
+   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (812 to 983 V) / 554 ohm = 1.47 to 1.77 A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)
    T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; MOC3052M holding current 540 uA typical, so the opto-triac drops out once the triac conducts
 
 == 3. pump triac T701/T711 T835-800B (ST DS2114 Rev 15, Aug 2018)
@@ -123,8 +123,8 @@ PASS  pull-up dissipation: 6.0 mW at 3.6 V into a closed contact, -1 % resistor,
 == 12. branch fuses (SETfuse SCT520 family, document V1.0 2024-2026; derating curve read at 70 degC)
 PASS  fuse coffee pump F701: In 0.80 A x 0.92 = 0.736 A at 70 degC vs 0.460 A (62 % of capacity); 2.1 In = 1.68 A opens within 30 min; melting I2t at 10 In = 0.96 A2s; 4 In = 3.2 A for 0.095..5 s
 PASS  fuse steam pump F711: In 0.50 A x 0.92 = 0.460 A at 70 degC vs 0.190 A (41 % of capacity); 2.1 In = 1.05 A opens within 30 min; melting I2t at 10 In = 0.14 A2s; 4 In = 2.0 A for 0.095..5 s
-PASS  fuse valve pair F731: In 0.40 A x 0.92 = 0.368 A at 70 degC vs 0.203 A (55 % of capacity); 2.1 In = 0.84 A opens within 30 min; melting I2t at 10 In = 0.06 A2s; 4 In = 1.6 A for 0.095..5 s
-   holder Schurter OGN 500 VAC (VDE) / 500 VAC/VDC (UL/CSA), 16 A: fuses at 0.4-0.8 A are 2.5-5 % of it; 500 V vs the 253 V span top: x1.98; the 250 VAC cartridges are the owner-accepted c2
+PASS  fuse valve pair F731: In 0.50 A x 0.92 = 0.460 A at 70 degC vs 0.203 A (44 % of capacity); 2.1 In = 1.05 A opens within 30 min; melting I2t at 10 In = 0.14 A2s; 4 In = 2.0 A for 0.095..5 s
+   holder Schurter OGN 500 VAC (VDE) / 500 VAC/VDC (UL/CSA), 16 A: fuses at 0.5-0.8 A are 3-5 % of it; 500 V vs the 253 V span top: x1.98; the 250 VAC cartridges are the owner-accepted c2
 
 == 12b. C792 47 uF 16 V aluminium electrolytic (KNSCHA RST47UF16V034): the gauge driver asks 22 uF against latch-up (connector-pinouts.md, from the VID6608 datasheet rev 1)
 PASS  C792 latch-up capacitor: 47 uF -20 % = 37.6 uF >= 22 uF (an electrolytic has no DC-bias loss; temperature loss at the cold end is not read)
@@ -143,7 +143,7 @@ PASS  C792 latch-up capacitor: 47 uF -20 % = 37.6 uF >= 22 uF (an electrolytic h
 == 14. every +5 V feed that leaves the board on a harness: resettable fuse (Bourns MF-NSMF series, Rev. AF 09/26)
 PASS  F525 MF-NSMF012-2 hold current: load 15.0 mA (record: flow meter 15 mA) against 80 mA hold at 70 degC air: x5.33 (rule: hold at least 1.5 x the load); trip 290 mA
 PASS  F525 MF-NSMF012-2 voltage rating: Vmax 30 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 3.6 A (5.25 V / (1.35 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.2 s at 1.0 A, shorter above)
-   F525 short with the module limiting at 4.2 A: rail 4.70 V
+   F525 short with the module limiting at 4.2 A: rail 4.69 V
    F525 short with the module limiting at 6.4 A: rail 5.25 V
 PASS  F525 short current inside Imax: 3.6 A against 10 A
    F525 normal drop at R1max 8.5 ohm: 128 mV (2.5 % of 5 V)
@@ -179,13 +179,13 @@ PASS  F571 short current inside Imax: 7.5 A against 10 A
    F571 normal drop at R1max 2.6 ohm: 78 mV (1.6 % of 5 V)
 PASS  F630 MF-NSMF012-2 hold current: load 45.3 mA (a 120 ohm bridge at 5.25 V (43.8 mA, the lowest bridge resistance in common use; the record's 350 ohm gives 15.0 mA) plus 1.5 mA of amplifier) against 80 mA hold at 70 degC air: x1.77 (rule: hold at least 1.5 x the load); trip 290 mA
 PASS  F630 MF-NSMF012-2 voltage rating: Vmax 30 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 3.6 A (5.25 V / (1.35 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.2 s at 1.0 A, shorter above)
-   F630 short with the module limiting at 4.2 A: rail 4.70 V
+   F630 short with the module limiting at 4.2 A: rail 4.69 V
    F630 short with the module limiting at 6.4 A: rail 5.25 V
 PASS  F630 short current inside Imax: 3.6 A against 10 A
    F630 normal drop at R1max 8.5 ohm: 385 mV (7.7 % of 5 V)
 PASS  F635 MF-NSMF012-2 hold current: load 45.3 mA (as J630) against 80 mA hold at 70 degC air: x1.77 (rule: hold at least 1.5 x the load); trip 290 mA
 PASS  F635 MF-NSMF012-2 voltage rating: Vmax 30 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 3.6 A (5.25 V / (1.35 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.2 s at 1.0 A, shorter above)
-   F635 short with the module limiting at 4.2 A: rail 4.70 V
+   F635 short with the module limiting at 4.2 A: rail 4.69 V
    F635 short with the module limiting at 6.4 A: rail 5.25 V
 PASS  F635 short current inside Imax: 3.6 A against 10 A
    F635 normal drop at R1max 8.5 ohm: 385 mV (7.7 % of 5 V)

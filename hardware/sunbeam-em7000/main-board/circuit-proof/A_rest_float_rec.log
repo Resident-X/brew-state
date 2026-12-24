@@ -18,8 +18,8 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                5.24541
 pol_buf                             2.8875e-07
-pol_node_a                         7.83468e-19
-pol_gate_a                         2.14921e-28
+pol_node_a                        -1.24034e-18
+pol_gate_a                         -3.4025e-28
 pol_mid                                  2.625
 pol_node_b                         -1.6063e-18
 pol_gate_b                         -4.6196e-28
@@ -33,10 +33,10 @@ vsrc#branch                                  0
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 150801
-vstarta             =  4.01527e+00
-ta06                =  1.36093e-01
-tb06                =  1.36093e-01
-tdeca               =  5.60926e-02 targ=  1.36093e-01 trig=  8.00000e-02
-tdecb               =  5.60926e-02 targ=  1.36093e-01 trig=  8.00000e-02
+No. of Data Rows : 151535
+vstarta             =  4.07414e+00
+ta06                =  1.38004e-01
+tb06                =  1.38004e-01
+tdeca               =  5.80042e-02 targ=  1.38004e-01 trig=  8.00000e-02
+tdecb               =  5.80042e-02 targ=  1.38004e-01 trig=  8.00000e-02
 Note: Simulation executed from .control section 

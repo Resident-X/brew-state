@@ -28,6 +28,7 @@ WINDOW_S = K.TS_CYC / K.FADC_MAX
 WINDOW_START_S = 30e-3
 LSB_X1000 = 3.3 / 2 ** K.NBITS / 2 * 1000      # half an LSB at VREF+ = 3.3 V, times the 1000 of the error vector
 BAT_MODEL = "* BAT54SW as two diodes, fitted to the forward-voltage MAXIMA of Nexperia BAT54W series Rev. 3 (20 November 2012) Table 7 (0.24 V at 0.1 mA, 0.32 at 1, 0.40 at 10, 0.50 at 30, 0.80 at 100 mA; the BAT54S 1 July 2022 sheet Table 7 states the same figures)\n.model DSCH D(IS=7.793e-9 N=1.04 RS=3.6)"
+BAS_MODEL = "* BAS70W-04 as two diodes, fitted to the forward-voltage MAXIMA of the JCET BAS70W series sheet, E, Oct 2015, page 1 (0.41 V at 1 mA, 1.0 V at 15 mA, 25 degC)\n.model DSCH D(IS=9.4e-10 N=1.04 RS=36.9)"
 SW_MODEL = ".model SWM SW(Ron=1m Roff=1e12 Vt=0.5 Vh=0.2)"
 HEADER = ("* Source of every value: the sheet fragment of this block (generated from the same table).\n"
           "* Sim-only elements (names with SIM_) stand for the sensor, the converter's sample and hold and the supply.\n"
@@ -132,7 +133,7 @@ for tag, out, pre, rt, rb, rsr, cap, S, _ in ANA:
 for ch, hname, what, j, rd, rs, c, dt, db, tp, pc in G.CH:
     out, sens = "NTC_" + ch, "NTC_%s_SENS" % ch
     t = ["Clamp of %s: lead cross-shorted to a 5 V supply lead, node %s driven to the 5 V level" % (out, sens),
-         HEADER.rstrip(), BAT_MODEL,
+         HEADER.rstrip(), BAS_MODEL,
          "VSIM_V3A +3V3A 0 3.3",
          "%s +3V3A %s %s" % (rd, sens, num(S1, rd)),
          "VSIM_XSHORT %s 0 5.25" % sens,
@@ -168,7 +169,7 @@ for tag, hdr, pre, rs_c, rs_d, rp_c, rp_d, scl, sda in (("stm_i2c", "J521", "STM
          ".tran 20n 180u",
          ".control"]
     for lab, rf, cabl, board in (("hi_cable", R_HI, 368.9, 31.1), ("hi_board", R_HI, 31.1, 368.9)):
-        t += ["alter %s = %.6g" % (rp_c, 2.2e3 * rf), "alter %s = %.6g" % (rs_c, 100 * rf),
+        t += ["alter %s = %.6g" % (rp_c, 2.2e3 * rf), "alter %s = %.6g" % (rs_c, K.val(S2, rs_c) * rf),
               "alter CSIM_CABLE = %sp" % cabl, "alter CSIM_BOARD = %sp" % board, "run",
               "meas tran tr_mcu_%s TRIG v(%s) VAL=1.08 RISE=1 TARG v(%s) VAL=2.52 RISE=1" % (lab, scl, scl),
               "meas tran tr_sensor_%s TRIG v(%s_X) VAL=1.08 RISE=1 TARG v(%s_X) VAL=2.52 RISE=1" % (lab, scl, scl),

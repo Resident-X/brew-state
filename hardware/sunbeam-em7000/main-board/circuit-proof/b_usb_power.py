@@ -43,7 +43,7 @@ def solve(tab):
 
 ctrl_run, tj_run = solve(T119["200 MHz VOS3 peripherals enabled"])
 ctrl_low = idd(T119["200 MHz VOS3 peripherals disabled"], 25.0) / 1000.0     # lowest tabulated figure
-other_3v3 = 0.293 - 0.240 - (0.006 + 0.0004)    # circuit-proof.md rail budget less the controller and the header-fed transducers
+other_3v3 = 0.301 - 0.240 - (0.006 + 0.0004)    # circuit-proof.md rail budget less the controller and the header-fed transducers
 # regulator GND pin current, maximum over temperature (A -> A), linear between the maker's tabulated points
 IGND = [(0.0, 1.5e-3), (0.001, 1.6e-3), (0.1, 5.5e-3), (0.5, 25e-3), (1.5, 120e-3)]
 

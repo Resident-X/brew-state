@@ -30,9 +30,9 @@ vpol#branch                                  0
 vsup#branch                       -5.29825e-05
 
 
-No. of Data Rows : 30639
-vpumpa              =  3.97092e+00 at=  7.00994e-02
+No. of Data Rows : 31391
+vpumpa              =  3.95664e+00 at=  7.00905e-02
 vgenda              =  7.10348e-02
 vgendb              =  7.10348e-02
-tdeca               =  5.84853e-02 targ=  1.38485e-01 trig=  8.00000e-02
+tdeca               =  5.84976e-02 targ=  1.38498e-01 trig=  8.00000e-02
 Note: Simulation executed from .control section 

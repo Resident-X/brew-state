@@ -3,11 +3,17 @@
 # Variants: "rec"  = the 19-part drive of the division record (R205, R206 opened with alter, 1 T ohm);
 #           "fix"  = the drive as drawn on the sheet (R205, R206 100 kohm from each coupling node to ground).
 HDR = ".include A_interlock.cir\n.include A_models.inc\n"
+# Cin is R202, the 10 nF X7R input capacitor: +10 % tolerance and +15 % over temperature (12.65 nF) is the slowest filter, which takes the most
+# from the low phase; CIN_LO, -10 %, -15 % and -5 % for bias and ageing (7.27 nF), lets the most of a short pulse through.
+CIN_HI, CIN_LO = "12.65n", "7.27n"
 SLOW = dict(R="274.32k", Cr="105.6n", Cc="417n")   # slowest decay / highest start (removal time)
 FAST = dict(R="265.68k", Cr="94.8n", Cc="240n")    # shortest hold (timeout against refresh)
 OLD = dict(R="5.6896Meg", Cr="4.9645n", Cc="105.6n")      # the values before the gate bias change, slowest corner: comparison decks only
 OLDFAST = dict(R="5.5104Meg", Cr="4.4547n", Cc="94.8n")    # the same at the shortest-hold corner
 RAILHI, RAILLO = 5.25, 4.75
+# The +5V the interlock sees at the module's low end: 4.875 V (IRM-20, 2.5 %) less 0.067 V drift to 70 degC (0.03 %/K, stated by the maker only to
+# 50 degC), 0.053 V in the +5V track, 0.021 V in JP301, 0.034 V in the coil branch and 0.010 V in the ground return.
+RAILCOIL = 4.69
 
 def var(v):
     return "alter R205 = 1T\nalter R206 = 1T\n" if v == "rec" else ""
@@ -20,7 +26,7 @@ def pwl_edges(t0, period, n, high):
     return pts
 
 def corner(c):
-    return f"alter R203 = {c['R']}\nalter R204 = {c['R']}\nalter C203 = {c['Cr']}\nalter C205 = {c['Cr']}\nalter C202 = {c['Cc']}\nalter C204 = {c['Cc']}\n"
+    return f"alter R203 = {c['R']}\nalter R204 = {c['R']}\nalter C203 = {c['Cr']}\nalter C205 = {c['Cr']}\nalter C202 = {c['Cc']}\nalter C204 = {c['Cc']}\nalter CR202 = {c.get('Cin', CIN_HI)}\n"
 
 def write(name, text):
     open(name, "w").write(text)
@@ -71,11 +77,11 @@ coil("A_removal_coil_real.cir", "Interlock removal, step 3: as above with the cl
 coil("A_removal_coil_zshort.cir", "Interlock fault: both zeners shorted, the diodes alone clamp (BAS116 limit fit); coil decay per henry", "", tstop="29m", extra="* fault: both zeners shorted, a deck-added 10 mohm across each\nRzs1 POL_CLAMP_1 POL_COIL_LO 0.01\nRzs2 POL_CLAMP_2 POL_COIL_LO 0.01\n")
 
 # hold: timeout against the 12 ms refresh, every end that shortens it
-def hold(case, ileak, desc, v):
+def hold(case, ileak, desc, v, rail=RAILLO, tag=""):
     pts = pwl_edges(10e-3, 12e-3, 10, 6e-3)
     last = 10e-3 + 9*12e-3
     t = f"Interlock timeout against the 12 ms refresh, shortest corner, leakage case {case}, variant {v}: {desc}\n" + HDR
-    t += f"Vsup +5V GND {RAILLO}\nVpol POL_OUT GND PWL({' '.join(pts)})\n"
+    t += f"Vsup +5V GND {rail}\nVpol POL_OUT GND PWL({' '.join(pts)})\n"
     t += "* output low after the last edge (a held-high output is run in the removal decks)\nRcoil +5V POL_COIL_LO 81.8\n"
     t += "* gate leakage (pump-diode reverse current plus FET gate leakage) as a current from the gate to ground, faded out under 0.2 V\n"
     t += f".param IL={ileak}\nBl201 POL_GATE_A GND I='IL*(v(POL_GATE_A)>0.2 ? 1 : v(POL_GATE_A)/0.2)'\nBl202 POL_GATE_B GND I='IL*(v(POL_GATE_B)>0.2 ? 1 : v(POL_GATE_B)/0.2)'\n" + OPT
@@ -83,19 +89,20 @@ def hold(case, ileak, desc, v):
     t += f"meas tran vpeakA MAX v(POL_GATE_A) FROM={last-1e-6:.9f} TO={last+0.1e-3:.9f}\n"
     t += f"meas tran gminA MIN v(POL_GATE_A) FROM={last-6e-3:.9f} TO={last-1e-6:.9f}\n"
     t += f"meas tran tabove_after_edge TRIG AT={last:.9f} TARG v(POL_GATE_A) VAL=1.8 FALL=1 TD={last+0.1e-3:.9f}\n.endc\n.end\n"
-    write(f"A_hold_{case}_{v}.cir", t)
+    write(f"A_hold_{case}_{v}{tag}.cir", t)
 for v in ("fix",):
     hold("L0", "0", "no leakage", v)
     hold("L1", "50n", "50 nA, the pump-diode figure of the record", v)
     hold("L2", "1.08u", "datasheet limits: BAS116 80 nA (75 V, 150 C) + NX3008NBK IGSS 1 uA (8 V, 25 C)", v)
     hold("L3", "180n", "datasheet limits with a gate-leakage limit of 100 nA + the diode's 80 nA", v)
 hold("L0", "0", "no leakage", "rec")
+hold("L2", "1.08u", "datasheet limits, +5V at 4.69 V", "fix", rail=RAILCOIL, tag="_4V69")
 
 # minimum pulse phases: the edge pump must still hold the gate with the shortest high phase (the coupling capacitor and reservoir charge
 # through the buffer's high-side resistance) and the shortest low phase (the coupling capacitor restores through the buffer's low-side
-# resistance and the clamp diode before the next rising edge). Edges every 12 ms, shortest-hold corner, rail 4.75 V; gmin is the gate
-# minimum in the 5 ms before the last edge, once settled.
-def pulse(mode, w_us, case, ileak, c=FAST, tag="fix"):
+# resistance and the clamp diode before the next rising edge). Edges every 12 ms, shortest-hold corner, rail 4.69 V; gmin is the gate
+# minimum in the 5 ms before the last edge, once settled. The firmware keeps the high phase at 50 us or more and the low phase at 150 us or more.
+def pulse(mode, w_us, case, ileak, c=FAST, tag="fix", rail=RAILLO):
     per = 12e-3
     w = w_us*1e-6
     pts = ["0 0"]
@@ -106,17 +113,17 @@ def pulse(mode, w_us, case, ileak, c=FAST, tag="fix"):
         else:
             pts += [f"{r:.9f} 0", f"{r+10e-9:.9f} 3.3", f"{r+per-w:.9f} 3.3", f"{r+per-w+10e-9:.9f} 0"]
     last = 10e-3 + 11*per
-    t = f"Interlock pulse phases: {mode} phase {w_us} us, rest of the 12 ms period the other level, leakage case {case}, values {tag}\n" + HDR
-    t += f"Vsup +5V GND {RAILLO}\nVpol POL_OUT GND PWL({' '.join(pts)})\nRcoil +5V POL_COIL_LO 81.8\n"
+    t = f"Interlock pulse phases: {mode} phase {w_us} us, rest of the 12 ms period the other level, leakage case {case}, values {tag}, rail {rail} V\n" + HDR
+    t += f"Vsup +5V GND {rail}\nVpol POL_OUT GND PWL({' '.join(pts)})\nRcoil +5V POL_COIL_LO 81.8\n"
     t += f".param IL={ileak}\nBl201 POL_GATE_A GND I='IL*(v(POL_GATE_A)>0.2 ? 1 : v(POL_GATE_A)/0.2)'\nBl202 POL_GATE_B GND I='IL*(v(POL_GATE_B)>0.2 ? 1 : v(POL_GATE_B)/0.2)'\n" + OPT
     t += ".tran 0.5u 200m 0 2u\n.control\n" + corner(c) + "run\n"
     t += f"meas tran gminA MIN v(POL_GATE_A) FROM={last-5e-3:.9f} TO={last-1e-6:.9f}\n"
     t += f"meas tran vpeakA MAX v(POL_GATE_A) FROM={last-1e-6:.9f} TO={last+0.5e-3:.9f}\n.endc\n.end\n"
     write(f"A_pulse_{tag}_{mode}{w_us}us_{case}.cir", t)
-for mode, widths in (("high", (25, 50)), ("low", (50, 100))):
+for mode, widths in (("high", (25, 50)), ("low", (100, 150))):
     for w in widths:
-        pulse(mode, w, "L0", "0")
-        pulse(mode, w, "L2", "1.08u")
+        pulse(mode, w, "L0", "0", rail=RAILCOIL)
+        pulse(mode, w, "L2", "1.08u", rail=RAILCOIL)
 pulse("high", 25, "L0", "0", c=OLDFAST, tag="old")
 pulse("low", 25, "L0", "0", c=OLDFAST, tag="old")
 
@@ -249,6 +256,20 @@ fault("A_fault_u203_low.cir", "stage 2 output (POL_BUF) shorted to ground", extr
 fault("A_fault_interstage_open.cir", "link between U201 pin 4 and the R208 / U203 pin 2 node opens (R208 on U203's side)",
       netsub=("XU201 POL_IN POL_INV +5V GND AHCT1G14", "XU201 POL_IN POL_INA +5V GND AHCT1G14\nSlk POL_INA POL_INV CTLB GND SWB"),
       extra="VctlB CTLB GND PWL(0 1 0.05 1 0.050001 0)\n.model SWB SW(vt=0.5 vh=0.1 ron=0.01 roff=1e12)\n")
+
+# solder bridge between controller pins 63 (AMC_DRDY) and 64 (POL_OUT) with the controller held in reset: U601's data-ready output, a push-pull output
+# that rests low when nobody reads it and pulses high for 4 clocks of CLKIN (500 ns at 8 MHz) before each conversion, drives POL_OUT every
+# 256 us (OSR 1024). VDD 3.6 V, the smallest R202, +5V at its top, FETs at their lowest threshold and the coil at its lowest resistance:
+# the case that holds the relay most easily. "open" is the same bridge with R202 lost, to show what the capacitor removes.
+def bridge(tag, cin):
+    t = f"Interlock: controller pins 63 and 64 bridged, controller in reset, R202 {tag}\n" + HDR
+    t += f"Vsup +5V GND {RAILHI}\nVpol POL_OUT GND PULSE(0 3.6 1m 5n 5n 500n 256u)\n"
+    t += "Vsc +5V KC 0\nRcoil KC POL_COIL_LO 55.8\nRcl1 POL_CLAMP_1 GND 100Meg\nRcl2 POL_CLAMP_2 GND 100Meg\nRmid POL_MID GND 100Meg\nCin POL_IN GND 20p\n" + CG
+    t += ".options reltol=1e-4 abstol=1e-10 gmin=1e-12 itl4=200 method=gear\n.tran 0.2u 60m 0 0.2u\n.control\naltermod NM vto=0.6 kp=0.5102\n"
+    t += corner(dict(FAST, Cin=cin)) + "run\nmeas tran vinmax MAX v(POL_IN) FROM=2m TO=60m\nmeas tran vgmaxA MAX v(POL_GATE_A) FROM=2m TO=60m\nmeas tran icoilmax MAX i(Vsc) FROM=2m TO=60m\n.endc\n.end\n"
+    write(f"A_bridge_reset_{tag}.cir", t)
+bridge("fitted", CIN_LO)
+bridge("open", "1f")
 
 # delay of POL_BUF behind POL_OUT, and its edge rate: 10 ns edges on POL_OUT, no pump load removed (the decks' own network)
 t = "Interlock: delay from POL_OUT through R207, U201 and U203 to POL_BUF, both edges; 20 pF added on POL_IN for the pin and track\n" + HDR

@@ -2,7 +2,7 @@ Interlock fault A_fault_u203_low.cir: stage 2 output (POL_BUF) shorted to ground
 .include A_models.inc
 * Interlock drive, sheet "Interlock": netlist with the reference designators and values of the sheet.
 * Naming of the SPICE lines (KiCad's export prefixes the device letter): XU201 = U201, XU203 = U203, MQ201 = Q201,
-* DZ201 = Z201. K201 (relay), the test points and the connectors are excluded from simulation; each
+* DZ201 = Z201, CR202 = R202 (a 10 nF capacitor whose reference designator starts with R). K201 (relay), the test points and the connectors are excluded from simulation; each
 * deck adds the relay's coil as a load across +5V and POL_COIL_LO, which is not a part of the sheet.
 * Models are in each deck (A_models.inc) because they carry the datasheet limits the deck moves.
 * U201 and U203 are two inverting Schmitt gates in series (SN74AHCT1G14), so POL_BUF follows POL_OUT as the record's
@@ -12,7 +12,7 @@ C201 +5V GND 100n
 C206 +5V GND 100n
 R207 POL_OUT POL_IN 1k
 R201 POL_IN GND 100k
-R202 POL_IN GND 100k
+CR202 POL_IN GND 10n
 XU201 POL_IN POL_INV +5V GND AHCT1G14
 R208 POL_INV GND 100k
 XU203 POL_INV POL_BUF +5V GND AHCT1G14
@@ -56,6 +56,7 @@ alter C203 = 105.6n
 alter C205 = 105.6n
 alter C202 = 417n
 alter C204 = 417n
+alter CR202 = 12.65n
 run
 meas tran vpreA MAX v(POL_GATE_A) FROM=0.03 TO=0.050000
 meas tran tdecA TRIG AT=0.050000 TARG v(POL_GATE_A) VAL=0.6 FALL=1

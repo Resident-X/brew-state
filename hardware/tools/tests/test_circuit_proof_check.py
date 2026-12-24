@@ -159,6 +159,15 @@ class CircuitProofCheck(unittest.TestCase):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
         self.assertFails(self.project(deck="  r101 in out 12k\nC201 out 0 100n\n.meas tran t find v(out) at=1\n* OUT t = 1.0e-3\n"), "a.cir:1 R101: the deck has 12k")
 
+    def test_a_capacitor_fitted_at_a_resistors_position_is_held_to_that_position_and_a_parts_own_resistance_to_none(self):
+        # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
+        parts = {"R202": ("10n", False), "C201": ("100 nF", False)}
+        deck = "CR202 out 0 %s\nC201 out esr 100n\nRC201 esr 0 10m\n.meas tran t find v(out) at=1\n* OUT t = 1.0e-3\n"
+        status, out, _ = self.project(parts=parts, deck=deck % "10n").run()
+        self.assertEqual(0, status, out)
+        self.assertFails(self.project(parts=parts, deck=deck % "22n"), "a.cir:1 R202: the deck has 22n and the schematic has 10n")
+        self.assertFails(self.project(parts={"C201": ("100 nF", False)}, deck=deck % "10n"), "a.cir:1 R202: the schematic has no such part")
+
     def test_a_schematic_value_that_is_not_a_number_fails_instead_of_passing_unchecked(self):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
         self.assertFails(self.project(parts={"R101": ("DNP", False), "C201": ("100 nF", False)}), "cannot compare the deck's '10k' with the schematic's 'DNP'")
