@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME)
 DESIGN = board_check.Design(os.path.join("hardware", "sunbeam-em7000", "board", "board.kicad_pro"))
 #: The day the reader is told it is: the day the record was signed. A date after it reads as unsigned.
-TODAY = datetime.date(2026, 12, 23)
+TODAY = datetime.date(2026, 12, 24)
 #: How many entries the record holds before its net-pair and same-part entries: the four triac creepage entries and the five connector entries.
 ORIGINAL_ENTRIES = 9
 #: The opto-triacs whose unconnected pin 5 has two same-part pairs each, held to the full mains figures: a creepage and a clearance entry per pair.
@@ -47,8 +47,8 @@ DRAFTED_EXCEPTIONS, USED_BY_A_SHORTFALL, REMOVED_AS_USED_BY_NONE = 98, 29, 69
 C606_REMOVED, R105_STALE_REMOVED, R606_REMOVED = 1, 2, 1
 #: The signature the record and every exception carry: the owner, with the note that Claude entered it on the owner's written instruction.
 OWNER = "David Baker"
-#: The record's own day: the owner's re-signing of 2026-12-23, with the three distances that count the parts' bodies.
-RECORD_DAY = "2026-12-23"
+#: The record's own day: the owner's re-signing of 2026-12-24, with the distances over the bodies of K741 and K201.
+RECORD_DAY = "2026-12-24"
 #: The owner's re-signing of 2026-12-20, in his words "fine accept": the day of the same-connector entries of the two
 #: 9-way harness headers, which moved from the JST PH header's 0.75 mm drill (1.25 mm between hole edges) to the Molex Sherlock header's 0.80 mm (1.20 mm).
 SHERLOCK_DAY = "2026-12-20"
@@ -219,7 +219,7 @@ class SeparationBasisRecord(unittest.TestCase):
         # the removed barrier is recorded as functional insulation, with its reason
         self.assertIn("functional\n# insulation, and no barrier is declared for it", text)
         self.assertIn("DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL", text)
-        # the record's own day follows its latest re-signing (2026-12-23, the distances that count the parts' bodies); the 2026-12-09 signing stays in accepted_by
+        # the record's own day follows its latest re-signing (2026-12-24, the distances over the bodies of K741 and K201); the 2026-12-09 signing stays in accepted_by
         self.assertEqual(data["accepted_on"], RECORD_DAY)
         self.assertIn("Sign both (Recommended)", data["accepted_by"])
         strongest = max(types.values(), key=board_check.STRENGTH.get)
