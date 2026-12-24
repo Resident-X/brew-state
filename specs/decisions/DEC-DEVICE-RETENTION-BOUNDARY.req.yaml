@@ -2,7 +2,7 @@ id: DEC-DEVICE-RETENTION-BOUNDARY
 type: decision
 title: Operator-interface and load devices are retained while the control electronics are replaced
 status: active
-version: 3
+version: 4
 text: |
   The retrofit replaces the machine's control electronics while leaving in place most of the devices
   those electronics drive and read. Which side of that line each device falls on is what a controller
@@ -23,7 +23,7 @@ text: |
   solenoid valves, whose coils are mains-voltage; both gauge stepper motors and the driver on the assembly carrying them; the panel indicator
   elements, whose cathodes share the lines that carry the keys; the low-water indicator on that same
   gauge assembly; the panel buzzer; and every device in the protective chain --
-  the three thermostats, the thermal fuse and the over-pressure reliefs.
+  the three thermostats and the over-pressure reliefs.
 
   Replaced: both microcontrollers and the board carrying them; every conditioning and drive network on
   that board; the logic power supply, whose transformer is rated far below what a replacement
@@ -112,6 +112,8 @@ rationale: |
   nobody was watching.
 
   Amendment: the first version of this decision treated the tank water-level sensor and the two mains-presence sense channels as retained devices separate from the board. Inspection of the machine found the level sensor's reed element soldered through the back of the main board and both mains-presence opto-isolators on that board, so those three pass to the replaced side and their channels become the new boards' to provide. Nothing else in the retained set changes, and the channel counts do not change, since each of the three is still a channel the controller reads.
+
+  Amendment, 2026-12-24: the retained set also named a thermal fuse. The inspection of 2026-12-01 found none fitted to either heater (EVD-DEL-BENCH-SAFETY-CHAIN-INSPECTION.C5-INSPECTION), so there is none to retain.
 options_considered:
   - option: Retain the operator-interface and load devices and replace only the control electronics
     reason_rejected: ""

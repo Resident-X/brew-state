@@ -1,14 +1,16 @@
 id: OBL-ELECTRICAL-THERMAL-SAFETY-001.C4
 type: criterion
-title: A last-resort cutoff exists that cannot restore itself
+title: Once the last line of protection has acted, the heater stays off until a person intervenes
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
   Protection that restores itself can weld, drift out of calibration, or be defeated by the very fault that called on it. Anything that closes again once it has cooled hands a failing machine repeated attempts at the same hazard, and a machine that keeps getting another attempt will eventually succeed at hurting someone.
 
-  The last line must therefore stay open once it has acted, so that its operation forces a person to find out why before the machine runs again. It must also be positioned so that nothing else in the system, including the protection it backs up, can keep delivering power to the load once it has operated.
+  Once the last line has acted, the heater must therefore stay off until a person intervenes, so that its operation forces someone to find out why before the machine runs again. It must also be placed so that nothing else in the system, including the protection it backs up, can keep delivering power to the heater once it has acted.
+
+  A device that cannot restore itself meets this. So does a fault the controller holds latched, where it acts through two switches in series and the one nearer the supply is held closed only by hardware that opens it when the controller stops proving it is alive. The second form leans on the controller, so it is enough only where each heater also has a cutoff that acts on its own temperature without the controller, and where a temperature reading that is falsely low is caught and takes the machine to its safe state.
 links:
   - target: OBL-ELECTRICAL-THERMAL-SAFETY-001
     type: criterion-of
