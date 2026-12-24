@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The main board's one change before order sets each in-stream probe input by jumpers and cures its listed insulation, mains entry, naming, part and ground faults
 status: active
-version: 4
+version: 5
 text: |-
   Why this exists. DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED settles that the in-stream probes are PT100 and that jumpers set each converter channel to the element type and wire count. The main board as delivered sizes both channels' reference resistor for a PT1000, and chooses 3-wire against 2-wire and 4-wire by which of two 0 ohm links is soldered. That change reopens the board's copper before the order. An engineering review of the delivered board on 2026-12-23 confirmed further faults that copper, silkscreen or a changed part cures, and the owner asked for this item to carry those whose details are settled. The board is then opened once and proven again once. On the same date the owner decided the six questions the review had put to him, agreed six small additions and then accepted three more insulation distances, all of which are written below as settled.
 
@@ -171,6 +171,10 @@ text: |-
     - 2 warning counts above the signed ones, which rise only by a signed entry. Connectors short of ground returns go from 24 to 28 because the four new jumper headers join them, which no routing cures. Designators off the front silkscreen go from 129 to 152, which the build brings down as far as it fits. Each signed count is set to exactly what the finished board gives, so a new line cannot hide under it.
   - New design-rule lines of kinds the project accepts by record: two track angles on PT1_RTDINP at (97.7, 119.85), two thin thermal reliefs (J861 pin 2, J635 pin 2) and two print overlaps.
   - The signal study pins the board files by hash and the harness headers' record pins the locked copper, so both are redone on the finished board.
+
+  The distances and probe-circuit figures in this text were worked before the build. Where the finished board's records give another figure, theirs replaces it: `hardware/sunbeam-em7000/main-board/surface-paths.md` for every distance over a part's body (6.15 mm, not 6.28 mm, between U602 and U711) and the board's circuit proof for the probe inputs.
+
+  The owner's two acceptances of 2026-12-24. The whole-board check of C3 found two places this text does not name, and he answered "yes accept" to both. At the valve relay K741 the same 5.06 mm is the least; the finished board has 7.65 mm. Over the body of the interlock relay K201, across its open contact, 3.0 mm is accepted where the basis holds 10.0 mm; the finished board has 3.01 mm. That path is between two mains nets, and a breakdown there is the same fault as a welded contact, bounded by each heater's own thermostat.
 
   The owner's three further acceptances. On 2026-12-23 he answered "yes" to each of these, so nothing in this item waits for him unless one of its checks brings a new case back to him:
 
