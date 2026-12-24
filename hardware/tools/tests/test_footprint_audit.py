@@ -308,6 +308,7 @@ class BodyGaps(Audit):
             "hand_fitted not a bool": (f'{{source: s, hand_fitted: yes please, rects: [{rect}]}}', "hand_fitted"),
             "access zones not a list": (f'{{source: s, access_zones: reach, rects: [{rect}]}}', "access_zones is not a list"),
             "access zones a mapping": (f'{{source: s, access_zones: {{a: 1}}, rects: [{rect}]}}', "access_zones is not a list"),
+            "surface not a mapping": (f'{{source: s, surface: [1], rects: [{rect}]}}', "`surface` that is not a mapping"),
             "zone corner missing": (f'{{source: s, access_zones: [{{name: z, x0: 0, y0: 0, x1: 2}}], rects: [{rect}]}}', "lacks y1"),
         }
         for label, (entry, expected) in cases.items():
