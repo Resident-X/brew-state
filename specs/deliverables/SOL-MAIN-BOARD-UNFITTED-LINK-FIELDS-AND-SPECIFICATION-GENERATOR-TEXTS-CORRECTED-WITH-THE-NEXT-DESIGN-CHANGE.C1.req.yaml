@@ -1,0 +1,11 @@
+id: SOL-MAIN-BOARD-UNFITTED-LINK-FIELDS-AND-SPECIFICATION-GENERATOR-TEXTS-CORRECTED-WITH-THE-NEXT-DESIGN-CHANGE.C1
+type: criterion
+title: The unfitted link's drawn fields and the specification generator's own texts say what the finished board is
+status: active
+version: 1
+verification: inspection
+text: |-
+  The part-number and Rating fields of JP303 in the main board's schematic, and in the parts specification, the sheet file and the board file that repeat them, say that the position stays open and that no wire is fitted, and describe no owner-fitted wire. The schematic specification built by its generator from the sheet files gives the clock crystal as fitted and the in-stream probes as PT100 or PT1000 set by push-on caps, with no edit by hand, and equals the committed file. The change is made together with another change to the board's design files, and the reviews that change asks for cover it. Out of scope: any change to a part, a net or copper.
+links:
+  - target: SOL-MAIN-BOARD-UNFITTED-LINK-FIELDS-AND-SPECIFICATION-GENERATOR-TEXTS-CORRECTED-WITH-THE-NEXT-DESIGN-CHANGE
+    type: criterion-of

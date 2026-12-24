@@ -92,8 +92,8 @@ anticipated = [
  {'kind': 7, 'name': 'Spare analogue input', 'placed': True, 'where': 'sheet "Flow, pressure and spare analogue inputs": SPARE_AN2_H and conditioning to PA0 (SPARE_AN2)'},
  {'kind': 8, 'name': 'Current sensing, first channel', 'placed': True, 'where': 'sheet "Current sensing inputs": CURR1_H to PA2 (CURR1_AN)'},
  {'kind': 9, 'name': 'Total supply current measurement', 'placed': True, 'where': 'neutral shunt R105 (sheet "Mains entry and load feed") read as channel 1 of the AMC131M02'},
- {'kind': 10, 'name': 'Real-time clock', 'placed': True, 'where': 'sheet "Controller": LSE crystal Y402 on PC14/PC15 (fitted)'},
- {'kind': 11, 'name': 'In-stream temperature, two probes, PT100 or PT1000 set by push-on caps', 'placed': True, 'where': 'sheet "In-stream temperature converters": PT1_H, PT2_H and two RTD converters on SPI3 (PC10, PC11, PC12), chip selects PD0 and PD1'},
+ {'kind': 10, 'name': 'Real-time clock', 'placed': True, 'where': 'sheet "Controller": LSE crystal Y402 on PC14/PC15 (fitted or left unfitted by the open item on the crystal row)'},
+ {'kind': 11, 'name': 'In-stream temperature, two PT1000 probes', 'placed': True, 'where': 'sheet "In-stream temperature converters": PT1_H, PT2_H and two RTD converters on SPI3 (PC10, PC11, PC12), chip selects PD0 and PD1'},
  {'kind': 12, 'name': 'Brew-path pressure transducer', 'placed': True, 'where': 'sheet "Flow, pressure and spare analogue inputs": BREW_D (I2C4 on PB6/PB7) and BREW_A (analogue fallback to PA6)'},
  {'kind': 13, 'name': 'Supply frequency measurement', 'placed': True, 'where': 'shared with the zero-crossing detector, ZC_IN on PA10 (TIM1_CH3), both edges'}]
 

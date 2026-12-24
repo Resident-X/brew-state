@@ -1,0 +1,20 @@
+id: SOL-MAIN-BOARD-UNFITTED-LINK-FIELDS-AND-SPECIFICATION-GENERATOR-TEXTS-CORRECTED-WITH-THE-NEXT-DESIGN-CHANGE
+type: deliverable
+category: solution
+title: The unfitted link's drawn fields and the specification generator's texts are corrected with the main board's next design change
+status: active
+version: 1
+text: |
+  Why this exists. Two groups of words in the main board's design files describe the board as it was before SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS. That item found them after the layout review had closed. The review's history check counts every file of the board's folder that is not markdown or YAML as a design file, so an edit to either would reopen the review and ask for another full round, for words that change nothing on the board.
+
+  - The hidden part-number and Rating fields of JP303 on the logic supply sheet still describe an owner-fitted wire of 1.5 mm2. The position is marked not fitted and stays open, and no wire goes in it.
+  - The generator of the schematic specification, spec-tools/build_spec.py, still holds the clock crystal as fitted or not by an open item, and the in-stream probes as two PT1000. The specification it writes has been corrected, and a test refuses one built with the earlier texts.
+
+  What it does. Corrects both in the same change as the next edit to the main board's design files, and builds the specification again from the corrected generator. Until then nothing depends on it: the order, the assembler's notes and the bring-up provision all say what the board is.
+
+  Out of scope: any change to a part, a net or copper, and opening a design file for these words alone.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
