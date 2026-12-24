@@ -30,7 +30,7 @@ PASS  hold-off hot corner, 100 degC: leakage 125.0 uA < 1.13 mA hot trigger curr
 == (d) varistor 07D471K (Zhuhai Hongjiacheng Rev 1.2) across each triac; surge reaching the wall branch through the element
 PASS  stays off in service: V1mA min 423 V vs peak 357.8 V: x1.18; 300 VAC vs 253 V: x1.19
 PASS  clamp under the triac and the opto-triac: clamp 775 V at 10 A vs triac VDRM 800 V: 25 V under (3.1 %; VDSM 900 V for 10 ms, 125 V under) and vs opto-triac VDRM 800 V: 25 V under (a thin margin at the sheet's 10 A point, comfortable at the 3 to 8 A of the table below)
-   the wall varistor is fed from the main board's entry clamp (14D471K) through the element, R_el 47.0 to 52.7 ohm; it never faces the generator's own source impedance, so the earlier 1200 A / 1.44 ohm arithmetic is moot
+   the wall varistor is fed from the main board's entry clamp (TMOV14RP300E) through the element, R_el 47.0 to 52.7 ohm; it never faces the generator's own source impedance, so the earlier 1200 A / 1.44 ohm arithmetic is moot
    surge table (line to neutral, 2 ohm combination-wave source [unsourced: IEC 61000-4-5 not read]): inputs marked [unsourced] are engineering estimates, not read from a document
    1 kV                         entry varistor current (1000 - 720)/2 = 140 A; wall varistor current (850 - 700)/47 = 3.2 A; triac sees at most 775 V (sheet point 775 V at 10 A); entry varistor voltage ~720 V [unsourced], entry clamp ~850 V [unsourced, 14D curve not read], wall varistor ~700 V at this current [unsourced]
 PASS  wall varistor current in the surge, 1 kV: 3.2 A, far under the 1200 A single-pulse rating (x376)

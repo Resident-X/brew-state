@@ -146,7 +146,7 @@ check("stays off in service", V1MA_MIN > VPK and VAC_MAX > 253,
 check("clamp under the triac and the opto-triac", VCLAMP10A < VDRM_T and VCLAMP10A < VDRM_O,
       "clamp %.0f V at 10 A vs triac VDRM %.0f V: %.0f V under (%.1f %%; VDSM %.0f V for 10 ms, %.0f V under) and vs opto-triac VDRM 800 V: %.0f V under (a thin margin at the sheet's 10 A point, comfortable at the 3 to 8 A of the table below)"
       % (VCLAMP10A, VDRM_T, VDRM_T - VCLAMP10A, 100 * (VDRM_T - VCLAMP10A) / VDRM_T, VDSM_T, VDSM_T - VCLAMP10A, VDRM_O - VCLAMP10A))
-print("   the wall varistor is fed from the main board's entry clamp (14D471K) through the element, R_el %.1f to %.1f ohm; it never faces the generator's own source impedance, so the earlier 1200 A / 1.44 ohm arithmetic is moot" % (R_EL_MIN, R_EL_MAX))
+print("   the wall varistor is fed from the main board's entry clamp (TMOV14RP300E) through the element, R_el %.1f to %.1f ohm; it never faces the generator's own source impedance, so the earlier 1200 A / 1.44 ohm arithmetic is moot" % (R_EL_MIN, R_EL_MAX))
 print("   surge table (line to neutral, 2 ohm combination-wave source [unsourced: IEC 61000-4-5 not read]): inputs marked [unsourced] are engineering estimates, not read from a document")
 rows = [
     ("1 kV", 1000.0, 720.0, 850.0, 700.0, "entry varistor voltage ~720 V [unsourced], entry clamp ~850 V [unsourced, 14D curve not read], wall varistor ~700 V at this current [unsourced]"),
