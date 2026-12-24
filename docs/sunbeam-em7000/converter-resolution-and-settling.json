@@ -5,8 +5,8 @@
   "inputs": {
     "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "1901248850a5d11a4e55d261bf1e47d716e224aae942aad73140af0a3c254986",
     "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794",
-    "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "d7651ba0fc173bd9ca8954f53a448b1245ba7501f04e3bc3ebff2141505f46dd",
-    "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88",
+    "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "371243f44cfd4b857e016473db2088bc7d538ba24ef5e798c4fcde7e9b74f69b",
+    "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "ebba78d369b0bf652c2c56194d7763ce630183c30a66dc65ade7f4eeeac7c141",
     "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "26ebf636dcc39cbc933c77d4a20aa2594a1248bcfdef89f1c9ff712e3246c347",
     "firmware/tools/converter_resolution.py": "02578fcc8cea0663ee47d14e86969115d7647f0638de7090bb804c4213125be1"
   },
