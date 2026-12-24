@@ -163,11 +163,11 @@ class RestatedFiguresAgreeTest(unittest.TestCase):
         # the headline figures of its bottom line are the committed ones as the study rounds them
         self.assertIn(f"about {round(figures['budget.max31865.margin_ns.5mhz'])} ns left of a 100 ns half period at 5 MHz", study)
         self.assertIn(f"about {round(figures['budget.max31865.margin_ns.4mhz'])} ns at 4 MHz", study)
-        ring_5ns = max(v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.tr5\.r15\.clamp0\.U620?\d*\.\d+\.(overshoot|undershoot)_v$", k))
-        self.assertIn(f"{ring_5ns:.2f} V", study)
-        ring_1ns = [v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.tr1\.r15\.clamp[01]\.U62[01]\.\d+\.(overshoot|undershoot)_v$", k)]
-        self.assertTrue(ring_1ns, "no fastest-edge MAX31865 ring figure in figures.json")
-        self.assertIn(f"{round(min(ring_1ns), 1):.1f} to {round(max(ring_1ns), 2):.2f} V", study, "the study's fastest-edge ring range is not the committed one as it rounds it")
+        ring = [v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.fastest\.clamp[01]\.U62[01]\.\d+\.(overshoot|undershoot)_v$", k)]
+        self.assertTrue(ring, "no MAX31865 ring figure at the maker's fastest driver corner in figures.json")
+        self.assertIn(f"the converters' pins overshoot by {max(ring):.2f} V at most even at the controller's fastest speed setting", study)
+        mains = [v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.fastest\.clamp[01]\.U601\.\d+\.(overshoot|undershoot)_v$", k)]
+        self.assertIn(f"the mains measurement chip's pins (U601, behind R610 and R611) would ring by {max(mains):.1f} V", study)
         self.assertIn(f"{figures['shunt.pickup_uv_rms_at_11a']:.1f} uV rms at 11 A", study)
         for folder in ("decks", "fd", "manifest.yaml", "conditions.yaml", "figures.json", "run_study.py"):
             self.assertTrue(os.path.exists(os.path.join(MAIN_BOARD, "signal-study", folder)), f"signal-study/{folder} is not committed")

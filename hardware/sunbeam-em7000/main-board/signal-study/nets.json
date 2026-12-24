@@ -9,7 +9,7 @@
       "min_gap": 0.309
      },
      "HEAT_S_DRV": {
-      "cm_pf": 0.0044,
+      "cm_pf": 0.00208,
       "length": 9.32,
       "min_gap": 1.625
      },
@@ -283,7 +283,7 @@
      "straight": 24.346
     }
    },
-   "plane_fraction": 0.7198,
+   "plane_fraction": 0.8218,
    "stub": 87.087,
    "vias": 14
   },
@@ -335,7 +335,7 @@
      "straight": 29.193
     }
    },
-   "plane_fraction": 0.8509,
+   "plane_fraction": 0.8846,
    "stub": 0,
    "vias": 2
   },
@@ -349,7 +349,7 @@
    "components_with_pads": 1,
    "functional": 35.888,
    "length": 35.888,
-   "longest_no_plane": 1.93,
+   "longest_no_plane": 1.72,
    "net": "/AMC_RESET",
    "pads": [
     "R615.2",
@@ -368,7 +368,7 @@
      "straight": 30.315
     }
    },
-   "plane_fraction": 0.793,
+   "plane_fraction": 0.7989,
    "stub": 0,
    "vias": 4
   },
@@ -421,7 +421,7 @@
    "components_with_pads": 1,
    "functional": 19.108,
    "length": 19.108,
-   "longest_no_plane": 1.63,
+   "longest_no_plane": 0.6,
    "net": "/CURR1_AN",
    "pads": [
     "C570.1",
@@ -446,7 +446,7 @@
      "straight": 6.59
     }
    },
-   "plane_fraction": 0.7748,
+   "plane_fraction": 0.8389,
    "stub": 0,
    "vias": 3
   },
@@ -459,7 +459,7 @@
    "components_with_pads": 2,
    "functional": 6.611,
    "length": 12.063,
-   "longest_no_plane": 1.77,
+   "longest_no_plane": 1.07,
    "net": "/CURR2_AN",
    "pads": [
     "C571.1",
@@ -474,7 +474,7 @@
      "straight": 4.343
     }
    },
-   "plane_fraction": 0.6261,
+   "plane_fraction": 0.7791,
    "stub": 5.452,
    "vias": 2
   },
@@ -488,7 +488,7 @@
    "components_with_pads": 1,
    "functional": 16.848,
    "length": 16.848,
-   "longest_no_plane": 1.33,
+   "longest_no_plane": 0.61,
    "net": "/Controller/HSE_IN",
    "pads": [
     "C414.1",
@@ -513,7 +513,7 @@
      "straight": 13.371
     }
    },
-   "plane_fraction": 0.6633,
+   "plane_fraction": 0.8168,
    "stub": 0,
    "vias": 2
   },
@@ -744,7 +744,7 @@
      "straight": 28.205
     }
    },
-   "plane_fraction": 0.6027,
+   "plane_fraction": 0.6267,
    "stub": 0,
    "vias": 2
   },
@@ -975,7 +975,7 @@
    "components_with_pads": 1,
    "functional": 27.553,
    "length": 27.553,
-   "longest_no_plane": 2.0,
+   "longest_no_plane": 0.92,
    "net": "/Flow, pressure and spare analogue inputs/BREWA_RAW",
    "pads": [
     "D530.1",
@@ -995,7 +995,7 @@
      "straight": 1.652
     }
    },
-   "plane_fraction": 0.8137,
+   "plane_fraction": 0.9226,
    "stub": 0,
    "vias": 1
   },
@@ -1047,7 +1047,7 @@
      "straight": 2.5
     }
    },
-   "plane_fraction": 0.6215,
+   "plane_fraction": 0.6667,
    "stub": 1.711,
    "vias": 1
   },
@@ -1060,7 +1060,7 @@
    "components_with_pads": 3,
    "functional": 1.55,
    "length": 60.738,
-   "longest_no_plane": 2.59,
+   "longest_no_plane": 1.16,
    "net": "/Flow, pressure and spare analogue inputs/SPAN2_DIV",
    "pads": [
     "D534.3",
@@ -1069,7 +1069,7 @@
     "R539.1"
    ],
    "paths": {},
-   "plane_fraction": 0.7977,
+   "plane_fraction": 0.9322,
    "stub": 59.188,
    "vias": 3
   },
@@ -1203,7 +1203,7 @@
    "components_with_pads": 1,
    "functional": 29.665,
    "length": 29.665,
-   "longest_no_plane": 1.17,
+   "longest_no_plane": 0.6,
    "net": "/Flow, pressure and spare analogue inputs/SPAREA_RAW",
    "pads": [
     "D529.1",
@@ -1224,96 +1224,110 @@
      "straight": 25.653
     }
    },
-   "plane_fraction": 0.9018,
+   "plane_fraction": 0.9214,
    "stub": 0,
    "vias": 1
   },
   "/In-stream temperature converters/PT1_BIAS": {
    "by_layer": {
-    "B.Cu": 1.484,
-    "F.Cu": 6.56,
-    "In3.Cu": 10.414
+    "B.Cu": 16.949,
+    "F.Cu": 8.175,
+    "In3.Cu": 19.195
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 18.458,
-   "length": 18.458,
-   "longest_no_plane": 0.6,
+   "functional": 44.319,
+   "length": 44.319,
+   "longest_no_plane": 1.39,
    "net": "/In-stream temperature converters/PT1_BIAS",
    "pads": [
+    "J621.1",
     "R640.1",
     "R649.2",
+    "R651.2",
     "TP620.1",
+    "U620.1",
     "U620.1",
     "U620.2"
    ],
    "paths": {
-    "R640.1": {
-     "delay_ns": 0.0968,
-     "length": 14.626,
-     "straight": 10.434
+    "J621.1": {
+     "delay_ns": 0.0903,
+     "length": 14.462,
+     "straight": 11.655
+    },
+    "R649.2": {
+     "delay_ns": 0.063,
+     "length": 10.716,
+     "straight": 8.688
+    },
+    "R651.2": {
+     "delay_ns": 0.1934,
+     "length": 29.503,
+     "straight": 14.37
     },
     "TP620.1": {
-     "delay_ns": 0.0864,
-     "length": 12.863,
-     "straight": 8.029
+     "delay_ns": 0.0144,
+     "length": 2.452,
+     "straight": 1.534
     },
     "U620.1": {
-     "delay_ns": 0.0877,
-     "length": 13.078,
-     "straight": 7.684
+     "delay_ns": 0.0109,
+     "length": 1.848,
+     "straight": 1.71
     },
     "U620.2": {
-     "delay_ns": 0.0915,
-     "length": 13.728,
-     "straight": 7.047
+     "delay_ns": 0.0147,
+     "length": 2.498,
+     "straight": 1.844
     }
    },
-   "plane_fraction": 0.8378,
+   "plane_fraction": 0.8125,
    "stub": 0,
-   "vias": 2
+   "vias": 5
   },
   "/In-stream temperature converters/PT1_FORCE2": {
    "by_layer": {
-    "B.Cu": 2.18,
-    "F.Cu": 6.525
+    "B.Cu": 5.672,
+    "F.Cu": 9.179,
+    "In3.Cu": 11.461
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 8.705,
-   "length": 8.705,
-   "longest_no_plane": 0.99,
+   "functional": 26.312,
+   "length": 26.312,
+   "longest_no_plane": 1.0,
    "net": "/In-stream temperature converters/PT1_FORCE2",
    "pads": [
-    "R642.1",
-    "R643.1",
+    "J624.2",
+    "R652.1",
     "U620.6"
    ],
    "paths": {
-    "R642.1": {
-     "delay_ns": 0.0135,
-     "length": 2.3,
-     "straight": 2.135
+    "J624.2": {
+     "delay_ns": 0.0413,
+     "length": 7.022,
+     "straight": 6.324
     },
-    "U620.6": {
-     "delay_ns": 0.0512,
-     "length": 8.705,
-     "straight": 5.598
+    "R652.1": {
+     "delay_ns": 0.1333,
+     "length": 20.64,
+     "straight": 11.105
     }
    },
-   "plane_fraction": 0.7008,
+   "plane_fraction": 0.7744,
    "stub": 0,
-   "vias": 2
+   "vias": 4
   },
   "/In-stream temperature converters/PT1_FORCEN": {
    "by_layer": {
-    "F.Cu": 5.753,
+    "F.Cu": 5.203,
     "In3.Cu": 24.31
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 30.064,
-   "length": 30.064,
+   "functional": 29.514,
+   "length": 29.514,
    "longest_no_plane": 1.21,
    "net": "/In-stream temperature converters/PT1_FORCEN",
    "pads": [
@@ -1325,29 +1339,29 @@
    ],
    "paths": {
     "J620.4": {
-     "delay_ns": 0.0338,
-     "length": 5.753,
-     "straight": 5.323
+     "delay_ns": 0.0306,
+     "length": 5.203,
+     "straight": 4.816
     },
     "J623.2": {
-     "delay_ns": 0.1984,
-     "length": 29.542,
-     "straight": 21.384
+     "delay_ns": 0.1951,
+     "length": 28.992,
+     "straight": 20.881
     }
    },
-   "plane_fraction": 0.8502,
+   "plane_fraction": 0.8806,
    "stub": 0,
    "vias": 0
   },
   "/In-stream temperature converters/PT1_FORCEN_SRC": {
    "by_layer": {
     "B.Cu": 8.979,
-    "F.Cu": 2.131
+    "F.Cu": 1.972
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 11.11,
-   "length": 11.11,
+   "functional": 10.951,
+   "length": 10.951,
    "longest_no_plane": 0.6,
    "net": "/In-stream temperature converters/PT1_FORCEN_SRC",
    "pads": [
@@ -1356,130 +1370,184 @@
     "U620.9"
    ],
    "paths": {
-    "TP690.1": {
-     "delay_ns": 0.0302,
-     "length": 5.137,
-     "straight": 4.776
+    "R690.1": {
+     "delay_ns": 0.0644,
+     "length": 10.951,
+     "straight": 7.212
     },
-    "U620.9": {
-     "delay_ns": 0.0653,
-     "length": 11.11,
-     "straight": 7.443
+    "TP690.1": {
+     "delay_ns": 0.0351,
+     "length": 5.974,
+     "straight": 3.511
     }
    },
-   "plane_fraction": 0.8049,
+   "plane_fraction": 0.8113,
    "stub": 0,
    "vias": 2
   },
   "/In-stream temperature converters/PT1_FORCEP": {
    "by_layer": {
-    "B.Cu": 3.366,
-    "F.Cu": 32.9,
+    "F.Cu": 31.488,
     "In3.Cu": 9.478
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 45.745,
-   "length": 45.745,
-   "longest_no_plane": 2.16,
+   "functional": 40.967,
+   "length": 40.967,
+   "longest_no_plane": 1.25,
    "net": "/In-stream temperature converters/PT1_FORCEP",
    "pads": [
     "J620.1",
     "J620.1",
     "J622.1",
-    "R640.2",
-    "R643.2",
-    "U620.3",
-    "U620.4",
+    "J624.3",
+    "J624.3",
+    "U620.5",
     "U620.5"
    ],
    "paths": {
-    "J620.1": {
-     "delay_ns": 0.1854,
-     "length": 31.525,
-     "straight": 20.818
-    },
     "J622.1": {
-     "delay_ns": 0.2509,
-     "length": 41.004,
-     "straight": 24.967
+     "delay_ns": 0.0656,
+     "length": 9.478,
+     "straight": 8.134
     },
-    "R640.2": {
-     "delay_ns": 0.036,
-     "length": 6.116,
-     "straight": 3.366
-    },
-    "U620.3": {
-     "delay_ns": 0.0248,
-     "length": 4.215,
-     "straight": 3.922
-    },
-    "U620.4": {
-     "delay_ns": 0.0286,
-     "length": 4.865,
-     "straight": 4.145
+    "J624.3": {
+     "delay_ns": 0.1605,
+     "length": 27.302,
+     "straight": 20.011
     },
     "U620.5": {
-     "delay_ns": 0.0324,
-     "length": 5.515,
-     "straight": 4.454
+     "delay_ns": 0.1816,
+     "length": 30.888,
+     "straight": 16.053
     }
    },
-   "plane_fraction": 0.8313,
+   "plane_fraction": 0.8773,
    "stub": 0,
-   "vias": 2
+   "vias": 0
   },
-  "/In-stream temperature converters/PT1_RTDINN": {
+  "/In-stream temperature converters/PT1_REFN": {
    "by_layer": {
-    "F.Cu": 21.352,
-    "In3.Cu": 22.196
+    "F.Cu": 3.896
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 43.547,
-   "length": 43.547,
-   "longest_no_plane": 1.3,
+   "functional": 3.896,
+   "length": 3.896,
+   "longest_no_plane": 0.0,
+   "net": "/In-stream temperature converters/PT1_REFN",
+   "pads": [
+    "R640.2",
+    "R643.1",
+    "U620.3",
+    "U620.4"
+   ],
+   "paths": {
+    "R643.1": {
+     "delay_ns": 0.0229,
+     "length": 3.896,
+     "straight": 1.065
+    },
+    "U620.3": {
+     "delay_ns": 0.01,
+     "length": 1.709,
+     "straight": 1.592
+    },
+    "U620.4": {
+     "delay_ns": 0.0139,
+     "length": 2.359,
+     "straight": 1.87
+    }
+   },
+   "plane_fraction": 1.0,
+   "stub": 0,
+   "vias": 0
+  },
+  "/In-stream temperature converters/PT1_REFX": {
+   "by_layer": {
+    "B.Cu": 15.622,
+    "F.Cu": 1.519
+   },
+   "class": "Sense",
+   "components_with_pads": 1,
+   "functional": 17.142,
+   "length": 17.142,
+   "longest_no_plane": 0.97,
+   "net": "/In-stream temperature converters/PT1_REFX",
+   "pads": [
+    "J621.2",
+    "R643.2"
+   ],
+   "paths": {
+    "J621.2": {
+     "delay_ns": 0.1008,
+     "length": 17.142,
+     "straight": 14.814
+    }
+   },
+   "plane_fraction": 0.8864,
+   "stub": 0,
+   "vias": 1
+  },
+  "/In-stream temperature converters/PT1_RTDINN": {
+   "by_layer": {
+    "F.Cu": 15.814,
+    "In3.Cu": 21.998
+   },
+   "class": "Sense",
+   "components_with_pads": 1,
+   "functional": 37.812,
+   "length": 37.812,
+   "longest_no_plane": 1.28,
    "net": "/In-stream temperature converters/PT1_RTDINN",
    "pads": [
+    "C640.2",
+    "C640.2",
     "C640.2",
     "J620.3",
     "J620.3",
     "J623.1",
     "J623.1",
+    "R651.1",
     "U620.8"
    ],
    "paths": {
     "C640.2": {
-     "delay_ns": 0.1256,
-     "length": 21.352,
-     "straight": 10.284
-    },
-    "J620.3": {
-     "delay_ns": 0.0753,
-     "length": 12.801,
-     "straight": 8.895
+     "delay_ns": 0.0575,
+     "length": 9.785,
+     "straight": 8.15
     },
     "J623.1": {
-     "delay_ns": 0.2253,
-     "length": 34.484,
-     "straight": 13.721
+     "delay_ns": 0.1486,
+     "length": 21.486,
+     "straight": 14.536
+    },
+    "R651.1": {
+     "delay_ns": 0.0718,
+     "length": 10.844,
+     "straight": 4.702
+    },
+    "U620.8": {
+     "delay_ns": 0.0711,
+     "length": 12.097,
+     "straight": 8.894
     }
    },
-   "plane_fraction": 0.8769,
+   "plane_fraction": 0.863,
    "stub": 0,
-   "vias": 0
+   "vias": 1
   },
   "/In-stream temperature converters/PT1_RTDINP": {
    "by_layer": {
     "B.Cu": 5.028,
-    "F.Cu": 27.612,
+    "F.Cu": 18.138,
     "In3.Cu": 12.556
    },
    "class": "Sense",
    "components_with_pads": 2,
-   "functional": 44.513,
-   "length": 45.196,
-   "longest_no_plane": 1.2,
+   "functional": 35.038,
+   "length": 35.722,
+   "longest_no_plane": 1.19,
    "net": "/In-stream temperature converters/PT1_RTDINP",
    "pads": [
     "C640.1",
@@ -1491,309 +1559,425 @@
     "TP621.1",
     "U620.7"
    ],
-   "paths": {
-    "C640.1": {
-     "delay_ns": 0.0595,
-     "length": 10.12,
-     "straight": 9.048
-    },
-    "J622.2": {
-     "delay_ns": 0.0833,
-     "length": 12.045,
-     "straight": 11.348
-    },
-    "TP621.1": {
-     "delay_ns": 0.0635,
-     "length": 9.939,
-     "straight": 6.212
-    },
-    "U620.7": {
-     "delay_ns": 0.0988,
-     "length": 16.809,
-     "straight": 12.042
-    }
-   },
-   "plane_fraction": 0.8575,
-   "stub": 0.683,
+   "paths": {},
+   "plane_fraction": 0.8533,
+   "stub": 0.684,
    "vias": 1
   },
   "/In-stream temperature converters/PT2_BIAS": {
    "by_layer": {
-    "B.Cu": 0.919,
-    "F.Cu": 5.866,
-    "In3.Cu": 9.402
+    "B.Cu": 9.484,
+    "F.Cu": 12.045
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 16.187,
-   "length": 16.187,
-   "longest_no_plane": 1.03,
+   "functional": 21.529,
+   "length": 21.529,
+   "longest_no_plane": 0.81,
    "net": "/In-stream temperature converters/PT2_BIAS",
    "pads": [
+    "J626.1",
+    "J626.1",
+    "J626.1",
+    "J626.1",
     "R645.1",
     "R650.2",
+    "R653.2",
     "TP622.1",
     "U621.1",
     "U621.2"
    ],
    "paths": {
     "R645.1": {
-     "delay_ns": 0.0119,
-     "length": 2.02,
-     "straight": 1.867
+     "delay_ns": 0.0619,
+     "length": 10.534,
+     "straight": 9.073
     },
     "R650.2": {
-     "delay_ns": 0.0892,
-     "length": 13.517,
-     "straight": 6.881
+     "delay_ns": 0.0443,
+     "length": 7.529,
+     "straight": 6.651
+    },
+    "R653.2": {
+     "delay_ns": 0.0336,
+     "length": 5.718,
+     "straight": 4.977
     },
     "TP622.1": {
-     "delay_ns": 0.0238,
-     "length": 4.039,
-     "straight": 1.556
+     "delay_ns": 0.0296,
+     "length": 5.036,
+     "straight": 4.61
+    },
+    "U621.1": {
+     "delay_ns": 0.0315,
+     "length": 5.351,
+     "straight": 4.481
     },
     "U621.2": {
-     "delay_ns": 0.0222,
-     "length": 3.77,
-     "straight": 0.65
+     "delay_ns": 0.0353,
+     "length": 6.001,
+     "straight": 5.025
     }
    },
-   "plane_fraction": 0.8133,
+   "plane_fraction": 0.7602,
    "stub": 0,
    "vias": 2
   },
   "/In-stream temperature converters/PT2_FORCE2": {
    "by_layer": {
-    "F.Cu": 4.204
+    "F.Cu": 4.79,
+    "In3.Cu": 5.513
    },
    "class": "Sense",
-   "components_with_pads": 1,
-   "functional": 4.204,
-   "length": 4.204,
-   "longest_no_plane": 0.0,
+   "components_with_pads": 2,
+   "functional": 5.49,
+   "length": 10.303,
+   "longest_no_plane": 1.0,
    "net": "/In-stream temperature converters/PT2_FORCE2",
    "pads": [
-    "R647.1",
-    "R648.1",
+    "J629.2",
+    "J629.2",
+    "R654.1",
     "U621.6"
    ],
    "paths": {
-    "R648.1": {
-     "delay_ns": 0.0111,
-     "length": 1.881,
-     "straight": 1.744
-    },
     "U621.6": {
-     "delay_ns": 0.0247,
-     "length": 4.204,
-     "straight": 2.173
+     "delay_ns": 0.0282,
+     "length": 4.79,
+     "straight": 4.554
     }
    },
-   "plane_fraction": 1.0,
-   "stub": 0,
-   "vias": 0
+   "plane_fraction": 0.7484,
+   "stub": 4.813,
+   "vias": 1
   },
   "/In-stream temperature converters/PT2_FORCEN": {
    "by_layer": {
-    "F.Cu": 13.731,
-    "In3.Cu": 1.748
+    "F.Cu": 9.758,
+    "In3.Cu": 2.333
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 15.479,
-   "length": 15.479,
-   "longest_no_plane": 1.1,
+   "functional": 12.092,
+   "length": 12.092,
+   "longest_no_plane": 1.19,
    "net": "/In-stream temperature converters/PT2_FORCEN",
    "pads": [
     "J625.4",
-    "J625.4",
-    "J628.2",
     "J628.2",
     "J628.2",
     "R691.2"
    ],
    "paths": {
     "J625.4": {
-     "delay_ns": 0.0553,
-     "length": 9.212,
-     "straight": 8.589
+     "delay_ns": 0.0735,
+     "length": 12.092,
+     "straight": 10.956
     },
-    "R691.2": {
-     "delay_ns": 0.0294,
-     "length": 4.994,
-     "straight": 4.665
+    "J628.2": {
+     "delay_ns": 0.0232,
+     "length": 3.536,
+     "straight": 2.625
     }
    },
-   "plane_fraction": 0.7071,
+   "plane_fraction": 0.6572,
    "stub": 0,
    "vias": 1
   },
   "/In-stream temperature converters/PT2_FORCEN_SRC": {
    "by_layer": {
-    "B.Cu": 3.832,
-    "F.Cu": 3.788
+    "B.Cu": 6.349,
+    "F.Cu": 1.861
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 7.62,
-   "length": 7.62,
-   "longest_no_plane": 0.59,
+   "functional": 8.209,
+   "length": 8.209,
+   "longest_no_plane": 0.6,
    "net": "/In-stream temperature converters/PT2_FORCEN_SRC",
    "pads": [
     "R691.1",
-    "TP691.1",
     "TP691.1",
     "U621.9"
    ],
    "paths": {
     "TP691.1": {
-     "delay_ns": 0.0087,
-     "length": 1.485,
-     "straight": 0.071
+     "delay_ns": 0.0127,
+     "length": 2.161,
+     "straight": 1.996
     },
     "U621.9": {
-     "delay_ns": 0.0448,
-     "length": 7.62,
-     "straight": 5.137
+     "delay_ns": 0.0483,
+     "length": 8.209,
+     "straight": 5.982
     }
    },
-   "plane_fraction": 0.7002,
+   "plane_fraction": 0.7699,
    "stub": 0,
    "vias": 2
   },
   "/In-stream temperature converters/PT2_FORCEP": {
    "by_layer": {
-    "B.Cu": 8.26,
-    "F.Cu": 12.635,
-    "In3.Cu": 20.796
+    "B.Cu": 8.148,
+    "F.Cu": 0.636,
+    "In3.Cu": 21.25
    },
    "class": "Sense",
-   "components_with_pads": 2,
-   "functional": 40.771,
-   "length": 41.691,
-   "longest_no_plane": 1.46,
+   "components_with_pads": 1,
+   "functional": 30.034,
+   "length": 30.034,
+   "longest_no_plane": 1.48,
    "net": "/In-stream temperature converters/PT2_FORCEP",
    "pads": [
     "J625.1",
     "J625.1",
     "J627.1",
-    "R645.2",
-    "R648.2",
-    "U621.3",
-    "U621.3",
-    "U621.3",
-    "U621.4",
-    "U621.5",
+    "J629.3",
     "U621.5"
    ],
    "paths": {
-    "R645.2": {
-     "delay_ns": 0.0127,
-     "length": 2.165,
-     "straight": 1.803
+    "J625.1": {
+     "delay_ns": 0.1507,
+     "length": 21.887,
+     "straight": 17.541
     },
-    "R648.2": {
-     "delay_ns": 0.0255,
-     "length": 4.335,
-     "straight": 3.783
+    "J627.1": {
+     "delay_ns": 0.1831,
+     "length": 27.384,
+     "straight": 22.674
+    },
+    "J629.3": {
+     "delay_ns": 0.0193,
+     "length": 3.287,
+     "straight": 3.14
     }
    },
-   "plane_fraction": 0.8041,
-   "stub": 0.919,
-   "vias": 3
+   "plane_fraction": 0.7825,
+   "stub": 0,
+   "vias": 1
   },
-  "/In-stream temperature converters/PT2_RTDINN": {
+  "/In-stream temperature converters/PT2_REFN": {
    "by_layer": {
-    "B.Cu": 2.15,
-    "F.Cu": 14.221,
-    "In3.Cu": 12.191
+    "F.Cu": 13.645
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 28.563,
-   "length": 28.563,
-   "longest_no_plane": 1.38,
+   "functional": 13.645,
+   "length": 13.645,
+   "longest_no_plane": 0.0,
+   "net": "/In-stream temperature converters/PT2_REFN",
+   "pads": [
+    "R645.2",
+    "R648.1",
+    "U621.3",
+    "U621.4"
+   ],
+   "paths": {
+    "R645.2": {
+     "delay_ns": 0.0802,
+     "length": 13.645,
+     "straight": 10.562
+    },
+    "U621.3": {
+     "delay_ns": 0.0371,
+     "length": 6.303,
+     "straight": 5.519
+    },
+    "U621.4": {
+     "delay_ns": 0.0409,
+     "length": 6.953,
+     "straight": 6.072
+    }
+   },
+   "plane_fraction": 1.0,
+   "stub": 0,
+   "vias": 0
+  },
+  "/In-stream temperature converters/PT2_REFX": {
+   "by_layer": {
+    "F.Cu": 1.061,
+    "In3.Cu": 2.773
+   },
+   "class": "Sense",
+   "components_with_pads": 1,
+   "functional": 3.833,
+   "length": 3.833,
+   "longest_no_plane": 0.71,
+   "net": "/In-stream temperature converters/PT2_REFX",
+   "pads": [
+    "J626.2",
+    "J626.2",
+    "R648.2"
+   ],
+   "paths": {
+    "J626.2": {
+     "delay_ns": 0.0205,
+     "length": 3.126,
+     "straight": 2.673
+    }
+   },
+   "plane_fraction": 0.4595,
+   "stub": 0,
+   "vias": 1
+  },
+  "/In-stream temperature converters/PT2_RTDINN": {
+   "by_layer": {
+    "F.Cu": 19.749,
+    "In3.Cu": 6.204
+   },
+   "class": "Sense",
+   "components_with_pads": 1,
+   "functional": 25.953,
+   "length": 25.953,
+   "longest_no_plane": 1.39,
    "net": "/In-stream temperature converters/PT2_RTDINN",
    "pads": [
     "C645.2",
     "J625.3",
     "J628.1",
     "J628.1",
+    "R653.1",
     "U621.8"
    ],
    "paths": {
     "C645.2": {
-     "delay_ns": 0.0894,
-     "length": 15.208,
-     "straight": 9.844
+     "delay_ns": 0.0861,
+     "length": 13.55,
+     "straight": 9.938
     },
-    "J628.1": {
-     "delay_ns": 0.0655,
-     "length": 11.137,
-     "straight": 8.399
+    "J625.3": {
+     "delay_ns": 0.0503,
+     "length": 8.556,
+     "straight": 8.21
+    },
+    "R653.1": {
+     "delay_ns": 0.0331,
+     "length": 5.627,
+     "straight": 4.11
     },
     "U621.8": {
-     "delay_ns": 0.1567,
-     "length": 24.491,
-     "straight": 14.947
+     "delay_ns": 0.1058,
+     "length": 16.897,
+     "straight": 9.973
     }
    },
-   "plane_fraction": 0.7245,
+   "plane_fraction": 0.7663,
    "stub": 0,
-   "vias": 3
+   "vias": 2
   },
   "/In-stream temperature converters/PT2_RTDINP": {
    "by_layer": {
-    "B.Cu": 8.656,
-    "F.Cu": 17.329,
-    "In3.Cu": 8.403
+    "B.Cu": 11.202,
+    "F.Cu": 19.998
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 34.388,
-   "length": 34.388,
-   "longest_no_plane": 0.85,
+   "functional": 31.2,
+   "length": 31.2,
+   "longest_no_plane": 1.22,
    "net": "/In-stream temperature converters/PT2_RTDINP",
    "pads": [
     "C645.1",
     "J625.2",
-    "J625.2",
-    "J625.2",
-    "J625.2",
-    "J627.2",
     "J627.2",
     "R650.1",
     "TP623.1",
     "U621.7"
    ],
    "paths": {
+    "C645.1": {
+     "delay_ns": 0.0158,
+     "length": 2.681,
+     "straight": 2.482
+    },
     "J625.2": {
-     "delay_ns": 0.0611,
-     "length": 10.393,
-     "straight": 8.954
+     "delay_ns": 0.1286,
+     "length": 21.877,
+     "straight": 15.667
     },
     "J627.2": {
-     "delay_ns": 0.0861,
-     "length": 14.638,
-     "straight": 14.015
+     "delay_ns": 0.1608,
+     "length": 27.353,
+     "straight": 20.763
     },
     "R650.1": {
-     "delay_ns": 0.0885,
-     "length": 13.576,
-     "straight": 7.893
+     "delay_ns": 0.0774,
+     "length": 13.168,
+     "straight": 9.343
     },
     "TP623.1": {
-     "delay_ns": 0.0253,
-     "length": 4.294,
-     "straight": 3.45
-    },
-    "U621.7": {
-     "delay_ns": 0.0894,
-     "length": 13.725,
-     "straight": 6.73
+     "delay_ns": 0.0639,
+     "length": 10.871,
+     "straight": 8.742
     }
    },
-   "plane_fraction": 0.7267,
+   "plane_fraction": 0.771,
+   "stub": 0,
+   "vias": 2
+  },
+  "/In-stream temperature converters/RTD_MOSI": {
+   "by_layer": {
+    "B.Cu": 28.176,
+    "F.Cu": 10.203,
+    "In3.Cu": 5.05
+   },
+   "class": "Fast",
+   "components_with_pads": 1,
+   "functional": 43.429,
+   "length": 43.429,
+   "longest_no_plane": 0.58,
+   "net": "/In-stream temperature converters/RTD_MOSI",
+   "pads": [
+    "R656.2",
+    "U620.11",
+    "U621.11"
+   ],
+   "paths": {
+    "U620.11": {
+     "delay_ns": 0.1793,
+     "length": 30.49,
+     "straight": 25.748
+    },
+    "U621.11": {
+     "delay_ns": 0.2522,
+     "length": 41.99,
+     "straight": 30.719
+    }
+   },
+   "plane_fraction": 0.926,
+   "stub": 0,
+   "vias": 3
+  },
+  "/In-stream temperature converters/RTD_SCK": {
+   "by_layer": {
+    "B.Cu": 27.46,
+    "F.Cu": 13.735,
+    "In3.Cu": 5.1
+   },
+   "class": "Fast",
+   "components_with_pads": 1,
+   "functional": 46.295,
+   "length": 46.295,
+   "longest_no_plane": 0.59,
+   "net": "/In-stream temperature converters/RTD_SCK",
+   "pads": [
+    "R655.2",
+    "U620.12",
+    "U621.12"
+   ],
+   "paths": {
+    "U620.12": {
+     "delay_ns": 0.1891,
+     "length": 32.156,
+     "straight": 27.349
+    },
+    "U621.12": {
+     "delay_ns": 0.262,
+     "length": 43.656,
+     "straight": 31.676
+    }
+   },
+   "plane_fraction": 0.9267,
    "stub": 0,
    "vias": 3
   },
@@ -1872,7 +2056,7 @@
    "components_with_pads": 1,
    "functional": 36.226,
    "length": 36.226,
-   "longest_no_plane": 1.0,
+   "longest_no_plane": 0.99,
    "net": "/Load-cell amplifiers/WT1_SN_RAW",
    "pads": [
     "D630.1",
@@ -1892,7 +2076,7 @@
      "straight": 22.464
     }
    },
-   "plane_fraction": 0.8622,
+   "plane_fraction": 0.8899,
    "stub": 0,
    "vias": 2
   },
@@ -1926,7 +2110,7 @@
      "straight": 21.474
     }
    },
-   "plane_fraction": 0.6379,
+   "plane_fraction": 0.7664,
    "stub": 0,
    "vias": 2
   },
@@ -2115,13 +2299,13 @@
   "/Logic supply/+3V3A_FB": {
    "by_layer": {
     "B.Cu": 4.38,
-    "F.Cu": 9.867
+    "F.Cu": 9.784
    },
    "class": "Sense",
    "components_with_pads": 1,
-   "functional": 14.247,
-   "length": 14.247,
-   "longest_no_plane": 3.74,
+   "functional": 14.164,
+   "length": 14.164,
+   "longest_no_plane": 3.42,
    "net": "/Logic supply/+3V3A_FB",
    "pads": [
     "FB301.2",
@@ -2132,17 +2316,17 @@
    ],
    "paths": {
     "FB301.2": {
-     "delay_ns": 0.0761,
-     "length": 12.949,
+     "delay_ns": 0.0757,
+     "length": 12.866,
      "straight": 12.82
     },
     "TP303.1": {
-     "delay_ns": 0.045,
-     "length": 7.655,
+     "delay_ns": 0.0445,
+     "length": 7.572,
      "straight": 7.965
     }
    },
-   "plane_fraction": 0.6088,
+   "plane_fraction": 0.6385,
    "stub": 0,
    "vias": 2
   },
@@ -2156,7 +2340,7 @@
    "components_with_pads": 2,
    "functional": 32.431,
    "length": 72.037,
-   "longest_no_plane": 3.1,
+   "longest_no_plane": 0.95,
    "net": "/NTC_COF",
    "pads": [
     "C501.1",
@@ -2177,7 +2361,7 @@
      "straight": 17.042
     }
    },
-   "plane_fraction": 0.7718,
+   "plane_fraction": 0.8813,
    "stub": 39.605,
    "vias": 7
   },
@@ -2222,7 +2406,7 @@
      "straight": 22.71
     }
    },
-   "plane_fraction": 0.7807,
+   "plane_fraction": 0.8265,
    "stub": 0,
    "vias": 3
   },
@@ -2236,7 +2420,7 @@
    "components_with_pads": 2,
    "functional": 9.327,
    "length": 20.07,
-   "longest_no_plane": 1.41,
+   "longest_no_plane": 0.59,
    "net": "/NTC_WAND",
    "pads": [
     "C503.1",
@@ -2258,21 +2442,21 @@
      "straight": 7.147
     }
    },
-   "plane_fraction": 0.7061,
+   "plane_fraction": 0.8772,
    "stub": 10.743,
    "vias": 2
   },
   "/PT1_CS": {
    "by_layer": {
-    "B.Cu": 31.263,
-    "F.Cu": 10.225,
+    "B.Cu": 31.051,
+    "F.Cu": 11.169,
     "In3.Cu": 2.45
    },
    "class": "Fast",
    "components_with_pads": 1,
-   "functional": 43.938,
-   "length": 43.938,
-   "longest_no_plane": 0.8,
+   "functional": 44.669,
+   "length": 44.669,
+   "longest_no_plane": 0.6,
    "net": "/PT1_CS",
    "pads": [
     "R641.2",
@@ -2281,9 +2465,9 @@
    ],
    "paths": {
     "R641.2": {
-     "delay_ns": 0.256,
-     "length": 43.099,
-     "straight": 29.503
+     "delay_ns": 0.2603,
+     "length": 43.83,
+     "straight": 31.311
     },
     "U620.13": {
      "delay_ns": 0.214,
@@ -2291,21 +2475,21 @@
      "straight": 31.058
     }
    },
-   "plane_fraction": 0.9043,
+   "plane_fraction": 0.9261,
    "stub": 0,
    "vias": 3
   },
   "/PT2_CS": {
    "by_layer": {
-    "B.Cu": 29.742,
+    "B.Cu": 31.891,
     "F.Cu": 7.315,
-    "In3.Cu": 16.75
+    "In3.Cu": 14.25
    },
    "class": "Fast",
    "components_with_pads": 1,
-   "functional": 53.807,
-   "length": 53.807,
-   "longest_no_plane": 1.2,
+   "functional": 53.456,
+   "length": 53.456,
+   "longest_no_plane": 0.6,
    "net": "/PT2_CS",
    "pads": [
     "R646.2",
@@ -2314,17 +2498,17 @@
    ],
    "paths": {
     "R646.2": {
-     "delay_ns": 0.3257,
-     "length": 52.433,
+     "delay_ns": 0.321,
+     "length": 52.081,
      "straight": 38.343
     },
     "U621.13": {
-     "delay_ns": 0.3071,
-     "length": 49.271,
+     "delay_ns": 0.3024,
+     "length": 48.919,
      "straight": 36.751
     }
    },
-   "plane_fraction": 0.8592,
+   "plane_fraction": 0.9165,
    "stub": 0,
    "vias": 4
   },
@@ -2338,7 +2522,7 @@
    "components_with_pads": 1,
    "functional": 22.969,
    "length": 22.969,
-   "longest_no_plane": 1.39,
+   "longest_no_plane": 0.6,
    "net": "/SPARE_AN2",
    "pads": [
     "C524.1",
@@ -2363,7 +2547,7 @@
      "straight": 5.993
     }
    },
-   "plane_fraction": 0.6482,
+   "plane_fraction": 0.7469,
    "stub": 0,
    "vias": 5
   },
@@ -2377,7 +2561,7 @@
    "components_with_pads": 1,
    "functional": 82.887,
    "length": 82.887,
-   "longest_no_plane": 0.99,
+   "longest_no_plane": 0.6,
    "net": "/SPI3_MISO",
    "pads": [
     "R613.2",
@@ -2408,27 +2592,25 @@
      "straight": 36.336
     }
    },
-   "plane_fraction": 0.9113,
+   "plane_fraction": 0.9284,
    "stub": 0,
    "vias": 5
   },
   "/SPI3_MOSI": {
    "by_layer": {
-    "B.Cu": 29.571,
-    "F.Cu": 21.95,
-    "In3.Cu": 36.989
+    "F.Cu": 16.015,
+    "In3.Cu": 31.939
    },
    "class": "Fast",
    "components_with_pads": 1,
-   "functional": 88.51,
-   "length": 88.51,
-   "longest_no_plane": 0.99,
+   "functional": 47.954,
+   "length": 47.954,
+   "longest_no_plane": 0.6,
    "net": "/SPI3_MOSI",
    "pads": [
     "R611.1",
-    "U401.80",
-    "U620.11",
-    "U621.11"
+    "R656.1",
+    "U401.80"
    ],
    "paths": {
     "R611.1": {
@@ -2436,59 +2618,47 @@
      "length": 44.561,
      "straight": 26.582
     },
-    "U620.11": {
-     "delay_ns": 0.2038,
-     "length": 34.651,
-     "straight": 30.679
-    },
-    "U621.11": {
-     "delay_ns": 0.2766,
-     "length": 46.151,
-     "straight": 35.665
+    "R656.1": {
+     "delay_ns": 0.0414,
+     "length": 7.033,
+     "straight": 5.749
     }
    },
-   "plane_fraction": 0.928,
+   "plane_fraction": 0.9458,
    "stub": 0,
-   "vias": 4
+   "vias": 2
   },
   "/SPI3_SCK": {
    "by_layer": {
-    "B.Cu": 29.438,
-    "F.Cu": 23.115,
-    "In3.Cu": 35.476
+    "F.Cu": 12.498,
+    "In3.Cu": 30.698
    },
    "class": "Fast",
    "components_with_pads": 1,
-   "functional": 88.029,
-   "length": 88.029,
-   "longest_no_plane": 0.8,
+   "functional": 43.196,
+   "length": 43.196,
+   "longest_no_plane": 0.57,
    "net": "/SPI3_SCK",
    "pads": [
     "R610.1",
-    "U401.78",
-    "U620.12",
-    "U621.12"
+    "R655.1",
+    "U401.78"
    ],
    "paths": {
     "R610.1": {
-     "delay_ns": 0.2774,
-     "length": 41.813,
+     "delay_ns": 0.2796,
+     "length": 42.135,
      "straight": 21.094
     },
-    "U620.12": {
-     "delay_ns": 0.2024,
-     "length": 34.418,
-     "straight": 30.617
-    },
-    "U621.12": {
-     "delay_ns": 0.2753,
-     "length": 45.918,
-     "straight": 35.51
+    "R655.1": {
+     "delay_ns": 0.02,
+     "length": 3.401,
+     "straight": 3.143
     }
    },
-   "plane_fraction": 0.9306,
+   "plane_fraction": 0.9465,
    "stub": 0,
-   "vias": 4
+   "vias": 2
   },
   "/STMP_AN": {
    "by_layer": {
@@ -2556,7 +2726,7 @@
      "straight": 12.121
     }
    },
-   "plane_fraction": 0.5821,
+   "plane_fraction": 0.7039,
    "stub": 0,
    "vias": 2
   },
@@ -2614,7 +2784,7 @@
      "straight": 18.432
     }
    },
-   "plane_fraction": 0.4533,
+   "plane_fraction": 0.4588,
    "stub": 0,
    "vias": 3
   },
@@ -2767,7 +2937,7 @@
      "straight": 16.918
     }
    },
-   "plane_fraction": 0.8419,
+   "plane_fraction": 0.8583,
    "stub": 0,
    "vias": 1
   },
@@ -3537,15 +3707,15 @@
      "y": 119.85000000000001
     },
     {
-     "d_mm": 16.236950637727535,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 2.738,
+     "d_mm": 16.382236111471496,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 2.697,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -3628,15 +3798,15 @@
      "y": 119.85000000000001
     },
     {
-     "d_mm": 16.104545111551573,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 2.736,
+     "d_mm": 16.25101434526472,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 2.696,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -3707,15 +3877,15 @@
   {
    "caps": [
     {
-     "d_mm": 5.792743951358539,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 2.563,
+     "d_mm": 5.933858482134617,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 2.526,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -3798,15 +3968,15 @@
   {
    "caps": [
     {
-     "d_mm": 5.615317110368743,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 2.558,
+     "d_mm": 5.760779482847783,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 2.521,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -3889,6 +4059,18 @@
   {
    "caps": [
     {
+     "d_mm": 3.1297181981769677,
+     "ground_leg_mm": 0.77,
+     "l_loop_nh": 2.395,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C674",
+     "value_pf": 100000.0,
+     "via": "pour",
+     "x": 109.68,
+     "y": 113.4
+    },
+    {
      "d_mm": 20.79240270935518,
      "ground_leg_mm": 1.0,
      "l_loop_nh": 2.779,
@@ -3907,6 +4089,18 @@
   },
   {
    "caps": [
+    {
+     "d_mm": 1.8561077554926686,
+     "ground_leg_mm": 0.77,
+     "l_loop_nh": 1.627,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C674",
+     "value_pf": 100000.0,
+     "via": "track",
+     "x": 109.68,
+     "y": 113.4
+    },
     {
      "d_mm": 18.253293826266,
      "ground_leg_mm": 1.0,
@@ -3939,15 +4133,15 @@
      "y": 88.725
     },
     {
-     "d_mm": 18.566171885663472,
+     "d_mm": 18.486744940307922,
      "ground_leg_mm": 1.05,
-     "l_loop_nh": 2.774,
+     "l_loop_nh": 2.775,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C642",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 121.925,
+     "x": 121.82499999999999,
      "y": 117.85
     },
     {
@@ -4018,6 +4212,18 @@
   {
    "caps": [
     {
+     "d_mm": 3.528342528723663,
+     "ground_leg_mm": 6.89,
+     "l_loop_nh": 4.129,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C679",
+     "value_pf": 100000.0,
+     "via": "pour",
+     "x": 94.288,
+     "y": 101.45
+    },
+    {
      "d_mm": 17.55793339205955,
      "ground_leg_mm": 1.0,
      "l_loop_nh": 7.982,
@@ -4036,6 +4242,18 @@
   },
   {
    "caps": [
+    {
+     "d_mm": 2.4490000000000123,
+     "ground_leg_mm": 6.89,
+     "l_loop_nh": 3.564,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C679",
+     "value_pf": 100000.0,
+     "via": "track",
+     "x": 94.288,
+     "y": 101.45
+    },
     {
      "d_mm": 20.096046004127277,
      "ground_leg_mm": 1.0,
@@ -4724,15 +4942,15 @@
      "y": 119.85000000000001
     },
     {
-     "d_mm": 16.236950637727535,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 3.538,
+     "d_mm": 16.382236111471496,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 3.497,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -4815,15 +5033,15 @@
      "y": 119.85000000000001
     },
     {
-     "d_mm": 16.104545111551573,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 3.536,
+     "d_mm": 16.25101434526472,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 3.496,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -4894,15 +5112,15 @@
   {
    "caps": [
     {
-     "d_mm": 5.792743951358539,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 3.363,
+     "d_mm": 5.933858482134617,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 3.326,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -4985,15 +5203,15 @@
   {
    "caps": [
     {
-     "d_mm": 5.615317110368743,
-     "ground_leg_mm": 1.0,
-     "l_loop_nh": 3.358,
+     "d_mm": 5.760779482847783,
+     "ground_leg_mm": 0.85,
+     "l_loop_nh": 3.321,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C647",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 74.909,
+     "x": 74.76,
      "y": 123.469
     },
     {
@@ -5076,6 +5294,18 @@
   {
    "caps": [
     {
+     "d_mm": 3.1297181981769677,
+     "ground_leg_mm": 0.77,
+     "l_loop_nh": 3.195,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C674",
+     "value_pf": 100000.0,
+     "via": "pour",
+     "x": 109.68,
+     "y": 113.4
+    },
+    {
      "d_mm": 20.79240270935518,
      "ground_leg_mm": 1.0,
      "l_loop_nh": 3.579,
@@ -5094,6 +5324,18 @@
   },
   {
    "caps": [
+    {
+     "d_mm": 1.8561077554926686,
+     "ground_leg_mm": 0.77,
+     "l_loop_nh": 2.427,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C674",
+     "value_pf": 100000.0,
+     "via": "track",
+     "x": 109.68,
+     "y": 113.4
+    },
     {
      "d_mm": 18.253293826266,
      "ground_leg_mm": 1.0,
@@ -5126,15 +5368,15 @@
      "y": 88.725
     },
     {
-     "d_mm": 18.566171885663472,
+     "d_mm": 18.486744940307922,
      "ground_leg_mm": 1.05,
-     "l_loop_nh": 3.574,
+     "l_loop_nh": 3.575,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C642",
      "value_pf": 100000.0,
      "via": "pour",
-     "x": 121.925,
+     "x": 121.82499999999999,
      "y": 117.85
     },
     {
@@ -5205,6 +5447,18 @@
   {
    "caps": [
     {
+     "d_mm": 3.528342528723663,
+     "ground_leg_mm": 6.89,
+     "l_loop_nh": 4.929,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C679",
+     "value_pf": 100000.0,
+     "via": "pour",
+     "x": 94.288,
+     "y": 101.45
+    },
+    {
      "d_mm": 17.55793339205955,
      "ground_leg_mm": 1.0,
      "l_loop_nh": 8.782,
@@ -5223,6 +5477,18 @@
   },
   {
    "caps": [
+    {
+     "d_mm": 2.4490000000000123,
+     "ground_leg_mm": 6.89,
+     "l_loop_nh": 4.364,
+     "layer": "F.Cu",
+     "number": "1",
+     "ref": "C679",
+     "value_pf": 100000.0,
+     "via": "track",
+     "x": 94.288,
+     "y": 101.45
+    },
     {
      "d_mm": 20.096046004127277,
      "ground_leg_mm": 1.0,
@@ -5341,17 +5607,17 @@
        "min_gap": 1.5
       },
       "+5V": {
-       "cm_pf": 0.07001,
+       "cm_pf": 0.03998,
        "length": 21.54,
        "min_gap": 0.325
       },
       "ANODE_GATE": {
-       "cm_pf": 0.0209,
+       "cm_pf": 0.01245,
        "length": 16.55,
        "min_gap": 0.55
       },
       "FLOW_IN": {
-       "cm_pf": 0.02824,
+       "cm_pf": 0.02384,
        "length": 19.98,
        "min_gap": 0.4
       },
@@ -5381,7 +5647,7 @@
        "min_gap": 1.416
       },
       "HEAT_S_DRV": {
-       "cm_pf": 0.03058,
+       "cm_pf": 0.02049,
        "length": 8.91,
        "min_gap": 0.5
       },
@@ -5396,12 +5662,12 @@
        "min_gap": 0.575
       },
       "KEY1": {
-       "cm_pf": 0.00171,
+       "cm_pf": 0.00085,
        "length": 2.53,
        "min_gap": 1.6
       },
       "KEY2": {
-       "cm_pf": 0.00163,
+       "cm_pf": 0.00077,
        "length": 1.92,
        "min_gap": 2.0
       },
@@ -5411,7 +5677,7 @@
        "min_gap": 1.4
       },
       "LOWWATER_K": {
-       "cm_pf": 0.00571,
+       "cm_pf": 0.00352,
        "length": 9.25,
        "min_gap": 1.05
       },
@@ -5421,7 +5687,7 @@
        "min_gap": 0.945
       },
       "NRST": {
-       "cm_pf": 0.00822,
+       "cm_pf": 0.00702,
        "length": 5.34,
        "min_gap": 0.3
       },
@@ -5436,7 +5702,7 @@
        "min_gap": 0.311
       },
       "SPAN2_DIV": {
-       "cm_pf": 0.00236,
+       "cm_pf": 0.00163,
        "length": 8.41,
        "min_gap": 1.75
       },
@@ -5451,20 +5717,20 @@
        "min_gap": 0.55
       },
       "STMP_AN": {
-       "cm_pf": 0.00372,
+       "cm_pf": 0.00171,
        "length": 7.05,
        "min_gap": 1.0
       },
       "VREF+": {
-       "cm_pf": 0.00518,
+       "cm_pf": 0.00354,
        "length": 3.32,
        "min_gap": 0.596
       }
      },
      "steps_v": {
-      "0.07": 1.0255323209302391e-05,
-      "0.1": 1.1059154705674839e-05,
-      "0.2": 1.5498586613470584e-05
+      "0.07": 7.331171812558686e-06,
+      "0.1": 8.211565225900416e-06,
+      "0.2": 1.3076919878913001e-05
      }
     }
    },
@@ -5494,7 +5760,7 @@
        "min_gap": 0.482
       },
       "BUZZER": {
-       "cm_pf": 0.0055,
+       "cm_pf": 0.00125,
        "length": 4.25,
        "min_gap": 0.608
       },
@@ -5565,9 +5831,9 @@
       }
      },
      "steps_v": {
-      "0.07": 3.7879547877818775e-06,
-      "0.1": 4.193702948883207e-06,
-      "0.2": 6.35578101161561e-06
+      "0.07": 3.3253284333592244e-06,
+      "0.1": 3.741398210392707e-06,
+      "0.2": 5.958013183398641e-06
      }
     }
    },
@@ -5617,7 +5883,7 @@
        "min_gap": 1.189
       },
       "MAINS_PRES_S": {
-       "cm_pf": 0.00528,
+       "cm_pf": 0.0022,
        "length": 9.93,
        "min_gap": 1.559
       },
@@ -5638,9 +5904,9 @@
       }
      },
      "steps_v": {
-      "0.07": 4.565215122668765e-07,
-      "0.1": 4.678240383254972e-07,
-      "0.2": 5.175546626853425e-07
+      "0.07": 2.353522143688523e-07,
+      "0.1": 2.514202375568481e-07,
+      "0.2": 3.218193618913786e-07
      }
     }
    },
@@ -5740,7 +6006,7 @@
       "net": "/Controller/SWCLK"
      },
      "close": {
-      "0.8_to_2": 21.099,
+      "0.8_to_2": 20.899,
       "mains_within_2": 0.0,
       "noisy_fast_5v_mains_3v3_within_0.8": 5.442,
       "noisy_fast_5v_mains_within_0.8": 0.0,
@@ -5792,11 +6058,6 @@
        "length": 1.21,
        "min_gap": 1.766
       },
-      "SPI3_SCK": {
-       "cm_pf": 0.00075,
-       "length": 4.78,
-       "min_gap": 1.101
-      },
       "STMP_AN": {
        "cm_pf": 0.0006,
        "length": 3.97,
@@ -5834,9 +6095,9 @@
       }
      },
      "steps_v": {
-      "0.07": 8.629889750297795e-07,
-      "0.1": 9.16085640864587e-07,
-      "0.2": 1.1680463441734265e-06
+      "0.07": 8.186046683494561e-07,
+      "0.1": 8.636169575342295e-07,
+      "0.2": 1.0790680971606603e-06
      }
     }
    },
@@ -5871,22 +6132,22 @@
        "min_gap": 0.31
       },
       "+5V": {
-       "cm_pf": 0.00483,
+       "cm_pf": 0.00287,
        "length": 5.21,
        "min_gap": 1.075
       },
       "ANODE_GATE": {
-       "cm_pf": 0.00288,
+       "cm_pf": 0.00195,
        "length": 5.21,
        "min_gap": 1.113
       },
       "BUZZER": {
-       "cm_pf": 0.00293,
+       "cm_pf": 0.00219,
        "length": 5.87,
        "min_gap": 1.704
       },
       "CURR1_AN": {
-       "cm_pf": 0.03727,
+       "cm_pf": 0.02854,
        "length": 12.87,
        "min_gap": 0.4
       },
@@ -5916,7 +6177,7 @@
        "min_gap": 1.833
       },
       "NTC_COF": {
-       "cm_pf": 0.01713,
+       "cm_pf": 0.0106,
        "length": 7.08,
        "min_gap": 0.55
       },
@@ -5941,7 +6202,7 @@
        "min_gap": 0.731
       },
       "STMP_AN": {
-       "cm_pf": 0.00767,
+       "cm_pf": 0.00729,
        "length": 3.55,
        "min_gap": 0.542
       },
@@ -5952,9 +6213,9 @@
       }
      },
      "steps_v": {
-      "0.07": 7.897388294470849e-07,
-      "0.1": 8.047709507524034e-07,
-      "0.2": 8.702599052483458e-07
+      "0.07": 5.986151617788892e-07,
+      "0.1": 6.177605480211168e-07,
+      "0.2": 7.011880260115314e-07
      }
     }
    },
@@ -5994,7 +6255,7 @@
        "min_gap": 1.437
       },
       "BUZZER": {
-       "cm_pf": 0.00405,
+       "cm_pf": 0.00224,
        "length": 5.1,
        "min_gap": 1.2
       },
@@ -6024,7 +6285,7 @@
        "min_gap": 1.8
       },
       "MAINS_PRES_C": {
-       "cm_pf": 0.00249,
+       "cm_pf": 0.0014,
        "length": 5.1,
        "min_gap": 1.7
       },
@@ -6034,7 +6295,7 @@
        "min_gap": 1.866
       },
       "SPARE_AN2": {
-       "cm_pf": 0.02859,
+       "cm_pf": 0.01954,
        "length": 12.56,
        "min_gap": 0.4
       },
@@ -6045,9 +6306,9 @@
       }
      },
      "steps_v": {
-      "0.07": 1.5463278168502312e-06,
-      "0.1": 1.6412145064346132e-06,
-      "0.2": 2.135421749817606e-06
+      "0.07": 1.2713374858886485e-06,
+      "0.1": 1.3720751528915132e-06,
+      "0.2": 1.893187378208068e-06
      }
     }
    },
@@ -6082,7 +6343,7 @@
        "min_gap": 1.142
       },
       "+5V": {
-       "cm_pf": 0.00205,
+       "cm_pf": 0.00153,
        "length": 7.55,
        "min_gap": 1.925
       },
@@ -6097,22 +6358,22 @@
        "min_gap": 0.826
       },
       "KEY2": {
-       "cm_pf": 0.00073,
+       "cm_pf": 0.00054,
        "length": 0.71,
        "min_gap": 1.9
       },
       "KEY3": {
-       "cm_pf": 0.00117,
+       "cm_pf": 0.0006,
        "length": 1.14,
        "min_gap": 1.5
       },
       "KEY4": {
-       "cm_pf": 0.00332,
+       "cm_pf": 0.00146,
        "length": 3.68,
        "min_gap": 1.1
       },
       "KEY5": {
-       "cm_pf": 0.00736,
+       "cm_pf": 0.00436,
        "length": 9.32,
        "min_gap": 0.7
       },
@@ -6128,9 +6389,9 @@
       }
      },
      "steps_v": {
-      "0.07": 8.840236604137409e-07,
-      "0.1": 8.952928716975365e-07,
-      "0.2": 9.441723370168673e-07
+      "0.07": 4.785042714314888e-07,
+      "0.1": 4.984035163689951e-07,
+      "0.2": 5.87521926426557e-07
      }
     }
    },
@@ -6208,10 +6469,10 @@
     }
    },
    {
-    "filter_pf": 10000.0,
+    "filter_pf": 100000.0,
     "filter_ref": "C640",
     "group": "rtd15",
-    "length": 45.2,
+    "length": 35.72,
     "net": "PT1_RTDINP",
     "scan": {
      "biggest": {
@@ -6220,11 +6481,11 @@
       "net": "/BREW_SDA"
      },
      "close": {
-      "0.8_to_2": 8.684,
+      "0.8_to_2": 12.82,
       "mains_within_2": 0.0,
       "noisy_fast_5v_mains_3v3_within_0.8": 1.387,
       "noisy_fast_5v_mains_within_0.8": 1.387,
-      "within_0.8": 26.372
+      "within_0.8": 16.687
      },
      "neighbours": {
       "+5V": {
@@ -6238,39 +6499,34 @@
        "min_gap": 0.649
       },
       "PT1_BIAS": {
-       "cm_pf": 0.00043,
-       "length": 2.98,
-       "min_gap": 1.223
-      },
-      "PT1_CS": {
-       "cm_pf": 5e-05,
-       "length": 0.37,
-       "min_gap": 1.803
+       "cm_pf": 0.00399,
+       "length": 10.16,
+       "min_gap": 1.027
       },
       "PT1_FORCE2": {
-       "cm_pf": 0.00269,
-       "length": 3.94,
-       "min_gap": 0.45
+       "cm_pf": 0.00163,
+       "length": 5.84,
+       "min_gap": 0.46
       },
       "PT1_FORCEN_SRC": {
-       "cm_pf": 0.00097,
-       "length": 5.94,
-       "min_gap": 1.1
+       "cm_pf": 0.00071,
+       "length": 3.92,
+       "min_gap": 1.099
       },
       "PT1_FORCEP": {
-       "cm_pf": 0.05807,
-       "length": 22.22,
+       "cm_pf": 0.05344,
+       "length": 23.6,
        "min_gap": 0.2
+      },
+      "PT1_REFX": {
+       "cm_pf": 0.0003,
+       "length": 2.3,
+       "min_gap": 1.796
       },
       "PT1_RTDINN": {
-       "cm_pf": 0.06739,
-       "length": 24.03,
+       "cm_pf": 0.03901,
+       "length": 15.56,
        "min_gap": 0.2
-      },
-      "PT2_FORCEN": {
-       "cm_pf": 0.00281,
-       "length": 4.67,
-       "min_gap": 0.436
       },
       "STM_SDA_X": {
        "cm_pf": 0.00172,
@@ -6278,98 +6534,98 @@
        "min_gap": 0.508
       },
       "WT2_SP_RAW": {
-       "cm_pf": 0.00059,
-       "length": 3.59,
+       "cm_pf": 0.00072,
+       "length": 4.28,
        "min_gap": 1.127
       }
      },
      "steps_v": {
-      "0.07": 1.1908087352668843e-06,
-      "0.1": 1.3649680033601666e-06,
-      "0.2": 2.3069831094344827e-06
+      "0.07": 1.1772866013086662e-07,
+      "0.1": 1.3490251723592564e-07,
+      "0.2": 2.2805552245774907e-07
      }
     }
    },
    {
-    "filter_pf": 10000.0,
+    "filter_pf": 100000.0,
     "filter_ref": "C645",
     "group": "rtd15",
-    "length": 34.39,
+    "length": 31.2,
     "net": "PT2_RTDINP",
     "scan": {
      "biggest": {
-      "length": 5.15,
-      "min_gap": 0.2,
-      "net": "/SPI3_MISO"
+      "length": 4.95,
+      "min_gap": 0.404,
+      "net": "/PT2_CS"
      },
      "close": {
-      "0.8_to_2": 16.084,
+      "0.8_to_2": 16.128,
       "mains_within_2": 0.0,
-      "noisy_fast_5v_mains_3v3_within_0.8": 2.015,
-      "noisy_fast_5v_mains_within_0.8": 2.015,
-      "within_0.8": 10.068
+      "noisy_fast_5v_mains_3v3_within_0.8": 2.069,
+      "noisy_fast_5v_mains_within_0.8": 2.069,
+      "within_0.8": 7.153
      },
      "neighbours": {
       "+3V3": {
-       "cm_pf": 0.00234,
-       "length": 3.64,
-       "min_gap": 1.115
+       "cm_pf": 0.00036,
+       "length": 1.33,
+       "min_gap": 1.367
+      },
+      "BREW_SDA": {
+       "cm_pf": 0.00054,
+       "length": 2.84,
+       "min_gap": 1.86
       },
       "BRWD_3V3": {
-       "cm_pf": 0.00021,
-       "length": 0.2,
-       "min_gap": 1.9
+       "cm_pf": 0.00272,
+       "length": 5.08,
+       "min_gap": 0.896
       },
       "PT2_BIAS": {
-       "cm_pf": 0.00069,
-       "length": 1.19,
-       "min_gap": 1.541
+       "cm_pf": 0.0047,
+       "length": 6.04,
+       "min_gap": 1.112
       },
       "PT2_CS": {
-       "cm_pf": 0.00141,
-       "length": 4.02,
-       "min_gap": 0.998
+       "cm_pf": 0.00299,
+       "length": 4.95,
+       "min_gap": 0.404
       },
       "PT2_FORCE2": {
-       "cm_pf": 0.00889,
-       "length": 2.08,
+       "cm_pf": 0.01607,
+       "length": 3.48,
        "min_gap": 0.45
       },
       "PT2_FORCEN": {
-       "cm_pf": 0.00644,
-       "length": 9.36,
-       "min_gap": 0.719
+       "cm_pf": 0.00125,
+       "length": 1.54,
+       "min_gap": 1.553
       },
       "PT2_FORCEN_SRC": {
-       "cm_pf": 0.00307,
-       "length": 4.75,
-       "min_gap": 1.058
+       "cm_pf": 0.00636,
+       "length": 11.02,
+       "min_gap": 0.719
       },
       "PT2_FORCEP": {
-       "cm_pf": 0.00127,
-       "length": 1.89,
-       "min_gap": 1.359
+       "cm_pf": 0.00028,
+       "length": 0.79,
+       "min_gap": 1.851
+      },
+      "PT2_REFN": {
+       "cm_pf": 0.00055,
+       "length": 1.52,
+       "min_gap": 1.65
       },
       "PT2_RTDINN": {
-       "cm_pf": 0.02828,
-       "length": 24.72,
-       "min_gap": 0.295
-      },
-      "SPI3_MISO": {
-       "cm_pf": 0.0056,
-       "length": 5.15,
-       "min_gap": 0.2
-      },
-      "SPI3_SCK": {
-       "cm_pf": 0.00028,
-       "length": 2.17,
-       "min_gap": 1.457
+       "cm_pf": 0.02049,
+       "length": 14.36,
+       "min_gap": 0.45
       }
      },
      "steps_v": {
-      "0.07": 2.0787797142087998e-06,
-      "0.1": 2.4977832094044604e-06,
-      "0.2": 4.336630368293586e-06
+      "0.07": 1.779171826432699e-07,
+      "0.1": 2.0666457963563492e-07,
+      "0.2": 3.59850028859669e-07
      }
     }
    },
@@ -6462,7 +6718,7 @@
        "min_gap": 1.701
       },
       "BREWA_RAW": {
-       "cm_pf": 0.00653,
+       "cm_pf": 0.00146,
        "length": 9.98,
        "min_gap": 1.071
       },
@@ -6497,15 +6753,15 @@
        "min_gap": 1.544
       },
       "WT1_SN_RAW": {
-       "cm_pf": 0.03019,
+       "cm_pf": 0.03001,
        "length": 25.19,
        "min_gap": 0.45
       }
      },
      "steps_v": {
-      "0.07": 1.097850075840733e-07,
-      "0.1": 1.1073544148213637e-07,
-      "0.2": 1.1486392283343612e-07
+      "0.07": 1.097850134716176e-07,
+      "0.1": 1.1073544729400574e-07,
+      "0.2": 1.1486392826441202e-07
      }
     }
    },
@@ -6534,6 +6790,16 @@
        "length": 0.65,
        "min_gap": 1.904
       },
+      "PT1_FORCE2": {
+       "cm_pf": 0.00307,
+       "length": 5.85,
+       "min_gap": 0.9
+      },
+      "PT1_RTDINN": {
+       "cm_pf": 0.00117,
+       "length": 2.03,
+       "min_gap": 1.723
+      },
       "WT2_INA_N": {
        "cm_pf": 0.00027,
        "length": 1.71,
@@ -6546,9 +6812,9 @@
       }
      },
      "steps_v": {
-      "0.07": 7.194669973541044e-11,
-      "0.1": 8.4848020760423e-11,
-      "0.2": 1.4080250053442032e-10
+      "0.07": 7.194669684423501e-11,
+      "0.1": 8.484801716295376e-11,
+      "0.2": 1.408024930167658e-10
      }
     }
    },
@@ -6561,26 +6827,36 @@
     "scan": {
      "biggest": null,
      "close": {
-      "0.8_to_2": 7.987,
+      "0.8_to_2": 9.008,
       "mains_within_2": 0.0,
       "noisy_fast_5v_mains_3v3_within_0.8": 0.0,
       "noisy_fast_5v_mains_within_0.8": 0.0,
-      "within_0.8": 5.89
+      "within_0.8": 6.914
      },
      "neighbours": {
+      "PT1_BIAS": {
+       "cm_pf": 0.0004,
+       "length": 2.84,
+       "min_gap": 1.35
+      },
+      "PT1_FORCE2": {
+       "cm_pf": 0.01542,
+       "length": 8.54,
+       "min_gap": 0.2
+      },
       "PT1_FORCEP": {
-       "cm_pf": 0.00027,
-       "length": 1.23,
-       "min_gap": 0.827
+       "cm_pf": 0.00044,
+       "length": 1.84,
+       "min_gap": 0.722
       },
       "PT1_RTDINN": {
-       "cm_pf": 5e-05,
-       "length": 0.41,
-       "min_gap": 1.627
+       "cm_pf": 0.00299,
+       "length": 7.73,
+       "min_gap": 0.6
       },
       "PT1_RTDINP": {
-       "cm_pf": 0.00012,
-       "length": 0.82,
+       "cm_pf": 0.00015,
+       "length": 1.02,
        "min_gap": 1.227
       },
       "WT2_INA_N": {

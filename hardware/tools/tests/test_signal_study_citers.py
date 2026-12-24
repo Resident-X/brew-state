@@ -273,7 +273,7 @@ class StaleCitersTest(unittest.TestCase):
         repository = self.repository({"doc/review.md": "round 3: pickup 7.7 / 8.8 uV\n",
                                       "records/2026/sign-off.md": "TST margin 9.1-9.9x\n",
                                       "specs/.events/log.jsonl": "pickup 7.7 / 8.8 uV\n",
-                                      "doc/live.md": "crosstalk 10.3 to 15.5 uV\n"})
+                                      "doc/live.md": "crosstalk 7.3 to 13.1 uV\n"})
         self.assertEqual([], repository.stale())
 
     def test_a_record_with_no_amended_text_or_no_dated_section_is_refused(self):

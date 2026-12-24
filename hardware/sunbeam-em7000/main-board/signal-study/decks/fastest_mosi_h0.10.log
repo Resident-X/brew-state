@@ -1,0 +1,23 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * fastest_mosi_h0.10 mosi
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+... (node listing trimmed)
+l.xnet.lv1_0#branch                  -3.31e-12
+l.xnet.ls0_3#branch                  -6.62e-12
+l.xnet.ls0_2#branch                  -9.93e-12
+l.xnet.lv0_1#branch                   3.31e-12
+l.xnet.lv0_0#branch                  -3.31e-12
+vrail_lo#branch                    1.69583e-21
+vrail_hi#branch                      -9.93e-12
+vsrc#branch                           9.93e-12
+No. of Data Rows : 30070
+Note: Simulation executed from .control section 

@@ -11,13 +11,13 @@ Using SPARSE 1.3 as Direct Linear Solver
 Initial Transient Solution
 --------------------------
 ... (node listing trimmed)
-vc5#branch                            9.93e-12
-vc4#branch                                   0
-vc3_rail#branch                      -9.93e-12
-vc3#branch                            9.93e-12
-vc2#branch                                   0
-vc1_rail#branch                      -9.93e-12
-vc1#branch                            9.93e-12
-vc0#branch                                   0
-No. of Data Rows : 372673
+l.xnet.ls2_0#branch                  -3.31e-12
+l.xnet.ls0_3#branch                  -9.93e-12
+l.xnet.lv0_2#branch                  -3.31e-12
+l.xnet.lv0_1#branch                   3.31e-12
+l.xnet.ls0_0#branch                  -6.62e-12
+vrail_lo#branch                     3.4653e-21
+vrail_hi#branch                      -9.93e-12
+vsrc#branch                           9.93e-12
+No. of Data Rows : 30344
 Note: Simulation executed from .control section 

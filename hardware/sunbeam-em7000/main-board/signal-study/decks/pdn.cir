@@ -147,7 +147,7 @@ Rp7_base_0 p7_base p7_base_0a 0.01
 Lp7_base_0 p7_base_0a p7_base_0b 1.8694e-09
 Cp7_base_0 p7_base_0b 0 8e-08
 Rp7_base_1 p7_base p7_base_1a 0.01
-Lp7_base_1 p7_base_1a p7_base_1b 2.7376e-09
+Lp7_base_1 p7_base_1a p7_base_1b 2.6974e-09
 Cp7_base_1 p7_base_1b 0 8e-08
 Rp7_base_2 p7_base p7_base_2a 0.01
 Lp7_base_2 p7_base_2a p7_base_2b 2.7648e-09
@@ -169,7 +169,7 @@ Rp8_base_0 p8_base p8_base_0a 0.01
 Lp8_base_0 p8_base_0a p8_base_0b 2.3789e-09
 Cp8_base_0 p8_base_0b 0 8e-08
 Rp8_base_1 p8_base p8_base_1a 0.01
-Lp8_base_1 p8_base_1a p8_base_1b 2.7362e-09
+Lp8_base_1 p8_base_1a p8_base_1b 2.696e-09
 Cp8_base_1 p8_base_1b 0 8e-08
 Rp8_base_2 p8_base p8_base_2a 0.01
 Lp8_base_2 p8_base_2a p8_base_2b 2.764e-09
@@ -188,7 +188,7 @@ Lp8_base_6 p8_base_6a p8_base_6b 4.4091e-09
 Cp8_base_6 p8_base_6b 0 1.1e-05
 Ip9_base 0 p9_base DC 0 AC 1
 Rp9_base_0 p9_base p9_base_0a 0.01
-Lp9_base_0 p9_base_0a p9_base_0b 2.5632e-09
+Lp9_base_0 p9_base_0a p9_base_0b 2.5256e-09
 Cp9_base_0 p9_base_0b 0 8e-08
 Rp9_base_1 p9_base p9_base_1a 0.01
 Lp9_base_1 p9_base_1a p9_base_1b 2.6318e-09
@@ -210,7 +210,7 @@ Lp9_base_6 p9_base_6a p9_base_6b 4.4114e-09
 Cp9_base_6 p9_base_6b 0 1.1e-05
 Ip10_base 0 p10_base DC 0 AC 1
 Rp10_base_0 p10_base p10_base_0a 0.01
-Lp10_base_0 p10_base_0a p10_base_0b 2.5579e-09
+Lp10_base_0 p10_base_0a p10_base_0b 2.5206e-09
 Cp10_base_0 p10_base_0b 0 8e-08
 Rp10_base_1 p10_base p10_base_1a 0.01
 Lp10_base_1 p10_base_1a p10_base_1b 2.6347e-09
@@ -232,18 +232,24 @@ Lp10_base_6 p10_base_6a p10_base_6b 4.4134e-09
 Cp10_base_6 p10_base_6b 0 1.1e-05
 Ip11_base 0 p11_base DC 0 AC 1
 Rp11_base_0 p11_base p11_base_0a 0.01
-Lp11_base_0 p11_base_0a p11_base_0b 2.7794e-09
-Cp11_base_0 p11_base_0b 0 6e-06
+Lp11_base_0 p11_base_0a p11_base_0b 2.3946e-09
+Cp11_base_0 p11_base_0b 0 8e-08
+Rp11_base_1 p11_base p11_base_1a 0.01
+Lp11_base_1 p11_base_1a p11_base_1b 2.7794e-09
+Cp11_base_1 p11_base_1b 0 6e-06
 Ip12_base 0 p12_base DC 0 AC 1
 Rp12_base_0 p12_base p12_base_0a 0.01
-Lp12_base_0 p12_base_0a p12_base_0b 2.7574e-09
-Cp12_base_0 p12_base_0b 0 6e-06
+Lp12_base_0 p12_base_0a p12_base_0b 1.6266e-09
+Cp12_base_0 p12_base_0b 0 8e-08
+Rp12_base_1 p12_base p12_base_1a 0.01
+Lp12_base_1 p12_base_1a p12_base_1b 2.7574e-09
+Cp12_base_1 p12_base_1b 0 6e-06
 Ip13_base 0 p13_base DC 0 AC 1
 Rp13_base_0 p13_base p13_base_0a 0.01
 Lp13_base_0 p13_base_0a p13_base_0b 2.8511e-09
 Cp13_base_0 p13_base_0b 0 8e-08
 Rp13_base_1 p13_base p13_base_1a 0.01
-Lp13_base_1 p13_base_1a p13_base_1b 2.7743e-09
+Lp13_base_1 p13_base_1a p13_base_1b 2.7749e-09
 Cp13_base_1 p13_base_1b 0 8e-08
 Rp13_base_2 p13_base p13_base_2a 0.01
 Lp13_base_2 p13_base_2a p13_base_2b 3.2697e-09
@@ -262,12 +268,18 @@ Lp13_base_6 p13_base_6a p13_base_6b 4.3821e-09
 Cp13_base_6 p13_base_6b 0 1.1e-05
 Ip14_base 0 p14_base DC 0 AC 1
 Rp14_base_0 p14_base p14_base_0a 0.01
-Lp14_base_0 p14_base_0a p14_base_0b 7.9824e-09
-Cp14_base_0 p14_base_0b 0 6e-06
+Lp14_base_0 p14_base_0a p14_base_0b 4.1287e-09
+Cp14_base_0 p14_base_0b 0 8e-08
+Rp14_base_1 p14_base p14_base_1a 0.01
+Lp14_base_1 p14_base_1a p14_base_1b 7.9824e-09
+Cp14_base_1 p14_base_1b 0 6e-06
 Ip15_base 0 p15_base DC 0 AC 1
 Rp15_base_0 p15_base p15_base_0a 0.01
-Lp15_base_0 p15_base_0a p15_base_0b 2.7737e-09
-Cp15_base_0 p15_base_0b 0 6e-06
+Lp15_base_0 p15_base_0a p15_base_0b 3.564e-09
+Cp15_base_0 p15_base_0b 0 8e-08
+Rp15_base_1 p15_base p15_base_1a 0.01
+Lp15_base_1 p15_base_1a p15_base_1b 2.7737e-09
+Cp15_base_1 p15_base_1b 0 6e-06
 Ip16_base 0 p16_base DC 0 AC 1
 Rp16_base_0 p16_base p16_base_0a 0.01
 Lp16_base_0 p16_base_0a p16_base_0b 2.5721e-09
@@ -431,7 +443,7 @@ Rp7_pess_0 p7_pess p7_pess_0a 0.05
 Lp7_pess_0 p7_pess_0a p7_pess_0b 2.6694e-09
 Cp7_pess_0 p7_pess_0b 0 6e-08
 Rp7_pess_1 p7_pess p7_pess_1a 0.05
-Lp7_pess_1 p7_pess_1a p7_pess_1b 3.5376e-09
+Lp7_pess_1 p7_pess_1a p7_pess_1b 3.4974e-09
 Cp7_pess_1 p7_pess_1b 0 6e-08
 Rp7_pess_2 p7_pess p7_pess_2a 0.05
 Lp7_pess_2 p7_pess_2a p7_pess_2b 3.5648e-09
@@ -453,7 +465,7 @@ Rp8_pess_0 p8_pess p8_pess_0a 0.05
 Lp8_pess_0 p8_pess_0a p8_pess_0b 3.1789e-09
 Cp8_pess_0 p8_pess_0b 0 6e-08
 Rp8_pess_1 p8_pess p8_pess_1a 0.05
-Lp8_pess_1 p8_pess_1a p8_pess_1b 3.5362e-09
+Lp8_pess_1 p8_pess_1a p8_pess_1b 3.496e-09
 Cp8_pess_1 p8_pess_1b 0 6e-08
 Rp8_pess_2 p8_pess p8_pess_2a 0.05
 Lp8_pess_2 p8_pess_2a p8_pess_2b 3.564e-09
@@ -472,7 +484,7 @@ Lp8_pess_6 p8_pess_6a p8_pess_6b 5.2091e-09
 Cp8_pess_6 p8_pess_6b 0 1.32e-05
 Ip9_pess 0 p9_pess DC 0 AC 1
 Rp9_pess_0 p9_pess p9_pess_0a 0.05
-Lp9_pess_0 p9_pess_0a p9_pess_0b 3.3632e-09
+Lp9_pess_0 p9_pess_0a p9_pess_0b 3.3256e-09
 Cp9_pess_0 p9_pess_0b 0 6e-08
 Rp9_pess_1 p9_pess p9_pess_1a 0.05
 Lp9_pess_1 p9_pess_1a p9_pess_1b 3.4318e-09
@@ -494,7 +506,7 @@ Lp9_pess_6 p9_pess_6a p9_pess_6b 5.2114e-09
 Cp9_pess_6 p9_pess_6b 0 1.32e-05
 Ip10_pess 0 p10_pess DC 0 AC 1
 Rp10_pess_0 p10_pess p10_pess_0a 0.05
-Lp10_pess_0 p10_pess_0a p10_pess_0b 3.3579e-09
+Lp10_pess_0 p10_pess_0a p10_pess_0b 3.3206e-09
 Cp10_pess_0 p10_pess_0b 0 6e-08
 Rp10_pess_1 p10_pess p10_pess_1a 0.05
 Lp10_pess_1 p10_pess_1a p10_pess_1b 3.4347e-09
@@ -516,18 +528,24 @@ Lp10_pess_6 p10_pess_6a p10_pess_6b 5.2134e-09
 Cp10_pess_6 p10_pess_6b 0 1.32e-05
 Ip11_pess 0 p11_pess DC 0 AC 1
 Rp11_pess_0 p11_pess p11_pess_0a 0.05
-Lp11_pess_0 p11_pess_0a p11_pess_0b 3.5794e-09
-Cp11_pess_0 p11_pess_0b 0 6e-06
+Lp11_pess_0 p11_pess_0a p11_pess_0b 3.1946e-09
+Cp11_pess_0 p11_pess_0b 0 6e-08
+Rp11_pess_1 p11_pess p11_pess_1a 0.05
+Lp11_pess_1 p11_pess_1a p11_pess_1b 3.5794e-09
+Cp11_pess_1 p11_pess_1b 0 6e-06
 Ip12_pess 0 p12_pess DC 0 AC 1
 Rp12_pess_0 p12_pess p12_pess_0a 0.05
-Lp12_pess_0 p12_pess_0a p12_pess_0b 3.5574e-09
-Cp12_pess_0 p12_pess_0b 0 6e-06
+Lp12_pess_0 p12_pess_0a p12_pess_0b 2.4266e-09
+Cp12_pess_0 p12_pess_0b 0 6e-08
+Rp12_pess_1 p12_pess p12_pess_1a 0.05
+Lp12_pess_1 p12_pess_1a p12_pess_1b 3.5574e-09
+Cp12_pess_1 p12_pess_1b 0 6e-06
 Ip13_pess 0 p13_pess DC 0 AC 1
 Rp13_pess_0 p13_pess p13_pess_0a 0.05
 Lp13_pess_0 p13_pess_0a p13_pess_0b 3.6511e-09
 Cp13_pess_0 p13_pess_0b 0 6e-08
 Rp13_pess_1 p13_pess p13_pess_1a 0.05
-Lp13_pess_1 p13_pess_1a p13_pess_1b 3.5743e-09
+Lp13_pess_1 p13_pess_1a p13_pess_1b 3.5749e-09
 Cp13_pess_1 p13_pess_1b 0 6e-08
 Rp13_pess_2 p13_pess p13_pess_2a 0.05
 Lp13_pess_2 p13_pess_2a p13_pess_2b 4.0697e-09
@@ -546,12 +564,18 @@ Lp13_pess_6 p13_pess_6a p13_pess_6b 5.1821e-09
 Cp13_pess_6 p13_pess_6b 0 1.32e-05
 Ip14_pess 0 p14_pess DC 0 AC 1
 Rp14_pess_0 p14_pess p14_pess_0a 0.05
-Lp14_pess_0 p14_pess_0a p14_pess_0b 8.7824e-09
-Cp14_pess_0 p14_pess_0b 0 6e-06
+Lp14_pess_0 p14_pess_0a p14_pess_0b 4.9287e-09
+Cp14_pess_0 p14_pess_0b 0 6e-08
+Rp14_pess_1 p14_pess p14_pess_1a 0.05
+Lp14_pess_1 p14_pess_1a p14_pess_1b 8.7824e-09
+Cp14_pess_1 p14_pess_1b 0 6e-06
 Ip15_pess 0 p15_pess DC 0 AC 1
 Rp15_pess_0 p15_pess p15_pess_0a 0.05
-Lp15_pess_0 p15_pess_0a p15_pess_0b 3.5737e-09
-Cp15_pess_0 p15_pess_0b 0 6e-06
+Lp15_pess_0 p15_pess_0a p15_pess_0b 4.364e-09
+Cp15_pess_0 p15_pess_0b 0 6e-08
+Rp15_pess_1 p15_pess p15_pess_1a 0.05
+Lp15_pess_1 p15_pess_1a p15_pess_1b 3.5737e-09
+Cp15_pess_1 p15_pess_1b 0 6e-06
 Ip16_pess 0 p16_pess DC 0 AC 1
 Rp16_pess_0 p16_pess p16_pess_0a 0.05
 Lp16_pess_0 p16_pess_0a p16_pess_0b 3.3721e-09

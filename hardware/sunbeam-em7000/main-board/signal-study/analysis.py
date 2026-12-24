@@ -277,8 +277,11 @@ def skew(stats: Dict[str, dict]) -> Dict[str, float]:
     out = {}
     out["skew.amc_sclk_to_din_ns"] = round(abs((d("SPI3_SCK", "R610.1") + only("AMC_SCLK_AMC")) - (d("SPI3_MOSI", "R611.1") + only("AMC_DIN_AMC"))), 4)
     for u, sck_pad, mosi_pad, miso_pad in (("U620", "U620.12", "U620.11", "U620.14"), ("U621", "U621.12", "U621.11", "U621.14")):
-        out[f"skew.sck_to_mosi_{u}_ns"] = round(abs(d("SPI3_SCK", sck_pad) - d("SPI3_MOSI", mosi_pad)), 4)
-        out[f"skew.sck_to_miso_round_trip_{u}_ns"] = round(d("SPI3_SCK", sck_pad) + d("SPI3_MISO", miso_pad), 4)
+        # the clock and data reach the converters through R655 and R656
+        sck = d("SPI3_SCK", "R655.1") + d("RTD_SCK", sck_pad)
+        mosi = d("SPI3_MOSI", "R656.1") + d("RTD_MOSI", mosi_pad)
+        out[f"skew.sck_to_mosi_{u}_ns"] = round(abs(sck - mosi), 4)
+        out[f"skew.sck_to_miso_round_trip_{u}_ns"] = round(sck + d("SPI3_MISO", miso_pad), 4)
     return out
 
 
@@ -443,7 +446,8 @@ def run_pdn(board: Board, ngspice: str, outdir: str) -> Tuple[Dict[str, float], 
     text, meta = pdn_deck(board)
     with open(os.path.join(outdir, "pdn.cir"), "w", encoding="utf-8") as handle:
         handle.write(text)
-    log, dat = run_ngspice(ngspice, "pdn.cir", outdir)
+    run_ngspice(ngspice, "pdn.cir", outdir)
+    dat = os.path.join(outdir, "pdn.dat")
     waves = read_wrdata(dat, len(meta))
     os.remove(dat)
     fig: Dict[str, float] = {}

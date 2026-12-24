@@ -45,3 +45,4 @@ inputs:
   - stackup.py
   - fd/cap2d.c
   - ibis-low-speed.yaml
+  - ibis-fastest-speed.yaml

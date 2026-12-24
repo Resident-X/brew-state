@@ -2,12 +2,12 @@ id: DEL-HW-MAIN-BOARD-DESIGNED.C30
 type: criterion
 title: The firmware's SPI3 port drives SCK and MOSI at the Low speed setting and runs its clock at 4 MHz or lower, as the signal study of the routed board asks
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
+  The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at the commit it names and not a measurement, grades the port on the fast corner of the controller maker's IBIS model (7.0 ohm). It finds the pins of the two MAX31865 chips, each branch behind its 68 ohm resistor, overshoot by 0.09 V at most against 0.3 V even at the controller's fastest speed setting, and the AMC131M02's pins by 0.10 V at the Low setting and 1.0 V at the fastest, which is what the Low setting is kept for. The study also finds the MAX31865 read-back with about 2 ns left of the half period at 5 MHz in the worst datasheet corner and about 27 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
 links:
   - target: DEL-HW-MAIN-BOARD-DESIGNED
     type: criterion-of

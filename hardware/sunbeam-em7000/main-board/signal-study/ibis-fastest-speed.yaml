@@ -1,0 +1,27 @@
+# The controller's SPI3 driver at its fastest edge setting, GPIO speed Very high (OSPEEDR = 11), from the maker's IBIS model:
+# what was read and how the study's fastest driver corner (`driver_corner`, read by section2.py) follows. The source file, its
+# hashes, the pins and their package figures are those of ibis-low-speed.yaml. The firmware does not use this setting; the corner
+# shows that the damping resistors, and not the firmware's slow edge, hold the temperature converters' pins inside their limit.
+source_record: ibis-low-speed.yaml
+model:
+  name: io8_ft_hs_3v3
+  why_this_model: >-
+    Of the 3.3 V models the file gives this pad type (io8_ft_ls_3v3, io8_ft_ms_3v3, io8_ft_fs_3v3 and io8_ft_hs_3v3) it has the
+    shortest ramp. The max columns run 6.704, 1.037, 0.917 and 0.563 ns, falling, 20 to 80 percent.
+  fast_corner: the max column (3.6 V supply, -40 degC)
+
+# [Ramp], R_load = 50 ohm: dV (V, the 20 to 80 percent part of the swing) over dt (ns)
+ramp:
+  rising:  {typ: [1.64178, 0.73298], min: [1.19934, 2.21914], max: [1.87236, 0.86511]}
+  falling: {typ: [1.66295, 0.45102], min: [1.17940, 0.97890], max: [1.88845, 0.56318]}
+
+# [Pulldown] and [Pullup], max column: current (mA) at 0.1 V from the rail; the same figures as the Low speed model
+output_resistance:
+  pulldown: {v: 0.1, ma: 14.206001, ohm: 7.039}
+  pullup:   {v: 0.1, ma: 13.971000, ohm: 7.158}
+
+driver_corner:
+  # 0.56318 ns (the faster ramp, falling, max) is 20 to 80 percent; a straight edge's 10 to 90 percent is 80/60 of that, the
+  # conversion ibis-low-speed.yaml makes, and the study uses it as the whole duration of its source ramp, for both edges
+  edge_ns: 0.751
+  rout_ohm: 7.039

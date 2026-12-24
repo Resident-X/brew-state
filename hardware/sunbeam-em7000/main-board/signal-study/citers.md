@@ -1,6 +1,6 @@
 # Citers of the signal study, found by figure
 
-Every place in the repository that states a figure of the earlier signal study (board commit c25f3af6) or of the circuit proof's crystal script before it took the redone strays, and what was done with each. The study was redone on the board as ordered (commit cdb3629e); a statement that takes a figure from the study has to agree with the redone one.
+Every place in the repository that states a figure of the earlier signal study (board commit c25f3af6) or of the circuit proof's crystal script before it took the redone strays, and what was done with each. The study was redone on the board as ordered (commit cdb3629e); a statement that takes a figure from the study has to agree with the redone one. The study was run again on the board of commit c94cace5; the figures that moved and the places that restated them were found the same way and are the last rows of the table.
 
 ## How the citers were found
 
@@ -51,6 +51,13 @@ The `Old` column holds the exact text that stood in the file; `test_signal_study
 | `hardware/sunbeam-em7000/main-board/signal-study.md` head, section 2 and section 6 | `SPI3 edges of 5 ns or slower` ; `The firmware edge of 5 ns or slower` ; `fails a setting published faster than 5 ns` | pin speed Low (DEL-HW-MAIN-BOARD-DESIGNED.C30); no edge-time figure is a limit | this change |
 | `hardware/sunbeam-em7000/main-board/PLAN.md:395` | `The firmware's 5 ns edge limit` | the firmware's limit is pin speed Low, not an edge time | this change |
 | `firmware/README.md`, `firmware/emulation/tools/serial_bus_settings.py` | `asks for edges of 5 ns or slower` ; `switch with an edge of 5 ns or slower` ; `lower bound is measured on the` ; `failing one under 5 ns` ; `SLOWEST_EDGE_LIMIT_NS` | SCK and MOSI at the Low speed setting, graded on the maker's model | this change |
+| `hardware/sunbeam-em7000/main-board/traceability.md`, thermistor, pressure, current and shunt rows | `crosstalk 10.3 to 15.5 uV` ; `SS4: 3.8 to 6.4 uV` ; `SS4: about 0.5 uV` ; `SS4: 0.5 to 1.2 uV` ; `SS4: 0.9 to 2.1 uV` ; `0.078 % of the same-current signal (8.6 uV rms at 11 A)` | 7.3 to 13.1; 3.3 to 6.0; about 0.3; 0.5 to 1.1; 0.5 to 1.9; 0.072 % and 7.9 uV rms | the one-board change (commit c94cace5) |
+| `hardware/sunbeam-em7000/main-board/traceability.md`, in-stream probe row | `SS4: 0.07 of a code worst case` | 0.006 of a code, behind the 100 nF filter | the one-board change (commit c94cace5) |
+| `hardware/sunbeam-em7000/main-board/traceability.md`, SPI3 row and the SS note | `no series R to U620/U621` ; `margin falls to about 3 ns at 5 MHz` ; `SCK/MOSI ring 0.2-0.85 V at the fastest GPIO edge` ; `SPI3 at 4 MHz (28 ns margin)` ; `no series resistor to U620/U621` ; `read-back margin about 3 ns at 5 MHz` | 68 ohm in each branch (R655, R656), 0.09 V at the fastest corner; about 2 ns at 5 MHz and 27 ns at 4 MHz | the one-board change (commit c94cace5) |
+| `hardware/sunbeam-em7000/main-board/traceability.md`, rails row | `HX711 +5V pins above it from 28 MHz` | a 2.3 ohm peak at 5 MHz at U631.1 | the one-board change (commit c94cace5) |
+| `hardware/sunbeam-em7000/main-board/PLAN.md`, SPI3 length rule | `would allow about 2400 mm` ; `paths (up to 46 mm) are graded` | about 2300 mm (26.6 ns / (2 x 5.88 ps/mm)); up to 49 mm | the one-board change (commit c94cace5) |
+| `hardware/sunbeam-em7000/main-board/signal-study.md` | `they ring by 0.22 V at most` ; `about 3 ns left of a 100 ns half period` ; `have no series resistor. At the pin speed` | the figures above | the one-board change (commit c94cace5) |
+| `DEL-HW-BRING-UP.C21`, `DEL-HW-MAIN-BOARD-DESIGNED.C30` | `a 33 ohm part is added in the branch` ; `about 3 ns at 5 MHz and about 28 ns at 4 MHz` ; `ring by 0.22 V at most at their pins against 0.3 V` | the fitted resistors; about 2 ns and 27 ns; 0.09 V at the fastest corner | the one-board change (commit c94cace5) |
 
 ## Dated records (b), left as written
 
