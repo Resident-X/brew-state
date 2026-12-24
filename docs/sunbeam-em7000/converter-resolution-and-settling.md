@@ -14,7 +14,7 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 |---|---|---|
 | Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `1901248850a5d11a4e55d261bf1e47d716e224aae942aad73140af0a3c254986` |
 | Which controller pins reach the converter | `hardware/sunbeam-em7000/main-board/controller-input-map.yaml` | `27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794` |
-| The board's crystal and controller package, its supply regulator, reference link, burden positions and front-end catalogue numbers | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `38d709dedac4029a0d64b15f09714a8475504783b8bb6a6cb1c39cb679aac37b` |
+| The board's crystal and controller package, its supply regulator, reference link, burden positions and front-end catalogue numbers | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `c21692f35da69d1c481d58f38e3c1c8b5ed1f2fc3faa42906564a3db4fefb98c` |
 | Front-end component values and maker part numbers | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `ebba78d369b0bf652c2c56194d7763ce630183c30a66dc65ade7f4eeeac7c141` |
 | Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `26ebf636dcc39cbc933c77d4a20aa2594a1248bcfdef89f1c9ff712e3246c347` |
 | Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `02578fcc8cea0663ee47d14e86969115d7647f0638de7090bb804c4213125be1` |

@@ -580,7 +580,7 @@ positions:
     lcsc: C48392807
     class: fuse
     fitted_by: assembler
-  # JP303: maker none; MPN none (owner-fitted wire); catalogue class none
+  # JP303: maker none; MPN none (no wire is ever fitted); catalogue class none
   # NOT FITTED: the inrush thermistor RT301 is fitted across the same two nets, LINE_BR and LINE_MOD. No wire goes here: with one a short inside the module draws more than the 1000 A F301 can break. If RT301 is ever taken off, another is fitted in its place.
   - reference: JP303
     value: LINK_MOD
@@ -3517,7 +3517,7 @@ positions:
     class: none
     fitted_by: none
   # J791: maker Molex; MPN 35362-0950; catalogue class none (bought and fitted by the owner, no catalogue number on the position)
-  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 and JP303 are owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
+  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 is owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
   - reference: J791
     value: SP2
     package: Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
@@ -3786,7 +3786,7 @@ positions:
 
   # ---- sheet: Operator panel and indicators
   # J821: maker Molex; MPN 35362-0950; catalogue class none (bought and fitted by the owner, no catalogue number on the position)
-  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 and JP303 are owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
+  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 is owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
   - reference: J821
     value: CON2
     package: Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical

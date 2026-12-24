@@ -115,7 +115,7 @@
 #   reading above was not recommended for new designs (Molex's part listing as a distributor reproduces it, read 2026-12-20), which the pre-order check
 #   refuses for an assembler-fitted part whatever its stock, and LCSC and JLCPCB held none. The owner ruled on 2026-12-20 to buy the two headers,
 #   Molex 35362-0950, with spares, from a distributor that stocks them and fits them by hand, so J791 and J821 are owner-fitted with no catalogue number on
-#   the position, as J862 and JP303 are (parts-specification.yaml), and the assembler leaves them empty. The reading of C563771 stands here as the record
+#   the position, as J862 is (parts-specification.yaml), and the assembler leaves them empty. The reading of C563771 stands here as the record
 #   of the catalogue entry read for the part: library class extended, stock 0, 0.2602 USD at 1 to 49 pieces, lifecycle not recommended for new designs,
 #   all read 2026-12-20.
 # 2026-12-24, the board change that lets jumpers choose the in-stream probes' type and wire count, damps the SPI branches to their converters and changes a few parts:
