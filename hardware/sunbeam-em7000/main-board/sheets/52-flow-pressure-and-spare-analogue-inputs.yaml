@@ -381,15 +381,15 @@ parts:
     dnp: false
   - ref: R527
     lib_id: "Device:R"
-    value: "100"
+    value: "220"
     rating: "1% 100ppm/K 0603 100mW"
     footprint: "Resistor_SMD:R_0603_1608Metric"
-    mpn: "0603WAF1000T5E"
+    mpn: "0603WAF2200T5E"
     maker: "UNI-ROYAL"
-    lcsc: C22775
+    lcsc: C22962
     class: basic
     hand: false
-    function: "series protection resistor in SCL"
+    function: "series protection resistor in SCL; 220 ohm because this line is the display port's transmit pin: a lead shorted to ground draws at most about 16 mA from the controller pin, inside its 20 mA"
     mains: false
     sim_exclude: false
     dnp: false
@@ -529,10 +529,10 @@ parts:
     lcsc: C17888
     class: basic
     hand: false
-    function: "isolating link of the 3.3 V feed of the spare analogue (steam-path fallback) header, on the load side of the PTC"
+    function: "link position in the 3.3 V feed of the spare analogue (steam-path fallback) header, on the load side of the PTC, not fitted (do not populate): a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe; fit it only for a sensor that takes its supply from pin 2"
     mains: false
     sim_exclude: false
-    dnp: false
+    dnp: true
   - ref: D529
     lib_id: "Device:D_TVS"
     value: "PESD5V0F1BL"
@@ -669,10 +669,10 @@ parts:
     lcsc: C17888
     class: basic
     hand: false
-    function: "isolating link of the 3.3 V feed of the brew-path analogue fallback header, on the load side of the PTC"
+    function: "link position in the 3.3 V feed of the brew-path analogue fallback header, on the load side of the PTC, not fitted (do not populate): a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe; fit it only for a sensor that takes its supply from pin 2"
     mains: false
     sim_exclude: false
-    dnp: false
+    dnp: true
   - ref: D530
     lib_id: "Device:D_TVS"
     value: "PESD5V0F1BL"
@@ -809,10 +809,10 @@ parts:
     lcsc: C17888
     class: basic
     hand: false
-    function: "isolating link of the 3.3 V feed of the second spare analogue header, on the load side of the PTC"
+    function: "link position in the 3.3 V feed of the second spare analogue header, on the load side of the PTC, not fitted (do not populate): a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe; fit it only for a sensor that takes its supply from pin 2"
     mains: false
     sim_exclude: false
-    dnp: false
+    dnp: true
   - ref: D531
     lib_id: "Device:D_TVS"
     value: "PESD5V0F1BL"
@@ -1054,4 +1054,4 @@ no_connect:
 custom_symbols: []
 custom_footprints: []
 power_flags: []
-notes: "Four stacked cells, signal left to right: FLOW (header, pull-up, TVS, series R, C, then the buffer U520, then the series resistor R545 on the net FLOW_BUF, then the unfitted link position R522 across the buffer, then label FLOW_IN); STM_D and BREW_D (3V3 from +3V3 through the PTC to header pin 1; SCL and SDA each: header, TVS at the header, series R, pull-up to +3V3 and steering clamp at the converter-side node, labels STM_SCL/STM_SDA or BREW_SCL/BREW_SDA); SPARE_A, BREW_A, SPARE_AN2_H (3V3 through PTC, 5V direct from +5V, signal pin 4 -> TVS -> 10k/20k divider -> 1k -> 47n -> label). U520, R545 and C521 are fitted; R522 is drawn and marked do-not-populate (the buffer replaces the link; fitting both would join the buffer's input to its output through R545). Header pin tables: J520 1=+5V 2=GND 3=FLOW_RAW; J521 1=STMD_3V3 2=GND 3=STM_SCL_X 4=STM_SDA_X; J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W: same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link."
+notes: "Four stacked cells, signal left to right: FLOW (header, pull-up, TVS, series R, C, then the buffer U520, then the series resistor R545 on the net FLOW_BUF, then the unfitted link position R522 across the buffer, then label FLOW_IN); STM_D and BREW_D (3V3 from +3V3 through the PTC to header pin 1; SCL and SDA each: header, TVS at the header, series R, pull-up to +3V3 and steering clamp at the converter-side node, labels STM_SCL/STM_SDA or BREW_SCL/BREW_SDA); SPARE_A, BREW_A, SPARE_AN2_H (3V3 through PTC, 5V direct from +5V, signal pin 4 -> TVS -> 10k/20k divider -> 1k -> 47n -> label). U520, R545 and C521 are fitted; R522 is drawn and marked do-not-populate (the buffer replaces the link; fitting both would join the buffer's input to its output through R545). Header pin tables: J520 1=+5V 2=GND 3=FLOW_RAW; J521 1=STMD_3V3 2=GND 3=STM_SCL_X 4=STM_SDA_X; J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W: same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link. R540 and R541 are fitted; R542, R543 and R544, on the three analogue headers, are drawn and marked do-not-populate, because a temperature probe's plug fits those headers and would join 5 V to the 3.3 V rail through the probe."

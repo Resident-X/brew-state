@@ -18,7 +18,7 @@ COF = '/COFVALVE'
 N_NEUTRAL = '/NEUTRAL'
 ZCNET = '/Zero-crossing detector/ZC_LED_A'
 W_LOAD = 0.6
-W_VALVE = 0.3      # HOTVALVE: valve nets carry at most the 0.4 A of F731
+W_VALVE = 0.6      # HOTVALVE: as COFVALVE, for the fuse F731 at 0.5 A
 W_SIG = 0.25
 
 # ------------------------------------------------------------------------------------------------ MOVES
@@ -69,17 +69,17 @@ VIAS += [(PUMP + 'PUMP_C_MT2', 43.67, 4.0)]
 TRACKS += [
     (PUMP + 'PUMP_C_OPTO_MT', 'F', W_SIG, [(21.98, 4.0), (20.4, 4.0)]),
     (PUMP + 'PUMP_C_OPTO_MT', 'B', W_SIG, [(20.4, 4.0), (20.4, 22.4), (23.9, 25.9), (36.5, 25.9)]),
-    (PUMP + 'PUMP_C_OPTO_MT', 'In2', W_SIG, [(36.5, 25.9), (37.6, 27.0), (45.8, 27.0), (47.6, 28.8), (54.05, 28.8), (55.0, 27.85)]),
+    (PUMP + 'PUMP_C_OPTO_MT', 'In2', W_SIG, [(36.5, 25.9), (37.6, 27.0), (45.8, 27.0), (47.6, 28.8), (54.46, 28.8), (55.0, 29.34)]),
     (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(21.98, 10.0), (21.98, 11.88), (23.5, 13.4)]),
     (PUMP + 'PUMP_S_OPTO_MT', 'In2', W_SIG, [(23.5, 13.4), (24.6, 12.3), (45.6, 12.3), (47.4, 14.1), (54.1, 14.1), (55.0, 13.2)]),
-    (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(55.0, 13.2), (55.0, 14.2)]),
+    (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(55.0, 13.2), (55.0, 14.45)]),
 ]
-VIAS += [(PUMP + 'PUMP_C_OPTO_MT', 20.4, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 36.5, 25.9), (PUMP + 'PUMP_C_OPTO_MT', 55.0, 27.85),
+VIAS += [(PUMP + 'PUMP_C_OPTO_MT', 20.4, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 36.5, 25.9), (PUMP + 'PUMP_C_OPTO_MT', 55.0, 29.34),
          (PUMP + 'PUMP_S_OPTO_MT', 23.5, 13.4), (PUMP + 'PUMP_S_OPTO_MT', 55.0, 13.2)]
 # --- triac gates as signed (pad 5 at 1.776 / 2.133 and 1.999 / 2.07)
 TRACKS += [
-    (PUMP + 'PUMP_S_TRIAC_G', 'F', W_SIG, [(50.54, 14.92), (50.54, 16.99), (54.05, 20.5), (54.9, 20.5)]),
-    (PUMP + 'PUMP_C_TRIAC_G', 'F', W_SIG, [(50.54, 29.72), (50.54, 31.5), (53.5, 34.46), (54.9, 34.46)]),
+    (PUMP + 'PUMP_S_TRIAC_G', 'F', W_SIG, [(50.54, 14.92), (50.54, 16.99), (53.75, 20.2), (54.9, 20.2)]),
+    (PUMP + 'PUMP_C_TRIAC_G', 'F', W_SIG, [(50.54, 29.72), (50.54, 31.84), (53.9, 35.2), (54.9, 35.2)]),
 ]
 # --- VALVE_COM: K741.14 from the south-west (west of pin 13, out of the barrier strip), one B column x 46.8 that steps onto pin 14's
 #     axis and enters K731.14 straight from the north; F731.1 (east clip) on B to K731.14, stepping down past the D701 NEUTRAL via
@@ -109,28 +109,29 @@ TRACKS += [
 # --- NEUTRAL: no tracks (POWER-1); F tap zones join the pads to their vias into the In2 pour (POWER-3: 3 at T701.1, 2 at T711.1)
 ZONES += [
     # T711.1: the pad's lower half, its two vias, U602.1 and D711.2; edges at 45 degrees, 1.55 from the gate and zero-cross copper
-    (N_NEUTRAL, 'F', [(50.1, 19.0), (50.18, 19.0), (51.64, 20.46), (51.64, 20.6), (52.3, 21.26), (52.3, 23.35), (49.95, 23.35), (49.0, 24.3),
+    (N_NEUTRAL, 'F', [(50.1, 19.0), (50.18, 19.0), (51.64, 20.46), (51.64, 20.6), (52.3, 21.26), (52.3, 22.45), (52.5, 22.65), (55.2, 22.65), (55.2, 23.35), (49.95, 23.35), (49.0, 24.3),
                       (48.0, 24.3), (48.0, 23.4), (49.5, 21.9), (50.1, 21.9)], 'north T711.1 NEUTRAL tap'),
     # T701.1: the pad's lower half and three vias south of it, 1.55 from the gate run and 2.65 from K731.14
-    (N_NEUTRAL, 'F', [(50.1, 33.45), (51.6, 34.95), (52.3, 35.65), (52.3, 36.0), (52.0, 36.3), (51.3, 36.3), (50.3, 35.3), (50.1, 35.3)],
+    (N_NEUTRAL, 'F', [(50.1, 33.7), (52.2, 35.8), (52.2, 36.0), (51.9, 36.3), (51.3, 36.3), (50.3, 35.3), (50.1, 35.3)],
      'north T701.1 NEUTRAL tap'),
     # D701.2 (pad top y 43.15) to its via north of the pad, which keeps 2.75 from the COFVALVE B run at y 45.5
     (N_NEUTRAL, 'F', rect(41.9, 41.85, 42.9, 43.6), 'north D701 NEUTRAL tap'),
 ]
 NEUTRAL_VIAS = [(N_NEUTRAL, 50.54, 21.3), (N_NEUTRAL, 51.6, 21.6),
-                (N_NEUTRAL, 50.35, 35.3), (N_NEUTRAL, 51.1, 35.3), (N_NEUTRAL, 51.85, 35.25),
+                (N_NEUTRAL, 50.28, 35.3), (N_NEUTRAL, 51.04, 35.3), (N_NEUTRAL, 51.8, 35.3),
                 (N_NEUTRAL, 42.4, 42.15)]
 VIAS += NEUTRAL_VIAS
 # --- ZC_LED_A: U602.2 west stub to ZC_V1, one In3 line west, south down x 44.4 (crossing the coffee opto run on In2 at a right
 #     angle), west along y 36.9 between T701's heat vias and the F731 clips, south down x 22.3 between the JP303 rings to ZC_V2,
 #     one F leg from R631.2 to it
 TRACKS += [
-    (ZCNET, 'F', W_ZC, [ZC_V1, (51.7, ZC_V1[1])]),
+    (ZCNET, 'F', W_ZC, [ZC_V1, (55.25, ZC_V1[1])]),
     (ZCNET, 'In3', W_ZC, [ZC_V1, (44.9, 25.67), (44.4, 26.17), (44.4, 35.9), (43.4, 36.9), (23.3, 36.9), (22.3, 37.9), (22.3, 55.48), ZC_V2]),
     (ZCNET, 'F', W_ZC, [(22.3, 56.18), (23.0, 56.18), ZC_V2]),
 ]
 SMALL_VIAS = [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1]), (PUMP + 'PUMP_C_MT2', 43.67, 4.0),
-              (PUMP + 'PUMP_C_OPTO_MT', 20.4, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 36.5, 25.9), (PUMP + 'PUMP_S_OPTO_MT', 23.5, 13.4)] + NEUTRAL_VIAS
+              (PUMP + 'PUMP_C_OPTO_MT', 20.4, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 36.5, 25.9), (PUMP + 'PUMP_S_OPTO_MT', 23.5, 13.4),
+              (PUMP + 'PUMP_C_OPTO_MT', 55.0, 29.34)] + NEUTRAL_VIAS
 VIAS += [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1])]
 # --- the triacs' thermal copper (MT2 nets, F and B), drawn generous: neutral_pour.RESHAPE_ZONES cuts each outline back to the spacing
 #     figures from foreign copper on its layer.  F: the tab, the holder's east clip, the heat vias and the clamp's MT2 pad.

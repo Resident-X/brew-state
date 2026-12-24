@@ -2157,7 +2157,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAT54SW"
+		(property "Value" "BAS70W-04"
 			(at 155.575 67.31 0)
 			(effects
 				(font
@@ -2184,7 +2184,7 @@
 				)
 			)
 		)
-		(property "Description" "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"
+		(property "Description" "Vr 70V, If 70mA, dual Schottky barrier diode, in series, SOT-323"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -2193,7 +2193,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C78606"
+		(property "LCSC" "C77309"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -2202,7 +2202,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54SW,115"
+		(property "MPN" "BAS70W-04"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -2211,7 +2211,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Nexperia"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -2229,7 +2229,7 @@
 			)
 		)
 	
-		(property "Rating" "dual series Schottky 30V 200mA"
+		(property "Rating" "dual series Schottky 70V 70mA"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -2817,7 +2817,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAT54SW"
+		(property "Value" "BAS70W-04"
 			(at 155.575 118.11 0)
 			(effects
 				(font
@@ -2844,7 +2844,7 @@
 				)
 			)
 		)
-		(property "Description" "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"
+		(property "Description" "Vr 70V, If 70mA, dual Schottky barrier diode, in series, SOT-323"
 			(at 152.4 111.76 0)
 			(hide yes)
 			(effects
@@ -2853,7 +2853,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C78606"
+		(property "LCSC" "C77309"
 			(at 152.4 111.76 0)
 			(hide yes)
 			(effects
@@ -2862,7 +2862,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54SW,115"
+		(property "MPN" "BAS70W-04"
 			(at 152.4 111.76 0)
 			(hide yes)
 			(effects
@@ -2871,7 +2871,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Nexperia"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology"
 			(at 152.4 111.76 0)
 			(hide yes)
 			(effects
@@ -2889,7 +2889,7 @@
 			)
 		)
 	
-		(property "Rating" "dual series Schottky 30V 200mA"
+		(property "Rating" "dual series Schottky 70V 70mA"
 			(at 152.4 111.76 0)
 			(hide yes)
 			(effects
@@ -3477,7 +3477,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAT54SW"
+		(property "Value" "BAS70W-04"
 			(at 155.575 168.91 0)
 			(effects
 				(font
@@ -3504,7 +3504,7 @@
 				)
 			)
 		)
-		(property "Description" "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"
+		(property "Description" "Vr 70V, If 70mA, dual Schottky barrier diode, in series, SOT-323"
 			(at 152.4 162.56 0)
 			(hide yes)
 			(effects
@@ -3513,7 +3513,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C78606"
+		(property "LCSC" "C77309"
 			(at 152.4 162.56 0)
 			(hide yes)
 			(effects
@@ -3522,7 +3522,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54SW,115"
+		(property "MPN" "BAS70W-04"
 			(at 152.4 162.56 0)
 			(hide yes)
 			(effects
@@ -3531,7 +3531,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Nexperia"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology"
 			(at 152.4 162.56 0)
 			(hide yes)
 			(effects
@@ -3549,7 +3549,7 @@
 			)
 		)
 	
-		(property "Rating" "dual series Schottky 30V 200mA"
+		(property "Rating" "dual series Schottky 70V 70mA"
 			(at 152.4 162.56 0)
 			(hide yes)
 			(effects

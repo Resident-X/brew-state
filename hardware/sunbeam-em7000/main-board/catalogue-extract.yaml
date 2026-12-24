@@ -118,8 +118,13 @@
 #   the position, as J862 and JP303 are (parts-specification.yaml), and the assembler leaves them empty. The reading of C563771 stands here as the record
 #   of the catalogue entry read for the part: library class extended, stock 0, 0.2602 USD at 1 to 49 pieces, lifecycle not recommended for new designs,
 #   all read 2026-12-20.
+# 2026-12-24, the board change that lets jumpers choose the in-stream probes' type and wire count, damps the SPI branches to their converters and changes a few parts:
+#   C1527424 (Littelfuse TMOV14RP300E, RV101), C860418 and C860404 (YAGEO RT0603B, R640, R645, R643 and R648), C4747959 (KNSCHA RST47UF25V036, C302) and C27592
+#   (UNI-ROYAL 0603WAF680JT5E, R655 and R656) were read that day through the same search service and the same exact match, and C77309, which D502, D504 and D506 now use as
+#   well, was read again (stock 5820). The varistor's alternate, C444866 (Littelfuse TMOV14RP320E), showed 2155 in stock at 1.1218 USD; no position uses it, so it has no entry.
+#   C165623, C491130 and C8852 have no position now and their entries are removed, so the extract holds 109 numbers.
 #
-# The 82 positions whose catalogue number is "none" (test points, owner-fitted links,
+# The 83 positions whose catalogue number is "none" (test points, owner-fitted links,
 # hand-fitted wire, the two owner-fitted 9-way headers J791 and J821) have no catalogue entry to read; the check as written looks every
 # position's number up, so it does not find "none" here.
 # The window (max_age_days) is not a claim of freshness: the design is held, and the read that matters is the one made on the order date, which re-reads this extract and re-dates it (SOL-HW-CONTROLLER-BOARDS-ORDERED.C10).
@@ -320,12 +325,12 @@ entries:
   - lcsc: C77309
     comment: "Jiangsu Changjing Electronics Technology BAS70W-04 - dual series Schottky diode SOT-323"
     library_class: extended
-    stock: 434
-    unit_price: 0.0345
+    stock: 5820
+    unit_price: 0.0342
     lifecycle:
       status: active
       source: assembler catalogue API search
-      read_on: 2026-12-03
+      read_on: 2026-12-24
   - lcsc: C15127
     comment: "Alpha & Omega Semiconductor AO3401A - P-channel MOSFET AO3401A SOT-23"
     library_class: basic
@@ -461,15 +466,6 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-12-01
-  - lcsc: C165623
-    comment: "SamYoung Electronics MVK 16V47 M 6.3*5.2 - aluminium electrolytic capacitor 47 uF 16 V"
-    library_class: extended
-    stock: 2028
-    unit_price: 0.0848
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
   - lcsc: C1658
     comment: "FH 0603CG300J500NT - capacitor 30 pF C0G 0603"
     library_class: basic
@@ -956,15 +952,6 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C491130
-    comment: "Panasonic ERA3AEB4021V - resistor 4.02 kohm 0603"
-    library_class: extended
-    stock: 11905
-    unit_price: 0.0799
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
   - lcsc: C492401
     comment: "XFCN PZ254V-11-02P - 2.54 mm pitch 1x2 pin header"
     library_class: extended
@@ -1065,15 +1052,6 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C8852
-    comment: "Ruilon 14D471K - varistor 14D471K disc"
-    library_class: extended
-    stock: 98370
-    unit_price: 0.1476
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
   - lcsc: C92811
     comment: "TAIYO YUDEN LMK212BBJ226MG-T - capacitor 22 uF 0805"
     library_class: extended
@@ -1092,3 +1070,48 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
+  - lcsc: C1527424
+    comment: "Littelfuse TMOV14RP300E - thermally protected varistor 300 VAC 14 mm disc"
+    library_class: extended
+    stock: 123
+    unit_price: 1.5565
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-24
+  - lcsc: C860418
+    comment: "YAGEO RT0603BRB074K22L - resistor 4.22 kohm 0.1 percent 10 ppm 0603"
+    library_class: extended
+    stock: 2962
+    unit_price: 0.1565
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-24
+  - lcsc: C860404
+    comment: "YAGEO RT0603BRB07470RL - resistor 470 ohm 0.1 percent 10 ppm 0603"
+    library_class: extended
+    stock: 3074
+    unit_price: 0.1139
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-24
+  - lcsc: C4747959
+    comment: "KNSCHA RST47UF25V036 - aluminium electrolytic capacitor 47 uF 25 V"
+    library_class: extended
+    stock: 5543
+    unit_price: 0.0453
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-24
+  - lcsc: C27592
+    comment: "UNI-ROYAL 0603WAF680JT5E - resistor 68 ohm 0603"
+    library_class: extended
+    stock: 1258519
+    unit_price: 0.0012
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-24

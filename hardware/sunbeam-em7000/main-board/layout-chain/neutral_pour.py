@@ -64,8 +64,8 @@ BASE_S = [(1.5, 59.5), (11.5, 59.5), (11.5, 70.4), (34.45, 70.4), (34.45, 78.2),
 STRIP_MARGIN = 0.05
 # Hand-drawn extra cut-outs (board mm) that take out teeth the antipads leave between each other.
 EXTRA_HOLES = [
-    # HOTVALVE (In3) runs under the pour only where it must: its y 25.4 run west of the diagonal is left bare (HOTVALVE overlap cap 5 mm2)
-    [(18.6, 24.7), (23.3, 24.7), (23.3, 26.1), (18.6, 26.1)],
+    # HOTVALVE (In3, 0.6 mm) runs under the pour only where it must: its y 25.4 run and the lower part of its diagonal are left bare (HOTVALVE overlap cap 5 mm2)
+    [(18.6, 24.7), (23.31, 24.7), (26.105, 21.905), (27.095, 22.895), (23.89, 26.1), (18.6, 26.1)],
     [(13.4, 72.76), (14.0, 73.36), (13.4, 73.36)],      # point between the C101.1 antipad and the R101.1/R103.1 via antipad
     # dead-end tooth 0.9 wide between the RT301.1 antipad's 45-degree edge and the ZC_LED_A via's hole, cut off at its root
     [(23.89, 56.23), (22.97, 57.15), (24.10, 58.30), (26.00, 58.30), (26.00, 56.20)],
@@ -222,6 +222,7 @@ UNSET_CLEARANCE_ZONES = (
     "ENTRY NEUTRAL F 9", "ENTRY LINE F 8", "ENTRY LINE F 7", "ENTRY NEUTRAL F 4",
     "north PUMP_S_MT2 F", "ENTRY LINE_IN F 1", "ENTRY NEUTRAL_IN F 3",
     "ENTRY NEUTRAL B 5", "ENTRY NEUTRAL_IN B 3", "ENTRY LINE_IN B 1",
+    "ENTRY LINE F 2", "ENTRY LINE B 6",
     "north PUMP_C_GATE_R bridge", "north PUMP_C_GATE_R2 bridge", "north PUMP_S_GATE_R bridge", "north PUMP_S_GATE_R2 bridge",
 )
 MIN_FILL_RATIO = 0.97

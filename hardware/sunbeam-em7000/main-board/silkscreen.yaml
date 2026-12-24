@@ -24,16 +24,19 @@ fuses:
   rating_words: [slow-blow]
   exclude_words: [ptc]
   format: "T{amps} {volts}V"
-  known: {F101: T10A 250V, F701: T800mA 250V, F711: T500mA 250V, F731: T400mA 250V}
+  known: {F101: T10A 250V, F701: T800mA 250V, F711: T500mA 250V, F731: T500mA 250V}
 test_points:
   pattern: '^TP\d+$'
 
 pin1:
   dot: [U201, U203, U401, U402, U520, U601, U701, U711]
-  mark: [JP301, JP302, JP401, JP402, JP761, JP791, JP821, J401, J402, J501, J502, J503, J520, J521, J522, J523, J524, J525, J570, J571, J620, J622, J623, J625, J627, J628, J630, J635, J761, J791, J821, J861]
+  mark: [JP301, JP302, JP401, JP402, JP761, JP791, JP821, J401, J402, J501, J502, J503, J520, J521, J522, J523, J524, J525, J570, J571, J620, J621, J622, J623, J624, J625, J626, J627, J628, J629, J630, J635, J761, J791, J821, J861]
 
 parts:
   J862: {name: skip, pin1: none}
+  J821: {reference: skip, name: skip}
+  J102: {name: skip}
+  J103: {name: skip}
 
 legends:
   - id: danger-front
@@ -54,7 +57,7 @@ legends:
 fixed_texts:
   - {id: title, text: "BREW STATE", side: F, size: 2.0, at: [86.0, 4.5]}
   - {id: product, text: "SUNBEAM EM7000", side: F, size: 1.0, at: [86.0, 7.0]}
-  - {id: revision, text: "v1  2026-11", side: F, size: 1.5, at: [86.0, 9.2]}
+  - {id: revision, text: "v1  2026-11", side: F, size: 1.5, at: [86.78, 9.92]}
   - {id: maker, text: "MADE WITH STAIRCASE", side: F, size: 1.0, at: [86.0, 11.4]}
   - {id: supply-line, text: "230 V~ 50 Hz", side: F, size: 1.5, at: [24.0449, 96.9199]}
   - {id: barrier-1-mains, text: "MAINS", side: F, size: 1.5, at: [53.4202, 18.0359], angle: 90}
@@ -71,3 +74,43 @@ fixed_texts:
   - {id: barrier-12-low-voltage, text: "LOW VOLTAGE", side: B, size: 1.5, at: [65.2871, 85.0357], angle: 90}
   - {id: reed-body-back, text: "REED BODY THIS SIDE", side: B, size: 1.0, at: [118.6764, 101.5722], angle: 90}
   - {id: reed-solder-front, text: "REED: SOLDER THIS SIDE", side: F, size: 1.0, at: [119.623, 101.5151], angle: 90}
+  # Placed by hand on the finished board of 2026-12-24, each where it stands there: the inlet names clear of each other's tabs, the old
+  # board's plug names, the settings legend of the in-stream probe headers, the low-voltage connector names that have room only on the
+  # back, and the names the placer loses or moves when it rebuilds the print. After a rebuild compare the print with the committed board.
+  - {id: line-in, text: "LINE IN", side: F, size: 1.0, at: [15.1, 98.7], angle: 0, max_move: 0.5}
+  - {id: neutral-in, text: "NEUTRAL IN", side: F, size: 1.0, at: [12.8, 91.3], angle: 90, max_move: 0.5}
+  - {id: con2, text: "CON2", side: F, size: 1.0, at: [113.37, 47.16], angle: 90, max_move: 0.5}
+  - {id: pt1-f2-3, text: "F+", side: B, size: 1.0, at: [95.15, 124.0], angle: 0, max_move: 0.5}
+  - {id: pt1-f2-2, text: "F2", side: B, size: 1.0, at: [92.07, 124.0], angle: 90, max_move: 0.5}
+  - {id: pt1-f2-1, text: "GND", side: B, size: 1.0, at: [89.75, 123.94], angle: 0, max_move: 0.5}
+  - {id: pt2-f2-3, text: "F+", side: B, size: 1.0, at: [86.25, 124.2], angle: 0, max_move: 0.5}
+  - {id: pt2-f2-2, text: "F2", side: B, size: 1.0, at: [83.2, 124.0], angle: 0, max_move: 0.5}
+  - {id: pt2-f2-1, text: "GND", side: B, size: 1.0, at: [81.15, 122.15], angle: 0, max_move: 0.5}
+  - {id: pt1-elem, text: "ELEM", side: B, size: 1.0, at: [87.75, 113.37], angle: 0, max_move: 0.5}
+  - {id: pt2-elem, text: "ELEM", side: B, size: 1.0, at: [80.38, 119.47], angle: 90, max_move: 0.5}
+  - {id: pt1-fr, text: "F+R+", side: B, size: 1.0, at: [86.4, 99.04], angle: 0, max_move: 0.5}
+  - {id: pt1-rf, text: "R-F-", side: B, size: 1.0, at: [110.49, 113.62], angle: 0, max_move: 0.5}
+  - {id: pt2-fr, text: "F+R+", side: B, size: 1.0, at: [81.0, 104.14], angle: 0, max_move: 0.5}
+  - {id: pt2-rf, text: "R-F-", side: B, size: 1.0, at: [81.5, 108.29], angle: 0, max_move: 0.5}
+  - {id: kept-amc-ain0p, text: "AMC_AIN0P", side: B, size: 1.0, at: [40.735, 92.6729], angle: 0, max_move: 0.5}
+  - {id: kept-amc-dcdc-hgnd, text: "AMC_DCDC_HGND", side: B, size: 1.0, at: [41.5474, 82.8729], angle: 0, max_move: 0.5}
+  - {id: kept-amc-dcdc-out, text: "AMC_DCDC_OUT", side: B, size: 1.0, at: [39.8222, 75.2229], angle: 0, max_move: 0.5}
+  - {id: kept-amc-hldo-in, text: "AMC_HLDO_IN", side: B, size: 1.0, at: [48.1771, 71.8412], angle: 90, max_move: 0.5}
+  - {id: kept-amc-hldo-out, text: "AMC_HLDO_OUT", side: B, size: 1.0, at: [45.2246, 90.0229], angle: 0, max_move: 0.5}
+  - {id: kept-vmeas-div, text: "VMEAS_DIV", side: B, size: 1.0, at: [34.0874, 79.8729], angle: 0, max_move: 0.5}
+  - {id: kept-link-vtref, text: "LINK VTREF", side: F, size: 0.8, at: [80.4423, 41.445], angle: 90, max_move: 0.5}
+  - {id: kept-sp2, text: "SP2", side: F, size: 0.8, at: [123.8796, 32.3658], angle: 0, max_move: 0.5}
+  - {id: kept-temp-c, text: "TEMP C", side: F, size: 0.8, at: [95.2368, 38.6998], angle: 0, max_move: 0.5}
+  - {id: kept-pt1-h, text: "PT1 H", side: F, size: 0.8, at: [98.42, 101.72], angle: 0, max_move: 0.5}
+  - {id: kept-pt2-forcen-src, text: "PT2_FORCEN_SRC", side: B, size: 1.0, at: [85.32, 109.8], angle: 0, max_move: 0.5}
+  - {id: pt-caps-0, text: "PT100 ELEM ON, PT1000 OFF", side: B, size: 1.0, at: [70.23, 58.65], angle: 90, max_move: 0.5}
+  - {id: pt-caps-1, text: "2-WIRE F2-GND, F+R+, R-F-", side: B, size: 1.0, at: [71.83, 58.55], angle: 90, max_move: 0.5}
+  - {id: pt-caps-2, text: "3-WIRE F2-F+, R-F-", side: B, size: 1.0, at: [73.18, 58.55], angle: 90, max_move: 0.5}
+  - {id: pt-caps-3, text: "4-WIRE F2-GND", side: B, size: 1.0, at: [74.68, 58.6], angle: 90, max_move: 0.5}
+  - {id: gnd-front, text: "GND", side: F, size: 1.0, at: [69.5, 112.25], angle: 0, max_move: 0.5}
+  - {id: back-j502, text: "J502", side: B, size: 1.0, at: [120.39, 52.08], angle: 90, max_move: 0.5}
+  - {id: back-j503, text: "J503", side: B, size: 1.0, at: [117.02, 44.94], angle: 0, max_move: 0.5}
+  - {id: back-j521, text: "J521", side: B, size: 1.0, at: [98.2, 126.26], angle: 0, max_move: 0.5}
+  - {id: back-j624, text: "J624", side: B, size: 1.0, at: [93.7, 121.95], angle: 0, max_move: 0.5}
+  - {id: back-j629, text: "J629", side: B, size: 1.0, at: [77.09, 126.51], angle: 0, max_move: 0.5}
+  - {id: back-j761, text: "J761", side: B, size: 1.0, at: [123.88, 36.82], angle: 0, max_move: 0.5}

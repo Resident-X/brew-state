@@ -3383,7 +3383,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C165623"
+		(property "LCSC" "C4747959"
 			(at 114.3 101.6 0)
 			(hide yes)
 			(effects
@@ -3392,7 +3392,7 @@
 				)
 			)
 		)
-		(property "MPN" "MVK 16V47 M 6.3*5.2"
+		(property "MPN" "RST47UF25V036"
 			(at 114.3 101.6 0)
 			(hide yes)
 			(effects
@@ -3401,7 +3401,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "SamYoung Electronics"
+		(property "Manufacturer" "KNSCHA"
 			(at 114.3 101.6 0)
 			(hide yes)
 			(effects
@@ -3410,7 +3410,7 @@
 				)
 			)
 		)
-		(property "Rating" "aluminium electrolytic 16 V 20 % SMD 6.3x5.2"
+		(property "Rating" "aluminium electrolytic 25 V 20 % SMD 6.3x5.4, reflow 260 degC"
 			(at 114.3 101.6 0)
 			(hide yes)
 			(effects
@@ -4992,7 +4992,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "0d6c8fdf-947e-4a95-8f22-6108d074194d")
 		(property "Reference" "JP303"
 			(at 25.4 90.17 0)
@@ -5064,7 +5064,7 @@
 				)
 			)
 		)
-		(property "Rating" "two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service, downstream of the branch fuse F301"
+		(property "Rating" "two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; no link is fitted while RT301 is; the position is downstream of the branch fuse F301"
 			(at 25.4 92.71 0)
 			(hide yes)
 			(effects
@@ -5088,7 +5088,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "4302eb5e-ba60-4ef0-a40f-c6608cddc13e")
 		(property "Reference" "RT301"
 			(at 25.4 85.725 90)

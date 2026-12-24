@@ -54,6 +54,11 @@ PART = {
     "BAT54S": dict(lib_id="Diode:BAT54SW", value="BAT54SW", rating="dual series Schottky 30V 200mA",
                    footprint="Package_TO_SOT_SMD:SOT-323_SC-70", mpn="BAT54SW,115", maker="Nexperia", lcsc="C78606",
                    cls="extended"),
+    # the thermistor input clamps: a warm BAT54SW leaks enough to make a broken sensor lead read as a cold block, so these three take the
+    # low-leakage pair; same package and pin map, so the stock BAT54SW symbol is kept
+    "BAS70W": dict(lib_id="Diode:BAT54SW", value="BAS70W-04", rating="dual series Schottky 70V 70mA",
+                   footprint="Package_TO_SOT_SMD:SOT-323_SC-70", mpn="BAS70W-04", maker="Jiangsu Changjing Electronics Technology",
+                   lcsc="C77309", cls="extended"),
     "PTC": dict(lib_id="Device:Polyfuse", value="MF-NSMF012-2", rating="PTC 0.12A hold 0.29A trip 30V",
                 footprint="Fuse:Fuse_1206_3216Metric", mpn="MF-NSMF012-2", maker="Bourns", lcsc="C163517",
                 cls="extended"),
@@ -171,7 +176,7 @@ for ch, hname, what, j, rd, rs, c, dt, db, tp, pc in CH:
     S1.add(dt, "TVS", "transient clamp at the %s header" % what)
     S1.add(rs, "R1K", "series resistor into the converter pin and the clamp; sets the filter with %s" % c)
     S1.add(c, "C47N", "converter-input filter capacitor, charge reservoir for the sampling capacitor")
-    S1.add(db, "BAT54S", "steering clamp of the converter pin to GND and +3V3A against a cross-short to a 5 V lead")
+    S1.add(db, "BAS70W", "steering clamp of the converter pin to GND and +3V3A against a cross-short to a 5 V lead; low leakage, so a broken sensor lead reads colder than the coldest value the software accepts, warm board included")
     S1.add(tp, "TP", "test point on %s" % ("NTC_" + ch))
     sens, out = "NTC_%s_SENS" % ch, "NTC_%s" % ch
     S1.net(sens, "local", j + ".1", rd + ".2", dt + ".1", rs + ".1")
@@ -181,7 +186,7 @@ for ch, hname, what, j, rd, rs, c, dt, db, tp, pc in CH:
 S1.notes = ("Signal flows left to right: header (left) -> divider node -> series resistor -> filter node -> converter pin label. "
             "+3V3A at the top, GND at the bottom. Each header pin 1 is the square pad; the wand header is fitted rotated 180 degrees on the board "
             "(placement only, no electrical difference). The three channels are identical; draw them as three stacked identical cells. "
-            "BAT54SW symbol Diode:BAT54SW pins: 1=A (to GND), 2=K (to +3V3A), 3=COM (to the converter pin node).")
+            "The clamps are BAS70W-04, drawn with the stock symbol Diode:BAT54SW (same series pair and pin map): 1=A (to GND), 2=K (to +3V3A), 3=COM (to the converter pin node).")
 
 # ======================================================================= SHEET 2
 S2 = Sheet("Flow, pressure and spare analogue inputs",
@@ -206,13 +211,13 @@ S2.net("FLOW_BUF", "local", "U520.4", "R545.1")
 S2.net("FLOW_IN", "global", "R522.2", "R545.2")
 S2.nc.append(("U520.1", "pin 1 is not connected inside SN74LVC1G17 (SCES351 pin table); the buffer is fitted"))
 # ---- digital pressure buses
-def digital_bus(sheet, hdr, hname, ptc, link, tvs_c, tvs_d, rs_c, rs_d, rp_c, rp_d, bat_c, bat_d, tp_c, tp_d, tp_v, scl, sda, vfeed, what):
+def digital_bus(sheet, hdr, hname, ptc, link, tvs_c, tvs_d, rs_c, rs_d, rp_c, rp_d, bat_c, bat_d, tp_c, tp_d, tp_v, scl, sda, vfeed, what, rs_c_kind="R100", rs_c_why=""):
     sheet.add(hdr, "HDR4", "%s digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA" % what, value=hname)
     sheet.add(ptc, "PTC", "short-safe 3.3 V feed to the %s transducer" % what)
     sheet.add(link, "R0L", "isolating link of the %s transducer's 3.3 V feed, on the load side of the PTC" % what)
     sheet.add(tvs_c, "TVS", "transient clamp on the SCL line at the header")
     sheet.add(tvs_d, "TVS", "transient clamp on the SDA line at the header")
-    sheet.add(rs_c, "R100", "series protection resistor in SCL")
+    sheet.add(rs_c, rs_c_kind, "series protection resistor in SCL" + rs_c_why)
     sheet.add(rs_d, "R100", "series protection resistor in SDA")
     sheet.add(rp_c, "R2K2", "SCL pull-up to +3V3, Standard-mode 100 kbit/s")
     sheet.add(rp_d, "R2K2", "SDA pull-up to +3V3, Standard-mode 100 kbit/s")
@@ -234,13 +239,14 @@ def digital_bus(sheet, hdr, hname, ptc, link, tvs_c, tvs_d, rs_c, rs_d, rp_c, rp
 digital_bus(S2, "J521", "STM_D", "F520", "R540", "D521", "D522", "R523", "R524", "R525", "R526", "D523", "D524",
             None, "TP522", "TP523", "STM_SCL", "STM_SDA", "STMD_3V3", "steam-path")
 digital_bus(S2, "J522", "BREW_D", "F521", "R541", "D525", "D526", "R527", "R528", "R529", "R530", "D527", "D528",
-            None, "TP525", "TP526", "BREW_SCL", "BREW_SDA", "BRWD_3V3", "brew-path")
+            None, "TP525", "TP526", "BREW_SCL", "BREW_SDA", "BRWD_3V3", "brew-path", rs_c_kind="R220",
+            rs_c_why="; 220 ohm because this line is the display port's transmit pin: a lead shorted to ground draws at most about 16 mA from the controller pin, inside its 20 mA")
 
 # ---- analogue 5 V scaling cells
 def analog_cell(sheet, hdr, hname, ptc, link, tvs, rt, rb, rs, cap, tp, tpv, out, raw, div, v3, what, ptc5, clamp, extra_burden=None):
     sheet.add(hdr, "HDR4", "%s analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal" % what, value=hname)
     sheet.add(ptc, "PTC", "short-safe 3.3 V feed of the %s header" % what)
-    sheet.add(link, "R0L", "isolating link of the 3.3 V feed of the %s header, on the load side of the PTC" % what)
+    sheet.add(link, "R0L", "link position in the 3.3 V feed of the %s header, on the load side of the PTC, not fitted (do not populate): a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe; fit it only for a sensor that takes its supply from pin 2" % what, dnp=True)
     sheet.add(tvs, "TVS", "transient clamp on the signal at the header")
     sheet.add(rt, "R10K", "divider top resistor: scales a 0.5-4.5 V / 5 V sensor to at most 3.3 V")
     sheet.add(rb, "R20K", "divider bottom resistor (ratio 20k/(10k+20k) = 0.667 nominal)")
@@ -276,7 +282,7 @@ S2.notes = ("Four stacked cells, signal left to right: FLOW (header, pull-up, TV
             "or BREW_SCL/BREW_SDA); SPARE_A, BREW_A, SPARE_AN2_H (3V3 through PTC, 5V direct from +5V, signal pin 4 -> TVS -> 10k/20k divider -> "
             "1k -> 47n -> label). U520, R545 and C521 are fitted; R522 is drawn and marked do-not-populate (the buffer replaces the link; fitting both would join the buffer's input to its output through R545). Header pin tables: J520 1=+5V 2=GND 3=FLOW_RAW; "
             "J521 1=STMD_3V3 2=GND 3=STM_SCL_X 4=STM_SDA_X; J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. "
-            "Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W: same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link.")
+            "Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W: same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link. R540 and R541 are fitted; R542, R543 and R544, on the three analogue headers, are drawn and marked do-not-populate, because a temperature probe's plug fits those headers and would join 5 V to the 3.3 V rail through the probe.")
 
 # ======================================================================= SHEET 3
 S3 = Sheet("Current sensing inputs",
