@@ -4,7 +4,7 @@ Written for whoever runs the order's re-review of changes since the independentl
 
 The change is the branch `req/SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS/one-board-change`, judged against `17380963`, the commit it branched from. It carries `SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS` and `SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED` in one board file. The finished board file has sha256 `9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759`. Positions are board millimetres, x right and y down.
 
-**To re-review.** The schematic sheets E3 (probe converters), 102 (interlock), 30 (logic supply), 31 (controller), E4 (load cells), 50 and 52 (sensor inputs), 101 (mains entry) and 700 (pump drives); the parts below; the mains copper; the opto-triac barrier, where U602, U701 and U711 changed; and the back print. The heater wall board's drawing and its interface to this board are unchanged.
+**To re-review.** The schematic sheets E3 (probe converters), 102 (interlock), 30 (logic supply), 31 (controller), E4 (load cells), 50 and 52 (sensor inputs), 101 (mains entry) and 710 (valve drives, where the fuse F731 is now 0.5 A); the pump drives, whose sheet 700 is drawn as before but whose U701 and U711 have a changed footprint; the parts below; the mains copper; the opto-triac barrier, where U602, U701 and U711 changed; and the back print. The heater wall board's drawing and its interface to this board are unchanged.
 
 ## Parts
 
@@ -116,3 +116,7 @@ The 37th, planned at (2.4, 120.0), is not on the board. The obstacle is mounting
 ## Print
 
 Six names on the back beside the mains measurement chip were taken off because the test pads they named are not on the board and the names pointed at mains-referenced copper (layout review finding 10.31): `VMEAS_DIV`, `AMC_DCDC_OUT`, `AMC_AIN0P`, `AMC_DCDC_HGND`, `AMC_HLDO_OUT` and `AMC_HLDO_IN`. Every other test point, connector and jumper name printed before is still printed, or has its function name in its place (J620 `PT1 H`, J821 `CON2`), and F731's rating reads `T500mA 250V`. The reference designators of 22 other parts no longer fit beside them and stand on the fabrication drawing only: C402, C570, C641, C645, C647, C675, C677, D632, D633, F526, R525, R534, R540, R541, R573, R645, R646, R675, R677, R690, R691 and U620. The pre-order check counts 156 such parts in all, the count `severity-policy.yaml` signs. `silkscreen.yaml` holds the table of names.
+
+## Drawn fields left as they are
+
+The hidden part-number and Rating fields of JP303 on sheet 30 still describe an owner-fitted wire of 1.5 mm2. The position stays open and no wire goes in it. JP303 is marked not fitted, so nothing is bought or placed for it. The fields are reworded when that sheet is next opened, because editing it now would change a schematic whose review is closed.

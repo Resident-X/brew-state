@@ -1705,9 +1705,8 @@ sheets:
     '
 - order: 3
   sheet: Logic supply
-  function: Mean Well IRM-20-5 module from LINE/NEUTRAL upstream of the interlock contact, through a branch fuse and a series position that is a wire link in service and takes an inrush thermistor if the entry fuse opens at
-    cold start, 5 V rail with a three-way selector that joins +5V to the module or to the cable-power path and never to both, 3.3 V low-dropout regulator rated for the module's over-voltage trip, with isolating link, filtered
-    analogue 3.3 V
+  function: Mean Well IRM-20-5 module from LINE/NEUTRAL upstream of the interlock contact, through a branch fuse and an inrush thermistor (the wire-link position JP303 across the thermistor stays open), 5 V rail with a three-way
+    selector that joins +5V to the module or to the cable-power path and never to both, 3.3 V low-dropout regulator rated for the module's over-voltage trip, with isolating link, filtered analogue 3.3 V
   parts:
   - ref: U301
     lib_id: Converter_ACDC:IRM-20-5
@@ -1755,12 +1754,13 @@ sheets:
     class: none
     hand: true
     dnp: true
-    function: 'series position in the module''s mains feed: NOT FITTED, because the inrush thermistor RT301 is fitted across the same two nets. Fit a wire link here only if RT301 is taken off the board, never both: with both
-      fitted the link shorts the thermistor, and with neither the board has no 5 V. Open voltage across the position with RT301 fitted is the thermistor''s drop, under 253 V rms. Pin 1 = LINE_BR side (the load side of the
-      branch fuse F301), pin 2 = LINE_MOD side (module). A link here would carry the module''s input current only (0.4 A typical at 230 Vac, at most the 1 A of F301 for longer than its melting time), a twelfth of the live
-      load current the entry feed carries, and would be a soldered 1.5 mm2 insulated wire: it is downstream of F301, which bounds a fault in it, and a retained push-on pair would add two 8 mm by 13 mm tab footprints and two
-      22 mm receptacle housings in the crowded tab column for a 0.4 A joint. A 1206 0 ohm chip link was not used: its sheet gives 2 A rated and 10 A overload (UNI-ROYAL data sheet, 1206 row) and no duration, against the module''s
-      40 A typical cold-start inrush (IRM-20 sheet), where the wire has no such limit; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file'
+    function: 'series position in the module''s mains feed: NOT FITTED, because the inrush thermistor RT301 is fitted across the same two nets. It stays open and no wire goes in it, whether RT301 is on the board or not: with
+      a wire here a short inside the module draws more than the 1000 A that F301 can break. If RT301 is ever taken off, another NTC 10D-9 goes in its place; until then the board has no 5 V. Open voltage across the position
+      with RT301 fitted is the thermistor''s drop, under 253 V rms. Pin 1 = LINE_BR side (the load side of the branch fuse F301), pin 2 = LINE_MOD side (module). Why the position was drawn as a wire link: a link would carry
+      the module''s input current only (0.4 A typical at 230 Vac, at most the 1 A of F301 for longer than its melting time), a twelfth of the live load current the entry feed carries, and would be a soldered 1.5 mm2 insulated
+      wire: it is downstream of F301, which bounds a fault in it, and a retained push-on pair would add two 8 mm by 13 mm tab footprints and two 22 mm receptacle housings in the crowded tab column for a 0.4 A joint. A 1206
+      0 ohm chip link was not used: its sheet gives 2 A rated and 10 A overload (UNI-ROYAL data sheet, 1206 row) and no duration, against the module''s 40 A typical cold-start inrush (IRM-20 sheet), where the wire has no such
+      limit; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file'
     mains: true
     sim_exclude: true
   - ref: RT301
@@ -2042,8 +2042,9 @@ sheets:
     Mains side is the left of U301 only (pins 1 and 2) with the branch fuse F301, the thermistor RT301 and the unfitted link position JP303 in the live feed (nets LINE_BR, between F301 and them, and LINE_MOD, between them
     and U301 pin 1, are mains class, like LINE; F301 stands at the LINE end so the tracks of both are inside its protection, and the stub from the LINE copper to F301 pin 1 is kept short); everything right of U301 is low voltage
     and the module is the barrier (4.2 kVac in-out, maker sheet). U301 and RT301 are through-hole parts soldered by hand at the assembler (F301 is surface mount); JP303 is not fitted (DNP). JP303 and RT301 are alternatives:
-    the thermistor is fitted and JP303 stays open. No wire goes in JP303: with one there a short inside the module draws more than the 1000 A that F301 can break. If RT301 is ever taken off, another is fitted in its place. JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link, 7.0 mm between pad edges);
-    both positions carry the mains net class and sit on the mains side of the board with U301''s input pins.
+    the thermistor is fitted and JP303 stays open. No wire goes in JP303: with one there a short inside the module draws more than the 1000 A that F301 can break. If RT301 is ever taken off, another is fitted in its place.
+    JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link, 7.0 mm between pad edges); both positions carry the mains net class and sit on the mains side of the board with U301''s
+    input pins.
 
     Power flags: +5V (beyond JP301 it has power_in pins only) needs a PWR_FLAG; LINE_MOD and NEUTRAL each carry one on U301''s AC input pin (1 and 2), because the mains source is off the sheet and the module''s inputs are
     power_in pins; +5V_MOD and +3V3_REG each have a power_out pin (U301.4, U302.3). +3V3 and +3V3A are flagged on the Controller sheet.
@@ -7961,14 +7962,14 @@ sheets:
   power_flags: []
   drawing_notes: 'Mains side is the left of this sheet: tab net -> fuse -> triac MT2; triac MT1 on NEUTRAL (the pump''s neutral piece joins the neutral pour on an inner layer: layout). No snubber and no varistor are fitted
     across the triac or the pump. A bidirectional TVS clamp stands across each triac, MT2 to MT1 (D701 on the coffee pump, D711 on the steam pump, Littelfuse SMCJ400CA, fitted): it holds the turn-off voltage of the pump coil
-    and a surge reaching the node under the opto-triac''s 600 V (at most 527 V and 553 to 559 V; circuit-proof.md, pump clamp row). The unfitted RC snubber positions of the earlier drawing (R706 C701, R716 C711) and their nets
-    were removed on 2026-11-14, because the snubber resistor''s turn-on pulse had no stocked part with a published rating that covers it. The bring-up reading that confirms the clamped turn-off voltage is taken at the load-side
-    pin of each fuse holder (the MT2 node); the emission margin stays open (open-items.md). Low-voltage side: +5V -> R703 -> MOC3052M pin 1; pin 2 -> AO3400A drain; gate from PUMP_C_GATE (PA9) through R701 with R702 to ground.
-    Draw coffee above steam, signal left to right: controller pin, gate stage, opto-triac, triac, fuse, tab net on the right. The opto-triac straddles the barrier: pins 1-2 low voltage, 4-6 mains; draw a dashed barrier line
-    through the package. Fuse values: coffee 0.8 A, steam 0.5 A (SETfuse SCT520T0.8A250V / SCT520T0.5A250V) in Schurter OGN 500 V holders (the earlier 250 V holders are gone). The gate string of each pump is two 270 ohm pulse-proof,
-    flame-retardant 2512 resistors and a 50 mA time-lag 2410 fuse in series (MT2 - R704 - PUMP_C_GATE_R - R705 - PUMP_C_GATE_R2 - F702 - PUMP_C_OPTO_MT - opto-triac pin 4; steam R714, R715, F712), all surface mount and assembler-fitted:
-    the fuse makes the string fusible (it opens a gate-loop fault within 120 s), and replaces the four 2 W axial uprights of the earlier drawing, for which there was no room by the triacs. The test points TP702 and TP712 of
-    the earlier drawing are removed (no bare mains copper on the underside); the MT2 node is probed at the load-side pin of F701 and F711.'
+    and a surge reaching the node under the opto-triac''s 600 V (at most 527 V and 553 to 559 V; circuit-proof.md, pump clamp row). The unfitted RC snubber positions of the earlier drawing (R706 C701, R716 C711) and their
+    nets were removed on 2026-11-14, because the snubber resistor''s turn-on pulse had no stocked part with a published rating that covers it. The bring-up reading that confirms the clamped turn-off voltage is taken at the
+    load-side pin of each fuse holder (the MT2 node); the emission margin stays open (open-items.md). Low-voltage side: +5V -> R703 -> MOC3052M pin 1; pin 2 -> AO3400A drain; gate from PUMP_C_GATE (PA9) through R701 with R702
+    to ground. Draw coffee above steam, signal left to right: controller pin, gate stage, opto-triac, triac, fuse, tab net on the right. The opto-triac straddles the barrier: pins 1-2 low voltage, 4-6 mains; draw a dashed
+    barrier line through the package. Fuse values: coffee 0.8 A, steam 0.5 A (SETfuse SCT520T0.8A250V / SCT520T0.5A250V) in Schurter OGN 500 V holders (the earlier 250 V holders are gone). The gate string of each pump is two
+    270 ohm pulse-proof, flame-retardant 2512 resistors and a 50 mA time-lag 2410 fuse in series (MT2 - R704 - PUMP_C_GATE_R - R705 - PUMP_C_GATE_R2 - F702 - PUMP_C_OPTO_MT - opto-triac pin 4; steam R714, R715, F712), all
+    surface mount and assembler-fitted: the fuse makes the string fusible (it opens a gate-loop fault within 120 s), and replaces the four 2 W axial uprights of the earlier drawing, for which there was no room by the triacs.
+    The test points TP702 and TP712 of the earlier drawing are removed (no bare mains copper on the underside); the MT2 node is probed at the load-side pin of F701 and F711.'
 - order: 13
   sheet: Valve drives
   function: Two 5 V relays that switch the two valve coils on their neutral-side leads, with low-side coil drivers, and the fuse the two valve branches share.

@@ -13,11 +13,6 @@
 # 2026-11-19 (the accepted_by of the record and the accepted_on of its 24 pad-pair entries) is unchanged and still covers everything
 # else of 2026-11-19, including those 24 entries (the eight triac pin-pair entries carry their re-signing of 2026-12-02 in their reasons, since the check refuses an entry dated after the record's own date); the record's own accepted_on is its day, 2026-11-29 (see the note at the signature fields); the re-signature is recorded apart from it, in the comment beside the signature fields and in W-19.
 #
-# Note of 2026-12-24. The signed entries below name "the element's own thermostats and cutoffs" as a bound. No cutoff or other
-# non-restoring device is fitted to either heater and none is owed, by the owner's decision of that day (clause (a) of
-# DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER): the bound is the element's thermostat alone, which resets itself and
-# cycles the element at its trip while a fault lasts. The entries' signed words and every figure are unchanged.
-#
 # Signed. The owner, David Baker, accepted this record on 2026-11-19, in his words "I'm signing those now. Take as
 # signed. Proceed." (owner-sign-off.md W-12). The signature covers this file only, the board's own separation basis; it
 # rests on the acceptances he gave in his words, W-9 1a, 1b and 1c ("sign as accepted", 2026-11-19; W-2 and W-4 of

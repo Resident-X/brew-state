@@ -2,11 +2,11 @@ id: SOL-MAIN-BOARD-PATHS-ACCEPTED-UNDER-THE-BOARD-INSULATION-FIGURE-JUDGED-AGAIN
 type: criterion
 title: Every main-board path accepted under the board's insulation figure is judged against the exception criterion as it then reads
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  Each path between mains and low voltage that the finished main board's body-counting check lists under 10.0 mm, and the path between two mains nets from U602 pin 2 to U701 pin 4, is listed with its distance at the makers' limits, the owner's acceptance that covers it and the element that bounds a breakdown there, or the statement that none does. Each is judged met or not met on the criterion's wording, clause by clause. A path with no acceptance, or one that claims more distance than is left, is not met. A path that is not met is named with what would cure it and goes back to the owner. Out of scope: choosing the cure.
+  Each path between mains and low voltage that the finished main board's body-counting check lists under 10.0 mm, and each path between two mains nets that a part's body brings under the basis's figure, U602 pin 2 to U701 pin 4, U602 pin 1 to U711 pin 6 and the body of K201 across its open contact, is listed with its distance at the makers' limits, the owner's acceptance that covers it and the element that bounds a breakdown there, or the statement that none does. Each is judged met or not met on the criterion's wording, clause by clause. A path with no acceptance, or one that claims more distance than is left, is not met. A path that is not met is named with what would cure it and goes back to the owner. Out of scope: choosing the cure.
 links:
   - target: SOL-MAIN-BOARD-PATHS-ACCEPTED-UNDER-THE-BOARD-INSULATION-FIGURE-JUDGED-AGAINST-THE-EXCEPTION-CRITERION
     type: criterion-of
