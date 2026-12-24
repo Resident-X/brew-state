@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C3
+type: criterion
+title: Every live node and record that describes the converter branches agrees with the fitted resistors and the redone study
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Every live graph node and board record that gives a figure for, or describes, the SCK and MOSI branches to the two MAX31865 temperature converters agrees with the parts fitted and with the redone signal study: none says the branches are unterminated or carry no series resistor, and each overshoot figure and each read-back margin it gives for them is the redone study's. The live statement of the study's figures in the main board's design criteria, the bring-up criterion for the signal readings and the board's traceability record are among them. The study's section states that the analysis settles the overshoot before the board is ordered, so a builder without a scope can rely on the fitted parts, and says what the parts are for. Dated records of what an earlier board or study found stay as they were.
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED
+    type: criterion-of

@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The main board's SPI3 clock and data-out branches to both temperature converters carry series damping resistors
 status: active
-version: 4
+version: 5
 text: |
   Adds 68 ohm series resistors to the main board's SPI3 clock (SCK) and data-out (MOSI) branches to the two MAX31865 temperature converters (U620, U621), beside the 33 ohm parts the board already carries on the branch to the mains measurement chip (R610 on SCLK, R611 on DIN, with R613 on DOUT and R609 on its clock input).
 
@@ -26,9 +26,11 @@ text: |
       - The copy had nothing unconnected and no spacing fault here. The pre-order check gives two long-route lines, SPI3_SCK at 1.79 and SPI3_MOSI at 1.59 against a limit of 1.5, which are shortened or accepted with a reason.
       - C2's overshoot analysis ran first on that copy's copper, on 2026-12-24, and kept these places. It runs again on the finished board. If the finished copper asks for another value, another place or a resistor on each converter's branch, C2 wins over what is written here.
     - The firmware's slow edge and 2 MHz clock stay: the clock is set by the MISO read-back margin, which the resistors shorten slightly because the clock reaches the converters later (by about a nanosecond, against 153 ns of margin at 2 MHz and 28 ns at 4 MHz). The redone study states the new margins, and the slow edge remains good practice for emissions near the converters' inputs.
-    - Out of scope: the read-back margin on MISO, and the bring-up readings themselves (DEL-HW-BRING-UP.C21). Only that criterion's fallback, which still adds a 33 ohm part to each converter branch, changes here, to say the parts are fitted.
-    - What follows the redone figures. DEL-HW-BRING-UP.C21's fallback and, where they move, its two read-back margins; DEL-HW-MAIN-BOARD-DESIGNED.C30's statement of the study's figures and of the "unterminated branches", its limits unchanged; and the records that say no resistor stands in these branches. The test that holds the pad reading below the pin reading (hardware/tools/tests/test_signal_study_ibis_corner.py) and the study's sentence saying so were written for the undamped branch and follow the redone figures.
+    - Out of scope: any change to the MISO line, and taking the bring-up readings themselves (DEL-HW-BRING-UP.C21, or the criterion that supersedes it: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS plans to, and whichever is live when this item is built is the one amended). That criterion's words change here in two places only: its fallback, which still adds a 33 ohm part to each converter branch, says the parts are fitted, and its two read-back margins take the redone study's figures.
+    - What follows the redone figures, held by C3. DEL-HW-BRING-UP.C21's fallback and, where they move, its two read-back margins; DEL-HW-MAIN-BOARD-DESIGNED.C30's statement of the study's figures and of the "unterminated branches", its limits unchanged; and the records that say no resistor stands in these branches (hardware/sunbeam-em7000/main-board/traceability.md says it twice). The tests in hardware/tools/tests/test_signal_study_ibis_corner.py follow too: the one that holds the pad reading below the pin reading, with the study's sentence saying so, was written for the undamped branch, and the one that reads the deck's side-by-side copies was written for the old deck form. The same file gains the fastest corner's driver record and C2's limit.
     - How the study runs. Its decks held up to 16 corners side by side in one simulation, which the damped network makes unsolvable: the lines' reflections give the solver steps too small to take. Each deck now runs its corners one after another. On the delivered board the new form gives the committed figures within the study's tolerance.
+
+  Who uses it. The builder (PER-BUILDER-001), who has a multimeter and no laboratory, reads the study's section and the bring-up provision. They need to be told that the analysis settles the overshoot before the board is ordered, that no scope reading is needed to rely on the fitted parts, and what each part is for, so that it is left in place. A scope reading, if one is ever taken, is a check on the study and not a condition of using the board.
 
   Locus: the main board's schematic and layout around the SPI3 branches to U620 and U621, its parts specification and records, and the signal study's section for those inputs.
 rationale: |-
