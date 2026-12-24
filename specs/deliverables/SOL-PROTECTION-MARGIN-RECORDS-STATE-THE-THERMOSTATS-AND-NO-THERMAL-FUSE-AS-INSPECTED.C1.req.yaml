@@ -1,0 +1,12 @@
+id: SOL-PROTECTION-MARGIN-RECORDS-STATE-THE-THERMOSTATS-AND-NO-THERMAL-FUSE-AS-INSPECTED.C1
+type: criterion
+title: The trip point declaration and the protection margin record state the thermostats and the absent thermal fuse as inspected
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The coffee trip point's declaration, the protection margin script and the record it writes say that both heater thermostats reset themselves and that no thermal fuse is fitted in either heater assembly, as the inspection of 2026-12-01 found, and that the opening temperature of a fitted thermostat has not been measured. None of the three says that a thermal fuse stands beside a thermostat or that a thermostat's reset is not established. The declared trip point and the margin's figures are the same as before. Every record that prints the declaration's fingerprint is written again in the same change and its freshness test passes.
+links:
+  - target: SOL-PROTECTION-MARGIN-RECORDS-STATE-THE-THERMOSTATS-AND-NO-THERMAL-FUSE-AS-INSPECTED
+    type: criterion-of
