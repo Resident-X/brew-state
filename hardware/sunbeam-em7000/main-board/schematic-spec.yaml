@@ -237,9 +237,9 @@ anticipated_channel_kinds:
 - kind: 10
   name: Real-time clock
   placed: true
-  where: 'sheet "Controller": LSE crystal Y402 on PC14/PC15 (fitted or left unfitted by the open item on the crystal row)'
+  where: 'sheet "Controller": LSE crystal Y402 on PC14/PC15 (fitted)'
 - kind: 11
-  name: In-stream temperature, two PT1000 probes
+  name: In-stream temperature, two probes, PT100 or PT1000 set by push-on caps
   placed: true
   where: 'sheet "In-stream temperature converters": PT1_H, PT2_H and two RTD converters on SPI3 (PC10, PC11, PC12), chip selects PD0 and PD1'
 - kind: 12
@@ -2042,7 +2042,7 @@ sheets:
     Mains side is the left of U301 only (pins 1 and 2) with the branch fuse F301, the thermistor RT301 and the unfitted link position JP303 in the live feed (nets LINE_BR, between F301 and them, and LINE_MOD, between them
     and U301 pin 1, are mains class, like LINE; F301 stands at the LINE end so the tracks of both are inside its protection, and the stub from the LINE copper to F301 pin 1 is kept short); everything right of U301 is low voltage
     and the module is the barrier (4.2 kVac in-out, maker sheet). U301 and RT301 are through-hole parts soldered by hand at the assembler (F301 is surface mount); JP303 is not fitted (DNP). JP303 and RT301 are alternatives:
-    the thermistor is fitted, and a wire link goes in JP303 only if the thermistor is taken off. JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link, 7.0 mm between pad edges);
+    the thermistor is fitted and JP303 stays open. No wire goes in JP303: with one there a short inside the module draws more than the 1000 A that F301 can break. If RT301 is ever taken off, another is fitted in its place. JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link, 7.0 mm between pad edges);
     both positions carry the mains net class and sit on the mains side of the board with U301''s input pins.
 
     Power flags: +5V (beyond JP301 it has power_in pins only) needs a PWR_FLAG; LINE_MOD and NEUTRAL each carry one on U301''s AC input pin (1 and 2), because the mains source is off the sheet and the module''s inputs are
@@ -7793,7 +7793,7 @@ sheets:
     class: extended
     hand: false
     function: 'bidirectional TVS clamp across the coffee pump triac T701, MT2 (PUMP_C_MT2) to NEUTRAL (MT1): FITTED. It holds the voltage across the triac and the opto-triac on the same node when the triac lets go of the pump
-      coil at its holding current, at most 527 V (494 V maximum breakdown, hot, at 45 mA) against the opto-triac''s 600 V and the triac''s 800 V, and a mains surge reaching the node through the coil at about 556 V; idle it
+      coil at its holding current, at most 527 V (494 V maximum breakdown, hot, at 45 mA) against the opto-triac''s 600 V and the triac''s 800 V, and a mains surge reaching the node through the coil at 553 to 559 V; idle it
       stands off the 358 V crest of 253 V (0.895 of its 400 V stand-off, under its 447 V minimum breakdown) and passes 1 uA at most (circuit-proof.md, pump clamp row)'
     mains: true
     sim_exclude: true
@@ -7808,7 +7808,7 @@ sheets:
     class: extended
     hand: false
     function: 'bidirectional TVS clamp across the steam pump triac T711, MT2 (PUMP_S_MT2) to NEUTRAL (MT1): FITTED. It holds the voltage across the triac and the opto-triac on the same node when the triac lets go of the pump
-      coil at its holding current, at most 527 V (494 V maximum breakdown, hot, at 45 mA) against the opto-triac''s 600 V and the triac''s 800 V, and a mains surge reaching the node through the coil at about 556 V; idle it
+      coil at its holding current, at most 527 V (494 V maximum breakdown, hot, at 45 mA) against the opto-triac''s 600 V and the triac''s 800 V, and a mains surge reaching the node through the coil at 553 to 559 V; idle it
       stands off the 358 V crest of 253 V (0.895 of its 400 V stand-off, under its 447 V minimum breakdown) and passes 1 uA at most (circuit-proof.md, pump clamp row)'
     mains: true
     sim_exclude: true
@@ -7961,7 +7961,7 @@ sheets:
   power_flags: []
   drawing_notes: 'Mains side is the left of this sheet: tab net -> fuse -> triac MT2; triac MT1 on NEUTRAL (the pump''s neutral piece joins the neutral pour on an inner layer: layout). No snubber and no varistor are fitted
     across the triac or the pump. A bidirectional TVS clamp stands across each triac, MT2 to MT1 (D701 on the coffee pump, D711 on the steam pump, Littelfuse SMCJ400CA, fitted): it holds the turn-off voltage of the pump coil
-    and a surge reaching the node under the opto-triac''s 600 V (at most 527 V and about 556 V; circuit-proof.md, pump clamp row). The unfitted RC snubber positions of the earlier drawing (R706 C701, R716 C711) and their nets
+    and a surge reaching the node under the opto-triac''s 600 V (at most 527 V and 553 to 559 V; circuit-proof.md, pump clamp row). The unfitted RC snubber positions of the earlier drawing (R706 C701, R716 C711) and their nets
     were removed on 2026-11-14, because the snubber resistor''s turn-on pulse had no stocked part with a published rating that covers it. The bring-up reading that confirms the clamped turn-off voltage is taken at the load-side
     pin of each fuse holder (the MT2 node); the emission margin stays open (open-items.md). Low-voltage side: +5V -> R703 -> MOC3052M pin 1; pin 2 -> AO3400A drain; gate from PUMP_C_GATE (PA9) through R701 with R702 to ground.
     Draw coffee above steam, signal left to right: controller pin, gate stage, opto-triac, triac, fuse, tab net on the right. The opto-triac straddles the barrier: pins 1-2 low voltage, 4-6 mains; draw a dashed barrier line

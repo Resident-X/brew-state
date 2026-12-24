@@ -581,7 +581,7 @@ positions:
     class: fuse
     fitted_by: assembler
   # JP303: maker none; MPN none (owner-fitted wire); catalogue class none
-  # NOT FITTED: the inrush thermistor RT301 is fitted across the same two nets, LINE_BR and LINE_MOD. A wire link goes here only if RT301 is taken off the board, never with it.
+  # NOT FITTED: the inrush thermistor RT301 is fitted across the same two nets, LINE_BR and LINE_MOD. No wire goes here: with one a short inside the module draws more than the 1000 A F301 can break. If RT301 is ever taken off, another is fitted in its place.
   - reference: JP303
     value: LINK_MOD
     package: JP101_WireLink_P10mm

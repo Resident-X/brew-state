@@ -10,8 +10,8 @@
 # is what confirms them; a part new to the board that its pads fit no assembler footprint of needs a row of its own there.
 # The ordering step ran on 2026-12-03 (written, 331 surface-mount rows, no refusal) and 28 rows were added for the new gate strings, fuses, 1206 capacitors and SOD-882 diodes; the three fuse holders F701, F711 and F731 have no row because the assembler's footprint data does not exist: they are appended by hand to the placement file at order time, see ordering-record.md.
 # Compared row by row with the board of 2026-12-24, using the ordering step's own fit against the assembler's footprints (read again that day for the new parts): U602 and D527 follow the
-# parts' moves, R202, RT301, RV101, U701 and U711 are new, D502, D504 and D506 have none because BAS70W-04 fits, and every other row lands its part within the residual its reason states,
-# except the ESD clamps D791 to D798 and D822 to D826, whose rows stand 0.23 to 0.25 mm off since the harness headers were re-laid and are set again when the placement file is made for the order.
+# parts' moves, R202, RT301, RV101, U701 and U711 are new, D502, D504 and D506 have none because BAS70W-04 fits, and every other row lands its part within the
+# residual its reason states. The rows of the ESD clamps D791 to D798 and D822 to D826 were moved 0.20 and 0.25 mm that day to the parts' present places, which the re-laid harness headers had changed.
 overrides:
 - reference: C202
   x: 52.8
@@ -205,42 +205,42 @@ overrides:
   reason: 'Pad numbers match (2 pads, C2128) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.15 mm) leaves the farthest pad 0.122 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
 - reference: D791
   x: 131.05
-  y: -18.726
+  y: -18.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D792
   x: 131.05
-  y: -22.726
+  y: -22.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D793
   x: 131.05
-  y: -24.726
+  y: -24.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D794
   x: 131.05
-  y: -26.726
+  y: -26.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D795
   x: 131.05
-  y: -28.726
+  y: -28.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D796
   x: 131.05
-  y: -30.726
+  y: -30.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D797
   x: 131.05
-  y: -32.726
+  y: -32.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D798
   x: 131.05
-  y: -34.726
+  y: -34.526
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D821
@@ -249,27 +249,27 @@ overrides:
   rotation: 0
   reason: 'Pad numbers match (2 pads, C2128) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.15 mm) leaves the farthest pad 0.123 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
 - reference: D822
-  x: 114.5
+  x: 114.75
   y: -36.2
   rotation: 270
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D823
-  x: 114.5
+  x: 114.75
   y: -38.2
   rotation: 270
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D824
-  x: 114.5
+  x: 114.75
   y: -40.2
   rotation: 270
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D825
-  x: 114.5
+  x: 114.75
   y: -42.2
   rotation: 270
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
 - reference: D826
-  x: 114.5
+  x: 114.75
   y: -44.505
   rotation: 90
   reason: 'PESD5V0F1BL (C45961, SOD-882): the board''s footprint has four pad objects, 1 and 2 plus two unnamed pads lying exactly on them (name blank), the assembler''s has two (1, 2). Matched pad 1 to 1 and 2 to 2, the unnamed duplicates ignored; the origin is the midpoint of the pair. Largest residual 0.025 mm. The diode is bidirectional, so polarity is moot; no doubt left.'
