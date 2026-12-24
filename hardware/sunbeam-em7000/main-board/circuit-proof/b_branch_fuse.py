@@ -6,8 +6,8 @@ Run:  python3 -I b_branch_fuse.py      (prints every figure the circuit-proof.md
 Sources: Mean Well IRM-20 specification (IRM-20-SPEC 2025-11-21): AC current 0.4 A typical at 230 Vac and 0.6 A at 115 Vac,
 cold-start inrush 40 A typical at 230 Vac, efficiency 79 % typical at 5 V, working humidity 20 to 90 % RH non-condensing.
 Hongda 40T series specification (40T 1A250V, LCSC C48392807, issued 2025-04-03): time-lag surface-mount fuse, 10.5 x 3.2 mm, UL 248-14;
-200 % opens within 60 s; 1000 % no sooner than 10 ms (so the melting I2t is at least (10 A)^2 x 10 ms = 1.0 A2s; the I-T curve read near
-1 ms gives about 35 to 40 A, 1.2 to 1.6 A2s); interrupting rating AC 250 V (and 300, 350 V) 1000 A; rating 94 % at 70 degC (temperature curve).
+200 % opens within 60 s; 1000 %: the sheet's Chinese says more than 10 ms (so the melting I2t is at least (10 A)^2 x 10 ms = 1.0 A2s, taken here) and its
+English 1 ms minimum (0.1 A2s); the I-T curve read near 1 ms gives about 35 to 40 A, 1.2 to 1.6 A2s, which supports the higher; interrupting rating AC 250 V (and 300, 350 V) 1000 A; rating 94 % at 70 degC (temperature curve).
 IEC 60949 Table 1 as `circuit-proof.md` states it: K = 226, beta = 234.5 for copper.
 """
 import math

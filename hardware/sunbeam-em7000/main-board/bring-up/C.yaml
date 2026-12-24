@@ -18,7 +18,8 @@ key_signals:
   - {name: FLOW_IN, net: FLOW_IN, test_point: R522, block: "flow-meter input after the fitted buffer U520 (PB10); probed at R522 pad 2, the unfitted link position (a bare pad)"}
   - {name: STM_SCL, net: STM_SCL, test_point: R523, block: "steam-path I2C clock (PB8); probed at R523 pad 2, the controller side of the 100 ohm series resistor"}
   - {name: STM_SDA, net: STM_SDA, test_point: TP522, block: "steam-path I2C data (PB9)"}
-  - {name: BREW_SCL, net: BREW_SCL, test_point: R527, block: "display unit serial line from the controller, USART1 TX (PB6); probed at R527 pad 2, the controller side of the 100 ohm series resistor"}
+  - {name: BREW_SCL, net: BREW_SCL, test_point: R527, block: "display unit serial line from the controller, USART1 TX (PB6); probed at R527 pad 2, the controller side of the 220 ohm series resistor"}
+  - {name: "Display unit supply current, before the unit is fed from J522", net: "BRWD_3V3", test_point: "TP526", block: "Bench supply at 3.3 V through a series ammeter, unit off the board, screen at full brightness and radio transmitting: record the largest current. At most 28 mA: feed it from J522. 28 to 60 mA: restate the +3V3 budget and regulator thermal rows of circuit-proof.md with the reading first. Over 60 mA (F521 holds 80 mA in 70 degC air): do not feed it from J522 pin 1; give it its own supply and join only ground and the two signal lines, which it must not drive while the board is off. Then, fed from J522, TP526 stays at or above 3.0 V. Source: open-items.md, display unit's supply current."}
   - {name: BREW_SDA, net: BREW_SDA, test_point: TP525, block: "display unit serial line to the controller, USART1 RX (PB7)"}
   - {name: STMP_AN, net: STMP_AN, test_point: TP527, block: "steam-path analogue fallback after scaling and filter (PC5)"}
   - {name: BREW_AN, net: BREW_AN, test_point: TP529, block: "brew-path analogue fallback after scaling and filter (PA6)"}
@@ -55,10 +56,10 @@ connector_pins:
   - {pin: "J525.2", net: "SPAN2_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
   - {pin: "J525.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J525.4", net: "SPAN2_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
-  - {pin: "J570.1", net: "+5V_CURR1", class: power_leaving, why: "5 V supply of the current sensor through the PTC F570 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
+  - {pin: "J570.1", net: "+5V_CURR1", class: power_leaving, why: "5 V supply of the current sensor through the PTC F570 (PTC 0.20 A hold) from +5V; nothing can power the board through it. Plug nothing into J570 until a sensor and lead are chosen and traced contact by contact: its order is +5V, signal, GND, where the flow header J520 with the same housing has +5V, GND, signal"}
   - {pin: "J570.2", net: "CURR1_SIG", class: signal, why: "current sensor output"}
   - {pin: "J570.3", net: "GND", class: ground, why: "current sensor return"}
-  - {pin: "J571.1", net: "+5V_CURR2", class: power_leaving, why: "5 V supply of the current sensor through the PTC F571 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
+  - {pin: "J571.1", net: "+5V_CURR2", class: power_leaving, why: "5 V supply of the current sensor through the PTC F571 (PTC 0.20 A hold) from +5V; nothing can power the board through it. Plug nothing into J571 until a sensor and lead are chosen and traced contact by contact: its order is +5V, signal, GND, where the flow header J520 with the same housing has +5V, GND, signal"}
   - {pin: "J571.2", net: "CURR2_SIG", class: signal, why: "current sensor output"}
   - {pin: "J571.3", net: "GND", class: ground, why: "current sensor return"}
 first_power: []   # no supply input in this work package: every power pin of its headers leaves the board; a sensor with a supply of its own does not power the board through a signal pin
@@ -67,7 +68,7 @@ rail_loads:
   - {rail: "+3V3A", current_a: 0.00482, condition: "fault only: three thermistor leads cross-shorted at 5.25 V through the BAS70W-04 clamps, 3 x 1.61 mA (rail at 3.3 V)", source: "circuit-proof/C_ntc_cof_clamp.log"}
   - {rail: "+3V3", current_a: 0.0004, condition: "flow-meter pull-up R520 with the meter low at 3.6 V over 9.855 k, plus the 0.15 mA of a push-pull 5.125 V output through it", source: "C_front_ends.py; circuit-proof/C_flow_pp.cir"}
   - {rail: "+3V3", current_a: 0.0066, condition: "four I2C pull-ups all low at 3.6 V over the lowest pull-up (2.178 k) less the 0.4 V low level: 4 x (3.6 - 0.4) / 2.178 k", source: "UM10204 Rev 7.0 Table 10; C_front_ends.py"}
-  - {rail: "+3V3", current_a: 0.006, condition: "one digital pressure transducer on J521 and the display unit on J522, each allowed 3 mA (transducer: 3 mA operating (maker's page, XDB401 family, operating current at most 3 mA, read 2026-10-29); the display unit's draw is its own record's", source: "https://xdbsensor.com/product/xdb401-pro-ss316l-pressure-transducer-for-coffee-machine/"}
+  - {rail: "+3V3", current_a: 0.006, condition: "one digital pressure transducer on J521, 3 mA operating (maker's page, XDB401 family, operating current at most 3 mA, read 2026-10-29), and 3 mA counted for the display unit on J522, whose real current is not known: no unit is chosen. The reading is the key signal 'Display unit supply current'; its limit is 60 mA, three quarters of the 80 mA that F521 holds in 70 degC air, and above 28 mA the +3V3 budget is restated first", source: "https://xdbsensor.com/product/xdb401-pro-ss316l-pressure-transducer-for-coffee-machine/"}
   - {rail: "+3V3", current_a: 0.24, condition: "worst case if all three analogue headers' 3.3 V feeds are loaded to the PTC hold current at 70 degC (3 x 0.08 A) when 3.3 V sensors are fitted; the sensors are not chosen, so this is the feed's capacity and not a measured load", source: "Bourns MF-NSMF012 thermal derating chart"}
   - {rail: "+5V", current_a: 0.015, condition: "flow meter, the record's assumption, unread", source: "controller-board-division.md assumption A28 (flow_ma = 15 mA; no sheet read)"}
   - {rail: "+5V", current_a: 0.02, condition: "two current sensors at 10 mA each, the record's assumption, unread", source: "controller-board-division.md assumption A28 (sense_ma = 10 mA; no sheet read)"}

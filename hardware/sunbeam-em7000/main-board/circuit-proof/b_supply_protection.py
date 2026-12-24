@@ -77,7 +77,7 @@ print("    cable-power inrush: nominal 2 x 22 = 44 uF at 0 V bias; at +20 %% %.1
 print("(3) reset supervisor TLV803S on +3V3")
 vit_lo, vit_typ, vit_hi, vhys = 2.87, 2.93, 2.99, 0.040
 rail_min = 3.200
-loads = [("HX711 DVDD (Avia pin table)", 2.6), ("oscillator Y601 and MAX31865 in the E records", 2.97), ("AMC131M02 DVDD (SBASA56 6.4)", 3.0)]
+loads = [("HX711 DVDD (Avia pin table)", 2.6), ("oscillator Y601 in the E records", 2.97), ("AMC131M02 DVDD (SBASA56 6.4)", 3.0), ("MAX31865 VDD and DVDD (19-6478 Rev 3 p.2)", 3.0)]
 print("    threshold %.2f to %.2f V falling (%.2f typical, +%.0f mV hysteresis typical: release %.2f typical); regulator output at least %.3f V: margin %.2f V (no spurious reset)"
       % (vit_lo, vit_hi, vit_typ, vhys * 1e3, vit_typ + vhys, rail_min, rail_min - vit_hi))
 for name, vmin in loads:

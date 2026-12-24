@@ -26,6 +26,9 @@
 #                         maximum (an AC figure at its peak): an integrated circuit leads with its absolute
 #                         maximum supply, an isolating part with its isolation voltage, a relay with its
 #                         maximum switching voltage. Left out where the sheet states none (test points).
+#                         The test points of the logic supply, controller, thermistor, analogue-input and
+#                         current-sensing sheets carry "pad 1.5 mm" because the drawn field still says so; the pads
+#                         are 1.0 mm (the package named here, and sign-off entry S-52).
 #   lcsc                  the catalogue number as drawn; "none" where the part has none (test points,
 #                         owner-fitted links, hand-fitted wire), which the drawn symbol's LCSC field then
 #                         carries as exactly that word.
@@ -568,7 +571,8 @@ positions:
     class: integrated circuit
     fitted_by: assembler
   # F301: maker Hongda (Dongguan Hongda Electronic Technology); MPN 40T 1A250V; catalogue class extended
-  # Branch fuse of the logic supply module feed (finding M65): 1 A time-lag surface-mount fuse, 250 VAC, interrupting rating 1000 A at 250 VAC (UL 248-14) against about 680 A available at the board, melting I2t at least 1.0 A2s (10 A for no less than 10 ms) above the module's cold-start integral, opens 2 A within 60 s where F101 does not; assembler-fitted, replacing the 28 mm pigtail cartridge that found no place in the mains cell.
+  # Branch fuse of the logic supply module feed (finding M65): 1 A time-lag surface-mount fuse, 250 VAC, interrupting rating 1000 A at 250 VAC (UL 248-14) against about 680 A available at the board, melting I2t taken as at least 1.0 A2s (10 A for no less than 10 ms) above the module's cold-start integral, opens 2 A within 60 s where F101 does not; assembler-fitted, replacing the 28 mm pigtail cartridge that found no place in the mains cell.
+  # The maker's 1000 % line contradicts itself: the English says 1 ms minimum, the Chinese more than 10 ms. The rating below takes the Chinese figure, 1.0 A2s; on the English one the melting I2t is only shown to be at least 0.1 A2s, under the calculated start-up pulse of 0.14 to 0.65 A2s. The maker's curve, 1.2 to 1.6 A2s near 1 ms, supports the higher (finding 9.6, accepted by the owner in clause (z20) of the residual-risks decision; bring-up row M11).
   - reference: F301
     value: 1A_T_250V
     package: Fuse_Schurter_UMT250
@@ -588,7 +592,10 @@ positions:
     fitted_by: owner
   # RT301: maker RUILON (Shenzhen Ruilongyuan Elec); MPN NTC 10D-9; catalogue class extended
   # Fitted, by the owner's decision of 2026-12-23, with the link JP303 left open.
-  # RT301 is class none: the maker's datasheet (rev. A6) states no voltage rating; its 240 V/120 V column is the test supply for the maximum capacitance, which the rating now states as a capacitance only
+  # RT301 is class none: the maker's datasheet (rev. A6) states no voltage rating, so the derated-voltage rule has no figure to judge and does not judge this part.
+  # Its 240 V/120 V column is the test supply for the maximum capacitance and is not a rating; 240 V is also under the 253 V top of the supply span.
+  # The part can see up to 357.8 V peak at switch-on or into a short inside the module, and no maker's figure stands against that: a gap (findings 9.5
+  # and 9.10) the owner accepted on 2026-12-24 in clause (z19) of the residual-risks decision. The 2 A is tested at 25 degC and the maker gives no derating curve for the 70 degC air; the board uses 0.43 A at most.
   - reference: RT301
     value: NTC 10D-9
     package: C_Disc_D11.0mm_W5.0mm_P7.50mm
@@ -2427,6 +2434,7 @@ positions:
     class: capacitor
     fitted_by: assembler
   # J620: maker ZHOURI (JST XH family); MPN XH-4PA; catalogue class extended
+  # The rating line is the drawn Rating field, the JST XH family's figures. The fitted part's sheet (Shanghai Zhouri ZR20171018-204, A/0) is a mechanical drawing and states no rating; the pins carry 4.9 mA and at most 5.25 V.
   - reference: J620
     value: PT1_H
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
@@ -2499,6 +2507,7 @@ positions:
     class: none
     fitted_by: assembler
   # J625: maker ZHOURI (JST XH family); MPN XH-4PA; catalogue class extended
+  # Rating line and working stress as J620: the fitted part's sheet states no rating.
   - reference: J625
     value: PT2_H
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
@@ -3077,7 +3086,7 @@ positions:
     class: resistor
     fitted_by: assembler
   # F702: maker LTC (LTC2410TSK series); MPN LTC2410-0050TSK; catalogue class extended
-  # Fuse of the coffee gate string (finding M36): opens a gate-loop fault (triac main path open, opto-triac LED on; at least 0.100 A rms, twice its rating) within 120 s, so the string is fusible and no resistor is held overloaded; carries the firing pulses (0.14 % of its I2t).
+  # Fuse of the coffee gate string (finding M36): opens a gate-loop fault (triac main path open, opto-triac LED on; at least 0.100 A rms, twice its rating) within 120 s, so the string is fusible and no resistor is held overloaded; carries the firing pulses (0.14 % of its I2t). The maker's sheet (Revision 2020, p.1) gives its agency file E549536 for 0.1 A to 15 A only, so this 50 mA type is outside it: its 250 VAC and 50 A breaking figures are the maker's own statement, accepted by the owner on 2026-12-24 in clause (z21) of the residual-risks decision.
   - reference: F702
     value: 50mA_T_250V
     package: Fuse_Littelfuse-NANO2-451_453
@@ -3161,7 +3170,7 @@ positions:
     class: resistor
     fitted_by: assembler
   # F712: maker LTC (LTC2410TSK series); MPN LTC2410-0050TSK; catalogue class extended
-  # As F702, steam gate string.
+  # As F702, steam gate string, and like it outside the maker's agency file (0.1 A to 15 A).
   - reference: F712
     value: 50mA_T_250V
     package: Fuse_Littelfuse-NANO2-451_453
@@ -3312,6 +3321,7 @@ positions:
     fitted_by: assembler
   # JP761: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP761: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP761_JUMPER.
+  # The 3 A in the drawn field has no source: no maker's sheet is held for this header or for the jumper C100114. It carries 0.06 A, and 0.46 A when the fuse F761 trips.
   - reference: JP761
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
@@ -3483,6 +3493,7 @@ positions:
     fitted_by: assembler
   # JP791: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP791: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP791_JUMPER.
+  # The 3 A in the drawn field has no source, as JP761. It carries 0.14 A, and 0.46 A when the fuse F791 trips.
   - reference: JP791
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
@@ -3752,7 +3763,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D797: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on GAUGE_DIR2_B (pin 8) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3841,6 +3852,7 @@ positions:
     fitted_by: assembler
   # JP821: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP821: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP821_JUMPER.
+  # The 3 A in the drawn field has no source, as JP761. It carries 0.14 A and has no fuse.
   - reference: JP821
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
@@ -4022,7 +4034,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D823: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY2 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -4031,7 +4043,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D824: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY3 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -4040,7 +4052,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D825: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY4 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -4049,7 +4061,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D826: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY5 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -4058,7 +4070,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
 
   # ---- sheet: Knob, tank-level and reed inputs

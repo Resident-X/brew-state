@@ -27,8 +27,9 @@
 (3) reset supervisor TLV803S on +3V3
     threshold 2.87 to 2.99 V falling (2.93 typical, +40 mV hysteresis typical: release 2.97 typical); regulator output at least 3.200 V: margin 0.21 V (no spurious reset)
     HX711 DVDD (Avia pin table)                      minimum 2.60 V: threshold window +0.27 to +0.39 V from it
-    oscillator Y601 and MAX31865 in the E records    minimum 2.97 V: threshold window -0.10 to +0.02 V from it
+    oscillator Y601 in the E records                 minimum 2.97 V: threshold window -0.10 to +0.02 V from it
     AMC131M02 DVDD (SBASA56 6.4)                     minimum 3.00 V: threshold window -0.13 to -0.01 V from it
+    MAX31865 VDD and DVDD (19-6478 Rev 3 p.2)        minimum 3.00 V: threshold window -0.13 to -0.01 V from it
     controller: BOR3 falling 2.54 to 2.68 V, PVD6 falling 2.69 to 2.83 V (DS12110 Table 116): the supervisor's lowest trip 2.87 V is 0.04 V above PVD6's highest 2.83 V, so reset asserts before BOR3 acts and before the controller leaves the PVD6 range
     window not covered for a load of 3.0 V minimum: a rail in 2.87 to 3.00 V is not reset on a part at the window's low end (up to 0.13 V). A 3.08 V-class threshold (MAX803 T grade, its sheet not read here) would put the window's top within a tenth of a volt of the regulator's lowest output 3.200 V and risk a reset on a load-step dip; the 2.93 V grade keeps 0.21 V
     reset timing: asserted while VDD < VIT- and for 120 to 280 ms after VDD >= VIT- + 0.2 V; with the controller's NRST pull-up and C418 the release adds at most 7.6 ms (circuit-proof.md, Reset row)

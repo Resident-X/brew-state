@@ -123,11 +123,21 @@ print("     jumper on 2-3: the module output (pin 1) is open, so the module driv
 print("     with a computer on the cable and the jumper on 1-2 the cable carries only the clamps' leakage (D401 IRM <= 150 nA at 5.25 V, D402 IR <= 400 uA at VR 6.0 V), far under 0.100 A")
 
 # ---- (d) inrush -----------------------------------------------------------------------
-c5, c3reg, c3 = 30.2e-6, 44.0e-6, 7.101e-6   # +3V3_REG: C304 and C305, 22 uF nominal each at 0 V bias
-c = c5 + c3reg + c3
-q = c5 * 5.25 + (c3reg + c3) * 3.333
+# Nominal values, summed from the netlist (schematic review round 9, finding 9.31):
+#   +5V: C303 10 uF, C201 C206 C791 0.1 uF each, and behind F630 and F635 C671 C676 10 uF and C674 C679 0.1 uF each
+#   +3V3_REG: C304 and C305, 22 uF each at 0 V bias
+#   +3V3: C401 to C406, C408, C422, C521, C611, C641, C642, C646, C647, C673, C678 0.1 uF each, C407 4.7 uF, C409 and C610 1 uF, C609 1 nF
+#   +5V_GAUGE: C792 47 uF, behind F791 (Rmin 0.60 ohm) and JP791, whose jumper the board is delivered with
+c5, c3reg, c3, cg = 30.5e-6, 44.0e-6, 8.301e-6, 47.0e-6
+c_open = c5 + c3reg + c3
+c = c_open + cg
+q_open = c5 * 5.25 + (c3reg + c3) * 3.333
+q = q_open + cg * 5.25
+rg = 0.60
 print("(d)  jumper on 2-3: capacitance behind the fuse %.1f uF (C301 and C302 stay on the module's side) against the 10 uF of USB 2.0 7.2.4.1: %.1fx; charge %.0f uC"
       % (c * 1e6, c / 10e-6, q * 1e6))
+print("     of that C792 is %.0f uF, behind F791 and JP791: at most %.1f A into it; with JP791 open %.1f uF, %.1fx, %.0f uC"
+      % (cg * 1e6, 5.25 / (rmin + rg), c_open * 1e6, c_open / 10e-6, q_open * 1e6))
 print("     peak at Rmin %.1f A (tau %.0f us), at R1max %.2f A (tau %.0f us); fuse Imax 100 A; inrush above 8 A lasts about 3 tau = %.0f us at most"
       % (5.25 / rmin, rmin * c * 1e6, 5.25 / r1max, r1max * c * 1e6, 3 * r1max * c * 1e6))
 print("     undamped step-response bound on the VBUS node: %.2f V (twice the 5.25 V source); D402 holds it to VC 10.3 V at 19.4 A; with the jumper on 2-3 the fuse output is the +5V rail, so the rail parts (LT1963A input 20 V absolute maximum; U201 and U791 7 V) are exposed to whatever F401 does not damp; no block now sits between them and the cable" % (2 * 5.25))

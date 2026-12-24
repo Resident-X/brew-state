@@ -83,7 +83,7 @@ parts:
   - ref: TP301
     lib_id: Connector:TestPoint
     value: "TP"
-    rating: "pad 1.5 mm"
+    rating: "pad 1.0 mm"
     footprint: main-board:TestPoint_Pad_D1.0mm_Tight
     mpn: "-"
     maker: "-"
@@ -161,7 +161,7 @@ parts:
   - ref: TP302
     lib_id: Connector:TestPoint
     value: "TP"
-    rating: "pad 1.5 mm"
+    rating: "pad 1.0 mm"
     footprint: main-board:TestPoint_Pad_D1.0mm_Tight
     mpn: "-"
     maker: "-"
@@ -200,7 +200,7 @@ parts:
   - ref: TP303
     lib_id: Connector:TestPoint
     value: "TP"
-    rating: "pad 1.5 mm"
+    rating: "pad 1.0 mm"
     footprint: main-board:TestPoint_Pad_D1.0mm_Tight
     mpn: "-"
     maker: "-"

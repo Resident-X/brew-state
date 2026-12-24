@@ -10302,3 +10302,1466 @@ The regenerated `circuit-proof/main-board.cir` (the 50 mA gate fuses F702 and F7
 1635 verdict rows: 1090 pass, 542 fail, 3 not applicable, 0 cannot judge (including the free pass's one row, a fail). 59 findings: 10 of safety severity, 24 function, 15 quality, 10 cosmetic. Every fail row cites a finding of this round or an earlier round's finding closed by a reason. Closure of the 59 findings by class: 35 covered by an earlier record or decision (cited, nothing new), 13 by a stale-record correction in the record commit following cdb3629e, 2 by the review's own folder error (8.7 and 8.11), 6 by an entry signed on the owner's behalf under his standing instruction of 2026-11-07 (S-101 to S-106: 8.15, 8.25, 8.34, 8.35, 8.46, 8.51) and 3 by the owner's own acceptance of 2026-12-03 (S-107 for 8.43, 'Accept as it is'; S-108 for 8.37 and 8.39, 'Accept r607', 8.1 and 8.38 citing it). No finding is closed by a change to the schematic, so no further round is owed by a change; every safety finding that closes by a reason carries `accepted_by` and `accepted_on`.
 
 **Closing statement.** The caller's own checks pass with 0 problems on this round (every item judged for every net, part and sheet it selects, none left `cannot judge`, every `fail` raising a finding or citing one an earlier round closed, no Closed by written by a reviewer), and every one of the 59 findings of this round is closed in the Closed by column above. There is no open owner item. Round 8 meets the method's closing conditions for the main board's schematic: it is the clean full round, judged on the committed schematic cdb3629e with the design files unchanged to its end.
+
+## Round 9
+
+- **Round**: 9
+- **Round kind**: full (every item of the circuit practice catalogue against every net, part and sheet, judged afresh and not as a delta)
+- **Schematic judged**: git commit a8318a8f9da78698e3b791de5bf4b16052a9c276 (hardware/sunbeam-em7000/main-board/main-board.kicad_sch and its sheets). It carries the change that sets the in-stream probe's type and wire count by jumpers and puts series resistors on the temperature converters' bus branches. From that commit to the end of the round no `.kicad_*` file and no library file changed. The records did: `sheets/*.yaml` and `schematic-spec.yaml` among them, in the text of ratings and comments only.
+- **Netlist**: the command as it was run:
+
+```
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch export netlist --output review.net hardware/sunbeam-em7000/main-board/main-board.kicad_sch
+```
+
+- **Pre-order check**: `hw:verify` on commit a8318a8f in a scratch clone: `RESULT | PASS`, exit 0. The review folder's `check-report.txt` is its main-board part.
+- **Reviewer**: eight fresh read-only sessions of Opus 5.6 at medium effort (tools Read, Grep, Glob and WebFetch, started in the review folder), seven by group of sheets (mains and interlock, supply and controller, analogue inputs, temperature, metering and scales, drives, panel and gauge) and one for the free pass. None of them drew, fixed or closed anything. Every item and every net, part and sheet has one author; the merge is the schematic caller's own checks and render (`review_caller_schematic.py`).
+- **Records read**: each record by path, with the separation basis record's `accepted_on` where the board declares mains:
+
+  - hardware/sunbeam-em7000/main-board/circuit-proof.md
+  - hardware/sunbeam-em7000/main-board/circuit-verdicts.md
+  - hardware/sunbeam-em7000/main-board/bring-up-provision.md
+  - hardware/sunbeam-em7000/main-board/open-items.md
+  - hardware/sunbeam-em7000/main-board/owner-sign-off.md
+  - hardware/sunbeam-em7000/main-board/schematic-spec.yaml
+  - hardware/sunbeam-em7000/main-board/derating-policy.yaml
+  - hardware/sunbeam-em7000/main-board/pin-limits.yaml
+  - hardware/sunbeam-em7000/main-board/parts-specification.yaml
+  - hardware/sunbeam-em7000/main-board/catalogue-extract.yaml
+  - hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+  - hardware/sunbeam-em7000/main-board/controller-input-map.yaml
+  - hardware/sunbeam-em7000/main-board/manufacturer-limits.yaml
+  - hardware/sunbeam-em7000/main-board/controller-pin-table.md
+  - hardware/sunbeam-em7000/main-board/board-rules.yaml
+  - hardware/sunbeam-em7000/main-board/bring-up/A.yaml
+  - hardware/sunbeam-em7000/main-board/bring-up/B.yaml
+  - hardware/sunbeam-em7000/main-board/bring-up/C.yaml
+  - hardware/sunbeam-em7000/main-board/bring-up/D.yaml
+  - hardware/sunbeam-em7000/main-board/bring-up/E.yaml
+  - hardware/sunbeam-em7000/main-board/traceability.md
+  - hardware/sunbeam-em7000/main-board/error-budget.md
+  - hardware/sunbeam-em7000/main-board/signal-study.md
+  - hardware/sunbeam-em7000/main-board/leak-detection.md
+  - hardware/sunbeam-em7000/main-board/acceptance-reasons.yaml
+  - hardware/sunbeam-em7000/main-board/fabrication-notes.md
+  - hardware/sunbeam-em7000/main-board/design-rules.md
+
+### Verdicts
+
+| Item | Net or part | Verdict | Rests on | Why |
+|---|---|---|---|---|
+| PINV-1 | +3V3 | fail | review.net +3V3; DS12110 Rev 11 Table 109 (VDD 4.0 V); LT1963A 1963aff; circuit-proof.md B | finding 7.15: 3.4 V at most in normal use, but a shorted U302 puts 5.25 to 6.75 V on 4.0 V parts; closed by acceptance (k) |
+| PINV-1 | +3V3A | fail | review.net +3V3A; DS12110 Rev 11 Table 109 (VDDA 4.0 V) | finding 7.4: a shorted U302 reaches VDDA through FB301 and R301; closed by acceptance (k) |
+| PINV-1 | +5V | fail | IRM-20-SPEC 2025-11-21 (OVP 5.75-6.75 V); circuit-proof.md B +5V over-voltage rows; SMF6.0A VC 10.3 V | finding 7.16: 6.75 V trip and 10.3 V cable surge against 7 V parts and an unstated HX711 maximum; closed by (k), (b), (r) |
+| PINV-1 | +5V_GAUGE | fail | circuit-proof.md '+5V over-voltage'; Gauge drive C792.1, D791.1, J791.1, JP791.2; earlier-findings 7.10 | finding 7.10: 6.75 V at the module trip and 10.3 V in the cable position of JP301, over the retained VID6608's 6 V; closed by (r), (k). |
+| PINV-1 | +5V_WB | pass | 720 sheet; circuit-proof.md 'Short-safe 5 V harness feeds'; list.txt wall board parts | At most 5.25 V; it reaches only resistor-fed opto-triac LEDs on the wall board, a test point and J761 (250 V). |
+| PINV-1 | /AMC_CS | pass | netlist R612.1, U401.77; circuit-proof.md E1.8 | Driven only by U401 from its own +3V3; passes R612 to U601 CS. |
+| PINV-1 | /AMC_DRDY | pass | SBASA56 6.1, 6.8, Table 5-1; netlist U601.16, U401.63 | U601 output swings within DVDD, the same +3V3 as U401 (3.6 V at most). |
+| PINV-1 | /AMC_RESET | pass | SBASA56 6.1 (DGND-0.3 to DVDD+0.3 V); netlist R615, U401.65, U601.11 | Both ends and the pull-up are on +3V3. |
+| PINV-1 | /ANODE_GATE | pass | review.net U401 PB5, R821; DS12110 Rev 11 Table 109 | Controller output of at most 3.6 V into R821; the 5 V rail does not reach the pin. |
+| PINV-1 | /ANODE_RAIL | fail | review.net J821.7, JP821.2, R807.1, R825.1; circuit-proof.md key-line rows; earlier-findings 7.13 | finding 7.13: the rail feeds the key pins through the panel indicators and must be off before VDD falls; closed by recorded reason (S-88). |
+| PINV-1 | /BREW_AN | pass | Flow sheet R534-R536, D533; DS12110 Rev 11 Table 109 note 5; circuit-proof.md C, brew-path input and divider clamp rows | PA6 FT_a, limit 4.0 V. 3.53 V at 5.25 V. At the 6.75 V trip D533 holds the node to 3.81 V. The bootloader drives PA6 only into 1k. |
+| PINV-1 | /BREW_SCL | pass | R527, R529, D527, U401.92; DS12110 Rev 11 Tables 109, 110; circuit-proof.md C, Display port | 3.4 V line on an FT_f pin. Lead short draws 15.7 mA against 20 mA. |
+| PINV-1 | /BREW_SDA | pass | R528, R530, D528, U401.93; DS12110 Rev 11 Table 109; BAT54W series Rev. 3 Table 7 | At most the 3.4 V rail plus the clamp drop, under the FT limit of 6 V. |
+| PINV-1 | /BUZZER | pass | review.net U401 PB2, R826; DS12110 Rev 11 Table 109 | At most 3.6 V into the 100 ohm gate resistor. |
+| PINV-1 | /COFFPUMP | fail | 700 sheet F701; derating-policy.yaml F701 entry | 357.8 V peak against the 250 VAC cartridge (353.55 V peak); accepted under (c2): finding 7.1 |
+| PINV-1 | /COFVALVE | fail | K731.13; HF32FA-G 250 VAC max; open-items.md (c) | 253 V rms at K731 against 250 VAC. Same cause as finding 7.1, closed by the owner's acceptance (c). |
+| PINV-1 | /CURR1_AN | fail | Current sheet R570, R571, R573; DS12110 Rev 11 Table 109 note 5; earlier-findings.md 7.6 | finding 7.6: 4.54 V on PA2 at the 6.75 V module trip against 4.0 V. CURR1_DIV still has no clamp. |
+| PINV-1 | /CURR2_AN | fail | Current sheet R574, R575, R577; DS12110 Rev 11 Table 109 note 5; earlier-findings.md 7.6 | finding 7.6: 4.54 V on PA3 at the 6.75 V module trip against 4.0 V. CURR2_DIV still has no clamp. |
+| PINV-1 | /Controller/+3V3_DBG | pass | review.net JP402.1, R402.2 | Passive pins only, 5.5 V at most from a probe; no IC pin on the net |
+| PINV-1 | /Controller/BOOT0 | pass | DS12110 Rev 11 Table 109 (BOOT0 9.0 V); circuit-proof.md B BOOT0 row | 0.15 V open, 3.4 V with JP401 fitted, against 9.0 V |
+| PINV-1 | /Controller/DBG_VTREF | pass | review.net J401.1, R402.1, TP405; circuit-proof.md B VTref row | Passive pins only; a 5.5 V probe is separated from +3V3 by R402 |
+| PINV-1 | /Controller/HSE_IN | pass | DS12110 Rev 11 Table 109; controller-pin-table.md pin 12 | Oscillator swing stays inside VDD; limit 6 V |
+| PINV-1 | /Controller/HSE_OUT | pass | DS12110 Rev 11 Table 109; controller-pin-table.md pin 13 | Swing stays inside VDD |
+| PINV-1 | /Controller/LSE_IN | pass | DS12110 Rev 11 Table 109; controller-pin-table.md pin 8 | Swing stays inside VDD |
+| PINV-1 | /Controller/LSE_OUT | pass | DS12110 Rev 11 Table 109; controller-pin-table.md pin 9 | Swing stays inside VDD |
+| PINV-1 | /Controller/SWCLK | pass | DS12110 Rev 11 Tables 109, 110; review.net J401.4, U401.76 | Probe level 3.6 V at most; limit 4.0 V even with VDD absent |
+| PINV-1 | /Controller/SWDIO | pass | DS12110 Rev 11 Tables 109, 110; review.net J401.2, U401.72 | As SWCLK |
+| PINV-1 | /Controller/SWO | pass | DS12110 Rev 11 Table 109; review.net J401.6, U401.89 | Controller output to the probe, inside VDD |
+| PINV-1 | /Controller/USB_DM | fail | DS4260 Rev 7 Table 2; DS12110 Rev 11 Table 109; circuit-proof.md B surge row | finding 7.3: 17 V at 5 A (23 V at 24 A) left by D401 against a 6 V pin limit; closed by (f), (q) |
+| PINV-1 | /Controller/USB_DP | fail | DS4260 Rev 7 Table 2; DS12110 Rev 11 Table 109; circuit-proof.md B surge row | finding 7.3: as USB_DM |
+| PINV-1 | /Controller/USB_SHIELD | pass | review.net C419.1, J402.4, R403.1; parts-specification.yaml C419 1 kV; UNI-ROYAL thick film sheet, 1206 row | About 247 V after an 8 kV discharge against 1 kV (C419) and 400 V overload (R403) |
+| PINV-1 | /Controller/USB_VBUS | pass | DS4260 Rev 7 Table 2 (VRM 5.25 V); SMF6.0A sheet; Bourns MF-MSMF050 (15 V) | 5.25 V working; D402 holds a surge to 10.3 V, under F401's 15 V |
+| PINV-1 | /Controller/VCAP | pass | DS12110 Rev 11 Tables 109, 112 | Core output 1.40 V at most against 4.0 V |
+| PINV-1 | /Controller/VREF+ | fail | DS12110 Rev 11 Table 109 (4.0 V); review.net R302.2, U401.20 | finding 7.15: tied to +3V3A through 0 ohm, so a shorted U302 reaches it; closed by (k) |
+| PINV-1 | /Current sensing inputs/+5V_CURR1 | pass | F570.2, J570.1; Bourns MF-NSMF Rev. AF 09/26; JST XH sheet p.1 | 5.25 V, 6.75 V at the trip, against 24 V (fuse) and 250 V (contact). |
+| PINV-1 | /Current sensing inputs/+5V_CURR2 | pass | F571.2, J571.1; Bourns MF-NSMF Rev. AF 09/26; JST XH sheet p.1 | 5.25 V, 6.75 V at the trip, against 24 V (fuse) and 250 V (contact). |
+| PINV-1 | /Current sensing inputs/CURR1_DIV | pass | R570.2, R571.1, R572.1 (DNP), R573.1; UNI-ROYAL V.3 section 7 | Resistor pins only, 4.54 V at most against 50 V. The controller pin is judged at /CURR1_AN. |
+| PINV-1 | /Current sensing inputs/CURR1_SIG | fail | D570, J570.2; PESD5V0F1BL 14 April 2023 Table 6; earlier-findings.md 7.6 | finding 7.6: an output that follows the 6.75 V trip exceeds the 5.5 V stand-off and the 6 V minimum breakdown of D570. |
+| PINV-1 | /Current sensing inputs/CURR2_DIV | pass | R574.2, R575.1, R576.1 (DNP), R577.1; UNI-ROYAL V.3 section 7 | Resistor pins only, 4.54 V at most against 50 V. The controller pin is judged at /CURR2_AN. |
+| PINV-1 | /Current sensing inputs/CURR2_SIG | fail | D571, J571.2; PESD5V0F1BL 14 April 2023 Table 6; earlier-findings.md 7.6 | finding 7.6: an output that follows the 6.75 V trip exceeds the 5.5 V stand-off and the 6 V minimum breakdown of D571. |
+| PINV-1 | /FLOW_IN | pass | U520.4 through R545 to U401.46, R522 DNP; SCES351Y 5.1; DS12110 Rev 11 Tables 109, 110 | Follows the 3.3 V rail. Bootloader contention is 16.6 mA against 20 mA. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/+5V_BREWA | pass | F527.2, J524.1; Bourns MF-NSMF Rev. AF 09/26; JST XH sheet p.1 | At most 6.75 V against 24 V and 250 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/+5V_FLOW | pass | F525.2, J520.1; Bourns MF-NSMF Rev. AF 09/26; JST XH sheet p.1 | At most 6.75 V against 30 V and 250 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/+5V_SPAN2 | pass | F528.2, J525.1; Bourns MF-NSMF Rev. AF 09/26; JST XH sheet p.1 | At most 6.75 V against 24 V and 250 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/+5V_SPAREA | pass | F526.2, J523.1; Bourns MF-NSMF Rev. AF 09/26; JST XH sheet p.1 | At most 6.75 V against 24 V and 250 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BREWA_3V3 | pass | J524.2, R543 DNP; JST XH sheet p.1; circuit-proof.md C, short-safe 3.3 V feeds | With R543 out, a bridge to +5V on pin 1 reaches only the contact and an open pad. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BREWA_3V3_SRC | pass | F523.2, R543 DNP, TP530; Bourns MF-NSMF Rev. AF 09/26 | 3.4 V against 30 V. Isolated from the header. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BREWA_DIV | pass | R534-R536, D533; BAS70W-04 E Oct 2015 p.1; circuit-proof.md C, divider clamp row | Held to 3.81 V. D533 reverse rating is 70 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BREWA_RAW | fail | D530, J524.4; PESD5V0F1BL 14 April 2023 Table 6; earlier-findings.md 7.6 | finding 7.6: an output that follows the 6.75 V trip exceeds the 5.5 V stand-off and 6 V minimum breakdown of D530. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BREW_SCL_X | pass | R527, D525, J522.3; PESD5V0F1BL Table 6 | 3.4 V against 5.5 V stand-off. No 5 V conductor in J522. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BREW_SDA_X | pass | R528, D526, J522.4; PESD5V0F1BL Table 6 | 3.4 V against 5.5 V stand-off. No 5 V conductor in J522. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BRWD_3V3 | pass | R541, J522.1; JST XH sheet p.1; UNI-ROYAL V.3 section 7 | 3.4 V rail feed against 250 V and 200 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/BRWD_3V3_SRC | pass | F521.2, R541, TP526; Bourns MF-NSMF Rev. AF 09/26 | 3.4 V against 30 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/FLOW_BUF | pass | U520.4, R545.1; SCES351Y 5.1 | The output follows VCC, at most 3.4 V, against VCC + 0.5 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/FLOW_F | fail | U520.2, R521, C520; SCES351Y 5.1, 5.3; earlier-findings.md 7.6 | finding 7.6: 5.25 V is inside 5.5 V, but a push-pull meter at the 6.75 V trip exceeds the 6.5 V maximum. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/FLOW_RAW | fail | D520, J520.3, R520, R521; PESD5V0F1BL Table 6; earlier-findings.md 7.6 | finding 7.6: at the 6.75 V trip a push-pull meter exceeds the 5.5 V stand-off, and D520 is not sure to clamp. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAN2_3V3 | pass | J525.2, R544 DNP; JST XH sheet p.1; circuit-proof.md C, short-safe 3.3 V feeds | With R544 out, a bridge to +5V reaches only the contact and an open pad. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAN2_3V3_SRC | pass | F524.2, R544 DNP, TP532; Bourns MF-NSMF Rev. AF 09/26 | 3.4 V against 30 V. Isolated from the header. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAN2_DIV | pass | R537-R539, D534; BAS70W-04 E Oct 2015 p.1; circuit-proof.md C, divider clamp row | Held to 3.81 V. D534 reverse rating is 70 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAN2_RAW | fail | D531, J525.4; PESD5V0F1BL Table 6; earlier-findings.md 7.6 | finding 7.6: an output that follows the 6.75 V trip exceeds the 5.5 V stand-off and 6 V minimum breakdown of D531. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAREA_3V3 | pass | J523.2, R542 DNP; JST XH sheet p.1; circuit-proof.md C, short-safe 3.3 V feeds | With R542 out, a bridge to +5V reaches only the contact and an open pad. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAREA_3V3_SRC | pass | F522.2, R542 DNP, TP528; Bourns MF-NSMF Rev. AF 09/26 | 3.4 V against 30 V. Isolated from the header. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAREA_DIV | pass | R531-R533, D532; BAS70W-04 E Oct 2015 p.1; circuit-proof.md C, divider clamp row | Held to 3.81 V. D532 reverse rating is 70 V. The controller pin is judged at /STMP_AN. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/SPAREA_RAW | fail | D529, J523.4; PESD5V0F1BL Table 6; earlier-findings.md 7.6 | finding 7.6: an output that follows the 6.75 V trip exceeds the 5.5 V stand-off and 6 V minimum breakdown of D529. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/STMD_3V3 | pass | R540, J521.1; JST XH sheet p.1; UNI-ROYAL V.3 section 7 | 3.4 V rail feed against 250 V and 200 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/STMD_3V3_SRC | pass | F520.2, R540, TP523; Bourns MF-NSMF Rev. AF 09/26 | 3.4 V against 30 V. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/STM_SCL_X | pass | R523, D521, J521.3; PESD5V0F1BL Table 6 | 3.4 V against 5.5 V stand-off. No 5 V conductor in J521. |
+| PINV-1 | /Flow, pressure and spare analogue inputs/STM_SDA_X | pass | R524, D522, J521.4; PESD5V0F1BL Table 6 | 3.4 V against 5.5 V stand-off. No 5 V conductor in J521. |
+| PINV-1 | /GAUGE_DIR1 | pass | review.net U401 PD8, R798.1, TP794; circuit-proof.md 'Gauge buffer inputs and 5 V absent' | Controller output 0 to 3.6 V, at most 2.9 mA through 1 kohm against 20 mA. |
+| PINV-1 | /GAUGE_DIR2 | pass | review.net U401 PD9, R800.1, TP796; circuit-proof.md same row | Controller output 0 to 3.6 V, at most 2.9 mA against 20 mA. |
+| PINV-1 | /GAUGE_RST | pass | review.net U401 PD10, R796.1, TP792; circuit-proof.md same row | Controller output 0 to 3.6 V, at most 2.9 mA against 20 mA. |
+| PINV-1 | /GAUGE_STEP1 | pass | review.net U401 PD14, R797.1, TP793; circuit-proof.md same row | Controller output 0 to 3.6 V, at most 2.9 mA against 20 mA. |
+| PINV-1 | /GAUGE_STEP2 | pass | review.net U401 PD15, R799.1, TP795; circuit-proof.md same row | Controller output 0 to 3.6 V, at most 2.9 mA against 20 mA. |
+| PINV-1 | /Gauge drive/+5V_GAUGE_SRC | pass | review.net F791, JP791.1; Bourns MF-NSMF data sheet, NSMF020 row (Vmax 24 V) | 5.25 V normal and 10.3 V surge against 24 V; no semiconductor pin on the net. |
+| PINV-1 | /Gauge drive/ANODE_GAUGE | pass | review.net R807, D796.1, J791.7; PESD5V0F1BL 14 Apr 2023 Table 6 | At most 5.25 V, current limited by R807 to 29.5 mA; the only board semiconductor is D796, stand-off 5.5 V. |
+| PINV-1 | /Gauge drive/GAUGE_DIR1_B | fail | review.net R793.2, D794.1, J791.5; circuit-proof.md 'Gauge back-fed state'; earlier-findings 7.11 | finding 7.11: 9.8 mA into the unpowered driver input, whose maker states no clamp current; closed by (z5). |
+| PINV-1 | /Gauge drive/GAUGE_DIR1_IN | pass | review.net U791.4, R798.2, R803.1; SCLS306E 5.1 (VCC 7 V, IIK 20 mA) | At most 3.6 V on a 5 V buffer; 2.9 mA with +5V absent against 20 mA. |
+| PINV-1 | /Gauge drive/GAUGE_DIR1_Y | pass | review.net U791.16, R793.1; SCLS306E 5.1 (IO 35 mA); circuit-proof.md 'Gauge harness short' | Output swings 0 to VCC; at most 10.5 mA in a harness short. |
+| PINV-1 | /Gauge drive/GAUGE_DIR2_B | fail | review.net R795.2, D797.1, J791.8; circuit-proof.md 'Gauge back-fed state'; earlier-findings 7.11 | finding 7.11: unpowered driver input with no stated clamp current; closed by (z5). |
+| PINV-1 | /Gauge drive/GAUGE_DIR2_IN | pass | review.net U791.6, R800.2, R805.1; SCLS306E 5.1 | At most 3.6 V; 2.9 mA with +5V absent against 20 mA. |
+| PINV-1 | /Gauge drive/GAUGE_DIR2_Y | pass | review.net U791.14, R795.1; SCLS306E 5.1; circuit-proof.md 'Gauge harness short' | At most 10.5 mA against 35 mA. |
+| PINV-1 | /Gauge drive/GAUGE_RST_B | fail | review.net R791.2, R806.1, D792.1, J791.3; circuit-proof.md 'Gauge back-fed state'; earlier-findings 7.11 | finding 7.11: unpowered driver input with no stated clamp current; closed by (z5). |
+| PINV-1 | /Gauge drive/GAUGE_RST_IN | pass | review.net U791.2, R796.2, R801.1; SCLS306E 5.1 | At most 3.6 V; 2.9 mA with +5V absent against 20 mA. |
+| PINV-1 | /Gauge drive/GAUGE_RST_Y | pass | review.net U791.18, R791.1; SCLS306E 5.1; circuit-proof.md 'Gauge harness short' | At most 10.5 mA against 35 mA. |
+| PINV-1 | /Gauge drive/GAUGE_STEP1_B | fail | review.net R792.2, D793.1, J791.4; circuit-proof.md 'Gauge back-fed state'; earlier-findings 7.11 | finding 7.11: unpowered driver input with no stated clamp current; closed by (z5). |
+| PINV-1 | /Gauge drive/GAUGE_STEP1_IN | pass | review.net U791.3, R797.2, R802.1; SCLS306E 5.1 | At most 3.6 V; 2.9 mA with +5V absent against 20 mA. |
+| PINV-1 | /Gauge drive/GAUGE_STEP1_Y | pass | review.net U791.17, R792.1; SCLS306E 5.1; circuit-proof.md 'Gauge harness short' | At most 10.5 mA against 35 mA. |
+| PINV-1 | /Gauge drive/GAUGE_STEP2_B | fail | review.net R794.2, D798.1, J791.9; circuit-proof.md 'Gauge back-fed state'; earlier-findings 7.11 | finding 7.11: unpowered driver input with no stated clamp current; closed by (z5). |
+| PINV-1 | /Gauge drive/GAUGE_STEP2_IN | pass | review.net U791.5, R799.2, R804.1; SCLS306E 5.1 | At most 3.6 V; 2.9 mA with +5V absent against 20 mA. |
+| PINV-1 | /Gauge drive/GAUGE_STEP2_Y | pass | review.net U791.15, R794.1; SCLS306E 5.1; circuit-proof.md 'Gauge harness short' | At most 10.5 mA against 35 mA. |
+| PINV-1 | /HEAT_C_DRV | pass | netlist U401.58, R761, TP762; DS12110 Rev 11 Table 109 | Driven only by the controller's own pin, at most its VDD of 3.6 V against 4.0 V. |
+| PINV-1 | /HEAT_S_DRV | pass | netlist U401.59, R771, TP772; DS12110 Rev 11 Table 109 | Driven only by the controller's own pin, at most its VDD of 3.6 V against 4.0 V. |
+| PINV-1 | /HOTVALVE | fail | K741.13; HF32FA-G 250 VAC max; open-items.md (c) | 253 V rms at K741 against 250 VAC. Same cause as finding 7.1, closed by the owner's acceptance (c). |
+| PINV-1 | /Heater LED drive and wall board header/+5V_WB_SRC | pass | 720 sheet F761, JP761; Bourns MF-NSMF Rev V | 5.25 V against F761's 24 V; no semiconductor pin on the net. |
+| PINV-1 | /Heater LED drive and wall board header/HEAT_C_G | pass | AO3400A Rev 3.1 p.1 | At most 3.6 V against VGS +-12 V. |
+| PINV-1 | /Heater LED drive and wall board header/HEAT_C_SINK | pass | AO3400A Rev 3.1 p.1; 720 sheet R763 | At most 5.25 V against VDS 30 V. |
+| PINV-1 | /Heater LED drive and wall board header/HEAT_S_G | pass | AO3400A Rev 3.1 p.1 | At most 3.6 V against VGS +-12 V. |
+| PINV-1 | /Heater LED drive and wall board header/HEAT_S_SINK | pass | AO3400A Rev 3.1 p.1; 720 sheet R773 | At most 5.25 V against VDS 30 V. |
+| PINV-1 | /Heater LED drive and wall board header/MAINS_PRES_C_J | pass | 720 sheet R764, J761.5; UNI-ROYAL 0603 sheet (75 V) | Only a connector contact and R764 are on the net; 5.5 V at most against 75 V. |
+| PINV-1 | /Heater LED drive and wall board header/MAINS_PRES_S_J | pass | 720 sheet R774, J761.6; UNI-ROYAL 0603 sheet (75 V) | Only a connector contact and R774 are on the net; 5.5 V at most against 75 V. |
+| PINV-1 | /In-stream temperature converters/PT1_BIAS | pass | U620 pins 1, 2; MAX31865 19-6478 Rev 3 pp.2-3; circuit-proof.md E3.1a | BIAS is 2.06 V at most against VDD+0.3 V = 3.50 V at a 3.2 V rail. |
+| PINV-1 | /In-stream temperature converters/PT1_FORCE2 | pass | U620, J624, R652; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | 0 to 2.2 V, or 5.25 V on a lead touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT1_FORCEN | pass | J620.4, R690; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | Reaches only FORCE- through 0 ohm; 5.25 V touch against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT1_FORCEN_SRC | pass | U620 FORCE-; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | 5.25 V touch at most against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT1_FORCEP | pass | U620 pin 5; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | 2.2 V at most in service, 5.25 V on a touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT1_REFN | fail | U620 pins 3, 4; MAX31865 Rev 3 pp.2, 11; circuit-proof.md E3.4; circuit-verdicts.md line 639 | finding 9.11: 3.54 V on REFIN-/ISENSOR against 3.50 V in the 5 V lead-touch corner. |
+| PINV-1 | /In-stream temperature converters/PT1_REFX | pass | R643, J621; circuit-proof.md E3.1a, E3.4 | Only a resistor and a header are on it. PT100 fault figure is 2.21 V; no IC pin is on the net. |
+| PINV-1 | /In-stream temperature converters/PT1_RTDINN | pass | U620 RTDIN-; MAX31865 Rev 3 p.2; circuit-proof.md E3.1a, E3.4 | 2.2 V at most, 5.25 V on a touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT1_RTDINP | pass | U620 RTDIN+; MAX31865 Rev 3 p.2; circuit-proof.md E3.1a, E3.4 | 2.2 V at most, 5.25 V on a touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT2_BIAS | pass | U621 pins 1, 2; MAX31865 19-6478 Rev 3 pp.2-3; circuit-proof.md E3.1a | BIAS is 2.06 V at most against VDD+0.3 V = 3.50 V at a 3.2 V rail. |
+| PINV-1 | /In-stream temperature converters/PT2_FORCE2 | pass | U621, J629, R654; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | 0 to 2.2 V, or 5.25 V on a lead touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT2_FORCEN | pass | J625.4, R691; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | Reaches only FORCE- through 0 ohm; 5.25 V touch against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT2_FORCEN_SRC | pass | U621 FORCE-; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | 5.25 V touch at most against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT2_FORCEP | pass | U621 pin 5; MAX31865 Rev 3 p.2; circuit-proof.md E3.4 | 2.2 V at most in service, 5.25 V on a touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT2_REFN | fail | U621 pins 3, 4; MAX31865 Rev 3 pp.2, 11; circuit-proof.md E3.4; circuit-verdicts.md line 639 | finding 9.11: 3.54 V on REFIN-/ISENSOR against 3.50 V in the 5 V lead-touch corner. |
+| PINV-1 | /In-stream temperature converters/PT2_REFX | pass | R648, J626; circuit-proof.md E3.1a, E3.4 | Only a resistor and a header are on it. PT100 fault figure is 2.21 V; no IC pin is on the net. |
+| PINV-1 | /In-stream temperature converters/PT2_RTDINN | pass | U621 RTDIN-; MAX31865 Rev 3 p.2; circuit-proof.md E3.1a, E3.4 | 2.2 V at most, 5.25 V on a touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/PT2_RTDINP | pass | U621 RTDIN+; MAX31865 Rev 3 p.2; circuit-proof.md E3.1a, E3.4 | 2.2 V at most, 5.25 V on a touch, against +/-50 V. |
+| PINV-1 | /In-stream temperature converters/RTD_MOSI | pass | R656, U620.11, U621.11; MAX31865 Rev 3 p.2; signal-study.md section 2, line 100 | Same 3.3 V rail; overshoot 0.06 V at the fastest edge against 0.3 V. |
+| PINV-1 | /In-stream temperature converters/RTD_SCK | pass | R655, U620.12, U621.12; MAX31865 Rev 3 p.2; signal-study.md section 2, line 104 | Same 3.3 V rail; overshoot 0.09 V at the fastest edge against 0.3 V. |
+| PINV-1 | /Interlock/POL_BUF | pass | U203.4; SN74AHCT1G14 SCLS322R 5.1; C202, C204 CC1206KRX7R9BB334 50 V | At most 5.25 V, 6.75 V at module trip, on U203's own supply; VO limit VCC + 0.5 V, capacitors 50 V. |
+| PINV-1 | /Interlock/POL_CLAMP_1 | pass | Z201.1, D205.1; BAS116 5 Aug 2020 Table 5 | About one diode drop above +5V in flyback; at rest at most 5.25 V reverse on D205 against 75 V. |
+| PINV-1 | /Interlock/POL_CLAMP_2 | pass | Z202.1, D206.1; BAS116 5 Aug 2020 Table 5 | About one diode drop above +5V in flyback; at rest at most 5.25 V reverse on D206 against 75 V. |
+| PINV-1 | /Interlock/POL_COIL_LO | pass | Q202.3, K201.A2; NX3008NBK 5 Nov 2022 Table 5; circuit-verdicts.md POL_COIL_LO | Flyback 19.2 to 21.4 V against 30 V VDS. |
+| PINV-1 | /Interlock/POL_GATE_A | fail | Q201.1; NX3008NBK Table 5 VGS +-8 V; circuit-verdicts.md Q201, Q202 | 4.4 V normal and 5.9 V at module trip fit, but about 9.4 V in the cable position. Finding 8.9, closed by acceptances (b), (r), (k). |
+| PINV-1 | /Interlock/POL_GATE_B | fail | Q202.1; NX3008NBK Table 5 VGS +-8 V; circuit-verdicts.md Q201, Q202 | 4.4 V normal and 5.9 V at module trip fit, but about 9.4 V in the cable position. Finding 8.9, closed by acceptances (b), (r), (k). |
+| PINV-1 | /Interlock/POL_IN | pass | U201.2; SCLS322R 5.1 VI -0.5 to 7 V; circuit-proof.md input network | At most 3.6 V against 7 V; R202 rated 50 V. |
+| PINV-1 | /Interlock/POL_INV | pass | U201.4, U203.2; SCLS322R 5.1; circuit-verdicts.md POL_INV | At most 5.25 V, 6.75 V at module trip, against 7 V. |
+| PINV-1 | /Interlock/POL_MID | pass | Q201.3, Q202.2; NX3008NBK Table 5 | Between GND and the clamped coil node, at most 21.4 V against 30 V. |
+| PINV-1 | /Interlock/POL_NODE_A | pass | D201.1; BAT54HT1G Rev. 9 VR 30 V; BAS116 Table 5; C202 50 V | -0.32 V to about VCC; at most 10.5 V taken as reverse stress against 30 V. |
+| PINV-1 | /Interlock/POL_NODE_B | pass | D203.1; BAT54HT1G Rev. 9 VR 30 V; BAS116 Table 5; C204 50 V | -0.32 V to about VCC; at most 10.5 V taken as reverse stress against 30 V. |
+| PINV-1 | /KEY1 | fail | review.net U401 PE2, R831, D822, J821.3; circuit-proof.md key-line and sink-current rows; earlier-findings 7.13 | finding 7.13: pin over its limit in a brown-out while the rail is on, and sink current rests on the indicators' forward voltage; closed by recorded reason (S-88, wall board limits). |
+| PINV-1 | /KEY2 | fail | review.net U401 PE3, R832, D823, J821.4; circuit-proof.md same rows; earlier-findings 7.13 | finding 7.13: as KEY1; two elements give 26.3 mA at VF 0 against 20 mA. |
+| PINV-1 | /KEY3 | fail | review.net U401 PE4, R833, D824, J821.5; circuit-proof.md same rows; earlier-findings 7.13 | finding 7.13: as KEY1. |
+| PINV-1 | /KEY4 | fail | review.net U401 PE5, R834, D825, J821.6; circuit-proof.md same rows; earlier-findings 7.13 | finding 7.13: as KEY1; two elements. |
+| PINV-1 | /KEY5 | fail | review.net U401 PE6, R835, D826, J821.8; circuit-proof.md same rows; earlier-findings 7.13 | finding 7.13: as KEY1; two elements. |
+| PINV-1 | /KNOB_HOT | pass | review.net U401 PE13, R861, C861, D861, J861.1; DS12110 Rev 11 Table 109; circuit-proof.md knob row | Only source is +3V3 through 2.2 kohm, so at most 3.6 V, or GND. |
+| PINV-1 | /KNOB_STEAM | pass | review.net U401 PE14, R862, C862, D862, J861.3; DS12110 Rev 11 Table 109; circuit-proof.md knob row | At most 3.6 V, or GND. |
+| PINV-1 | /LINE | fail | F101.2, C101.1, K201.14; SCT520(P) V1.0 p.2 250 VAC; circuit-proof.md F4 | F101 is 250 VAC at 253 V: finding 7.1, accepted (c2). C101 impulse withstand not shown: finding 7.17, carried by (z8). |
+| PINV-1 | /LINE1 | pass | K201.13; HF115F-I 2020 Rev. 1.00 p.201, 440 VAC; J101 | 253 V rms against 440 VAC contact maximum; J101 is a bare blade with its spacing in the separation basis. |
+| PINV-1 | /LOWWATER_CATHODE | pass | review.net Q824.3, D795.1, J791.6; AO3400A Rev 3.1 July 2023 (VDS 30 V) | At most 5.25 V against 30 V; sink at most 29.5 mA. |
+| PINV-1 | /LOWWATER_K | pass | review.net U401 PE12, R829, TP824; DS12110 Rev 11 Table 109 | Controller output of at most 3.6 V into 100 ohm. |
+| PINV-1 | /Load-cell amplifiers/+5V_WT1 | fail | Avia HX711 V2.0 pin and characteristics tables; netlist U630.1, U630.3; circuit-proof.md E4.2 | finding 7.16: no absolute maximum for VSUP or AVDD, and the module trip (6.75 V) exceeds the 5.5 V operating limit. |
+| PINV-1 | /Load-cell amplifiers/+5V_WT2 | fail | Avia HX711 V2.0 pin and characteristics tables; netlist U631.1, U631.3; circuit-proof.md E4.2 | finding 7.16: same cause as channel 1. |
+| PINV-1 | /Load-cell amplifiers/WT1_INA_N | fail | Avia HX711 V2.0 (common mode only); netlist U630.7 | finding 7.8: the maker states no absolute maximum for the pin. |
+| PINV-1 | /Load-cell amplifiers/WT1_INA_P | fail | Avia HX711 V2.0 (common mode only); netlist U630.8 | finding 7.8: the maker states no absolute maximum for the pin. |
+| PINV-1 | /Load-cell amplifiers/WT1_SN_RAW | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); netlist D630.1, J630.3, R671.1 | No IC pin on the net; at most 5.25 V (short to E+) against 5.5 V. |
+| PINV-1 | /Load-cell amplifiers/WT1_SP_RAW | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); netlist D631.1, J630.4, R670.1 | No IC pin on the net; at most 5.25 V against 5.5 V. |
+| PINV-1 | /Load-cell amplifiers/WT1_VBG | fail | Avia HX711 V2.0 (VBG 1.25 V typical only); netlist U630.6 | finding 7.8: no rating for the pin. |
+| PINV-1 | /Load-cell amplifiers/WT2_INA_N | fail | Avia HX711 V2.0; netlist U631.7 | finding 7.8: no absolute maximum for the pin. |
+| PINV-1 | /Load-cell amplifiers/WT2_INA_P | fail | Avia HX711 V2.0; netlist U631.8 | finding 7.8: no absolute maximum for the pin. |
+| PINV-1 | /Load-cell amplifiers/WT2_SN_RAW | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); netlist D632.1, J635.3, R676.1 | No IC pin on the net; at most 5.25 V against 5.5 V. |
+| PINV-1 | /Load-cell amplifiers/WT2_SP_RAW | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); netlist D633.1, J635.4, R675.1 | No IC pin on the net; at most 5.25 V against 5.5 V. |
+| PINV-1 | /Load-cell amplifiers/WT2_VBG | fail | Avia HX711 V2.0 (VBG 1.25 V typical only); netlist U631.6 | finding 7.8: no rating for the pin. |
+| PINV-1 | /Logic supply/+3V3A_FB | fail | review.net FB301.2, R301.1, TP303; DS12110 Rev 11 Table 109 | finding 7.4: a shorted U302 passes through to VDDA; closed by (k) |
+| PINV-1 | /Logic supply/+3V3_REG | fail | LT1963A 1963aff (OUT +/-20 V); review.net U302.3, JP302.1 | finding 7.4: U302's own pin is inside its rating, but its short passes +5V to 4.0 V parts; closed by (k) |
+| PINV-1 | /Logic supply/+5V_MOD | pass | IRM-20-SPEC 2025-11-21 (OVP 6.75 V); parts-specification.yaml C301 50 V, C302 25 V | 6.75 V at most against 25 V and 50 V |
+| PINV-1 | /Logic supply/LINE_BR | fail | Ruilon NTC series A6 2023-10-16 p.2; Hongda 40T 2025-04-03; parts-specification.yaml RT301; owner-sign-off.md S-113, S-120 | finding 9.5: RT301 is now fitted here at 357.8 V peak with no maker voltage rating |
+| PINV-1 | /Logic supply/LINE_MOD | fail | Ruilon NTC series A6 p.2; IRM-20-SPEC 2025-11-21 (85-305 Vac) | finding 9.5: U301 is inside its input range; RT301 on the same net has no voltage rating |
+| PINV-1 | /MAINS_PRES_C | fail | bring-up/D.yaml:65; circuit-proof.md:338; DS12110 Rev 11 Table 109 | The records let the wall board drive 5.5 V, giving 4.12 to 4.16 V on PE15 against 4.0 V with VDD absent: finding 9.18 |
+| PINV-1 | /MAINS_PRES_S | fail | bring-up/D.yaml:66; circuit-proof.md:338; DS12110 Rev 11 Table 109 | The records let the wall board drive 5.5 V, giving 4.12 to 4.16 V on PB11 against 4.0 V with VDD absent: finding 9.18 |
+| PINV-1 | /Mains entry and load feed/DISCH_A | pass | R101.2, R102.1; UNI-ROYAL V.3 p.5 200 V | Midpoint puts at most about 181 V peak on each resistor at 1 % mismatch, against 200 V. |
+| PINV-1 | /Mains entry and load feed/DISCH_B | pass | R103.2, R104.1; UNI-ROYAL V.3 p.5 200 V | Midpoint puts at most about 181 V peak on each resistor at 1 % mismatch, against 200 V. |
+| PINV-1 | /Mains entry and load feed/LINE_IN | fail | F101.1; SCT520(P) V1.0 p.2 250 VAC; open-items.md (c2) | 253 V rms against 250 VAC. Finding 7.1, closed by the owner's acceptance (c2). |
+| PINV-1 | /Mains entry and load feed/NEUTRAL_IN | pass | J103.1, R105.1; WSK2512 doc 30108 04-Apr-2022 | Neutral conductor; only the shunt's millivolts stand across R105. |
+| PINV-1 | /NEUTRAL | fail | circuit-proof.md F4; IRM-20-SPEC 2025-11-21 | finding 7.17: surge level of 0.81 to 0.98 kV against parts with no impulse figure; closed by (g), (z3), carried by (z8) |
+| PINV-1 | /NTC_COF | pass | R502, D502, U401.15; DS12110 Rev 11 Table 109; circuit-proof.md C, cross-short row | 3.4 V normally, 3.83 V with a lead on 5.25 V, limit 4.0 V. |
+| PINV-1 | /NTC_STM | pass | R504, D504, U401.16; DS12110 Rev 11 Table 109; circuit-proof.md C, cross-short row | 3.4 V normally, 3.83 V with a lead on 5.25 V, limit 4.0 V. |
+| PINV-1 | /NTC_WAND | fail | R506, D506, U401.32 (PC4, TT_a); DS12110 Rev 11 Tables 109, 112; circuit-proof.md C, cross-short row | finding 9.15: 3.83 V in the cross-short state is inside 4.0 V but over the TT_xx operating limit of VDD + 0.3 V = 3.7 V. |
+| PINV-1 | /Operator panel and indicators/ANODE_LS_G | pass | review.net Q821.1, R821.2, R822.1; AO3400A Rev 3.1 (VGS 12 V) | At most 3.6 V against 12 V. |
+| PINV-1 | /Operator panel and indicators/ANODE_PG | pass | review.net Q821.3, Q822.1, R823, R824; AO3400A Rev 3.1 (VDS 30 V); AO3401A Rev 3.1 (VGS 12 V) | 5.25 V, 10.3 V in a surge, against 12 V gate and 30 V drain. |
+| PINV-1 | /Operator panel and indicators/ANODE_SW | pass | review.net Q822.3, JP821.1, TP821; AO3401A Rev 3.1 (VDS -30 V) | At most 5.25 V, 10.3 V in a surge, against 30 V. |
+| PINV-1 | /Operator panel and indicators/BUZZER_G | pass | review.net Q823.1, R826.2, R827.1; AO3400A Rev 3.1 (VGS 12 V) | At most 3.6 V against 12 V. |
+| PINV-1 | /Operator panel and indicators/BUZZER_N | pass | review.net Q823.3, D821 anode, J821.2; AO3400A Rev 3.1 (VDS 30 V) | At most about 6.3 V with D821 conducting, against 30 V. |
+| PINV-1 | /Operator panel and indicators/BUZZER_P | pass | review.net R828.2, D821 cathode, J821.1; 1N4148WS Rev A (VR 100 V) | At most 5.25 V behind 100 ohm; no integrated-circuit pin. |
+| PINV-1 | /Operator panel and indicators/LOWWATER_G | pass | review.net Q824.1, R829.2, R830.1; AO3400A Rev 3.1 (VGS 12 V) | At most 3.6 V against 12 V. |
+| PINV-1 | /POL_OUT | pass | U401.64 PC7; circuit-verdicts.md POL_OUT (FT_h, 6 V) | Driven at most 3.6 V, ends at R207. |
+| PINV-1 | /PT1_CS | pass | U620 pin 13, R641; MAX31865 Rev 3 p.2; circuit-proof.md E1.8; signal-study.md lines 75, 101 | Controller and converter share +3V3. The study does not model this line, but the undamped SPI trunk shows 0.10 V at the low pin speed the firmware sets, against 0.3 V. |
+| PINV-1 | /PT2_CS | pass | U621 pin 13, R646; MAX31865 Rev 3 p.2; circuit-proof.md E1.8; signal-study.md lines 75, 101 | Controller and converter share +3V3. The study does not model this line, but the undamped SPI trunk shows 0.10 V at the low pin speed the firmware sets, against 0.3 V. |
+| PINV-1 | /PUMP_C_GATE | pass | netlist U401.68, R701; DS12110 Rev 11 Table 109 | Driven only by the controller's own pin, at most its VDD of 3.6 V against 4.0 V. |
+| PINV-1 | /PUMP_S_GATE | pass | netlist U401.67, R711; DS12110 Rev 11 Table 109 | Driven only by the controller's own pin, at most its VDD of 3.6 V against 4.0 V. |
+| PINV-1 | /Pump drives/PUMP_C_GATE_G | pass | AO3400A Rev 3.1 p.1 | At most 3.6 V against VGS +-12 V. |
+| PINV-1 | /Pump drives/PUMP_C_GATE_R | pass | Vishay 20043 p.1; circuit-proof.md:334 | 174 V across one resistor against 500 V; only R704 and R705 are on the net. |
+| PINV-1 | /Pump drives/PUMP_C_GATE_R2 | fail | LTC2410TSK sheet Rev 2020; derating-policy.yaml F702 entry | F702 stands 357.8 V peak against 353.55 V (250 VAC); accepted: finding 8.26 |
+| PINV-1 | /Pump drives/PUMP_C_LED_A | pass | MOC3052M/D Rev 4; circuit-proof.md section D | LED node fed through R703, at most 29.5 mA against 60 mA. |
+| PINV-1 | /Pump drives/PUMP_C_LED_K | pass | AO3400A Rev 3.1 p.1; MOC3052M/D Rev 4 | At most 5.25 V against VDS 30 V; no reverse voltage on the LED (VR 3 V). |
+| PINV-1 | /Pump drives/PUMP_C_MT2 | fail | 700 sheet F701; derating-policy.yaml F701 entry | F701 stands 357.8 V peak against 353.55 V (250 VAC); accepted. T701 (800 V) is met with the clamp at 559 V: finding 7.1 |
+| PINV-1 | /Pump drives/PUMP_C_OPTO_MT | fail | LTC2410TSK sheet Rev 2020; derating-policy.yaml F702 entry | F702 stands 357.8 V peak against 353.55 V; accepted. U701 VDRM 600 V is met: finding 8.26 |
+| PINV-1 | /Pump drives/PUMP_C_TRIAC_G | pass | DS2114 Rev 15 Tables 1 and 2; circuit-proof.md:333 | The gate junction holds the node near A1; 0.64 A peak against IGM 4 A. |
+| PINV-1 | /Pump drives/PUMP_S_GATE_G | pass | AO3400A Rev 3.1 p.1 | At most 3.6 V against VGS +-12 V. |
+| PINV-1 | /Pump drives/PUMP_S_GATE_R | pass | Vishay 20043 p.1; circuit-proof.md:334 | 174 V across one resistor against 500 V; only R714 and R715 are on the net. |
+| PINV-1 | /Pump drives/PUMP_S_GATE_R2 | fail | LTC2410TSK sheet Rev 2020; derating-policy.yaml F712 entry | F712 stands 357.8 V peak against 353.55 V (250 VAC); accepted: finding 8.26 |
+| PINV-1 | /Pump drives/PUMP_S_LED_A | pass | MOC3052M/D Rev 4; circuit-proof.md section D | LED node fed through R713, at most 29.5 mA against 60 mA. |
+| PINV-1 | /Pump drives/PUMP_S_LED_K | pass | AO3400A Rev 3.1 p.1; MOC3052M/D Rev 4 | At most 5.25 V against VDS 30 V; no reverse voltage on the LED (VR 3 V). |
+| PINV-1 | /Pump drives/PUMP_S_MT2 | fail | 700 sheet F711; derating-policy.yaml F711 entry | F711 stands 357.8 V peak against 353.55 V (250 VAC); accepted. T711 (800 V) is met with the clamp at 559 V: finding 7.1 |
+| PINV-1 | /Pump drives/PUMP_S_OPTO_MT | fail | LTC2410TSK sheet Rev 2020; derating-policy.yaml F712 entry | F712 stands 357.8 V peak against 353.55 V; accepted. U711 VDRM 600 V is met: finding 8.26 |
+| PINV-1 | /Pump drives/PUMP_S_TRIAC_G | pass | DS2114 Rev 15 Tables 1 and 2; circuit-proof.md:333 | The gate junction holds the node near A1; 0.64 A peak against IGM 4 A. |
+| PINV-1 | /SHUNT_SENSE_IN | fail | R105.2, R607.1; SBASA56 6.1; circuit-proof.md E1.7 | A 6 kA shunt fault passes the 10 mA input limit behind R607. Finding 8.1, accepted by the owner (S-108). |
+| PINV-1 | /SHUNT_SENSE_NEUTRAL | pass | R105.3, R608.1; circuit-verdicts.md SHUNT_SENSE nets | Neutral side of the shunt, the channel's reference; no fault drop appears here. |
+| PINV-1 | /SPARE_AN2 | pass | R537-R539, D534, U401.22; DS12110 Rev 11 Table 109 note 5; circuit-proof.md C, divider clamp row | 3.53 V at 5.25 V. At the 6.75 V trip D534 holds the node to 3.81 V, limit 4.0 V. |
+| PINV-1 | /SPI3_MISO | pass | netlist R613.2, U401.79, U620.14, U621.14; circuit-proof.md E1.8 | Every driver is on +3V3; 0 to 3.6 V. |
+| PINV-1 | /SPI3_MOSI | pass | circuit-proof.md E1.8; netlist R611.1, R656.1, U401.80 | R656 (68 ohm) now damps the converter branch: overshoot 0.09 V at most, under DVDD+0.3 V. The cause of 8.47 is gone. |
+| PINV-1 | /SPI3_SCK | pass | circuit-proof.md E1.8; netlist R610.1, R655.1, U401.78 | R655 (68 ohm) now damps the converter branch: overshoot 0.09 V at most, under DVDD+0.3 V. |
+| PINV-1 | /STEAMPUMP | fail | 700 sheet F711; derating-policy.yaml F711 entry | 357.8 V peak against the 250 VAC cartridge (353.55 V peak); accepted under (c2): finding 7.1 |
+| PINV-1 | /STMP_AN | fail | R531-R533, D532, U401.33 (PC5, TT_a); DS12110 Rev 11 Tables 109, 112; circuit-proof.md C, steam-path input and clamp rows | finding 9.15: up to 3.81 V at the clamp is inside 4.0 V but over the TT_xx operating limit of VDD + 0.3 V. |
+| PINV-1 | /STM_SCL | pass | R523, R525, D523, U401.95; DS12110 Rev 11 Table 109 | 3.3 V bus from a sensor on the same rail. FT pin limit 6 V. |
+| PINV-1 | /STM_SDA | pass | R524, R526, D524, U401.96; DS12110 Rev 11 Table 109 | 3.3 V bus from a sensor on the same rail. FT pin limit 6 V. |
+| PINV-1 | /Supply voltage and current measurement/AMC_AIN0N | pass | SBASA56 6.1 (HGND-1.6 to HGND+2.7 V); netlist R608.2, U601.10 | Sits at the HGND potential through R608. |
+| PINV-1 | /Supply voltage and current measurement/AMC_AIN0P | fail | SBASA56 6.1 (10 mA); circuit-proof.md E1.7; owner-sign-off.md S-108 | finding 8.37: 15.0 mA negative and 11.5 mA positive in a 6 kA rms shunt fault; accepted by the owner. |
+| PINV-1 | /Supply voltage and current measurement/AMC_AIN1N | pass | SBASA56 6.1; netlist R606.1, U601.7 | Tied to AMC_HGND through 49.9 ohm. |
+| PINV-1 | /Supply voltage and current measurement/AMC_AIN1P | pass | SBASA56 6.1; circuit-proof.md E1.1 | 0.307 V peak at 253 V rms, inside -1.6 to +2.7 V; with R604 open, 900 kohm holds it to 0.4 mA of 10 mA. |
+| PINV-1 | /Supply voltage and current measurement/AMC_CLKIN | pass | SBASA56 6.1; circuit-proof.md E1.9; netlist R609.2, U601.17 | Y601 is on the same +3V3 and drives through 33 ohm. |
+| PINV-1 | /Supply voltage and current measurement/AMC_CLK_OUT | fail | SiT8008B Rev 1.08 Table 3 (no output row); netlist Y601.3 | finding 8.38: the maker states no rating for the output pin. |
+| PINV-1 | /Supply voltage and current measurement/AMC_CS_PIN | pass | SBASA56 6.1; netlist R612.2, R614.2, U601.19 | Driven and pulled only from +3V3, the pin's own DVDD. |
+| PINV-1 | /Supply voltage and current measurement/AMC_DCDC_CAP | pass | SBASA56 6.1 (-0.3 to 3.5 V), Table 5-1; netlist C612.1, TP609.1, U601.14 | Driven only by the part's own regulator; nothing external but C612 and a pad. |
+| PINV-1 | /Supply voltage and current measurement/AMC_DCDC_HGND | pass | SBASA56 Table 5-1, 9.3; netlist F602.1, U601.2 | Return pin joined to HGND through F602, as the maker asks. |
+| PINV-1 | /Supply voltage and current measurement/AMC_DCDC_OUT | fail | SBASA56 6.1 (no row), 6.8; netlist U601.1 | finding 8.38: no maker voltage rating for the pin. |
+| PINV-1 | /Supply voltage and current measurement/AMC_DIN | pass | SBASA56 6.1; circuit-proof.md E1.8; netlist R611.2, U601.20 | Driven from +3V3 through 33 ohm. |
+| PINV-1 | /Supply voltage and current measurement/AMC_DOUT_PIN | fail | SBASA56 6.1 (voltage rows for inputs only); netlist U601.12 | finding 8.38: no maker voltage rating for DOUT. |
+| PINV-1 | /Supply voltage and current measurement/AMC_HGND | pass | SBASA56 6.5 (VIORM 1700 V peak); netlist NT601.2, U601.5 | High-side reference at neutral; 358 V peak to DGND at most, against 1700 V. |
+| PINV-1 | /Supply voltage and current measurement/AMC_HLDO_IN | fail | SBASA56 6.1 (no row); netlist U601.3 | finding 8.38: no maker voltage rating for the pin. |
+| PINV-1 | /Supply voltage and current measurement/AMC_HLDO_OUT | fail | SBASA56 6.1 (no row), 6.8; netlist U601.4 | finding 8.38: no maker voltage rating for the pin. |
+| PINV-1 | /Supply voltage and current measurement/AMC_SCLK | pass | SBASA56 6.1; circuit-proof.md E1.8; netlist R610.2, U601.18 | Driven from +3V3 through 33 ohm. |
+| PINV-1 | /Supply voltage and current measurement/VMEAS_DIV | pass | circuit-proof.md E1.1; netlist R603.2, R604.1, R605.1 | 0.31 V peak; no IC pin on the net; U601 is behind R605. |
+| PINV-1 | /Supply voltage and current measurement/VMEAS_N1 | pass | circuit-proof.md E1.3 (FRC sheet FJ-JS-3001-V3.0 p.4) | Resistor pins only: 84.3 V rms each of 200 V; 126 V rms with one shorted. |
+| PINV-1 | /Supply voltage and current measurement/VMEAS_N2 | pass | circuit-proof.md E1.3 (FRC sheet FJ-JS-3001-V3.0 p.4) | As VMEAS_N1. |
+| PINV-1 | /TANK_LEVEL | pass | review.net U401 PE0, R863, C863, J862.2, TP861; DS12110 Rev 11 Table 109 | Pulled to +3V3 (3.6 V at most) or closed to GND; no other source. |
+| PINV-1 | /Thermistor inputs/NTC_COF_SENS | pass | R501, R502, D501, J501.1; PESD5V0F1BL Table 6 | 3.4 V normally, 5.25 V in a cross-short, against 5.5 V. |
+| PINV-1 | /Thermistor inputs/NTC_STM_SENS | pass | R503, R504, D503, J502.1; PESD5V0F1BL Table 6 | 3.4 V normally, 5.25 V in a cross-short, against 5.5 V. |
+| PINV-1 | /Thermistor inputs/NTC_WAND_SENS | pass | R505, R506, D505, J503.1; PESD5V0F1BL Table 6 | 3.4 V normally, 5.25 V in a cross-short, against 5.5 V. |
+| PINV-1 | /USB_VBUS_F | pass | Bourns MF-MSMF050 (15 V); review.net F401.2, JP301.3, TP413 | 5.25 V working, 10.3 V surge; passive pins only |
+| PINV-1 | /VALVE_2W_DRV | pass | netlist U401.60, R731 or R741; DS12110 Rev 11 Table 109 | Driven only by the controller's own pin, at most its VDD of 3.6 V against 4.0 V. |
+| PINV-1 | /VALVE_3W_DRV | pass | netlist U401.51, R731 or R741; DS12110 Rev 11 Table 109 | Driven only by the controller's own pin, at most its VDD of 3.6 V against 4.0 V. |
+| PINV-1 | /Valve drives/VALVE_2W_COIL_K | pass | AO3400A Rev 3.1 p.1; circuit-proof.md section D | At most 6.3 V at turn-off with the flyback diode, against VDS 30 V. |
+| PINV-1 | /Valve drives/VALVE_2W_G | pass | AO3400A Rev 3.1 p.1 | At most 3.6 V against VGS +-12 V. |
+| PINV-1 | /Valve drives/VALVE_3W_COIL_K | pass | AO3400A Rev 3.1 p.1; circuit-proof.md section D | At most 6.3 V at turn-off with the flyback diode, against VDS 30 V. |
+| PINV-1 | /Valve drives/VALVE_3W_G | pass | AO3400A Rev 3.1 p.1 | At most 3.6 V against VGS +-12 V. |
+| PINV-1 | /Valve drives/VALVE_COM | fail | 710 sheet F731, K731, K741; derating-policy.yaml entries | 357.8 V peak against 353.55 V (250 VAC) for F731 and the relay contacts; accepted under (c), (c2): finding 7.1 |
+| PINV-1 | /WT1_CLK | fail | Avia HX711 V2.0; netlist U630.11, U401.87 | finding 7.8: PD_SCK has no absolute maximum or logic levels. |
+| PINV-1 | /WT1_DATA | fail | Avia HX711 V2.0; netlist U630.12, U401.86 | finding 7.8: DOUT has no rating or logic levels. |
+| PINV-1 | /WT2_CLK | fail | Avia HX711 V2.0; netlist U631.11, U401.84 | finding 7.8: PD_SCK has no absolute maximum or logic levels. |
+| PINV-1 | /WT2_DATA | fail | Avia HX711 V2.0; netlist U631.12, U401.83 | finding 7.8: DOUT has no rating or logic levels. |
+| PINV-1 | /ZC_IN | pass | LTV-814S BNS-OD-C131/A4 (VCEO 35 V); netlist R632, U602.4, U401.69 | Open collector pulled to +3V3: 3.6 V at most against 35 V, and U401 is on the same rail. |
+| PINV-1 | /Zero-crossing detector/ZC_LED_A | pass | LTV-814S BNS-OD-C131/A4 (IF 50 mA); circuit-proof.md E2.2 | 3.07 mA peak; about 6.1 mA with one resistor shorted; rating 50 mA. |
+| PINV-1 | /Zero-crossing detector/ZC_N1 | pass | circuit-proof.md E2.2 (HP series p.14-15) | Resistor pins only: 126.5 V rms each of 300 V; 253 V rms with one shorted. |
+| PINV-1 | GND | pass | review.net GND; DS12110 Rev 11 Table 109 | The 0 V reference; no source drives it |
+| PINV-1 | HEAT_C_LED_K | pass | AO3400A Rev 3.1 p.1; JST XH sheet p.1 | At most 5.25 V through the wall board LED; Q761 is limited by R763; J761 250 V. |
+| PINV-1 | HEAT_S_LED_K | pass | AO3400A Rev 3.1 p.1; JST XH sheet p.1 | At most 5.25 V through the wall board LED; Q771 is limited by R773; J761 250 V. |
+| PINV-1 | NRST | pass | DS12110 Rev 11 Table 109 (4.0 V); TI TLV803 SBVS157 (7 V) | Pulled to VDD, 3.6 V at most; only open-drain, switch and probe drives |
+| PINV-1 | unconnected-(D202-NC-Pad2) | pass | BAS116 5 Aug 2020 Table 2 | Pin 2 is not connected in the part. |
+| PINV-1 | unconnected-(D204-NC-Pad2) | pass | BAS116 5 Aug 2020 Table 2 | Pin 2 is not connected in the part. |
+| PINV-1 | unconnected-(D205-NC-Pad2) | pass | BAS116 5 Aug 2020 Table 2 | Pin 2 is not connected in the part. |
+| PINV-1 | unconnected-(D206-NC-Pad2) | pass | BAS116 5 Aug 2020 Table 2 | Pin 2 is not connected in the part. |
+| PINV-1 | unconnected-(J401-KEY-Pad7) | pass | review.net J401.7 | No conductor reaches it |
+| PINV-1 | unconnected-(J401-NC{slash}TDI-Pad8) | pass | review.net J401.8 | Not wired to the controller |
+| PINV-1 | unconnected-(J761-Pin_10-Pad10) | pass | 720 sheet J761.10 | Spare contact, no source and no other pin. |
+| PINV-1 | unconnected-(J761-Pin_4-Pad4) | pass | 720 sheet J761.4 | Spare contact, no source and no other pin. |
+| PINV-1 | unconnected-(J761-Pin_8-Pad8) | pass | 720 sheet J761.8 | Spare contact, no source and no other pin. |
+| PINV-1 | unconnected-(J761-Pin_9-Pad9) | pass | 720 sheet J761.9 | Spare contact, no source and no other pin. |
+| PINV-1 | unconnected-(U201-NC-Pad1) | pass | SCLS322R Table 4-1 | Pin 1 has no internal connection. |
+| PINV-1 | unconnected-(U203-NC-Pad1) | pass | SCLS322R Table 4-1 | Pin 1 has no internal connection. |
+| PINV-1 | unconnected-(U401-PA1-Pad23) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PA4-Pad28) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PA5-Pad29) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PA7-Pad31) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PB0-Pad34) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PB1-Pad35) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PB13-Pad52) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PB14-Pad53) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PB15-Pad54) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PB4-Pad90) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PC13-Pad7) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PC2_C-Pad17) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PC3_C-Pad18) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PC9-Pad66) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PD4-Pad85) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PD7-Pad88) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PE1-Pad98) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PE10-Pad40) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PE11-Pad41) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PE7-Pad37) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PE8-Pad38) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U401-PE9-Pad39) | pass | review.net single-pin net; DS12110 Rev 11 Table 109 | No source reaches the pin |
+| PINV-1 | unconnected-(U520-NC-Pad1) | pass | U520.1; SCES351Y pin functions table | Pin 1 is NC in the maker's table. No voltage is applied. |
+| PINV-1 | unconnected-(U601-GPO-Pad6) | pass | SBASA56 Table 5-1, 6.1 (10 mA), 9.1.1 | Open output with no external source. |
+| PINV-1 | unconnected-(U620-NC-Pad17) | pass | U620 pin 17; MAX31865 Rev 3 p.8 | The maker says Do Not Connect; it is left open. |
+| PINV-1 | unconnected-(U620-~{DRDY}-Pad18) | pass | U620 pin 18; MAX31865 Rev 3 p.8 | Push-pull output left open; nothing outside drives it. |
+| PINV-1 | unconnected-(U621-NC-Pad17) | pass | U621 pin 17; MAX31865 Rev 3 p.8 | The maker says Do Not Connect; it is left open. |
+| PINV-1 | unconnected-(U621-~{DRDY}-Pad18) | pass | U621 pin 18; MAX31865 Rev 3 p.8 | Push-pull output left open; nothing outside drives it. |
+| PINV-1 | unconnected-(U630-BASE-Pad2) | fail | Avia HX711 V2.0 pin table (NC when unused) | finding 7.8: left open as told, but the maker gives no rating for any pin. |
+| PINV-1 | unconnected-(U630-XO-Pad13) | fail | Avia HX711 V2.0 pin table (NC when unused) | finding 7.8: the maker gives no rating for the pin. |
+| PINV-1 | unconnected-(U631-BASE-Pad2) | fail | Avia HX711 V2.0 pin table (NC when unused) | finding 7.8: the maker gives no rating for the pin. |
+| PINV-1 | unconnected-(U631-XO-Pad13) | fail | Avia HX711 V2.0 pin table (NC when unused) | finding 7.8: the maker gives no rating for the pin. |
+| PINV-1 | unconnected-(U701-NC-Pad3) | pass | MOC3052M/D Rev 4 pin drawing; 700 sheet | NC pin left open. |
+| PINV-1 | unconnected-(U701-NC-Pad5) | pass | MOC3052M/D Rev 4 pin drawing; 700 sheet | Pin 5 left open, nothing driven onto it. |
+| PINV-1 | unconnected-(U711-NC-Pad3) | pass | MOC3052M/D Rev 4 pin drawing; 700 sheet | NC pin left open. |
+| PINV-1 | unconnected-(U711-NC-Pad5) | pass | MOC3052M/D Rev 4 pin drawing; 700 sheet | Pin 5 left open, nothing driven onto it. |
+| PINV-1 | unconnected-(U791-Y5-Pad13) | pass | review.net U791.13; SCLS306E 5.1 | Unused output left open; its input A5 is grounded; nothing drives it. |
+| PINV-1 | unconnected-(U791-Y6-Pad12) | pass | review.net U791.12; SCLS306E 5.1 | Unused output left open; its input A6 is grounded; nothing drives it. |
+| PINV-1 | unconnected-(U791-Y7-Pad11) | pass | review.net U791.11; SCLS306E 5.1 | Unused output left open; its input A7 is grounded; nothing drives it. |
+| PINV-1 | unconnected-(Z201-NC-Pad2) | pass | BZX84 series Rev. 7 Table 2, as cited in schematic-review.md round 6 Z201 | Only pins 1 (anode) and 3 (cathode) are used; no level on pin 2. |
+| PINV-1 | unconnected-(Z202-NC-Pad2) | pass | BZX84 series Rev. 7 Table 2, as cited in schematic-review.md round 6 Z202 | Only pins 1 (anode) and 3 (cathode) are used; no level on pin 2. |
+| PINV-2 | +3V3 | pass | circuit-proof.md B row Debug header VTref; review.net J401.1, R402, JP402 | A 5.5 V probe can push only 6.9 mA at 4.0 V through R402, under the rail's loads of more than 10 mA; JP402 open removes it |
+| PINV-2 | /BREW_AN | pass | R534-R536, D533, U401.30; DS12110 Rev 11 Table 109 note 5, Table 110 note 3 | Sensor on +5V, +3V3 absent: at most 3.53 V against 4.0 V, about 0.5 mA through 10k, taken by D533. |
+| PINV-2 | /CURR1_AN | pass | R570, R571, R573, U401.24; DS12110 Rev 11 Table 109 note 5, Table 110 note 3 | +3V3 absent: 3.53 V at 5.25 V against 4.0 V. No positive injection below the maximum. |
+| PINV-2 | /CURR2_AN | pass | R574, R575, R577, U401.25; DS12110 Rev 11 Table 109 note 5, Table 110 note 3 | +3V3 absent: 3.53 V at 5.25 V against 4.0 V. No positive injection below the maximum. |
+| PINV-2 | /Controller/SWCLK | pass | DS12110 Rev 11 Table 109 (4.0 V with VDD absent), Table 110 note 3 | 3.6 V at most is inside the unpowered limit, with no positive injection below it |
+| PINV-2 | /Controller/SWDIO | pass | DS12110 Rev 11 Table 109, Table 110 note 3 | As SWCLK |
+| PINV-2 | /Controller/SWO | pass | DS12110 Rev 11 Table 109, Table 110 note 3 | As SWCLK |
+| PINV-2 | /Controller/USB_DM | pass | DS12110 Rev 11 Table 109, Table 110 note 3; circuit-proof.md B back-feed row | Host level 3.6 V at most against 4.0 V with VDD absent |
+| PINV-2 | /Controller/USB_DP | pass | DS12110 Rev 11 Table 109, Table 110 note 3; circuit-proof.md B back-feed row | As USB_DM |
+| PINV-2 | /Controller/USB_VBUS | pass | review.net D401.5, D402.1, F401.1, J402.5; circuit-proof.md B back-feed row | Clamps and a fuse only; it reaches no rail unless JP301 is on pins 2-3 |
+| PINV-2 | /Current sensing inputs/CURR1_DIV | pass | R570, R571, R573; DS12110 Rev 11 Table 109 note 5 | 3.53 V at 5.25 V, under the 4.0 V of the unpowered pin behind it. |
+| PINV-2 | /Current sensing inputs/CURR1_SIG | pass | R570 to U401.24; DS12110 Rev 11 Table 109 note 5 | Reaches the controller only through the 10k/20k divider and 1k. |
+| PINV-2 | /Current sensing inputs/CURR2_DIV | pass | R574, R575, R577; DS12110 Rev 11 Table 109 note 5 | 3.53 V at 5.25 V, under the 4.0 V of the unpowered pin behind it. |
+| PINV-2 | /Current sensing inputs/CURR2_SIG | pass | R574 to U401.25; DS12110 Rev 11 Table 109 note 5 | Reaches the controller only through the 10k/20k divider and 1k. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/BREWA_DIV | pass | R534, D533; BAS70W-04 E Oct 2015 p.1 (IF 70 mA) | About 0.5 mA through R534 into D533 with +3V3A at zero. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/BREWA_RAW | pass | R534, D533, U401.30; DS12110 Rev 11 Table 109 | R534 (10k) stands between the live output and the unpowered part. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/FLOW_F | pass | U520.2, R522 DNP; SCES351Y Table 5-1 (Ioff 10 uA at 0 V) and 5.3 | The input is specified with VCC at zero up to 5.5 V. The bypass link is not fitted. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/FLOW_RAW | pass | R520, R521, U520; SCES351Y Table 5-1 (Ioff) | U520 isolates the controller. R520 passes at most 0.53 mA to an absent +3V3. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/SPAN2_DIV | pass | R537, D534; BAS70W-04 E Oct 2015 p.1 (IF 70 mA) | About 0.5 mA through R537 into D534 with +3V3A at zero. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/SPAN2_RAW | pass | R537, D534, U401.22; DS12110 Rev 11 Table 109 | R537 (10k) stands between the live output and the unpowered part. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/SPAREA_DIV | pass | R531, D532; BAS70W-04 E Oct 2015 p.1 (IF 70 mA) | About 0.5 mA through R531 into D532 with +3V3A at zero. |
+| PINV-2 | /Flow, pressure and spare analogue inputs/SPAREA_RAW | pass | R531, D532, U401.33; DS12110 Rev 11 Table 109 | R531 (10k) stands between the live output and the unpowered part. |
+| PINV-2 | /Gauge drive/GAUGE_DIR1_B | fail | review.net R793, J791.5; circuit-proof.md 'Gauge back-fed state' | finding 9.23: 9.8 mA into an unpowered input with no stated limit. |
+| PINV-2 | /Gauge drive/GAUGE_DIR1_IN | pass | review.net R798, U791.4; SCLS306E 5.1 (IIK 20 mA); circuit-proof.md 'Gauge buffer inputs and 5 V absent' | 1 kohm holds the current into unpowered U791 to 2.9 mA. |
+| PINV-2 | /Gauge drive/GAUGE_DIR2_B | fail | review.net R795, J791.8; circuit-proof.md 'Gauge back-fed state' | finding 9.23: same cause. |
+| PINV-2 | /Gauge drive/GAUGE_DIR2_IN | pass | review.net R800, U791.6; SCLS306E 5.1; circuit-proof.md same row | 2.9 mA against 20 mA. |
+| PINV-2 | /Gauge drive/GAUGE_RST_B | fail | review.net R791, J791.3; circuit-proof.md 'Gauge back-fed state' | finding 9.23: same cause. |
+| PINV-2 | /Gauge drive/GAUGE_RST_IN | pass | review.net R796, U791.2; SCLS306E 5.1; circuit-proof.md same row | 2.9 mA against 20 mA. |
+| PINV-2 | /Gauge drive/GAUGE_STEP1_B | fail | review.net R792, J791.4; circuit-proof.md 'Gauge back-fed state' | finding 9.23: same cause. |
+| PINV-2 | /Gauge drive/GAUGE_STEP1_IN | pass | review.net R797, U791.3; SCLS306E 5.1; circuit-proof.md same row | 2.9 mA against 20 mA. |
+| PINV-2 | /Gauge drive/GAUGE_STEP2_B | fail | review.net R794, J791.9; circuit-proof.md 'Gauge back-fed state' | finding 9.23: same cause. |
+| PINV-2 | /Gauge drive/GAUGE_STEP2_IN | pass | review.net R799, U791.5; SCLS306E 5.1; circuit-proof.md same row | 2.9 mA against 20 mA; 14.5 mA for all five. |
+| PINV-2 | /Interlock/POL_IN | pass | R207, U201.2; circuit-proof.md input network; SCLS322R 5.1 IIK 20 mA | 2.93 mA into the unpowered input against 20 mA. |
+| PINV-2 | /KEY1 | fail | review.net U401 PE2, J821.3, J821.7; owner-sign-off.md S-88, S-127; DS12110 Rev 11 Table 109 | finding 9.24: the pin stands over its maximum for up to 96 us when +3V3 is lost alone. |
+| PINV-2 | /KEY2 | fail | review.net U401 PE3, J821.4; owner-sign-off.md S-88, S-127 | finding 9.24: as KEY1. |
+| PINV-2 | /KEY3 | fail | review.net U401 PE4, J821.5; owner-sign-off.md S-88, S-127 | finding 9.24: as KEY1. |
+| PINV-2 | /KEY4 | fail | review.net U401 PE5, J821.6; owner-sign-off.md S-88, S-127 | finding 9.24: as KEY1. |
+| PINV-2 | /KEY5 | fail | review.net U401 PE6, J821.8; owner-sign-off.md S-88, S-127 | finding 9.24: as KEY1. |
+| PINV-2 | /MAINS_PRES_C | fail | bring-up/D.yaml:65; circuit-proof.md:338; DS12110 Rev 11 Table 109 | With VDD absent the pin limit is 4.0 V; the 5.5 V the records allow gives up to 4.16 V: finding 9.19 |
+| PINV-2 | /MAINS_PRES_S | fail | bring-up/D.yaml:66; circuit-proof.md:338; DS12110 Rev 11 Table 109 | With VDD absent the pin limit is 4.0 V; the 5.5 V the records allow gives up to 4.16 V: finding 9.19 |
+| PINV-2 | /POL_OUT | pass | R207; circuit-proof.md input network; SCLS322R 5.1 | With +5V absent R207 limits the clamp current to 2.93 mA against 20 mA; nothing drives U401 when +3V3 is absent. |
+| PINV-2 | /SPARE_AN2 | pass | R537-R539, D534, U401.22; DS12110 Rev 11 Table 109 note 5, Table 110 note 3 | +3V3 absent: at most 3.53 V against 4.0 V, about 0.5 mA through 10k, taken by D534. |
+| PINV-2 | /STMP_AN | pass | R531-R533, D532, U401.33; DS12110 Rev 11 Table 109; BAS70W-04 E Oct 2015 p.1 | +3V3A absent: D532 holds the node near 0.4 V. 10k limits the current to about 0.5 mA. |
+| PINV-2 | /Supply voltage and current measurement/AMC_AIN0N | pass | SBASA56 6.1; netlist R608, U601.10 | At the HGND potential whether or not U601 is powered. |
+| PINV-2 | /Supply voltage and current measurement/AMC_AIN0P | fail | circuit-proof.md E1.7; owner-sign-off.md S-108; SBASA56 6.1 | finding 8.39: with U601 unpowered a shunt fault of 4.6 to 5.2 kA passes 10 mA; accepted by the owner. |
+| PINV-2 | /Supply voltage and current measurement/AMC_AIN1N | pass | netlist R606, U601.7 | Tied to HGND; not driven. |
+| PINV-2 | /Supply voltage and current measurement/AMC_AIN1P | pass | SBASA56 6.1 (10 mA); circuit-proof.md E1.1 | 0.31 V normally; 900 kohm limits to 0.4 mA even with R604 open. |
+| PINV-2 | /WT1_DATA | fail | Avia HX711 V2.0; netlist U630.1, U630.3, U630.12, U401.86 | finding 9.29: DOUT unstated with +5V present and +3V3 absent; no series resistor. |
+| PINV-2 | /WT2_DATA | fail | Avia HX711 V2.0; netlist U631.1, U631.3, U631.12, U401.83 | finding 9.29: same cause as /WT1_DATA. |
+| PINV-2 | NRST | pass | DS12110 Rev 11 Table 109 (4.0 V); TI TLV803 SBVS157 (RESET 7 V) | Probe level 3.6 V at most is inside both limits |
+| PARTS-1 | D401 | pass | DS4260 Rev 7 section 2.5 | Pin 5 on VBUS and pin 2 on GND as the maker draws it |
+| PARTS-1 | U201 | pass | C201 100 nF; SCLS322R 8.3 | The recommended 0.1 uF bypass is fitted; no other part is required. |
+| PARTS-1 | U203 | pass | C206 100 nF; SCLS322R 8.3 | The recommended 0.1 uF bypass is fitted; no other part is required. |
+| PARTS-1 | U301 | pass | IRM-20-SPEC 2025-11-21 note 2; review.net C301, C302 | No required external part; the 0.1 uF and 47 uF of the ripple test are fitted |
+| PARTS-1 | U302 | pass | LT1963A 1963aff p.14-15, Table 1; circuit-proof.md B output capacitor row | At least 10 uF asked, 16.8 uF effective; minimum ESR at 3.3 V is 0 mohm, so ceramics are allowed |
+| PARTS-1 | U401 | fail | DS12110 Rev 11 Tables 15, 114; AN4938 2.2, 7.4; circuit-proof.md B VCAP and LSE rows | finding 7.19: C412 and C413 stack to 1.68 uF against the 1.76 uF floor, carried to M8; finding 7.20: Y402's C0 maximum is unstated, carried to M5 |
+| PARTS-1 | U402 | pass | TI TLV803 SBVS157 (10 kohm to 1 Mohm pull-up); DS12110 Rev 11 Table 147 (30-50 kohm) | The controller's own pull-up is in range; C422 bypasses VDD |
+| PARTS-1 | U520 | pass | C521 100 nF on U520.5; SCES351Y power supply recommendations (0.1 uF per VCC pin) | The one recommended external part is fitted at the maker's value, rated 50 V. |
+| PARTS-1 | U601 | pass | SBASA56 9.1.1, 9.3, Table 9-3; netlist C603-C610, C612, F601, F602, R614, R615; circuit-verdicts.md U601 rows | Every capacitor and bead of 9.3 is fitted at value. The DOUT and DRDY pull-ups appear only in Figure 9-8; the record says why they are omitted (DRDY push-pull by default, DOUT released only with CS high). |
+| PARTS-1 | U602 | pass | LTV-814S BNS-OD-C131/A4; netlist R630, R631, R632 | LED series resistance 118 kohm (3.07 mA peak) and a collector pull-up are fitted. |
+| PARTS-1 | U620 | pass | U620, C640-C642, R640, R643, R649, J624; MAX31865 Rev 3 pp.2, 4, 8, 21, 24; circuit-proof.md E3.1, E3.2 | 0.1 uF at VDD and DVDD, RREF 4.22k or 422.9 ohm within 350 ohm to 10k, BIAS to REFIN+, ISENSOR to REFIN-, FORCE2 per wire count, EP to ground. 100 nF CI with a PT1000 is covered by the bias wait and manual fault test. |
+| PARTS-1 | U621 | pass | U621, C645-C647, R645, R648, R650, J629; MAX31865 Rev 3 pp.2, 4, 8, 21, 24; circuit-proof.md E3.1, E3.2 | 0.1 uF at VDD and DVDD, RREF 4.22k or 422.9 ohm within 350 ohm to 10k, BIAS to REFIN+, ISENSOR to REFIN-, FORCE2 per wire count, EP to ground. 100 nF CI with a PT1000 is covered by the bias wait and manual fault test. |
+| PARTS-1 | U630 | pass | Avia HX711 V2.0 pin table and application figure; netlist C670-C674, R670, R671 | Unused regulator wired as told; AVDD, DVDD and VBG capacitors and the input filter are fitted. |
+| PARTS-1 | U631 | pass | Avia HX711 V2.0 pin table and application figure; netlist C675-C679, R675, R676 | As U630. |
+| PARTS-1 | U701 | pass | 700 sheet R703 to R705, F702; MOC3052M/D Rev 4 note 2 and Fig. 7; circuit-proof.md:333 | 559.6 ohm at least against 358 ohm; LED at least 16.77 mA against 15 mA. The stale verdict text is raised as finding 9.20. |
+| PARTS-1 | U711 | pass | 700 sheet R713 to R715, F712; MOC3052M/D Rev 4 note 2 and Fig. 7; circuit-proof.md:333 | 559.6 ohm at least against 358 ohm; LED at least 16.77 mA against 15 mA. The stale verdict text is raised as finding 9.20. |
+| PARTS-1 | U791 | pass | review.net U791, C791, R801 to R805; SCLS306E section 8 (0.1 uF recommended), 5.2 note 1 | C791 is 100 nF on +5V to GND; unused inputs and both enables are grounded. |
+| PARTS-1 | Y601 | pass | SiT8008B Rev 1.08 Table 2 note 2; netlist C611 | Needs 0.1 uF or more from VDD to GND; C611 is 100 nF. |
+| CAPD-1 | C202 | fail | CC1206KRX7R9BB334 sheet (no bias curve); circuit-verdicts.md C202, C204 | 240 nF used against 155 nF needed, but no maker bias curve. Finding 8.10, carried to bring-up by the owner's decision. |
+| CAPD-1 | C203 | pass | GRM31C5C1H104JA01L (C0G); circuit-verdicts.md C203, C205 | Class 1 part, 94.8 to 105.6 nF; both ends used in the timeout and removal rows. |
+| CAPD-1 | C204 | fail | CC1206KRX7R9BB334 sheet (no bias curve); circuit-verdicts.md C202, C204 | 240 nF used against 155 nF needed, but no maker bias curve. Finding 8.10, carried to bring-up by the owner's decision. |
+| CAPD-1 | C205 | pass | GRM31C5C1H104JA01L (C0G); circuit-verdicts.md C203, C205 | Class 1 part, 94.8 to 105.6 nF; both ends used in the timeout and removal rows. |
+| CAPD-1 | C303 | fail | CL10A106KP8NNNC sheet; circuit-verdicts.md C303 | finding 7.22: no maker bias curve for the regulator's input capacitor; carried to bring-up (5.7) |
+| CAPD-1 | C304 | pass | Taiyo Yuden LMK212BBJ226MG-T bias plot; circuit-proof.md B output capacitor row | 22 x 0.80 x 0.55 x 0.87 = 8.4 uF; 16.8 uF with C305 against 10 uF |
+| CAPD-1 | C305 | pass | Taiyo Yuden LMK212BBJ226MG-T bias plot; circuit-proof.md B output capacitor row | As C304 |
+| CAPD-1 | C407 | fail | CL10A475KO8NNNC sheet | finding 7.22: no maker bias curve; carried (5.7) |
+| CAPD-1 | C409 | fail | CL10A105KB8NNNC sheet | finding 7.22: no maker bias curve; carried (5.7) |
+| CAPD-1 | C411 | fail | CL10A105KB8NNNC sheet | finding 7.22: no maker bias curve; carried (5.7) |
+| CAPD-1 | C412 | fail | DS12110 Rev 11 Table 114; circuit-proof.md B VCAP row | finding 7.21: 1.68 uF before bias loss against 1.76 uF; carried to M8 |
+| CAPD-1 | C413 | fail | DS12110 Rev 11 Table 114; circuit-proof.md B VCAP row | finding 7.21: as C412 |
+| CAPD-1 | C414 | pass | FH 0603CG300J500NT sheet (C0G); circuit-proof.md B HSE row | C0G keeps its value; load 18.29 to 21.37 pF and start-up gain ratio 2.54 |
+| CAPD-1 | C415 | pass | FH 0603CG300J500NT sheet (C0G); circuit-proof.md B HSE row | As C414 |
+| CAPD-1 | C416 | pass | CL10C180JB8NNNC sheet (C0G); circuit-proof.md B LSE row | C0G; load 11.75 to 13.57 pF round the crystal's 12.5 pF |
+| CAPD-1 | C417 | pass | CL10C180JB8NNNC sheet (C0G); circuit-proof.md B LSE row | As C416 |
+| CAPD-1 | C418 | fail | CC0603KRX7R9BB104 sheet | finding 7.22: no maker bias curve for the reset capacitor; carried (5.7) |
+| CAPD-1 | C501 | fail | CL10B473KB8NNNC catalogue row; circuit-verdicts.md C501; open-items.md M6 | finding 8.18: no maker DC-bias curve. |
+| CAPD-1 | C502 | fail | CL10B473KB8NNNC catalogue row; open-items.md M6 | finding 8.18: no maker DC-bias curve. |
+| CAPD-1 | C503 | fail | CL10B473KB8NNNC catalogue row; open-items.md M6 | finding 8.18: no maker DC-bias curve. |
+| CAPD-1 | C520 | fail | CL10B473KB8NNNC catalogue row; open-items.md M6 | finding 8.20: no maker DC-bias curve. |
+| CAPD-1 | C522 | fail | CL10B473KB8NNNC catalogue row; open-items.md M6 | finding 8.20: no maker DC-bias curve. |
+| CAPD-1 | C523 | fail | CL10B473KB8NNNC catalogue row; open-items.md M6 | finding 8.20: no maker DC-bias curve. |
+| CAPD-1 | C524 | fail | CL10B473KB8NNNC catalogue row; open-items.md M6 | finding 8.20: no maker DC-bias curve. |
+| CAPD-1 | C570 | fail | CL10B473KB8NNNC catalogue row; circuit-verdicts.md C570; open-items.md M6 | finding 8.20: same part, role and cause, no maker DC-bias curve. M6 carries C570 by name. |
+| CAPD-1 | C571 | fail | CL10B473KB8NNNC catalogue row; circuit-verdicts.md C571; open-items.md M6 | finding 8.20: same part, role and cause, no maker DC-bias curve. M6 carries C571 by name. |
+| CAPD-1 | C601 | fail | datasheets/C0805N472K050T (no bias statement) | finding 7.22: no maker DC-bias figure for the filter capacitor. |
+| CAPD-1 | C602 | fail | datasheets/C0805N472K050T (no bias statement) | finding 7.22: no maker DC-bias figure for the filter capacitor. |
+| CAPD-1 | C603 | fail | datasheets/CC0603KRX7R8BB105 (no bias curve); SBASA56 9.3 | finding 7.22: no maker DC-bias curve. |
+| CAPD-1 | C604 | fail | netlist C604 (CL10B102KB8NNNC); SBASA56 9.3 | finding 7.22: no maker DC-bias curve. |
+| CAPD-1 | C605 | fail | datasheets/CC0603KRX7R9BB104 (no bias curve) | finding 7.22: no maker DC-bias curve. |
+| CAPD-1 | C606 | fail | datasheets/0402B102K500NT (no bias curve) | finding 7.22: no maker DC-bias curve. |
+| CAPD-1 | C607 | fail | datasheets/GRM31C5C1H104JA01L (bias examples for X7R only) | finding 7.22: no DC-bias figure for this C0G part. |
+| CAPD-1 | C608 | fail | netlist C608 (CL10B102KB8NNNC); SBASA56 9.3 | finding 7.22: no maker DC-bias curve. |
+| CAPD-1 | C609 | fail | netlist C609 (CL10B102KB8NNNC); SBASA56 9.3 | finding 8.41: DC/DC input capacitor with no bias curve. |
+| CAPD-1 | C610 | fail | datasheets/CC0603KRX7R8BB105 (no bias curve); SBASA56 9.3 | finding 8.41: DC/DC input capacitor with no bias curve. |
+| CAPD-1 | C612 | fail | datasheets/CC0603KRX7R9BB104 (no bias curve); SBASA56 9.3 | finding 7.22: no maker DC-bias curve. |
+| CAPD-1 | C630 | fail | netlist C630 (1 nF X7R), R632 | finding 7.22: filter capacitor with no maker DC-bias curve. |
+| CAPD-1 | C640 | fail | C640 CC0603KRX7R9BB104; schematic-review.md closure after round 7, row 7.22 | finding 7.22: no maker DC-bias curve; carried by recorded decision, same cause. |
+| CAPD-1 | C645 | fail | C645 CC0603KRX7R9BB104; schematic-review.md closure after round 7, row 7.22 | finding 7.22: no maker DC-bias curve; carried by recorded decision, same cause. |
+| CAPD-1 | C670 | fail | datasheets/CC0603KRX7R9BB104 (no bias curve) | finding 7.22: input filter capacitor with no maker DC-bias curve. |
+| CAPD-1 | C672 | fail | datasheets/CC0603KRX7R9BB104 (no bias curve) | finding 7.22: reference capacitor with no maker DC-bias curve. |
+| CAPD-1 | C675 | fail | datasheets/CC0603KRX7R9BB104 (no bias curve) | finding 7.22: input filter capacitor with no maker DC-bias curve. |
+| CAPD-1 | C677 | fail | datasheets/CC0603KRX7R9BB104 (no bias curve) | finding 7.22: reference capacitor with no maker DC-bias curve. |
+| CAPD-1 | C861 | fail | review.net C861 on /KNOB_HOT; Yageo CC0603KRX7R9BB104 data sheet; earlier-findings 7.22 | finding 7.22: filter capacitor with no maker DC-bias curve (CC0603KRX7R9BB104); closed by recorded reason. |
+| CAPD-1 | C862 | fail | review.net C862 on /KNOB_STEAM; same data sheet; earlier-findings 7.22 | finding 7.22: same part, no DC-bias curve. |
+| CAPD-1 | C863 | fail | review.net C863 on /TANK_LEVEL; same data sheet; earlier-findings 7.22 | finding 7.22: same part, no DC-bias curve. |
+| CAPD-1 | R202 | fail | CL10B103KB8NNNC catalogue (no bias curve); circuit-proof.md input network, 7.27 to 12.65 nF | finding 9.3: X7R filter capacitor judged on an allowance with no maker bias curve. |
+| BUSL-1 | /Flow, pressure and spare analogue inputs/FLOW_F | fail | R520, R521, C520, U520.2; circuit-proof.md C, flow input level and band; SCES351Y Table 5-1 | finding 7.24: the meter's low level is not shown against VT- 0.89 V, nor the rise time against a pulse rate. |
+| BUSL-1 | /Flow, pressure and spare analogue inputs/FLOW_RAW | fail | R520 10k, J520.3; circuit-proof.md C, flow input level (Met: no); open-items.md M21 | finding 7.24: the meter's output type, low level and pulse rate are in no record. |
+| BUSL-1 | /Flow, pressure and spare analogue inputs/STM_SCL_X | fail | R523, R525, J521.3; open-items.md M20 | finding 7.23: cable side of the same line, harness capacitance unrecorded. |
+| BUSL-1 | /Flow, pressure and spare analogue inputs/STM_SDA_X | fail | R524, R526, J521.4; open-items.md M20 | finding 7.23: cable side of the same line, harness capacitance unrecorded. |
+| BUSL-1 | /KEY1 | pass | review.net R831 10k to +3V3; DS12110 Rev 11 Table 51 (VOL 0.4 V at 8 mA) | One pull-up; 0.36 mA against 8 mA; no bus speed, a slow key line. |
+| BUSL-1 | /KEY2 | pass | review.net R832 10k to +3V3; DS12110 Rev 11 Table 51 | As KEY1. |
+| BUSL-1 | /KEY3 | pass | review.net R833 10k to +3V3; DS12110 Rev 11 Table 51 | As KEY1. |
+| BUSL-1 | /KEY4 | pass | review.net R834 10k to +3V3; DS12110 Rev 11 Table 51 | As KEY1. |
+| BUSL-1 | /KEY5 | pass | review.net R835 10k to +3V3; DS12110 Rev 11 Table 51 | As KEY1. |
+| BUSL-1 | /Operator panel and indicators/ANODE_PG | pass | review.net Q821.3, R823, R824 22k to +5V; AO3400A Rev 3.1; circuit-proof.md anode rail gate row | 11 kohm in all, 0.48 mA in Q821; turn-off time is in the hold-off rows. |
+| BUSL-1 | /STM_SCL | fail | R525 2.2k; circuit-proof.md C, steam-path I2C bus; open-items.md M20 | finding 7.23: 2.2k is inside 1067 to 2951 ohm, but lead capacitance and the sensor's sink figure are unrecorded. |
+| BUSL-1 | /STM_SDA | fail | R526 2.2k; circuit-proof.md C, steam-path I2C bus; open-items.md M20 | finding 7.23: lead capacitance and the sensor's sink figure are unrecorded. |
+| BUSL-1 | /ZC_IN | fail | netlist R632, C630, U602.4; circuit-proof.md E2.1 | finding 7.25: no edge-delay limit is declared, so the largest pull-up value has no bound. |
+| BUSL-1 | NRST | pass | TI TLV803 SBVS157 (VOL 0.4 V at 2 mA); DS12110 Rev 11 Table 147; circuit-proof.md B Reset row | One 30-50 kohm pull-up to +3V3 against 1.6 kohm at least and 1 Mohm at most; release in 2.8 to 7.6 ms, no bus speed applies |
+| STRAP-1 | /Controller/BOOT0 | pass | DS12110 Rev 11 Table 147; RM0433 Rev 8 section 2.6; circuit-proof.md B BOOT0 row | R401 holds 0.15 V against 0.425 V; JP401 selects the bootloader and ships loose |
+| STRAP-1 | /Gauge drive/GAUGE_DIR1_IN | pass | review.net R803 10k to GND; SCLS306E 5.2 (VIL 0.8 V) | Held low while the controller pin floats in reset. |
+| STRAP-1 | /Gauge drive/GAUGE_DIR2_IN | pass | review.net R805 10k to GND; SCLS306E 5.2 | Held low in reset. |
+| STRAP-1 | /Gauge drive/GAUGE_RST_IN | pass | review.net R801 10k to GND; SCLS306E 5.2 | Held low in reset. |
+| STRAP-1 | /Gauge drive/GAUGE_STEP1_IN | pass | review.net R802 10k to GND; SCLS306E 5.2 | Held low in reset. |
+| STRAP-1 | /Gauge drive/GAUGE_STEP2_IN | pass | review.net R804 10k to GND; SCLS306E 5.2 | Held low in reset. |
+| STRAP-1 | /In-stream temperature converters/PT1_FORCE2 | pass | J624, R652; MAX31865 Rev 3 p.8; fabrication-notes.md lines 255-259 | Cap 1-2 gives GND for 2 and 4 wires, 2-3 gives FORCE+ for 3 wires, as the maker asks; 10M to GND with the cap off. |
+| STRAP-1 | /In-stream temperature converters/PT2_FORCE2 | pass | J629, R654; MAX31865 Rev 3 p.8; fabrication-notes.md lines 255-259 | Cap 1-2 gives GND for 2 and 4 wires, 2-3 gives FORCE+ for 3 wires, as the maker asks; 10M to GND with the cap off. |
+| STRAP-1 | /Interlock/POL_IN | pass | R201 100 kohm; circuit-proof.md input network; SCLS322R 5.2 note 1, 5.4 | Undriven input sits at 0.126 V against VT- min 0.5 V. |
+| STRAP-1 | /Interlock/POL_INV | pass | U201.4, R208 100 kohm; SCLS322R 5.2 note 1 | Always driven by U201 and held low by R208 if the link opens. |
+| STRAP-1 | /MAINS_PRES_C | pass | 720 sheet R765 | 82 kohm to GND holds PE15 low with the wall board absent. |
+| STRAP-1 | /MAINS_PRES_S | pass | 720 sheet R775 | 82 kohm to GND holds PB11 low with the wall board absent. |
+| STRAP-1 | /PT1_CS | pass | R641 100k to +3V3, U620 pin 13; MAX31865 Rev 3 p.17 | Chip select is held high while the controller pin floats, so the inputs are off and SDO is high impedance. |
+| STRAP-1 | /PT2_CS | pass | R646 100k to +3V3, U621 pin 13; MAX31865 Rev 3 p.17 | Chip select is held high while the controller pin floats, so the inputs are off and SDO is high impedance. |
+| STRAP-1 | NRST | pass | DS12110 Rev 11 Table 147; review.net U402.2 | Internal pull-up holds it high; U402 pulls it low |
+| STRAP-1 | U401 | pass | controller-pin-table.md; DS12110 Rev 11 Table 9; review.net U401.94 | BOOT0 is the only strap; the unused pins are GPIO that firmware parks and none selects a mode |
+| STRAP-1 | U520 | pass | U520.2 on FLOW_F, R520 10k to +3V3 through R521; SCES351Y 5.3 note 1 | With J520 unplugged or an open-drain output released, the input is held high at 3.24 V or more. |
+| STRAP-1 | U601 | pass | SBASA56 9.1.1; netlist R614, R615, U601.11, U601.17-20 | CS and SYNC/RESET are pulled to +3V3; the other digital inputs are used and driven. |
+| STRAP-1 | U630 | pass | Avia HX711 V2.0 pin table; netlist U630.4, .9, .10, .11, .14, .15 | XI and RATE at GND select the on-chip oscillator and 10 Hz; VFB and channel B at GND; clock pulled low by R672. |
+| STRAP-1 | U631 | pass | Avia HX711 V2.0 pin table; netlist U631.4, .9, .10, .11, .14, .15 | As U630, with R677. |
+| STRAP-1 | U791 | pass | review.net U791.1, .19, .7, .8, .9 on GND; SCLS306E 5.2 note 1 | Enables tied active and unused inputs grounded; used inputs have R801 to R805. |
+| STRAP-1 | Y601 | pass | SiT8008B Rev 1.08 Table 2 note 1; netlist Y601.1 | OE is tied to +3V3, so the output is enabled. |
+| STRAP-2 | J401 | pass | schematic-review.md round 8 STRAP-2 J401 (ARM DDI 0314H C.2.2 Table C-2); review.net J401 | SWDIO, SWCLK, SWO, NRST, VTref and three grounds are on the standard pins |
+| STRAP-2 | U401 | pass | DS12110 Rev 11 Table 9; review.net U401.72, .76, .89, .14 | All debug pins reach J401, their pulls are internal and no other circuit shares them |
+| RCFL-1 | /BREW_AN | pass | R534-R536, C523; circuit-proof.md C, fallback inputs filter | RC 0.462 ms against 0.779 ms. Corner 344 Hz above 50 Hz. |
+| RCFL-1 | /CURR1_AN | pass | R570, R571, R573, C570; circuit-proof.md C, fallback inputs filter | RC 0.462 ms against 0.779 ms. Corner 344 Hz above the 50 Hz of the 100 Hz update rate. |
+| RCFL-1 | /CURR2_AN | pass | R574, R575, R577, C571; circuit-proof.md C, fallback inputs filter | RC 0.462 ms against 0.779 ms. Corner 344 Hz above the 50 Hz of the 100 Hz update rate. |
+| RCFL-1 | /Load-cell amplifiers/WT1_INA_N | fail | Avia HX711 V2.0; circuit-proof.md E4.3, F1 | finding 7.26: no sampling capacitance or source resistance is stated. |
+| RCFL-1 | /Load-cell amplifiers/WT1_INA_P | fail | Avia HX711 V2.0; circuit-proof.md E4.3, F1 | finding 7.26: settling cannot be shown. |
+| RCFL-1 | /Load-cell amplifiers/WT2_INA_N | fail | Avia HX711 V2.0; circuit-proof.md E4.3, F1 | finding 7.26: settling cannot be shown. |
+| RCFL-1 | /Load-cell amplifiers/WT2_INA_P | fail | Avia HX711 V2.0; circuit-proof.md E4.3, F1 | finding 7.26: settling cannot be shown. |
+| RCFL-1 | /NTC_COF | pass | R501, R502, C501; circuit-proof.md C, coffee-block filter; DS12110 Rev 11 Table 174 | RC 0.664 ms against 0.779 ms. 36.0 nF against 80 pF. Corner 240 Hz above the 50 Hz band. |
+| RCFL-1 | /NTC_STM | pass | R503, R504, C502; circuit-proof.md C, steam-block filter; DS12110 Rev 11 Table 174 | RC 0.664 ms against 0.779 ms. Corner 240 Hz above 50 Hz. |
+| RCFL-1 | /NTC_WAND | pass | R505, R506, C503; circuit-proof.md C, wand filter; DS12110 Rev 11 Table 174 | RC 0.664 ms against 0.779 ms. Corner 240 Hz above 50 Hz. |
+| RCFL-1 | /SPARE_AN2 | pass | R537-R539, C524; circuit-proof.md C, fallback inputs filter | RC 0.462 ms against 0.779 ms. Corner 344 Hz above 50 Hz. |
+| RCFL-1 | /STMP_AN | pass | R531-R533, C522; circuit-proof.md C, fallback inputs filter | RC 0.462 ms against 0.779 ms. 36.0 nF against 80 pF. Corner 344 Hz above 50 Hz. |
+| RCFL-1 | /Supply voltage and current measurement/AMC_AIN0N | fail | SBASA56 6.8, 9.1.2; circuit-proof.md E1.6 | finding 8.42: no sampling capacitance or acquisition time is stated. |
+| RCFL-1 | /Supply voltage and current measurement/AMC_AIN0P | fail | SBASA56 6.8, 9.1.2; circuit-proof.md E1.6 | finding 8.42: 470 ohm legs are outside the maker's 50 ohm figure and settling cannot be shown. |
+| RCFL-1 | /Supply voltage and current measurement/AMC_AIN1N | fail | SBASA56 6.8, 9.1.2; circuit-proof.md E1.6 | finding 8.42: the maker's filter values are used, but settling cannot be sourced. |
+| RCFL-1 | /Supply voltage and current measurement/AMC_AIN1P | fail | SBASA56 6.8, 9.1.2; circuit-proof.md E1.6 | finding 8.42: the maker's filter values are used, but settling cannot be sourced. |
+| RCFL-1 | C640 | fail | C640, U620 RTDIN+/RTDIN-; MAX31865 Rev 3 pp.3-4; circuit-proof.md F1; earlier-findings.md line 361 | finding 8.49: the maker states no sampling capacitance or source resistance; closed by recorded decision, same cause. |
+| RCFL-1 | C645 | fail | C645, U621 RTDIN+/RTDIN-; MAX31865 Rev 3 pp.3-4; circuit-proof.md F1; earlier-findings.md line 361 | finding 8.49: the maker states no sampling capacitance or source resistance; closed by recorded decision, same cause. |
+| SUPPLY-1 | +3V3 | fail | circuit-proof.md B USB inrush row | finding 7.27: part of the 81.3 uF charged through F401 in the cable position; closed by (q), carried (5.11) |
+| SUPPLY-1 | +3V3A | pass | review.net C408-C411; FB301 sheet (500 mA); IRM-20-SPEC 2025-11-21 (rise 20 ms) | 2.2 uF x 3.4 V / 20 ms = 0.4 mA |
+| SUPPLY-1 | +5V | fail | circuit-proof.md B USB inrush row; IRM-20-SPEC 2025-11-21 | finding 7.27: module position is mild, but the cable position puts 81.3 uF against 10 uF allowed; closed by (q), carried |
+| SUPPLY-1 | +5V_GAUGE | fail | review.net F791, JP791, C792, J791; open-items.md M13; earlier-findings 8.33 | finding 8.33: C792's own inrush is now computed (7.0 A, tau 42 us) but the retained assembly's capacitance is still unknown; carried to bring-up M13. |
+| SUPPLY-1 | +5V_WB | pass | 720 sheet; list.txt wall board parts; open-items.md M13; MF-NSMF Rev V | No capacitor on this rail here or on the wall board as built; F761 adds at least 0.60 ohm; bring-up reading in M13. |
+| SUPPLY-1 | /ANODE_RAIL | fail | review.net Q822, JP821, J821.7, R807; open-items.md M13; earlier-findings 8.16 | finding 8.16: Q822 switches the rail onto two harnesses with no known capacitance or inrush; carried to M13. |
+| SUPPLY-1 | /Controller/USB_VBUS | fail | circuit-proof.md B USB inrush row (USB 2.0 7.2.4.1) | finding 7.27: 81.3 uF behind F401 against 10 uF; closed by (q), carried |
+| SUPPLY-1 | /Current sensing inputs/+5V_CURR1 | fail | F570, J570.1; open-items.md M13 | finding 8.19: off-board capacitance and rise time undeclared. Peak up to 8.75 A, left to a bring-up reading. |
+| SUPPLY-1 | /Current sensing inputs/+5V_CURR2 | fail | F571, J571.1; open-items.md M13 | finding 8.19: off-board capacitance and rise time undeclared. |
+| SUPPLY-1 | /Flow, pressure and spare analogue inputs/+5V_BREWA | fail | F527, J524.1; open-items.md M13 | finding 8.24: off-board capacitance undeclared. Peak up to 8.75 A. |
+| SUPPLY-1 | /Flow, pressure and spare analogue inputs/+5V_FLOW | fail | F525, J520.1; open-items.md M13 | finding 8.21: off-board capacitance undeclared. Peak up to 3.9 A. |
+| SUPPLY-1 | /Flow, pressure and spare analogue inputs/+5V_SPAN2 | fail | F528, J525.1; open-items.md M13 | finding 8.24: off-board capacitance undeclared. Peak up to 8.75 A. |
+| SUPPLY-1 | /Flow, pressure and spare analogue inputs/+5V_SPAREA | fail | F526, J523.1; open-items.md M13 | finding 8.21: off-board capacitance undeclared. Peak up to 8.75 A. |
+| SUPPLY-1 | /Flow, pressure and spare analogue inputs/BRWD_3V3 | fail | F521, R541, J522.1; open-items.md M13 | finding 7.28: the display's capacitance is in no record. |
+| SUPPLY-1 | /Flow, pressure and spare analogue inputs/STMD_3V3 | fail | F520, R540, J521.1; open-items.md M13 | finding 7.28: the sensor's capacitance is in no record. |
+| SUPPLY-1 | /LINE | pass | RT301, F301, F101; circuit-proof.md inrush row; SCT520(P) V1.0 p.2 | Inrush at most 37.7 A and 0.65 A2s, against 1.0 A2s for F301 and 500 A2s for F101; RT301 now limits it. M11 confirms. |
+| SUPPLY-1 | /Load-cell amplifiers/+5V_WT1 | pass | Bourns MF-NSMF Rev V 07/17 (Rmin 1.35 ohm, Imax 10 A); netlist F630, C671, C674 | Even a step gives 5.25 V / 1.35 ohm = 3.9 A for about 14 us, under 10 A; no connector is in the path. |
+| SUPPLY-1 | /Load-cell amplifiers/+5V_WT2 | pass | Bourns MF-NSMF Rev V 07/17 (Rmin 1.35 ohm, Imax 10 A); netlist F635, C676, C679 | Same bound: 3.9 A for about 14 us. |
+| SUPPLY-1 | /Logic supply/+3V3A_FB | pass | FB301 sheet (500 mA); review.net C408, C409 | Under 1 mA of charging current |
+| SUPPLY-1 | /Logic supply/+3V3_REG | pass | review.net C304, C305; LT1963A 1963aff; PZ254V-11-02P sheet (3 A) | Tens of mA over the 20 ms rise against 1.5 A and 3 A |
+| SUPPLY-1 | /Logic supply/+5V_MOD | pass | IRM-20-SPEC 2025-11-21 (4 A, rise 20 ms); PZ254V-11-03P sheet (3 A) | 56.5 uF x 5.125 V / 20 ms = 15 mA |
+| SUPPLY-1 | /Logic supply/LINE_BR | fail | Hongda 40T 2025-04-03 section 5.2; circuit-proof.md rows Logic supply input (A, B); open-items.md M11 | finding 9.6: F301's 1.0 A2s melting minimum rests on one half of a contradictory maker line, and the module's capacitance is unpublished |
+| SUPPLY-1 | /Logic supply/LINE_MOD | fail | As LINE_BR; IRM-20-SPEC 2025-11-21 (40 A typical, no maximum) | finding 9.6: the same start-up pulse passes F301 |
+| SUPPLY-1 | /Supply voltage and current measurement/AMC_DCDC_CAP | pass | SBASA56 9.3, Table 9-3; netlist C612 | The maker's own 100 nF on the internal regulator; no external path. |
+| SUPPLY-1 | /Supply voltage and current measurement/AMC_DCDC_OUT | pass | SBASA56 6.8 (3.0 V, start-up 1.0 ms), 9.3; netlist C603, C604 | The maker's own values: about 3 mA average over 1 ms from the internal converter. |
+| SUPPLY-1 | /Supply voltage and current measurement/AMC_HLDO_IN | pass | SBASA56 6.8; FCM1608KF-601T05 (500 mA); netlist C605, C606, F601 | 101 nF to 3.0 V over 1 ms is about 0.3 mA through F601. |
+| SUPPLY-1 | /Supply voltage and current measurement/AMC_HLDO_OUT | pass | SBASA56 6.8, 9.3; netlist C607, C608 | The maker's own values on the internal regulator; about 0.3 mA. |
+| SUPPLY-1 | /USB_VBUS_F | fail | circuit-proof.md B USB inrush row; Bourns MF-MSMF050 (Imax 100 A) | finding 7.27: same charge; the 35 A peak is inside the fuse's rating |
+| SUPPLY-2 | +3V3 | fail | circuit-proof.md B supervisor row and F7; TI TLV803 SBVS157 | finding 7.30: 2.87 V threshold under the 3.0 V minimum of U601, dip not computed, closed by (z), (z6); finding 9.7: F7 uses the replaced regulator's 3.08 V |
+| SUPPLY-2 | +3V3A | fail | DS12110 Rev 11 Table 112; circuit-proof.md F7 | finding 7.30: supervised only through U402, dip not computed; closed by (z), (z6) |
+| SUPPLY-2 | +5V | fail | circuit-proof.md F7; review.net +5V | finding 7.30: no supervisor for U201, U203, U791 or the relay coils; closed by (z), (z6), dip carried |
+| SUPPLY-2 | +5V_GAUGE | fail | review.net F791, JP791 from +5V; earlier-findings 7.30 | finding 7.30: no lockout on the 5 V rail that feeds the retained driver; closed by (z), (z6). |
+| SUPPLY-2 | /Controller/VREF+ | pass | DS12110 Rev 11 Table 112; TI TLV803 SBVS157 | The controller is in reset below 2.87 V, above the reference's 1.62 V |
+| SUPPLY-2 | /Current sensing inputs/+5V_CURR1 | fail | F570 from +5V, J570.1; earlier-findings.md 7.30 | finding 7.30: +5V has no lockout or supervisor, and the sensor's minimum supply is unrecorded. |
+| SUPPLY-2 | /Current sensing inputs/+5V_CURR2 | fail | F571 from +5V, J571.1; earlier-findings.md 7.30 | finding 7.30: +5V has no lockout or supervisor, and the sensor's minimum supply is unrecorded. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/+5V_BREWA | fail | F527 from +5V, J524.1; earlier-findings.md 7.30 | finding 7.30: +5V has no lockout or supervisor. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/+5V_FLOW | fail | F525 from +5V, J520.1; earlier-findings.md 7.30 | finding 7.30: +5V has no lockout or supervisor. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/+5V_SPAN2 | fail | F528 from +5V, J525.1; earlier-findings.md 7.30 | finding 7.30: +5V has no lockout or supervisor. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/+5V_SPAREA | fail | F526 from +5V, J523.1; earlier-findings.md 7.30 | finding 7.30: +5V has no lockout or supervisor. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/BRWD_3V3 | fail | F521, R541 from +3V3, J522.1; earlier-findings.md 7.30 | finding 7.30: the supervisor window and the dip are not shown against the display's minimum. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/BRWD_3V3_SRC | fail | F521.2 from +3V3; earlier-findings.md 7.30 | finding 7.30: same feed and same supervisor window. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/STMD_3V3 | fail | F520, R540 from +3V3, J521.1; earlier-findings.md 7.30 | finding 7.30: the 2.87 to 2.99 V supervisor window and the dip are not shown against the load's minimum. |
+| SUPPLY-2 | /Flow, pressure and spare analogue inputs/STMD_3V3_SRC | fail | F520.2 from +3V3; earlier-findings.md 7.30 | finding 7.30: same feed and same supervisor window. |
+| SUPPLY-2 | /Load-cell amplifiers/+5V_WT1 | fail | Avia HX711 V2.0 (AVDD 2.6 V minimum); circuit-proof.md F7; owner-sign-off.md S-106 | finding 8.51: no supervisor on the rail; accepted in S-106. |
+| SUPPLY-2 | /Load-cell amplifiers/+5V_WT2 | fail | Avia HX711 V2.0 (AVDD 2.6 V minimum); circuit-proof.md F7; owner-sign-off.md S-106 | finding 8.51: same cause. |
+| SUPPLY-2 | /Logic supply/+3V3A_FB | fail | circuit-proof.md F7 | finding 7.30: as +3V3A |
+| SUPPLY-2 | /Logic supply/+3V3_REG | fail | circuit-proof.md F7 | finding 7.30: as +3V3 |
+| SUPPLY-2 | /Logic supply/+5V_MOD | fail | circuit-proof.md F7 | finding 7.30: as +5V |
+| SUPPLY-2 | /USB_VBUS_F | fail | circuit-proof.md B USB rows (+5V 4.406 V) and F7 | finding 7.30: no lockout for 4.5 V parts in the cable position; closed by (z), (z6) |
+| SUPPLY-2 | U601 | fail | SBASA56 6.3 (DVDD 3.0 V minimum); circuit-proof.md F7 | finding 7.30: the +3V3 supervisor trips at 2.87 to 2.99 V, under 3.0 V. |
+| SUPPLY-2 | U620 | fail | MAX31865 Rev 3 p.2 (VDD, DVDD 3.0 V minimum); circuit-proof.md F7 line 661 | finding 9.12: the record uses a 2.97 V minimum; the supervisor threshold of 2.87 to 2.99 V is below the real 3.0 V. |
+| SUPPLY-2 | U621 | fail | MAX31865 Rev 3 p.2 (VDD, DVDD 3.0 V minimum); circuit-proof.md F7 line 661 | finding 9.12: the record uses a 2.97 V minimum; the supervisor threshold of 2.87 to 2.99 V is below the real 3.0 V. |
+| SUPPLY-2 | U791 | fail | review.net U791.20 on +5V; SCLS306E 5.2 (VCC 4.5 V minimum); earlier-findings 7.30 | finding 7.30: no +5V lockout below 4.5 V; closed by (z), (z6). |
+| SUPPLY-2 | Y601 | fail | SiT8008B Rev 1.08 Table 1 (2.97 V minimum); circuit-proof.md F7 | finding 7.30: the supervisor's low threshold, 2.87 V, is under 2.97 V. |
+| POLAR-1 | C302 | pass | KNSCHA RST series sheet (no reverse voltage allowed); review.net C302.1 +5V_MOD, C302.2 GND; circuit-verdicts.md C302 | Drawn polarised, plus on +5V_MOD; only the module drives the net, never below GND |
+| POLAR-1 | C792 | pass | review.net C792 positive on +5V_GAUGE, negative on GND; KNSCHA RST47UF16V034 section 13 | Polarity marked; the rail does not go negative. |
+| POLAR-1 | D201 | pass | BAT54HT1G Rev. 9 p.1 (pin 1 cathode, 30 V) | Cathode on POL_NODE_A, anode on GND; at most 10.5 V reverse. |
+| POLAR-1 | D202 | pass | BAS116 Tables 2 and 5 | Anode on POL_NODE_A, cathode on POL_GATE_A; about 5 V reverse against 75 V. |
+| POLAR-1 | D203 | pass | BAT54HT1G Rev. 9 p.1 (pin 1 cathode, 30 V) | Cathode on POL_NODE_B, anode on GND; at most 10.5 V reverse. |
+| POLAR-1 | D204 | pass | BAS116 Tables 2 and 5 | Anode on POL_NODE_B, cathode on POL_GATE_B; about 5 V reverse against 75 V. |
+| POLAR-1 | D205 | pass | BAS116 Tables 2 and 5 | Anode on POL_CLAMP_1, cathode on +5V; at most 5.25 V reverse against 75 V. |
+| POLAR-1 | D206 | pass | BAS116 Tables 2 and 5 | Anode on POL_CLAMP_2, cathode on +5V; at most 5.25 V reverse against 75 V. |
+| POLAR-1 | D401 | pass | DS4260 Rev 7 pinout; review.net D401 | Pin 2 on GND and pin 5 on VBUS match the sheet |
+| POLAR-1 | D402 | pass | Littelfuse SMF6.0A sheet; review.net D402 | Cathode (1) on USB_VBUS, anode (2) on GND |
+| POLAR-1 | D501 | pass | Thermistor sheet D501; PESD5V0F1BL 14 April 2023 Table 1 | Bidirectional part drawn as one, no polarity. |
+| POLAR-1 | D502 | pass | D502.1 GND, .2 +3V3A, .3 NTC_COF; BAS70W-04 E Oct 2015 p.1; parts-specification.yaml D532 (pin order) | Series pair, reverse-biased between rails. 5.25 V at most of 70 V. |
+| POLAR-1 | D503 | pass | Thermistor sheet D503; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D504 | pass | D504.1 GND, .2 +3V3A, .3 NTC_STM; BAS70W-04 E Oct 2015 p.1; parts-specification.yaml D532 (pin order) | Series pair, reverse-biased between rails. 5.25 V at most of 70 V. |
+| POLAR-1 | D505 | pass | Thermistor sheet D505; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D506 | pass | D506.1 GND, .2 +3V3A, .3 NTC_WAND; BAS70W-04 E Oct 2015 p.1; parts-specification.yaml D532 (pin order) | Series pair, reverse-biased between rails. 5.25 V at most of 70 V. |
+| POLAR-1 | D520 | pass | Flow sheet D520; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D521 | pass | Flow sheet D521; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D522 | pass | Flow sheet D522; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D523 | pass | D523.1 GND, .2 +3V3, .3 STM_SCL; BAT54W series Rev. 3 Table 2 | Pin 1 anode, 2 cathode, 3 common, as the maker's table. 3.4 V of 30 V reverse. |
+| POLAR-1 | D524 | pass | D524.1 GND, .2 +3V3, .3 STM_SDA; BAT54W series Rev. 3 Table 2 | Matches the maker's pin table. 3.4 V of 30 V reverse. |
+| POLAR-1 | D525 | pass | Flow sheet D525; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D526 | pass | Flow sheet D526; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D527 | pass | D527.1 GND, .2 +3V3, .3 BREW_SCL; BAT54W series Rev. 3 Table 2 | Matches the maker's pin table. 3.4 V of 30 V reverse. |
+| POLAR-1 | D528 | pass | D528.1 GND, .2 +3V3, .3 BREW_SDA; BAT54W series Rev. 3 Table 2 | Matches the maker's pin table. 3.4 V of 30 V reverse. |
+| POLAR-1 | D529 | pass | Flow sheet D529; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D530 | pass | Flow sheet D530; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D531 | pass | Flow sheet D531; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D532 | pass | D532.1 GND, .2 +3V3A, .3 SPAREA_DIV; BAS70W-04 E Oct 2015 p.1; parts-specification.yaml D532 (pin order) | Series pair oriented to clamp to both rails. Under 5 V of 70 V reverse. |
+| POLAR-1 | D533 | pass | D533.1 GND, .2 +3V3A, .3 BREWA_DIV; BAS70W-04 E Oct 2015 p.1; parts-specification.yaml D533 (pin order) | As D532. |
+| POLAR-1 | D534 | pass | D534.1 GND, .2 +3V3A, .3 SPAN2_DIV; BAS70W-04 E Oct 2015 p.1; parts-specification.yaml D534 (pin order) | As D532. |
+| POLAR-1 | D570 | pass | Current sheet D570; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D571 | pass | Current sheet D571; PESD5V0F1BL Table 1 | Bidirectional, no polarity. |
+| POLAR-1 | D630 | pass | PESD5V0F1BL 14 Apr 2023; Load-cell amplifiers sheet D630 | Bidirectional part drawn with a bidirectional symbol; within 5.5 V either way. |
+| POLAR-1 | D631 | pass | PESD5V0F1BL 14 Apr 2023; Load-cell amplifiers sheet D631 | As D630. |
+| POLAR-1 | D632 | pass | PESD5V0F1BL 14 Apr 2023; Load-cell amplifiers sheet D632 | As D630. |
+| POLAR-1 | D633 | pass | PESD5V0F1BL 14 Apr 2023; Load-cell amplifiers sheet D633 | As D630. |
+| POLAR-1 | D701 | pass | 700 sheet; Littelfuse SMCJ 11/20/15 | CA type, bidirectional; no reverse-bias state. |
+| POLAR-1 | D711 | pass | 700 sheet; Littelfuse SMCJ 11/20/15 | CA type, bidirectional; no reverse-bias state. |
+| POLAR-1 | D731 | pass | 710 sheet; JSCJ 1N4148WS Rev A May 2011 | Cathode on +5V; 5.25 V reverse against 100 V. |
+| POLAR-1 | D741 | pass | 710 sheet; JSCJ 1N4148WS Rev A May 2011 | Cathode on +5V; 5.25 V reverse against 100 V. |
+| POLAR-1 | D791 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity; either way round is correct. |
+| POLAR-1 | D792 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D793 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D794 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D795 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D796 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D797 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D798 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D821 | pass | review.net D821 cathode BUZZER_P, anode BUZZER_N; 1N4148WS Rev A (VR 100 V) | Reverse 5.25 V in service; conducts only on the buzzer's turn-off. |
+| POLAR-1 | D822 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D823 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D824 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D825 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D826 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D861 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | D862 | pass | PESD5V0F1BL 14 Apr 2023 (bidirectional) | No polarity. |
+| POLAR-1 | U602 | pass | LTV-814S BNS-OD-C131/A4 (VECO 6 V); netlist U602.3 GND, U602.4 /ZC_IN | Antiparallel LEDs have no reverse state; the collector stays at or above the emitter. |
+| POLAR-1 | U701 | pass | 700 sheet pins 1 and 2; MOC3052M/D Rev 4 | Anode fed from +5V, cathode to the low-side switch; no reverse voltage (VR 3 V). |
+| POLAR-1 | U711 | pass | 700 sheet pins 1 and 2; MOC3052M/D Rev 4 | Anode fed from +5V, cathode to the low-side switch; no reverse voltage (VR 3 V). |
+| POLAR-1 | Z201 | pass | BZX84 series Rev. 7 Table 2, as cited in schematic-review.md round 6 Z201 | Pin 3 cathode on POL_COIL_LO, pin 1 anode on POL_CLAMP_1; reverse conduction is its use. |
+| POLAR-1 | Z202 | pass | BZX84 series Rev. 7 Table 2, as cited in schematic-review.md round 6 Z202 | Pin 3 cathode on POL_COIL_LO, pin 1 anode on POL_CLAMP_2; reverse conduction is its use. |
+| CABLE-1 | J101 | pass | circuit-verdicts.md J101; bring-up-provision.md J101.1 | Single red lead of the retained harness, tab 1, to the loads; one contact, so no mirroring. |
+| CABLE-1 | J102 | pass | circuit-verdicts.md J102; bring-up-provision.md J102.1 | Brown live from the plug, tab 2; the row cites the harness record and says no mirroring. |
+| CABLE-1 | J103 | pass | circuit-verdicts.md J103; bring-up-provision.md J103.1 | Blue neutral from the plug, tab 3; one contact. |
+| CABLE-1 | J106 | pass | circuit-verdicts.md J106 to J109; bring-up-provision.md J106.1 | Tab 6, two-way valve switched side; one contact. |
+| CABLE-1 | J107 | pass | circuit-verdicts.md J106 to J109; bring-up-provision.md J107.1 | Tab 7, coffee pump switched side; one contact. |
+| CABLE-1 | J108 | pass | circuit-verdicts.md J106 to J109; bring-up-provision.md J108.1 | Tab 8, steam pump switched side; one contact. |
+| CABLE-1 | J109 | pass | circuit-verdicts.md J106 to J109; bring-up-provision.md J109.1 | Tab 9, three-way valve switched side; one contact. |
+| CABLE-1 | J110 | pass | circuit-verdicts.md J110; bring-up-provision.md J110.1 | Not a retained tab: single return wire of the project's own wall board. |
+| CABLE-1 | J401 | not applicable | review.net J401; parts-specification.yaml J401 | Takes a debug probe's own lead; no machine harness is kept or bought for it |
+| CABLE-1 | J402 | not applicable | circuit-verdicts.md J402 | New harness defined by the board's own records |
+| CABLE-1 | J501 | pass | J501.1 NTC_COF_SENS, .2 GND; circuit-verdicts.md J501 (connector-pinouts.md, Temperature sensors) | Two ways to a two-terminal thermistor: straight or mirrored gives the same circuit. |
+| CABLE-1 | J502 | pass | J502.1 NTC_STM_SENS, .2 GND; circuit-verdicts.md J502 | Two ways to a two-terminal thermistor: either order gives the same circuit. |
+| CABLE-1 | J503 | pass | J503.1 NTC_WAND_SENS, .2 GND; circuit-verdicts.md J503 | Two ways to a two-terminal thermistor: either order gives the same circuit. |
+| CABLE-1 | J520 | fail | J520.1 to .3; circuit-verdicts.md J520; independent-review.md M79 | finding 8.59: the retained plug's key side and view are not recorded against the numbering. |
+| CABLE-1 | J521 | fail | J521.1 to .4; circuit-verdicts.md J521; independent-review.md M79 | finding 8.22: transducer and lead not chosen, no contact-to-contact trace. |
+| CABLE-1 | J522 | fail | J522.1 to .4; bring-up-provision.md lines 197-200 | finding 8.22: no trace shows which contact reaches the display's receive, transmit, supply and ground. |
+| CABLE-1 | J523 | fail | J523.1 to .4; circuit-verdicts.md J523 | finding 8.22: sensor and lead not chosen, no trace. |
+| CABLE-1 | J524 | fail | J524.1 to .4; circuit-verdicts.md J524 | finding 8.22: sensor and lead not chosen, no trace. |
+| CABLE-1 | J525 | fail | J525.1 to .4; circuit-verdicts.md J525 | finding 8.22: sensor and lead not chosen, no trace. |
+| CABLE-1 | J570 | fail | J570.1 to .3; circuit-verdicts.md J570 | finding 9.17: no sensor or harness chosen, no wiring source or trace. |
+| CABLE-1 | J571 | fail | J571.1 to .3; circuit-verdicts.md J571 | finding 9.17: no sensor or harness chosen, no wiring source or trace. |
+| CABLE-1 | J761 | pass | open-items.md:68; 720 sheet J761 | New harness: ways 1 to 3 go one to one to J931 of the wall board in the same order; keyed XH housing. |
+| CABLE-1 | J791 | fail | review.net: component J791 (24087-24145) and its nine pin nodes; netlist-facts.md lines 523-530, 589-610, 661; added/connector-pinouts.md, Gauge and water-indicator board (pin-1 definition line 211, contact table lines 256-268); added/sherlock-header-record.md lines 13, 61, 64, 65; bring-up/D.yaml lines 71-80; fabrication-notes.md line 272; schematic-review.md finding 8.59 (same gap on J520) | cannot judge at first, two records missing from the folder; resolved in the round with them added: Net order matches the harness map on all nine ways: 1 +5V_GAUGE (F791, JP791) = VCC5; 2 GND = ground; 3 GAUGE_RST_B (PD10, R796, U791 A0/Y0, R791) = RST; 4 GAUGE_STEP1_B (PD14, R797, U791, R792) = FA; 5 GAUGE_DIR1_B (PD8, R798, U791, R793) = DIRA; 6 LOWWATER_CATHODE (Q824 drain) = WAT cathode; 7 ANODE_GAUGE (ANODE_RAIL through R807) = gated anode; 8 GAUGE_DIR2_B (PD9, R800, U791, R795) = DIRB; 9 GAUGE_STEP2_B (PD15, R799, U791, R794) = FB. The map is measured on the main-board side; the driver functions of 3, 4, 5, 8 and 9 rest on sheet 3-3, and the route inside the gauge assembly is unread. The fail is the link from map contact to header circuit. The map's contact 1 is only 'nearest the top edge' of the ORIGINAL board, component face to the viewer, confirmed by signal (VCC5, then ground). The NEW header's circuit 1 is fixed by its latch: pin 1 on the right looking at the bump face, bumps facing +x, pin 1 at the top. No record says which way the original SP2 bumps faced, or which end of the retained 35507-0900 plug carries VCC5 seen from its latch-lever side. The plug mates one way only, so its latch side decides whether contact 1 meets pin 1 or pin 9. Contact 1 being at the top on both boards proves a match only if SP2's bumps also faced +x, which is not recorded. finding 9.34. |
+| CABLE-1 | J821 | fail | review.net: component J821 (26560-26572) and its nine pin nodes; netlist-facts.md lines 530, 534, 652-656, 692-695; added/connector-pinouts.md, Front panel (family line 120, pin-1 definition line 122, pin map lines 128-138); added/sherlock-header-record.md lines 16, 61, 64, 65; bring-up/D.yaml lines 81-90; fabrication-notes.md line 272; schematic-review.md finding 8.59 (same gap on J520) | cannot judge at first, two records missing from the folder; resolved in the round with them added: Net order matches the measured map on all nine ways: 1 BUZZER_P (+5V through R828) = buzzer drive side; 2 BUZZER_N (Q823 drain) = buzzer return; 3 KEY1 (PE2) = PWR; 4 KEY2 (PE3) = MAN; 5 KEY3 (PE4) = ONE; 6 KEY4 (PE5) = TWO; 7 ANODE_RAIL (Q822 through JP821) = indicator +V; 8 KEY5 (PE6) = PRG; 9 GND = switch common. The fail is the link from map contact to header circuit. The map's contact 1 is 'nearest the bottom edge' of the ORIGINAL board, component face to the viewer, confirmed by signal (Q8 collector, then R59), on an unmarked housing with nine red wires. The NEW header has pin 1 at the TOP, bumps facing +x, pin 1 on the right looking at the bump face. The contact-1 end is therefore turned over from the original, which is right only if the original CON2 bumps faced -x. No record gives CON2's bump side, or which end of the retained 35507-0900 plug is the buzzer-drive contact seen from its latch-lever side. The owner's pin 1 was chosen by position and a 'jst standard' remark, not from Molex's circuit-1 position. finding 9.34. |
+| CABLE-1 | J861 | pass | review.net J861.1 to .4; circuit-verdicts.md row J861 quoting the measured map; open-items.md 'Header families' (JST PH settled 2026-12-20) | 1 hot, 2 GND, 3 steam, 4 GND match the quoted harness map contact by contact; dry contacts have no polarity. |
+| FAULT-1 | C201 | pass | circuit-proof.md interlock FAULT table, Supply feeds and C201 | Open leaves the function; short takes +5V and the coil down. |
+| FAULT-1 | C202 | pass | circuit-proof.md interlock FAULT table, C202 / C204 | Open gives no charge; short is latent and channel B removes. |
+| FAULT-1 | C203 | pass | circuit-proof.md interlock FAULT table, C203 / C205 | Open decays in 14 us; short holds the gate low. |
+| FAULT-1 | C204 | pass | circuit-proof.md interlock FAULT table, C202 / C204 | Open gives no charge; short is latent and channel A removes. |
+| FAULT-1 | C205 | pass | circuit-proof.md interlock FAULT table, C203 / C205 | Open decays in 14 us; short holds the gate low. |
+| FAULT-1 | C206 | pass | circuit-proof.md interlock FAULT table heading and Supply feeds row; netlist +5V to GND | Same position as C201: a short takes +5V and the coil down. |
+| FAULT-1 | D201 | pass | circuit-proof.md interlock FAULT table, D201 / D203 | Open or short stops the pump; gate decays. |
+| FAULT-1 | D202 | pass | circuit-proof.md interlock FAULT table, D202 / D204 | Open gives no charge; short still needs edges and R205 discharges it. |
+| FAULT-1 | D203 | pass | circuit-proof.md interlock FAULT table, D201 / D203 | Open or short stops the pump; gate decays. |
+| FAULT-1 | D204 | pass | circuit-proof.md interlock FAULT table, D202 / D204 | Open gives no charge; short still needs edges and R206 discharges it. |
+| FAULT-1 | D205 | fail | circuit-proof.md FAULT table, Clamp branch; NX3008NBK Table 5 | A short drives Z201 forward into the FETs, about 1 A against 400 mA. Finding 7.33, closed by acceptance (a) as extended 2026-11-06. |
+| FAULT-1 | D206 | fail | circuit-proof.md FAULT table, Clamp branch; NX3008NBK Table 5 | A short drives Z202 forward into the FETs, about 1 A against 400 mA. Finding 7.33, closed by acceptance (a) as extended 2026-11-06. |
+| FAULT-1 | D701 | fail | 700 sheet; clause (i) | A short runs the pump; an open clamp is latent: finding 8.27 |
+| FAULT-1 | D711 | fail | 700 sheet; clause (i) | A short runs the pump; an open clamp is latent: finding 8.27 |
+| FAULT-1 | D731 | fail | 710 sheet; independent-review.md M22 | Open leaves the coil unclamped on Q731, which can fail on: finding 8.31 |
+| FAULT-1 | D741 | fail | 710 sheet; independent-review.md M22 | Open leaves the coil unclamped on Q741, which can fail on: finding 8.31 |
+| FAULT-1 | F701 | pass | 700 sheet F701 | Open removes power from the pump. |
+| FAULT-1 | F702 | pass | 700 sheet F702; circuit-proof.md:335 | Open stops the triac from firing, pump off. |
+| FAULT-1 | F711 | pass | 700 sheet F711 | Open removes power from the pump. |
+| FAULT-1 | F712 | pass | 700 sheet F712; circuit-proof.md:335 | Open stops the triac from firing, pump off. |
+| FAULT-1 | F731 | pass | 710 sheet F731 | Open removes power from both valves. |
+| FAULT-1 | HEAT_C_LED_K | fail | 720 sheet J761.1; independent-review.md M39 | A cable short to ground lights the heater LED: finding 8.31 |
+| FAULT-1 | HEAT_S_LED_K | fail | 720 sheet J761.3; independent-review.md M39 | A cable short to ground lights the heater LED: finding 8.31 |
+| FAULT-1 | JP821 | pass | review.net JP821.1, JP821.2 | Open: rail dark, safe. Closed is its working state. |
+| FAULT-1 | K201 | fail | circuit-proof.md FAULT table, K201 contact and POL_COIL_LO; open-items.md (a) note 2026-12-24 | finding 9.1: a weld or POL_COIL_LO to ground is bounded in the record by a cutoff that will not be fitted. |
+| FAULT-1 | K731 | fail | 710 sheet; independent-review.md M22 | A contact weld holds the valve on: finding 8.31 |
+| FAULT-1 | K741 | fail | 710 sheet; independent-review.md M22 | A contact weld holds the valve on: finding 8.31 |
+| FAULT-1 | Q201 | pass | circuit-proof.md interlock FAULT table, Q201 / Q202 | Drain-source short or stuck gate is latent; Q202 still removes. |
+| FAULT-1 | Q202 | pass | circuit-proof.md interlock FAULT table, Q201 / Q202 | Drain-source short or stuck gate is latent; Q201 still removes. |
+| FAULT-1 | Q701 | fail | 700 sheet; schematic-review.md:8426; clause (i) | A drain-source short runs the pump; only the controller-refreshed K201 bounds it: finding 8.27 |
+| FAULT-1 | Q711 | fail | 700 sheet; schematic-review.md:8426; clause (i) | A drain-source short runs the pump; only the controller-refreshed K201 bounds it: finding 8.27 |
+| FAULT-1 | Q731 | fail | 710 sheet; independent-review.md M22 | A drain-source short holds the valve on: finding 8.31 |
+| FAULT-1 | Q741 | fail | 710 sheet; independent-review.md M22 | A drain-source short holds the valve on: finding 8.31 |
+| FAULT-1 | Q761 | fail | 720 sheet; independent-review.md M22 | A drain-source short commands the heater on: finding 8.31 |
+| FAULT-1 | Q771 | fail | 720 sheet; independent-review.md M22 | A drain-source short commands the heater on: finding 8.31 |
+| FAULT-1 | Q821 | fail | review.net Q821.3 on ANODE_PG; owner-sign-off.md S-101; earlier-findings 8.15 | finding 8.15: a drain-source short holds the anode rail on and nothing detects it; closed by S-101. |
+| FAULT-1 | Q822 | fail | review.net Q822.2, Q822.3; owner-sign-off.md S-101; earlier-findings 8.15 | finding 8.15: a drain-source short holds the rail on; closed by S-101. |
+| FAULT-1 | R201 | pass | circuit-proof.md interlock FAULT table, R201 | Open or short gives no sustained edges; relay released. |
+| FAULT-1 | R202 | pass | circuit-proof.md interlock FAULT table, R202 | Short stops the edges; open is latent and the interlock still works. |
+| FAULT-1 | R203 | pass | circuit-proof.md interlock FAULT table, R203 / R204 | Open is latent and channel B removes; short holds the gate low. |
+| FAULT-1 | R204 | pass | circuit-proof.md interlock FAULT table, R203 / R204 | Open is latent and channel A removes; short holds the gate low. |
+| FAULT-1 | R205 | pass | circuit-proof.md interlock FAULT table, R205 / R206 | Open is latent and the other channel removes; short stops pumping. |
+| FAULT-1 | R206 | pass | circuit-proof.md interlock FAULT table, R205 / R206 | Open is latent and the other channel removes; short stops pumping. |
+| FAULT-1 | R207 | pass | circuit-proof.md interlock FAULT table, R207 | Open gives no edge; short loses only the current limit. |
+| FAULT-1 | R208 | pass | circuit-proof.md interlock FAULT table, R208 | Open is latent; short gives a level, which releases the relay. |
+| FAULT-1 | R701 | pass | 700 sheet R701, R702 | Open: R702 holds the gate low, pump off. Shorted: the switch still follows the controller. |
+| FAULT-1 | R702 | fail | 700 sheet; circuit-proof.md:509 | Open leaves the gate floating in reset, so Q701 can conduct with the same bound as its short: finding 8.27 |
+| FAULT-1 | R703 | fail | 700 sheet; clause (i) | Open is safe; a short overdrives U701, whose shorted failure runs the pump: finding 8.27 |
+| FAULT-1 | R704 | fail | 700 sheet; clause (i) | A short is latent and raises the opto-triac peak above its 1 A ITSM: finding 8.27 |
+| FAULT-1 | R705 | fail | 700 sheet; clause (i) | A short is latent and raises the opto-triac peak above its 1 A ITSM: finding 8.27 |
+| FAULT-1 | R711 | pass | 700 sheet R711, R712 | Open: R712 holds the gate low, pump off. Shorted: the switch still follows the controller. |
+| FAULT-1 | R712 | fail | 700 sheet; circuit-proof.md:509 | Open leaves the gate floating in reset, so Q711 can conduct with the same bound as its short: finding 8.27 |
+| FAULT-1 | R713 | fail | 700 sheet; clause (i) | Open is safe; a short overdrives U711, whose shorted failure runs the pump: finding 8.27 |
+| FAULT-1 | R714 | fail | 700 sheet; clause (i) | A short is latent and raises the opto-triac peak above its 1 A ITSM: finding 8.27 |
+| FAULT-1 | R715 | fail | 700 sheet; clause (i) | A short is latent and raises the opto-triac peak above its 1 A ITSM: finding 8.27 |
+| FAULT-1 | R731 | pass | 710 sheet R731, R732 | Open: R732 holds the gate low, valve off. Shorted: the switch still follows the controller. |
+| FAULT-1 | R732 | fail | 710 sheet; circuit-proof.md:509 | Open leaves the gate floating in reset: finding 8.31 |
+| FAULT-1 | R741 | pass | 710 sheet R741, R742 | Open: R742 holds the gate low, valve off. Shorted: the switch still follows the controller. |
+| FAULT-1 | R742 | fail | 710 sheet; circuit-proof.md:509 | Open leaves the gate floating in reset: finding 8.31 |
+| FAULT-1 | R761 | pass | 720 sheet R761, R762 | Open: R762 holds the gate low, heater off. Shorted: the switch still follows the controller. |
+| FAULT-1 | R762 | fail | 720 sheet; circuit-proof.md:509 | Open leaves the gate floating in reset: finding 8.31 |
+| FAULT-1 | R771 | pass | 720 sheet R771, R772 | Open: R772 holds the gate low, heater off. Shorted: the switch still follows the controller. |
+| FAULT-1 | R772 | fail | 720 sheet; circuit-proof.md:509 | Open leaves the gate floating in reset: finding 8.31 |
+| FAULT-1 | R821 | pass | review.net R821, R822 | Open: R822 pulls the gate low and the rail is off. Short: no effect. |
+| FAULT-1 | R822 | fail | review.net R822.1 on ANODE_LS_G; owner-sign-off.md S-101; earlier-findings 8.15 | finding 8.15: open leaves Q821's gate undefined in reset and undetected; closed by S-101. |
+| FAULT-1 | R823 | pass | review.net R823, R824; circuit-proof.md anode rail gate row | Open: R824 alone holds the gate (2.2 mV against 0.5 V). Short: rail off. |
+| FAULT-1 | R824 | pass | review.net R823, R824; circuit-proof.md anode rail gate row | As R823. |
+| FAULT-1 | R825 | pass | review.net R825 from /ANODE_RAIL to GND | Open: Q822 still switches the rail off. Short: rail held at 0 V, dark. |
+| FAULT-1 | T701 | fail | 700 sheet; schematic-review.md:8426; clause (i) | A short runs the pump and no fuse clears it: finding 8.27 |
+| FAULT-1 | T711 | fail | 700 sheet; schematic-review.md:8426; clause (i) | A short runs the pump and no fuse clears it: finding 8.27 |
+| FAULT-1 | U201 | fail | circuit-proof.md text after the FAULT table; open-items.md (a) note 2026-12-24 | finding 9.1: self-oscillation holds K201 closed and is 'bounded as above' by the same absent cutoff. |
+| FAULT-1 | U203 | fail | circuit-proof.md text after the FAULT table; open-items.md (a) note 2026-12-24 | finding 9.1: self-oscillation holds K201 closed and is 'bounded as above' by the same absent cutoff. |
+| FAULT-1 | U401 | fail | circuit-proof.md row Interlock residual: a toggling timer; review.net U401.64 | finding 8.14: a timer that keeps POL_OUT toggling holds K201 closed; accepted 2026-12-01 |
+| FAULT-1 | U701 | fail | 700 sheet; schematic-review.md:8426; clause (i) | Shorted output fires the triac; no independent bound: finding 8.27 |
+| FAULT-1 | U711 | fail | 700 sheet; schematic-review.md:8426; clause (i) | Shorted output fires the triac; no independent bound: finding 8.27 |
+| FAULT-1 | Z201 | fail | circuit-proof.md FAULT table, Clamp branch; open-items.md (a) note 2026-12-24 | finding 9.1: short with a coil above 1.10 H is bounded 'as the weld is', by a cutoff that will not be fitted. |
+| FAULT-1 | Z202 | fail | circuit-proof.md FAULT table, Clamp branch; open-items.md (a) note 2026-12-24 | finding 9.1: short with a coil above 1.10 H is bounded 'as the weld is', by a cutoff that will not be fitted. |
+| INDEP-1 | +3V3 | pass | netlist-facts.md +3V3 | No interlock part is on the controller's rail; its loss stops POL_OUT and K201 opens |
+| INDEP-1 | +5V | pass | review.net +5V (K201.A1, U201.5, U203.5, U302.1) | Shared with the regulator's input, but its loss drops K201's coil and removes power |
+| INDEP-1 | K201 | pass | U201, U203, C202 to C205, R203 to R206; circuit-proof.md rest-state and FAULT tables | Passive time base; no controller clock or reset; only POL_OUT enters. The shared +5V fails to coil off; stopped levels release in 59 ms. |
+| INDEP-1 | NRST | pass | netlist-facts.md NRST | Reaches only U401, U402, SW401, C418, J401 and TP404; reset stops POL_OUT and K201 opens |
+| BARRIER-1 | K201 | fail | HF115F-I 2020 Rev. 1.00 p.201; separation-basis.yaml interlock-relay | 10 mm creepage, 5000 VAC and 10 kV stated; clearance and working isolation voltage are not. Finding 8.12, closed by (z9), accepted 2026-11-06. |
+| BARRIER-1 | K731 | fail | HF32FA-G sheet; separation-basis.yaml valve-switch; clauses (e), (z9) | 5000 VAC stated but no impulse figure, and creepage over 8 mm against 10.0 mm; carried: finding 7.35 |
+| BARRIER-1 | K741 | fail | HF32FA-G sheet; separation-basis.yaml valve-switch; clauses (e), (z9) | 5000 VAC stated but no impulse figure, and creepage over 8 mm against 10.0 mm; carried: finding 7.35 |
+| BARRIER-1 | U301 | fail | IRM-20-SPEC 2025-11-21 (4.2 kVac, Class II); separation-basis.yaml supply-module | finding 8.7: the 4.2 kVac figure is now confirmed, but the maker states no creepage, clearance, impulse or reinforced rating; accepted 2026-11-06 under clause (e) |
+| BARRIER-1 | U601 | fail | SBASA56 6.5, 6.6; separation-basis.yaml isolated-measurement; owner-sign-off.md S-107, S-116 | finding 8.43: VDE certificate still 'Pending'. finding 7.35: 8.0 mm creepage, about 7.6 mm on the board, against 10.0 mm. Both accepted by the owner. |
+| BARRIER-1 | U602 | fail | LTV-814S BNS-OD-C131/A4 (Viso 5000 Vrms only); separation-basis.yaml supply-timing-front-end; owner-sign-off.md S-115 | finding 7.35: creepage, clearance and impulse withstand are not stated by the maker; accepted by the owner. |
+| BARRIER-1 | U701 | fail | MOC3052M/D Rev 4 insulation table; separation-basis.yaml pump-drive; clause (e), S-115 | Maker states no reinforced class and creepage of at least 7 mm against 10.0 mm; accepted: finding 7.35 |
+| BARRIER-1 | U711 | fail | MOC3052M/D Rev 4 insulation table; separation-basis.yaml pump-drive; clause (e), S-115 | Maker states no reinforced class and creepage of at least 7 mm against 10.0 mm; accepted: finding 7.35 |
+| SURGE-1 | /COFFPUMP | fail | circuit-proof.md F4; clauses (g), (z3) | Protected by RV101, whose surge is an assumed 1 to 2 kV and not the category II figure: finding 7.36 |
+| SURGE-1 | /Logic supply/LINE_BR | fail | circuit-proof.md F4; owner-sign-off.md S-112 | finding 7.36: surge level is assumed and the clamp is read off a scaled curve; closed by (g), (z3), impulse figures carried by (z8) |
+| SURGE-1 | /Logic supply/LINE_MOD | fail | circuit-proof.md F4; IRM-20-SPEC 2025-11-21 (2 kV L-N) | finding 7.36: as LINE_BR |
+| SURGE-1 | /NEUTRAL | fail | circuit-proof.md F4 | finding 7.36: as LINE_BR |
+| SURGE-1 | /Pump drives/PUMP_C_GATE_R | fail | circuit-proof.md F4; clause (g) | Behind D701 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_C_GATE_R2 | fail | circuit-proof.md F4; clause (g) | Behind D701 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_C_MT2 | fail | circuit-proof.md F4; clause (g) | D701 clamps at 553 to 559 V under 600 V, but on the assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_C_OPTO_MT | fail | circuit-proof.md F4; clause (g) | Behind D701 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_C_TRIAC_G | fail | circuit-proof.md F4; clause (g) | Behind D701 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_S_GATE_R | fail | circuit-proof.md F4; clause (g) | Behind D711 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_S_GATE_R2 | fail | circuit-proof.md F4; clause (g) | Behind D711 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_S_MT2 | fail | circuit-proof.md F4; clause (g) | D711 clamps at 553 to 559 V under 600 V, but on the assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_S_OPTO_MT | fail | circuit-proof.md F4; clause (g) | Behind D711 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /Pump drives/PUMP_S_TRIAC_G | fail | circuit-proof.md F4; clause (g) | Behind D711 on the same assumed surge: finding 7.36 |
+| SURGE-1 | /STEAMPUMP | fail | circuit-proof.md F4; clauses (g), (z3) | Protected by RV101, whose surge is an assumed 1 to 2 kV and not the category II figure: finding 7.36 |
+| SURGE-1 | /Supply voltage and current measurement/AMC_AIN0N | pass | netlist R608; SBASA56 6.5 | At the reference terminal; no differential surge. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_AIN0P | pass | circuit-proof.md F4 (687 A at most), E1.7; SBASA56 6.1 | Even all 687 A through the 1 mohm shunt is about 0.7 V, inside the pin's window. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_AIN1N | pass | netlist R606; SBASA56 6.5 (VIMP 7700 V) | At the reference node; common mode is held by the barrier. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_AIN1P | pass | SBASA56 6.1 (HGND+2.7 V); circuit-proof.md F4, E1.1 | About 0.84 V at the 983 V clamp; 2.7 V would need about 3.1 kV on the line. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_DCDC_HGND | pass | SBASA56 6.5; separation-basis.yaml (4.0 kV) | Rides with AMC_HGND behind the 7700 V barrier. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_DCDC_OUT | pass | SBASA56 6.5; separation-basis.yaml (4.0 kV) | Local high-side supply; common mode only. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_HGND | pass | SBASA56 6.5 (VIMP 7700 V peak); separation-basis.yaml (4.0 kV) | Common-mode withstand is 1.9 times the declared impulse. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_HLDO_IN | pass | SBASA56 6.5; separation-basis.yaml (4.0 kV) | Local high-side supply; common mode only. |
+| SURGE-1 | /Supply voltage and current measurement/AMC_HLDO_OUT | pass | SBASA56 6.5; separation-basis.yaml (4.0 kV) | Local high-side supply; common mode only. |
+| SURGE-1 | /Supply voltage and current measurement/VMEAS_DIV | pass | circuit-proof.md F4, E1.1; netlist R604 | Scales to about 0.84 V at the 983 V clamp. |
+| SURGE-1 | /Supply voltage and current measurement/VMEAS_N1 | fail | circuit-proof.md F4, E1.3 | finding 7.36: 328 V each of 400 V overload, but the surge level is assumed and no microsecond rating exists. |
+| SURGE-1 | /Supply voltage and current measurement/VMEAS_N2 | fail | circuit-proof.md F4, E1.3 | finding 7.36: as VMEAS_N1. |
+| SURGE-1 | /Valve drives/VALVE_COM | fail | circuit-proof.md F4; clause (z8) | K731 and K741 state no impulse withstand; carried to bring-up: finding 7.36 |
+| SURGE-1 | /Zero-crossing detector/ZC_LED_A | fail | circuit-proof.md F4; LTV-814S BNS-OD-C131/A4 | finding 7.36: the maker states no impulse withstand for U602. |
+| SURGE-1 | /Zero-crossing detector/ZC_N1 | fail | circuit-proof.md F4, E2.2 | finding 7.36: 492 V each of 500 V overload (1.02 times) at an assumed surge, with no microsecond rating. |
+| SURGE-1 | C101 | fail | circuit-proof.md F4, C101 row; MPX104K31C3KN15600 sheet | No impulse withstand stated against the 812 to 983 V clamp. Finding 7.36, carried by (z8). |
+| SURGE-1 | R101 | fail | circuit-proof.md F4; UNI-ROYAL V.3 p.5 (400 V overload) | finding 9.2: up to about 492 V at the clamp, and the surge record omits it. |
+| SURGE-1 | R102 | fail | circuit-proof.md F4; UNI-ROYAL V.3 p.5 (400 V overload) | finding 9.2: up to about 492 V at the clamp, and the surge record omits it. |
+| SURGE-1 | R103 | fail | circuit-proof.md F4; UNI-ROYAL V.3 p.5 (400 V overload) | finding 9.2: up to about 492 V at the clamp, and the surge record omits it. |
+| SURGE-1 | R104 | fail | circuit-proof.md F4; UNI-ROYAL V.3 p.5 (400 V overload) | finding 9.2: up to about 492 V at the clamp, and the surge record omits it. |
+| SURGE-1 | RV101 | fail | circuit-proof.md F4; Littelfuse TMOV series 10/01/19 | F101 in series and 6000 A is ample, but the surge is an assumed 1 to 2 kV, not the 2.5 kV category II figure. Finding 7.36, accepted (z3), S-112. |
+| ESD-1 | J101 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J102 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J103 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J106 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J107 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J108 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J109 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J110 | fail | circuit-proof.md F6; circuit-verdicts.md F17 | Reachable in service, no discharge level or arithmetic. Finding 7.39, closed by acceptance (v). |
+| ESD-1 | J401 | fail | circuit-proof.md F6; review.net J401 | finding 7.39: debug lines reach the controller with no clamp and no service level; closed by (v) |
+| ESD-1 | J402 | fail | DS4260 Rev 7 Table 2; circuit-proof.md B surge row, F6 | finding 7.38: level 4 is met by D401 but leaves 17 to 23 V against 6 V; closed by (f) |
+| ESD-1 | J501 | fail | D501, R502; circuit-proof.md F6; PESD5V0F1BL Table 6 | finding 7.39: a clamp is fitted, but no service-reach discharge level is declared. |
+| ESD-1 | J502 | fail | D503, R504; circuit-proof.md F6; PESD5V0F1BL Table 6 | finding 7.39: no service-reach discharge level is declared. |
+| ESD-1 | J503 | fail | D505, R506; circuit-proof.md F6; PESD5V0F1BL Table 6 | finding 7.39: no service-reach discharge level is declared. |
+| ESD-1 | J520 | fail | D520, R521; circuit-proof.md F6; PESD5V0F1BL Table 6 | finding 7.39: no service-reach level is declared, and the supply pin has no clamp. |
+| ESD-1 | J521 | fail | D521, D522, R523, R524; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pin has no clamp. |
+| ESD-1 | J522 | fail | D525, D526, R527, R528; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pin has no clamp. |
+| ESD-1 | J523 | fail | D529, R531; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pins have no clamp. |
+| ESD-1 | J524 | fail | D530, R534; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pins have no clamp. |
+| ESD-1 | J525 | fail | D531, R537; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pins have no clamp. |
+| ESD-1 | J570 | fail | D570, R570; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pin has no clamp. |
+| ESD-1 | J571 | fail | D571, R574; circuit-proof.md F6 | finding 7.39: no service-reach level is declared, and the supply pin has no clamp. |
+| ESD-1 | J620 | fail | J620; circuit-proof.md F6; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J621 | fail | J621; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J622 | fail | J622; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J623 | fail | J623; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J624 | fail | J624; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J625 | fail | J625; circuit-proof.md F6; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J626 | fail | J626; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J627 | fail | J627; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J628 | fail | J628; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J629 | fail | J629; open-items.md item 14; schematic-review.md closure row 7.39 | finding 7.39: no declared discharge level and no clamp; closed by recorded decision, same cause. |
+| ESD-1 | J630 | fail | circuit-proof.md F6; PESD5V0F1BL 14 Apr 2023; netlist D630, D631 | finding 7.39: clamps are fitted, but no discharge level is declared and the HX711 pins have no rating to compare. |
+| ESD-1 | J635 | fail | circuit-proof.md F6; PESD5V0F1BL 14 Apr 2023; netlist D632, D633 | finding 7.39: same cause as J630. |
+| ESD-1 | J761 | fail | 720 sheet J761; circuit-proof.md F6; clause (v) | No clamp on the header and no declared discharge level; accepted as an internal cable: finding 7.39 |
+| ESD-1 | J791 | fail | circuit-proof.md F6; review.net D791 to D798; earlier-findings 7.39 | finding 7.39: no declared service level or clamping arithmetic for this header; closed by (v). |
+| ESD-1 | J821 | fail | circuit-proof.md F6; review.net D822 to D826; PESD5V0F1BL Table 5 (10 kV), Table 6 (15 V at 2.5 A); earlier-findings 7.37 | finding 7.37: 15 kV air is assumed against a 10 kV clamp, and the clamp voltage is above the pin's 6 V; closed by (v). |
+| ESD-1 | J861 | fail | circuit-proof.md F6; review.net D861, D862; PESD5V0F1BL Tables 5 and 6; earlier-findings 7.37 | finding 7.37: same residue on PE13 and PE14; closed by (v). |
+| ESD-1 | J862 | fail | circuit-proof.md F6; review.net /TANK_LEVEL J862.2 to PE0, no clamp; earlier-findings 7.39 | finding 7.39: pads reach the pin with no clamp and no declared level; closed by (v). |
+| ESD-1 | JP301 | fail | circuit-proof.md F6 | finding 7.39: reached in service with no declared level or clamp; closed by (v) |
+| ESD-1 | JP302 | fail | circuit-proof.md F6 | finding 7.39: as JP301 |
+| ESD-1 | JP303 | fail | circuit-proof.md F6 | finding 7.39: as JP301 |
+| ESD-1 | JP401 | fail | circuit-proof.md F6 | finding 7.39: as JP301 |
+| ESD-1 | JP402 | fail | circuit-proof.md F6 | finding 7.39: as JP301 |
+| ESD-1 | JP791 | fail | circuit-proof.md F6; review.net JP791; earlier-findings 7.39 | finding 7.39: service-reach link with no declared level; closed by (v). |
+| ESD-1 | JP821 | fail | circuit-proof.md F6; review.net JP821; earlier-findings 7.39 | finding 7.39: service-reach link with no declared level; closed by (v). |
+| ESD-1 | SW401 | fail | circuit-proof.md F6; review.net NRST | finding 7.39: service button on NRST with no clamp; closed by (v) |
+| ESD-1 | TP301 | fail | circuit-proof.md F6; review.net TP301 | finding 7.39: bare service pad with no declared level; closed by (v) |
+| ESD-1 | TP302 | fail | circuit-proof.md F6; review.net TP302 | finding 7.39: as TP301 |
+| ESD-1 | TP303 | fail | circuit-proof.md F6; review.net TP303 | finding 7.39: as TP301 |
+| ESD-1 | TP401 | fail | circuit-proof.md F6; review.net TP401 | finding 7.39: as TP301 |
+| ESD-1 | TP402 | fail | circuit-proof.md F6; review.net TP402 | finding 7.39: as TP301 |
+| ESD-1 | TP403 | fail | circuit-proof.md F6; review.net TP403 | finding 7.39: as TP301 |
+| ESD-1 | TP404 | fail | circuit-proof.md F6; review.net TP404 | finding 7.39: as TP301 |
+| ESD-1 | TP405 | fail | circuit-proof.md F6; review.net TP405 | finding 7.39: as TP301 |
+| ESD-1 | TP406 | fail | circuit-proof.md F6; review.net TP406 | finding 7.39: as TP301 |
+| ESD-1 | TP407 | fail | circuit-proof.md F6; review.net TP407 | finding 7.39: as TP301 |
+| ESD-1 | TP408 | fail | circuit-proof.md F6; review.net TP408 | finding 7.39: as TP301 |
+| ESD-1 | TP409 | fail | circuit-proof.md F6; review.net TP409 | finding 7.39: as TP301 |
+| ESD-1 | TP410 | fail | circuit-proof.md F6; review.net TP410 | finding 7.39: as TP301 |
+| ESD-1 | TP411 | fail | DS4260 Rev 7 Table 2; review.net TP411 | finding 7.38: on the D401 line, whose residue is over the pin limit; closed by (f) |
+| ESD-1 | TP412 | fail | DS4260 Rev 7 Table 2; review.net TP412 | finding 7.38: as TP411 |
+| ESD-1 | TP413 | fail | circuit-proof.md F6; review.net TP413 | finding 7.39: as TP301 |
+| TOUCH-1 | K201 | fail | circuit-proof.md F5; open-items.md M24 | Coil-to-contact capacitance is an assumed 10 pF, no maker figure; total estimate 0.236 mA against 0.25 mA. Finding 7.40, accepted (z4), read at M24. |
+| TOUCH-1 | U301 | fail | IRM-20-SPEC 2025-11-21 (<0.25 mA at 277 Vac); circuit-proof.md F5; open-items.md M24 | finding 7.40: 0.236 mA against 0.25 mA, but the maker states no frequency and the limit is not read from the standard; accepted (z4), reading carried |
+| EMSRC-1 | C101 | fail | circuit-proof.md F3; MPX104K31C3KN15600 sheet | X2 filter fitted, but no limit rows held and no maker attenuation. Finding 7.41, carried as item 5.20 of the owner's decision. |
+| EMSRC-1 | U301 | fail | circuit-proof.md F2, F3; IRM-20-SPEC 2025-11-21 (EN 55032 Class B) | finding 7.41: C101 and the module's own filter are ahead of the stage, but no emission limit is held; carried (5.20) |
+| EMSRC-2 | T701 | pass | DS2114 Rev 15 Table 2; circuit-proof.md section D | Snubberless type: 4.5 A/ms without snubber against 0.289 A/ms; D701 holds turn-off to 527 V. |
+| EMSRC-2 | T711 | pass | DS2114 Rev 15 Table 2; circuit-proof.md section D | Snubberless type: 4.5 A/ms without snubber against at most 0.289 A/ms; D711 holds turn-off to 527 V. |
+| EMSRC-3 | /BREW_SCL | fail | U401.92 through R527 220 ohm to J522.3; circuit-proof.md F2 (no U401 row) | finding 7.43: the edge of this off-board line is not judged against an emission limit. |
+| EMSRC-3 | /Controller/USB_DM | fail | circuit-proof.md F2 | finding 7.43: as U401 |
+| EMSRC-3 | /Controller/USB_DP | fail | circuit-proof.md F2 | finding 7.43: as U401 |
+| EMSRC-3 | /Flow, pressure and spare analogue inputs/BREW_SCL_X | fail | R527, J522.3; circuit-proof.md F2 (no U401 row) | finding 7.43: off-board side of the same driven line. |
+| EMSRC-3 | /Flow, pressure and spare analogue inputs/STM_SCL_X | fail | R523, J521.3; circuit-proof.md F2 (no U401 row) | finding 7.43: off-board side of the same driven line. |
+| EMSRC-3 | /Flow, pressure and spare analogue inputs/STM_SDA_X | fail | R524, J521.4; circuit-proof.md F2 (no U401 row) | finding 7.43: off-board side of the same driven line. |
+| EMSRC-3 | /STM_SCL | fail | U401.95 through R523 to J521.3; circuit-proof.md F2 (no U401 row) | finding 7.43: the edge of this off-board line is not judged against an emission limit. |
+| EMSRC-3 | /STM_SDA | fail | U401.96 through R524 to J521.4; circuit-proof.md F2 (no U401 row) | finding 7.43: the edge of this off-board line is not judged against an emission limit. |
+| EMSRC-3 | Q701 | fail | circuit-proof.md F2 | Edge stated, but no emission limit is held to compare it with; carried: finding 7.43 |
+| EMSRC-3 | Q711 | fail | circuit-proof.md F2 | Edge stated, but no emission limit is held to compare it with; carried: finding 7.43 |
+| EMSRC-3 | Q731 | fail | circuit-proof.md F2 | Edge stated, but no emission limit is held to compare it with; carried: finding 7.43 |
+| EMSRC-3 | Q741 | fail | circuit-proof.md F2 | Edge stated, but no emission limit is held to compare it with; carried: finding 7.43 |
+| EMSRC-3 | Q761 | fail | circuit-proof.md F2 | Edge stated, but no emission limit is held to compare it with; carried: finding 7.43 |
+| EMSRC-3 | Q771 | fail | circuit-proof.md F2 | Edge stated, but no emission limit is held to compare it with; carried: finding 7.43 |
+| EMSRC-3 | Q821 | fail | circuit-proof.md F2; earlier-findings 7.43 | finding 7.43: same cause. |
+| EMSRC-3 | Q822 | fail | circuit-proof.md F2; earlier-findings 7.43 | finding 7.43: same cause. |
+| EMSRC-3 | Q823 | fail | circuit-proof.md F2; earlier-findings 7.43 | finding 7.43: same cause. |
+| EMSRC-3 | Q824 | fail | circuit-proof.md F2; earlier-findings 7.43 | finding 7.43: same cause. |
+| EMSRC-3 | T701 | fail | circuit-proof.md F2 | Edge not stated and no emission limit held; carried: finding 7.43 |
+| EMSRC-3 | T711 | fail | circuit-proof.md F2 | Edge not stated and no emission limit held; carried: finding 7.43 |
+| EMSRC-3 | U301 | fail | circuit-proof.md F2 | finding 7.43: edge not stated and no limit rows held; carried (5.22) |
+| EMSRC-3 | U401 | fail | circuit-proof.md F2 (no row for U401) | finding 7.43: outputs that leave the board have no edge or limit statement; carried (5.22) |
+| EMSRC-3 | U601 | fail | circuit-proof.md F2 (U601 row); SBASA56 9.3; netlist F601, F602 | finding 8.44: the maker's beads and emission plots are on record, but no emission limit is held to compare with. |
+| EMSRC-3 | U791 | fail | circuit-proof.md F2; earlier-findings 7.43 | finding 7.43: edges are stated but no CISPR 14.1 limit rows are held to compare with; closed by recorded reason. |
+| DERATE-1 | C601 | pass | derating-policy.yaml, capacitor (PD-ED-1201 Table 1) | Class declared: voltage share 0.6. |
+| DERATE-1 | Controller | pass | derating-policy.yaml classes, with transient clamp entered 2026-12-24 | As Logic supply; D401 and D402 now have a class |
+| DERATE-1 | Current sensing inputs | pass | derating-policy.yaml, class shares and sources | Every class on the sheet has a share. |
+| DERATE-1 | D630 | pass | derating-policy.yaml, transient clamp; owner-sign-off.md S-125 | Class declared: share 1 of the maker's stand-off. |
+| DERATE-1 | F601 | pass | derating-policy.yaml, inductive device | Class declared: voltage 0.5, temperature 0.6. |
+| DERATE-1 | F630 | pass | derating-policy.yaml, resettable fuse | Class declared: share 1. |
+| DERATE-1 | Flow, pressure and spare analogue inputs | pass | derating-policy.yaml, class shares and sources | Also covers integrated circuit, resettable fuse and link classes. |
+| DERATE-1 | Gauge drive | pass | derating-policy.yaml classes resistor, capacitor, semiconductor, transient clamp, integrated circuit, resettable fuse, relay and connector, jumper, test point | Every class on the sheet has voltage, power and temperature shares with a source. |
+| DERATE-1 | Heater LED drive and wall board header | pass | derating-policy.yaml classes | Every class used on the sheet has its shares, each with its source. |
+| DERATE-1 | In-stream temperature converters | pass | derating-policy.yaml, shares and 70 degC ambient | Every part class on the sheet has a share with a stated source. |
+| DERATE-1 | Interlock | pass | derating-policy.yaml classes | Capacitor, resistor, semiconductor, integrated circuit, relay and test point each have sourced shares. |
+| DERATE-1 | J630 | pass | derating-policy.yaml, relay and connector | Class declared: share 1. |
+| DERATE-1 | Knob, tank-level and reed inputs | pass | derating-policy.yaml classes resistor, capacitor, semiconductor, relay and connector, test point | Every class on the sheet has sourced shares. |
+| DERATE-1 | Logic supply | pass | derating-policy.yaml classes (PD-ED-1201 Table 1; owner acceptance 2026-10-29) | Every class on the sheet has its three factors, each with a source or a reason |
+| DERATE-1 | Mains entry and load feed | pass | derating-policy.yaml classes | Capacitor, resistor, connector, fuse, varistor and mains-rated safety part each have sourced shares. |
+| DERATE-1 | Operator panel and indicators | pass | derating-policy.yaml classes resistor, semiconductor, relay and connector, jumper, test point | Every class on the sheet has sourced shares. |
+| DERATE-1 | Pump drives | pass | derating-policy.yaml classes | Every class used on the sheet has voltage, power and temperature shares, each with its source. |
+| DERATE-1 | R601 | pass | derating-policy.yaml, resistor (PD-ED-1201 Table 1) | Class declared: voltage 1, power 0.6. |
+| DERATE-1 | TP602 | pass | derating-policy.yaml, test point | Class declared: share 1. |
+| DERATE-1 | Thermistor inputs | pass | derating-policy.yaml, class shares and sources | Capacitor, resistor, semiconductor, connector and test-point classes each have a share. |
+| DERATE-1 | U601 | pass | derating-policy.yaml, integrated circuit | Class declared: voltage 1, power 0.75, junction 110 degC. |
+| DERATE-1 | U602 | pass | derating-policy.yaml, semiconductor | Class declared: voltage 0.75, power 0.5, junction 110 degC. |
+| DERATE-1 | Valve drives | pass | derating-policy.yaml classes | Every class used on the sheet has voltage, power and temperature shares, each with its source. |
+| DERATE-1 | Y601 | pass | derating-policy.yaml, crystal and oscillator | Class declared: share 1. |
+| DERATE-2 | C101 | pass | MPX104K31C3KN15600 sheet: 310 VAC, 110 degC; derating-policy.yaml mains-rated part share 1 | 253 V rms against 310 VAC; 70 degC air against 110 degC. |
+| DERATE-2 | C201 | pass | CC0603KRX7R9BB104, 50 V | 5.25 V against 30 V. |
+| DERATE-2 | C202 | pass | CC1206KRX7R9BB334, 50 V | At most 10.5 V against 30 V. |
+| DERATE-2 | C203 | pass | GRM31C5C1H104JA01L, 50 V | About 4.4 V against 30 V. |
+| DERATE-2 | C204 | pass | CC1206KRX7R9BB334, 50 V | At most 10.5 V against 30 V. |
+| DERATE-2 | C205 | pass | GRM31C5C1H104JA01L, 50 V | About 4.4 V against 30 V. |
+| DERATE-2 | C206 | pass | CC0603KRX7R9BB104, 50 V | 5.25 V against 30 V. |
+| DERATE-2 | C301 | pass | parts-specification.yaml C301 (50 V X7R); policy 0.6 | 6.75 V at most against 30 V |
+| DERATE-2 | C302 | fail | KNSCHA RST47UF25V036 as quoted in open-items.md M36 (48 mA rms) | finding 8.6: 6.75 V against 15 V is met, but the ripple current is not known; carried to M36 |
+| DERATE-2 | C303 | fail | CL10A106KP8NNNC (10 V); circuit-verdicts.md C303; policy 0.6 | finding 9.8: 5.25 V is inside 6.0 V, but the module trip reaches 6.75 V and the cable surge 10.3 V |
+| DERATE-2 | C304 | pass | Taiyo Yuden LMK212BBJ226MG-T (10 V, 85 degC); policy 0.6 | 3.4 V against 6.0 V; kept 10 mm from U302's tab |
+| DERATE-2 | C305 | pass | Taiyo Yuden LMK212BBJ226MG-T (10 V, 85 degC); policy 0.6 | As C304 |
+| DERATE-2 | C401 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C402 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C403 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C404 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C405 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C406 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C407 | pass | CL10A475KO8NNNC (16 V X5R); policy 0.6 | 3.6 V against 9.6 V; 85 degC part in 70 degC air |
+| DERATE-2 | C408 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C409 | pass | CL10A105KB8NNNC (50 V X5R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C410 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C411 | pass | CL10A105KB8NNNC (50 V X5R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C412 | pass | CL10A225KO8NNNC (16 V X5R); DS12110 Rev 11 Table 112 | 1.4 V against 9.6 V; the capacitance is judged in CAPD-1 |
+| DERATE-2 | C413 | pass | CL10A225KO8NNNC (16 V X5R); DS12110 Rev 11 Table 112 | As C412 |
+| DERATE-2 | C414 | pass | FH 0603CG300J500NT (50 V C0G); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C415 | pass | FH 0603CG300J500NT (50 V C0G); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C416 | pass | CL10C180JB8NNNC (50 V C0G); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C417 | pass | CL10C180JB8NNNC (50 V C0G); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C418 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C419 | pass | CC1206KKX7RCBB472 (1 kV X7R); policy 0.6 | About 247 V after a discharge against 600 V |
+| DERATE-2 | C422 | pass | CC0603KRX7R9BB104 (50 V X7R); policy 0.6 | 3.6 V against 30 V |
+| DERATE-2 | C501 | pass | CL10B473KB8NNNC row (50 V, 125 C); derating-policy.yaml capacitor 0.6 | At most 3.83 V of 30 V. |
+| DERATE-2 | C502 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 3.83 V of 30 V. |
+| DERATE-2 | C503 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 3.83 V of 30 V. |
+| DERATE-2 | C520 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | 5.25 V, 6.75 V at the trip, of 30 V. |
+| DERATE-2 | C521 | pass | Yageo CC X7R sheet (code 9 = 50 V); derating-policy.yaml capacitor 0.6 | 3.4 V of 30 V. |
+| DERATE-2 | C522 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 3.81 V of 30 V. |
+| DERATE-2 | C523 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 3.81 V of 30 V. |
+| DERATE-2 | C524 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 3.81 V of 30 V. |
+| DERATE-2 | C570 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 4.54 V of 30 V. |
+| DERATE-2 | C571 | pass | CL10B473KB8NNNC row; derating-policy.yaml capacitor 0.6 | At most 4.54 V of 30 V. |
+| DERATE-2 | C601 | pass | netlist C601 (50 V); derating-policy.yaml; circuit-proof.md E1.1 | 0.31 V against 30 V. |
+| DERATE-2 | C602 | pass | netlist C602 (50 V); derating-policy.yaml; circuit-proof.md E1.4, E1.7 | 21 mV; under 9 V in a shunt fault, against 30 V. |
+| DERATE-2 | C603 | pass | CC0603KRX7R8BB105 (25 V); SBASA56 6.8 | 3.0 V against 15 V. |
+| DERATE-2 | C604 | pass | CL10B102KB8NNNC (50 V); SBASA56 6.8 | 3.0 V against 30 V. |
+| DERATE-2 | C605 | pass | CC0603KRX7R9BB104 (50 V); SBASA56 6.8 | 3.0 V against 30 V. |
+| DERATE-2 | C606 | pass | 0402B102K500NT (50 V); SBASA56 6.8 | 3.0 V against 30 V. |
+| DERATE-2 | C607 | pass | GRM31C5C1H104JA01 sheet (50 V); SBASA56 6.8 | 3.2 V against 30 V. |
+| DERATE-2 | C608 | pass | CL10B102KB8NNNC (50 V); SBASA56 6.8 | 3.2 V against 30 V. |
+| DERATE-2 | C609 | pass | CL10B102KB8NNNC (50 V); netlist +3V3 | 3.6 V against 30 V. |
+| DERATE-2 | C610 | pass | CC0603KRX7R8BB105 (25 V); netlist +3V3 | 3.6 V against 15 V. |
+| DERATE-2 | C611 | pass | CC0603KRX7R9BB104 (50 V); netlist +3V3 | 3.6 V against 30 V. |
+| DERATE-2 | C612 | pass | CC0603KRX7R9BB104 (50 V); SBASA56 6.1 | 3.5 V at most against 30 V. |
+| DERATE-2 | C630 | pass | netlist C630 (50 V) | 3.6 V against 30 V. |
+| DERATE-2 | C640 | pass | Yageo CC0603KRX7R9BB104 datasheet (50 V, X7R, 125 degC); derating-policy.yaml; circuit-proof.md E3.1a | 2.2 V against 0.6 x 50 = 30 V. |
+| DERATE-2 | C641 | pass | Yageo CC0603KRX7R9BB104 datasheet (50 V, X7R, 125 degC); derating-policy.yaml | 3.6 V against 30 V. |
+| DERATE-2 | C642 | pass | Yageo CC0603KRX7R9BB104 datasheet (50 V, X7R, 125 degC); derating-policy.yaml | 3.6 V against 30 V. |
+| DERATE-2 | C645 | pass | Yageo CC0603KRX7R9BB104 datasheet (50 V, X7R, 125 degC); derating-policy.yaml; circuit-proof.md E3.1a | 2.2 V against 0.6 x 50 = 30 V. |
+| DERATE-2 | C646 | pass | Yageo CC0603KRX7R9BB104 datasheet (50 V, X7R, 125 degC); derating-policy.yaml | 3.6 V against 30 V. |
+| DERATE-2 | C647 | pass | Yageo CC0603KRX7R9BB104 datasheet (50 V, X7R, 125 degC); derating-policy.yaml | 3.6 V against 30 V. |
+| DERATE-2 | C670 | pass | CC0603KRX7R9BB104 (50 V) | Millivolts; 5.25 V at most in a harness fault, against 30 V. |
+| DERATE-2 | C671 | pass | CL21A106KAYNNNE (25 V, X5R to 85 degC) | 5.25 V, or 10.3 V at the rail clamp, against 15 V; 70 degC air. |
+| DERATE-2 | C672 | pass | CC0603KRX7R9BB104 (50 V); Avia HX711 V2.0 | 1.25 V against 30 V. |
+| DERATE-2 | C673 | pass | CC0603KRX7R9BB104 (50 V); netlist +3V3 | 3.6 V against 30 V. |
+| DERATE-2 | C674 | pass | CL05B104KB54PNC (50 V); netlist +5V_WT1 | 5.25 V, or 10.3 V at the rail clamp, against 30 V. |
+| DERATE-2 | C675 | pass | CC0603KRX7R9BB104 (50 V) | As C670. |
+| DERATE-2 | C676 | pass | CL21A106KAYNNNE (25 V, X5R to 85 degC) | As C671. |
+| DERATE-2 | C677 | pass | CC0603KRX7R9BB104 (50 V); Avia HX711 V2.0 | 1.25 V against 30 V. |
+| DERATE-2 | C678 | pass | CC0603KRX7R9BB104 (50 V); netlist +3V3 | 3.6 V against 30 V. |
+| DERATE-2 | C679 | pass | netlist C679 (100 nF 0603, +5V_WT2); CC0603KRX7R9BB104 (50 V) | 5.25 V, or 10.3 V at the rail clamp, against 30 V. |
+| DERATE-2 | C791 | pass | Samsung CL05B104KB54PNC data sheet (voltage code B = 50 V); derating-policy.yaml capacitor 0.6 | 5.25 V, 10.3 V in a surge, against 30 V. |
+| DERATE-2 | C792 | fail | KNSCHA RST47UF16V034 (16 V, 33 mA ripple); open-items.md M35; earlier-findings 7.61 | finding 7.61: 10.3 V in the cable position against 9.6 V, and ripple not proven; closed by (r), carried to M35. |
+| DERATE-2 | C861 | pass | Yageo CC0603KRX7R9BB104 (code 9 = 50 V); derating-policy.yaml capacitor 0.6 | 3.6 V against 30 V. |
+| DERATE-2 | C862 | pass | Yageo CC0603KRX7R9BB104 (50 V); derating-policy.yaml capacitor 0.6 | 3.6 V against 30 V. |
+| DERATE-2 | C863 | pass | Yageo CC0603KRX7R9BB104 (50 V); derating-policy.yaml capacitor 0.6 | 3.6 V against 30 V. |
+| DERATE-2 | D201 | pass | BAT54HT1G Rev. 9 p.1 | 10.5 V against 22.5 V; brief small-charge pulses, negligible mean power. |
+| DERATE-2 | D202 | pass | BAS116 5 Aug 2020 Table 5 | About 5 V against 56 V; negligible mean power. |
+| DERATE-2 | D203 | pass | BAT54HT1G Rev. 9 p.1 | 10.5 V against 22.5 V; brief small-charge pulses, negligible mean power. |
+| DERATE-2 | D204 | pass | BAS116 5 Aug 2020 Table 5 | About 5 V against 56 V; negligible mean power. |
+| DERATE-2 | D205 | pass | BAS116 5 Aug 2020 Table 5; circuit-verdicts.md D205, D206 | 94 mA for one flyback, against 0.5 A for 1 s; 5.25 V reverse against 56 V. |
+| DERATE-2 | D206 | pass | BAS116 5 Aug 2020 Table 5; circuit-verdicts.md D205, D206 | 94 mA for one flyback, against 0.5 A for 1 s; 5.25 V reverse against 56 V. |
+| DERATE-2 | D401 | pass | DS4260 Rev 7 Table 2 (VRM 5.25 V); derating-policy.yaml transient clamp, share 1; owner-sign-off.md S-125 | 5.25 V against 5.25 V at the class share of 1 |
+| DERATE-2 | D402 | pass | Littelfuse SMF6.0A (VR 6.0 V); derating-policy.yaml transient clamp, share 1; owner-sign-off.md S-125 | 5.25 V against 6.0 V |
+| DERATE-2 | D501 | pass | PESD5V0F1BL Table 6 (5.5 V); derating-policy.yaml semiconductor 0.75 | 3.4 V in service of 4.125 V. |
+| DERATE-2 | D502 | pass | BAS70W-04 E Oct 2015 p.1; circuit-proof.md C, cross-short row | 3.4 V of 52.5 V. 1.5 mA of 70 mA, under 1 mW. |
+| DERATE-2 | D503 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.4 V in service of 4.125 V. |
+| DERATE-2 | D504 | pass | BAS70W-04 E Oct 2015 p.1; circuit-proof.md C, cross-short row | 3.4 V of 52.5 V. 1.5 mA of 70 mA. |
+| DERATE-2 | D505 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.4 V in service of 4.125 V. |
+| DERATE-2 | D506 | pass | BAS70W-04 E Oct 2015 p.1; circuit-proof.md C, cross-short row | 3.4 V of 52.5 V. 1.5 mA of 70 mA. |
+| DERATE-2 | D520 | fail | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75, no exception for D520 | finding 7.55: up to 5.25 V on a 5.5 V stand-off against 4.125 V. |
+| DERATE-2 | D521 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.4 V of 4.125 V. |
+| DERATE-2 | D522 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.4 V of 4.125 V. |
+| DERATE-2 | D523 | pass | BAT54W series Rev. 3 limiting values (30 V, 200 mA, 200 mW) | 3.4 V of 22.5 V. Negligible steady current. |
+| DERATE-2 | D524 | pass | BAT54W series Rev. 3 limiting values | 3.4 V of 22.5 V. Negligible steady current. |
+| DERATE-2 | D525 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.4 V of 4.125 V. |
+| DERATE-2 | D526 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.4 V of 4.125 V. |
+| DERATE-2 | D527 | pass | BAT54W series Rev. 3 limiting values | 3.4 V of 22.5 V. Negligible steady current. |
+| DERATE-2 | D528 | pass | BAT54W series Rev. 3 limiting values | 3.4 V of 22.5 V. Negligible steady current. |
+| DERATE-2 | D529 | fail | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75, no exception for D529 | finding 7.55: 4.5 to 5.25 V against 4.125 V. |
+| DERATE-2 | D530 | fail | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75, no exception for D530 | finding 7.55: 4.5 to 5.25 V against 4.125 V. |
+| DERATE-2 | D531 | fail | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75, no exception for D531 | finding 7.55: 4.5 to 5.25 V against 4.125 V. |
+| DERATE-2 | D532 | pass | BAS70W-04 E Oct 2015 p.1 (70 V, 70 mA, 200 mW) | 3.8 V of 52.5 V. Under 0.6 mA. |
+| DERATE-2 | D533 | pass | BAS70W-04 E Oct 2015 p.1 | 3.8 V of 52.5 V. Under 0.6 mA. |
+| DERATE-2 | D534 | pass | BAS70W-04 E Oct 2015 p.1 | 3.8 V of 52.5 V. Under 0.6 mA. |
+| DERATE-2 | D570 | fail | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75, no exception for D570 | finding 7.55: up to 5.25 V against 4.125 V. |
+| DERATE-2 | D571 | fail | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75, no exception for D571 | finding 7.55: up to 5.25 V against 4.125 V. |
+| DERATE-2 | D630 | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); derating-policy.yaml, transient clamp | About 2.5 V; 5.25 V at most, against 5.5 V at share 1. |
+| DERATE-2 | D631 | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); derating-policy.yaml, transient clamp | As D630. |
+| DERATE-2 | D632 | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); derating-policy.yaml, transient clamp | As D630. |
+| DERATE-2 | D633 | pass | PESD5V0F1BL 14 Apr 2023 (VRWM 5.5 V); derating-policy.yaml, transient clamp | As D630. |
+| DERATE-2 | D701 | fail | SMCJ400CA 11/20/15; derating-policy.yaml D701 entry | 357.8 V is 0.895 of 400 V against the 0.75 share; accepted: finding 8.29 |
+| DERATE-2 | D711 | fail | SMCJ400CA 11/20/15; derating-policy.yaml D711 entry | 357.8 V is 0.895 of 400 V against the 0.75 share; accepted: finding 8.29 |
+| DERATE-2 | D731 | pass | JSCJ 1N4148WS Rev A May 2011 | 5.25 V against 75 V (0.75 x 100 V); 54 mA decaying coil current against 300 mA. |
+| DERATE-2 | D741 | pass | JSCJ 1N4148WS Rev A May 2011 | 5.25 V against 75 V (0.75 x 100 V); 54 mA decaying coil current against 300 mA. |
+| DERATE-2 | D791 | fail | PESD5V0F1BL Table 6 (VRWM 5.5 V, VBR 6 V minimum); owner-sign-off.md S-103; earlier-findings 8.34 | finding 8.34: 5.25 V is 95 % of stand-off and the 6.75 V trip level is above it; closed by S-103. |
+| DERATE-2 | D792 | pass | PESD5V0F1BL Table 6 (VRWM 5.5 V); derating-policy.yaml transient clamp, share 1 | 5.25 V against 5.5 V. |
+| DERATE-2 | D793 | pass | PESD5V0F1BL Table 6; derating-policy.yaml transient clamp, share 1 | 5.25 V against 5.5 V. |
+| DERATE-2 | D794 | pass | PESD5V0F1BL Table 6; derating-policy.yaml transient clamp, share 1 | 5.25 V against 5.5 V. |
+| DERATE-2 | D795 | pass | PESD5V0F1BL Table 6; derating-policy.yaml transient clamp, share 1 | 5.25 V at most against 5.5 V. |
+| DERATE-2 | D796 | fail | PESD5V0F1BL Table 6; parts-specification.yaml line 3755 (class semiconductor, 0.75); owner-sign-off.md S-103; earlier-findings 8.34 | finding 8.34: 5.25 V against 4.125 V; closed by S-103, though its class was not changed with the other seven (see finding 9.26). |
+| DERATE-2 | D797 | pass | PESD5V0F1BL Table 6; derating-policy.yaml transient clamp, share 1 | 5.25 V against 5.5 V. |
+| DERATE-2 | D798 | pass | PESD5V0F1BL Table 6; derating-policy.yaml transient clamp, share 1 | 5.25 V against 5.5 V. |
+| DERATE-2 | D821 | pass | 1N4148WS JSCJ Rev A (100 V, 300 mA, 200 mW); derating-policy.yaml semiconductor | 5.25 V against 75 V; at most 53 mA against 150 mA, only at buzzer turn-off. |
+| DERATE-2 | D822 | fail | PESD5V0F1BL Table 6 (VRWM 5.5 V); parts-specification.yaml line 4025; derating-policy.yaml semiconductor 0.75 | finding 9.26: up to 5.25 V against 4.125 V with no exception for this part. |
+| DERATE-2 | D823 | fail | PESD5V0F1BL Table 6; parts-specification.yaml D823; derating-policy.yaml semiconductor 0.75 | finding 9.26: as D822. |
+| DERATE-2 | D824 | fail | PESD5V0F1BL Table 6; parts-specification.yaml D824; derating-policy.yaml semiconductor 0.75 | finding 9.26: as D822. |
+| DERATE-2 | D825 | fail | PESD5V0F1BL Table 6; parts-specification.yaml D825; derating-policy.yaml semiconductor 0.75 | finding 9.26: as D822. |
+| DERATE-2 | D826 | fail | PESD5V0F1BL Table 6; parts-specification.yaml D826; derating-policy.yaml semiconductor 0.75 | finding 9.26: as D822. |
+| DERATE-2 | D861 | pass | PESD5V0F1BL Table 6 (VRWM 5.5 V); derating-policy.yaml semiconductor 0.75 | 3.6 V against 4.125 V. |
+| DERATE-2 | D862 | pass | PESD5V0F1BL Table 6; derating-policy.yaml semiconductor 0.75 | 3.6 V against 4.125 V. |
+| DERATE-2 | F101 | fail | SCT520(P) V1.0; derating-policy.yaml accepted_exceptions F101; circuit-proof.md F101 duty | 357.8 V against 353.55 V, and 10 A against 9.2 A at 70 degC. Finding 7.44, closed by (c2) and (x). |
+| DERATE-2 | F301 | fail | Hongda 40T 2025-04-03 (250 VAC, 1000 A); derating-policy.yaml accepted_exceptions F301 | finding 8.4: 357.8 V against 353.55 V, signed exception; 0.426 A against 0.94 A is met |
+| DERATE-2 | F401 | pass | Bourns MF-MSMF050-2 derating table (0.44 A at 40 degC, 15 V); circuit-proof.md B USB budget | 0.344 A on the bench against 0.44 A; cable power is a bench state only |
+| DERATE-2 | F520 | pass | Bourns MF-NSMF Rev. AF 09/26 (30 V, hold 0.08 A at 70 C, Imax 10 A) | 3 mA transducer. Short 2.67 A. |
+| DERATE-2 | F521 | fail | Bourns MF-NSMF Rev. AF 09/26 (hold 0.08 A at 70 C); circuit-proof.md C, short-safe 3.3 V feeds; bring-up/C.yaml line 70 | finding 9.16: the display's supply current is in no record. It is allowed the pressure sensor's 3 mA. |
+| DERATE-2 | F522 | pass | Bourns MF-NSMF Rev. AF 09/26; R542 DNP | 3.4 V of 30 V. Carries no load with the link out. |
+| DERATE-2 | F523 | pass | Bourns MF-NSMF Rev. AF 09/26; R543 DNP | 3.4 V of 30 V. Carries no load with the link out. |
+| DERATE-2 | F524 | pass | Bourns MF-NSMF Rev. AF 09/26; R544 DNP | 3.4 V of 30 V. Carries no load with the link out. |
+| DERATE-2 | F525 | pass | Bourns MF-NSMF Rev. AF 09/26; circuit-proof.md C, short-safe 5 V feeds | 15 mA of 80 mA at 70 C. Short 3.6 A of 10 A. |
+| DERATE-2 | F526 | pass | Bourns MF-NSMF Rev. AF 09/26; circuit-proof.md C, short-safe 5 V feeds | 20 mA of 120 mA at 70 C. Short 7.5 A of 10 A. |
+| DERATE-2 | F527 | pass | Bourns MF-NSMF Rev. AF 09/26; circuit-proof.md C, short-safe 5 V feeds | 20 mA of 120 mA at 70 C. Short 7.5 A of 10 A. |
+| DERATE-2 | F528 | pass | Bourns MF-NSMF Rev. AF 09/26; circuit-proof.md C, short-safe 5 V feeds | 20 mA of 120 mA at 70 C. Short 7.5 A of 10 A. |
+| DERATE-2 | F570 | pass | Bourns MF-NSMF Rev. AF 09/26; circuit-proof.md C, short-safe 5 V feeds | 30 mA of 120 mA at 70 C. Short 7.5 A of 10 A. |
+| DERATE-2 | F571 | pass | Bourns MF-NSMF Rev. AF 09/26; circuit-proof.md C, short-safe 5 V feeds | 30 mA of 120 mA at 70 C. Short 7.5 A of 10 A. |
+| DERATE-2 | F601 | pass | FCM1608KF-601T05 (500 mA, -40 to 125 degC); derating-policy.yaml | A few mA of 500 mA; 70 degC against 0.6 x 125 = 75 degC. |
+| DERATE-2 | F602 | pass | FCM1608KF-601T05 (500 mA, -40 to 125 degC); derating-policy.yaml | As F601. |
+| DERATE-2 | F630 | pass | Bourns MF-NSMF Rev V 07/17 (0.08 A at 70 degC, 30 V, 10 A) | 45.7 mA at most (120 ohm bridge) of 80 mA; 10.3 V of 30 V; short 3.9 A of 10 A. |
+| DERATE-2 | F635 | pass | Bourns MF-NSMF Rev V 07/17 (0.08 A at 70 degC, 30 V, 10 A) | As F630. |
+| DERATE-2 | F701 | fail | SETfuse SCT520 sheet; derating-policy.yaml F701 entry | 357.8 V against 353.55 V peak; accepted. Current 0.46 A against 0.736 A is met: finding 7.44 |
+| DERATE-2 | F702 | fail | LTC2410TSK sheet Rev 2020 p.1, p.2; derating-policy.yaml F702 entry | 357.8 V against 353.55 V peak, accepted: finding 8.28. The 50 mA type is outside the approved 0.1 A to 15 A range: finding 9.22 |
+| DERATE-2 | F711 | fail | SETfuse SCT520 sheet; derating-policy.yaml F711 entry | 357.8 V against 353.55 V peak; accepted. Current 0.19 A against 0.46 A is met: finding 7.44 |
+| DERATE-2 | F712 | fail | LTC2410TSK sheet Rev 2020 p.1, p.2; derating-policy.yaml F712 entry | 357.8 V against 353.55 V peak, accepted: finding 8.28. The 50 mA type is outside the approved 0.1 A to 15 A range: finding 9.22 |
+| DERATE-2 | F731 | fail | SETfuse SCT520 sheet; derating-policy.yaml F731 entry | 357.8 V against 353.55 V peak; accepted. Current 0.203 A against 0.46 A is met: finding 7.44 |
+| DERATE-2 | F761 | pass | Bourns MF-NSMF Rev V | 59 mA at most against 0.12 A hold at 70 degC; 5.25 V against 24 V. |
+| DERATE-2 | F791 | pass | Bourns MF-NSMF data sheet, NSMF020 (24 V, hold 0.12 A at 70 degC, Imax 10 A); circuit-proof.md 'short-safe 5 V feeds' | 72 mA against 120 mA at 70 degC; at most 10.3 V against 24 V. |
+| DERATE-2 | FB301 | pass | TAI-TECH FCM1608KF-601T05 (500 mA) | About 4 mA |
+| DERATE-2 | FID1 | pass | Sheet 101, Fiducial symbol | No electrical rating to derate. |
+| DERATE-2 | FID2 | pass | Sheet 101, Fiducial symbol | No electrical rating to derate. |
+| DERATE-2 | FID3 | pass | Sheet 101, Fiducial symbol | No electrical rating to derate. |
+| DERATE-2 | H1 | pass | Sheet 101, MountingHole symbol | No electrical rating to derate. |
+| DERATE-2 | H2 | pass | Sheet 101, MountingHole symbol | No electrical rating to derate. |
+| DERATE-2 | H3 | pass | Sheet 101, MountingHole symbol | No electrical rating to derate. |
+| DERATE-2 | H4 | pass | Sheet 101, MountingHole symbol | No electrical rating to derate. |
+| DERATE-2 | H5 | pass | Sheet 101, ToolingHole symbol | No electrical rating to derate. |
+| DERATE-2 | H6 | pass | Sheet 101, ToolingHole symbol | No electrical rating to derate. |
+| DERATE-2 | J101 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | 10.96 A with no maker current rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J102 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | Up to 15 A in the fuse band, no maker current rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J103 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | 11.01 A with no maker current rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J106 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | Small valve current, but no maker rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J107 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | 0.46 A, but no maker rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J108 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | 0.19 A, but no maker rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J109 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | Small valve current, but no maker rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J110 | fail | TE C-63849 Rev. F1, as cited in circuit-verdicts.md F9; open-items.md M18 | 10.18 A with no maker current rating. Finding 7.45, accepted (z10), read at M18. |
+| DERATE-2 | J401 | fail | parts-specification.yaml J401 (class none, drawing only); derating-policy.yaml lines 44-45 | finding 8.13: no maker rating to compare with; closed because the policy holds such a part to no figure |
+| DERATE-2 | J402 | pass | JST B5B-XH-A sheet (3 A, 250 V) | 0.344 A and 5.25 V |
+| DERATE-2 | J501 | pass | JST XH sheet p.1 (3 A, 250 V, 85 C) | Under 1 mA, 3.4 V, 70 C air. |
+| DERATE-2 | J502 | pass | JST XH sheet p.1 | Under 1 mA, 3.4 V, 70 C air. |
+| DERATE-2 | J503 | pass | JST XH sheet p.1 | Under 1 mA, 3.4 V, 70 C air. |
+| DERATE-2 | J520 | pass | JST XH sheet p.1; F525 | 15 mA of 3 A. A cable short is ended by F525. |
+| DERATE-2 | J521 | pass | JST XH sheet p.1; F520 | 3 mA of 3 A. Short 2.67 A at most, ended by F520. |
+| DERATE-2 | J522 | pass | JST XH sheet p.1; F521 | F521 trips at 0.29 A, so any lasting load is far below 3 A. |
+| DERATE-2 | J523 | pass | JST XH sheet p.1; F526 | 20 mA of 3 A. A cable short is ended by F526. |
+| DERATE-2 | J524 | pass | JST XH sheet p.1; F527 | 20 mA of 3 A. A cable short is ended by F527. |
+| DERATE-2 | J525 | pass | JST XH sheet p.1; F528 | 20 mA of 3 A. A cable short is ended by F528. |
+| DERATE-2 | J570 | pass | JST XH sheet p.1; F570 | 30 mA of 3 A. A cable short is ended by F570. |
+| DERATE-2 | J571 | pass | JST XH sheet p.1; F571 | 30 mA of 3 A. A cable short is ended by F571. |
+| DERATE-2 | J620 | fail | J620; datasheets/XH-4PA.txt ZR20171018-204 A/0; parts-specification.yaml | finding 9.13: the 3 A 250 V rating is not in the fitted part's sheet. |
+| DERATE-2 | J621 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.5 | At most 4.6 mA of 3 A; 70 of 105 degC. |
+| DERATE-2 | J622 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.5 | Under 5 mA of 3 A; 70 of 105 degC. |
+| DERATE-2 | J623 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.4, E3.5 | Under 5 mA, 52 mA in a fault, of 3 A; 70 of 105 degC. |
+| DERATE-2 | J624 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.5 | Under 5 mA of 3 A; 70 of 105 degC. |
+| DERATE-2 | J625 | fail | J625; datasheets/XH-4PA.txt ZR20171018-204 A/0; parts-specification.yaml | finding 9.13: the 3 A 250 V rating is not in the fitted part's sheet. |
+| DERATE-2 | J626 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.5 | At most 4.6 mA of 3 A; 70 of 105 degC. |
+| DERATE-2 | J627 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.5 | Under 5 mA of 3 A; 70 of 105 degC. |
+| DERATE-2 | J628 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.4, E3.5 | Under 5 mA, 52 mA in a fault, of 3 A; 70 of 105 degC. |
+| DERATE-2 | J629 | pass | XFCN PZ254V-11-XX Rev A1; derating-policy.yaml; circuit-proof.md E3.5 | Under 5 mA of 3 A; 70 of 105 degC. |
+| DERATE-2 | J630 | pass | schematic-review.md round 8, DERATE-2 J630 (KH-PH-5P-Z drawing A2001-NA rev A: 2 A, 250 V, -25 to 85 degC) | Under 46 mA of 2 A and 5.25 V of 250 V; F630 limits a short; 70 degC under 85 degC. |
+| DERATE-2 | J635 | pass | schematic-review.md round 8, DERATE-2 J635 (KH-PH-5P-Z drawing A2001-NA rev A: 2 A, 250 V, -25 to 85 degC) | As J630, with F635. |
+| DERATE-2 | J761 | pass | JST XH sheet p.1 | 0.06 A and 5.25 V against 3 A and 250 V; rated to 85 degC. |
+| DERATE-2 | J791 | pass | Molex 35362-0950 product page, molex.com (2.0 A, 125 V, -40 to +105 degC); circuit-proof.md gauge feed row | 72 mA supply and at most 29.5 mA elsewhere; a supply short is ended by F791. |
+| DERATE-2 | J821 | fail | Molex 35362-0950 product page, molex.com (2.0 A, 125 V); review.net J821.7 | finding 9.25: a harness short on pin 7 is not limited below 2 A. Normal load of 135 mA is inside the rating. |
+| DERATE-2 | J861 | pass | JST PH B4B-PH-K-S data sheet (2 A, 100 V, -25 to +85 degC); circuit-proof.md knob row | 1.64 mA and 3.6 V per contact; 70 degC air. |
+| DERATE-2 | J862 | fail | circuit-proof.md 'Knob microswitch and tank reed contact resistance and wetting' (no); open-items.md M30; earlier-findings 7.63 | finding 7.63: the reed has no contact rating or minimum load on record; carried to M30. |
+| DERATE-2 | JP301 | pass | XFCN PZ254V-11-03P sheet (3 A, 500 V AC withstand); circuit-proof.md rail budget | 1.078 A against 3 A; the 6.4 A overload was accepted 2026-10-29 |
+| DERATE-2 | JP302 | pass | XFCN PZ254V-11-02P sheet (3 A) | 0.301 A against 3 A |
+| DERATE-2 | JP303 | pass | owner-sign-off.md S-113, S-120; parts-specification.yaml JP303 (fitted: no) | Bare holes, no link fitted, so no part is stressed |
+| DERATE-2 | JP401 | pass | XFCN PZ254V-11-02P sheet (3 A) | 0.36 mA through R401 |
+| DERATE-2 | JP402 | pass | XFCN PZ254V-11-02P sheet (3 A) | 25 mA at most through R402 |
+| DERATE-2 | JP761 | fail | parts-specification.yaml:3313-3328; circuit-verdicts.md:470 | The 3 A in the verdict has no maker's sheet for the fitted header or jumper: finding 9.21 |
+| DERATE-2 | JP791 | pass | schematic-review.md lines 6560 and 9932 quoting the JXTCONN PH2.54 drawing (3 A, 1000 V, 105 degC); derating-policy.yaml jumper | 72 mA behind F791 against 3 A. |
+| DERATE-2 | JP821 | fail | schematic-review.md lines 6560 and 9932 quoting the JXTCONN drawing (3 A); review.net JP821 | finding 9.25: the same short current passes the link. Normal load of 135 mA is inside 3 A. |
+| DERATE-2 | K201 | pass | HF115F-I 2020 Rev. 1.00 p.201: 16 A 250 VAC at 85 degC, 440 VAC, coil 7.5 V; circuit-proof.md K201 contact | 10.96 A sustained, 15 A in the fuse band, against 16 A; coil 5.25 V against 7.5 V. |
+| DERATE-2 | K731 | fail | HF32FA-G sheet; derating-policy.yaml K731 entry | 357.8 V against 353.55 V peak on the contacts; accepted. 0.203 A against 10 A and coil 5.25 V against 8.5 V are met: finding 7.44 |
+| DERATE-2 | K741 | fail | HF32FA-G sheet; derating-policy.yaml K741 entry | 357.8 V against 353.55 V peak on the contacts; accepted. 0.203 A against 10 A and coil 5.25 V against 8.5 V are met: finding 7.44 |
+| DERATE-2 | NT601 | pass | netlist NT601 (copper net tie) | No bought part and no maker rating; carries only measurement-reference current. |
+| DERATE-2 | Q201 | pass | NX3008NBK 5 Nov 2022 Tables 5 and 6; circuit-verdicts.md Q201, Q202 | 21.4 V against 22.5 V; 94 mA against 250 mA at 100 degC; about 22 mW. |
+| DERATE-2 | Q202 | pass | NX3008NBK 5 Nov 2022 Tables 5 and 6; circuit-verdicts.md Q201, Q202 | 21.4 V against 22.5 V; 94 mA against 250 mA at 100 degC; about 22 mW. |
+| DERATE-2 | Q701 | pass | AO3400A Rev 3.1 p.1, p.2 | 5.25 V against 22.5 V; 29.5 mA at most, under 1 mW against 0.45 W. |
+| DERATE-2 | Q711 | pass | AO3400A Rev 3.1 p.1, p.2 | 5.25 V against 22.5 V; 29.5 mA at most, under 1 mW against 0.45 W. |
+| DERATE-2 | Q731 | pass | AO3400A Rev 3.1 p.1, p.2 | 6.3 V against 22.5 V; 54 mA, under 1 mW against 0.45 W. |
+| DERATE-2 | Q741 | pass | AO3400A Rev 3.1 p.1, p.2 | 6.3 V against 22.5 V; 54 mA, under 1 mW against 0.45 W. |
+| DERATE-2 | Q761 | pass | AO3400A Rev 3.1 p.1, p.2 | 5.25 V against 22.5 V; 29.5 mA at most, under 1 mW against 0.45 W. |
+| DERATE-2 | Q771 | pass | AO3400A Rev 3.1 p.1, p.2 | 5.25 V against 22.5 V; 29.5 mA at most, under 1 mW against 0.45 W. |
+| DERATE-2 | Q821 | pass | AO3400A Rev 3.1 July 2023 (30 V, 4.7 A at 70 degC, VGS 12 V); derating-policy.yaml semiconductor | 5.25 V against 22.5 V, 0.48 mA, gate 3.6 V against 9 V. |
+| DERATE-2 | Q822 | fail | AO3401A Rev 3.1 Dec 2023 (-3.2 A at 70 degC, share 0.5 = 1.6 A); review.net Q822.3 | finding 9.25: a rail short is limited only by the supply module. Normal load of 135 mA is inside 1.6 A. |
+| DERATE-2 | Q823 | pass | AO3400A Rev 3.1; circuit-proof.md buzzer row | 6.3 V against 22.5 V; at most 53 mA against 2.35 A. |
+| DERATE-2 | Q824 | pass | AO3400A Rev 3.1; circuit-proof.md low-water row | 5.25 V against 22.5 V; at most 29.5 mA against 2.35 A. |
+| DERATE-2 | R101 | pass | UNI-ROYAL V.3 p.4, p.5; circuit-verdicts.md R101 to R104 | About 179 V peak against 200 V; 10.6 mW against 150 mW. |
+| DERATE-2 | R102 | pass | UNI-ROYAL V.3 p.4, p.5; derating-policy.yaml accepted_exceptions R102 | About 179 V peak against 200 V; 10.6 mW against 150 mW. |
+| DERATE-2 | R103 | pass | UNI-ROYAL V.3 p.4, p.5; circuit-verdicts.md R101 to R104 | About 179 V peak against 200 V; 10.6 mW against 150 mW. |
+| DERATE-2 | R104 | pass | UNI-ROYAL V.3 p.4, p.5; derating-policy.yaml accepted_exceptions R104 | About 179 V peak against 200 V; 10.6 mW against 150 mW. |
+| DERATE-2 | R105 | pass | WSK2512 doc 30108 04-Apr-2022 p.1, P70 1.0 W | 0.225 W at 15 A against 0.6 W. |
+| DERATE-2 | R201 | pass | 0603WAF1003T5E, 75 V, 100 mW | At most 3.6 V, 0.13 mW. |
+| DERATE-2 | R202 | pass | CL10B103KB8NNNC, 50 V (a 10 nF capacitor) | 3.6 V against 30 V. |
+| DERATE-2 | R203 | pass | 0603WAF2703T5E, 75 V, 100 mW | About 4.4 V, 0.1 mW. |
+| DERATE-2 | R204 | pass | 0603WAF2703T5E, 75 V, 100 mW | About 4.4 V, 0.1 mW. |
+| DERATE-2 | R205 | pass | 0603WAF1003T5E, 75 V, 100 mW | At most 5.25 V, 0.28 mW. |
+| DERATE-2 | R206 | pass | 0603WAF1003T5E, 75 V, 100 mW | At most 5.25 V, 0.28 mW. |
+| DERATE-2 | R207 | pass | 0603WAF1001T5E, 100 mW; circuit-verdicts.md R207 | Under 0.1 mW in service, 13 mW with R202 shorted, against 60 mW. |
+| DERATE-2 | R208 | pass | 0603WAF1003T5E, 75 V, 100 mW; circuit-verdicts.md R208 | 5.25 V, 0.28 mW. |
+| DERATE-2 | R301 | pass | UNI-ROYAL thick film sheet, 0603 row (0 ohm, 1 A) | About 4 mA |
+| DERATE-2 | R302 | pass | UNI-ROYAL thick film sheet, 0603 row (0 ohm, 1 A) | Reference current only, under 10 mA |
+| DERATE-2 | R401 | pass | UNI-ROYAL thick film sheet, 0603 row (1/10 W, 75 V); policy 0.6 | 1.3 mW against 60 mW |
+| DERATE-2 | R402 | fail | UNI-ROYAL thick film sheet, 0603 row (1/10 W); circuit-proof.md B VTref row; policy 0.6 | finding 9.9: 0.14 W with +3V3 shorted and a 5.5 V probe, against 60 mW allowed and 100 mW rated |
+| DERATE-2 | R403 | pass | UNI-ROYAL thick film sheet, 1206 row (200 V working, 400 V overload) | 5.25 V working; about 247 V for a moment after a discharge, under the overload rating |
+| DERATE-2 | R501 | pass | UNI-ROYAL V.3 sections 6, 7 (0603, 100 mW); circuit-verdicts.md R501 | 1.3 mW of 60 mW. |
+| DERATE-2 | R502 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R502 | 1.7 mW of 60 mW. |
+| DERATE-2 | R503 | pass | UNI-ROYAL V.3 sections 6, 7 (0402, 62.5 mW, 50 V) | 1.3 mW of 37.5 mW. |
+| DERATE-2 | R504 | pass | UNI-ROYAL V.3 section 6 (100 mW) | 1.7 mW of 60 mW. |
+| DERATE-2 | R505 | pass | UNI-ROYAL V.3 sections 6, 7 (0402, 62.5 mW, 50 V) | 1.3 mW of 37.5 mW. |
+| DERATE-2 | R506 | pass | UNI-ROYAL V.3 sections 6, 7 (0402, 62.5 mW, 50 V) | 1.7 mW of 37.5 mW. |
+| DERATE-2 | R520 | pass | UNI-ROYAL V.3 section 6 (100 mW) | 3.4 V across 10k at most: 1.2 mW of 60 mW. |
+| DERATE-2 | R521 | pass | UNI-ROYAL V.3 section 6 (100 mW) | Buffer input leakage and C520 charging only, far below 60 mW. |
+| DERATE-2 | R522 | pass | dnp yes on the Flow sheet; owner-sign-off.md S-120 | Not fitted, no stress. |
+| DERATE-2 | R523 | pass | UNI-ROYAL V.3 section 6 (100 mW) | Bus current near 1.5 mA: under 1 mW of 60 mW. |
+| DERATE-2 | R524 | pass | UNI-ROYAL V.3 section 6 (100 mW) | Bus current near 1.5 mA: under 1 mW of 60 mW. |
+| DERATE-2 | R525 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R525 | 6 mW of 60 mW. |
+| DERATE-2 | R526 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R526 | 6 mW of 60 mW. |
+| DERATE-2 | R527 | pass | 0603WAF2200T5E, UNI-ROYAL V.3 section 6 (100 mW); circuit-proof.md C, Display port | 53 mW of 60 mW with the lead shorted. |
+| DERATE-2 | R528 | pass | UNI-ROYAL V.3 section 6 (100 mW) | Lead short is limited by R530 to 1.5 mA: under 1 mW of 60 mW. |
+| DERATE-2 | R529 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R529 | 6 mW of 60 mW. |
+| DERATE-2 | R530 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R530 | 6 mW of 60 mW. |
+| DERATE-2 | R531 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R531 | 1 mW of 60 mW. |
+| DERATE-2 | R532 | pass | UNI-ROYAL V.3 section 6 (100 mW) | 1 mW of 60 mW. |
+| DERATE-2 | R533 | pass | UNI-ROYAL V.3 section 6 (100 mW) | 1 mW at most of 60 mW. |
+| DERATE-2 | R534 | pass | UNI-ROYAL V.3 section 6 (100 mW) | 1 mW of 60 mW. |
+| DERATE-2 | R535 | pass | UNI-ROYAL V.3 section 6 (100 mW) | 1 mW of 60 mW. |
+| DERATE-2 | R536 | pass | UNI-ROYAL V.3 section 6 (100 mW); DS12110 Rev 11 Table 110 | 1 mW in service. With PA6 driven by the bootloader, 11.6 mW at most. |
+| DERATE-2 | R537 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R537 | 1 mW of 60 mW. |
+| DERATE-2 | R538 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R538 | 1 mW of 60 mW. |
+| DERATE-2 | R539 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md R539 | 1 mW at most of 60 mW. |
+| DERATE-2 | R540 | pass | 1206W4F0000T5E, UNI-ROYAL V.3 section 7 (2 A, 10 A overload) | 3 mA in service. Short 2.67 A for 0.2 s at most. |
+| DERATE-2 | R541 | pass | 1206W4F0000T5E, UNI-ROYAL V.3 section 7 (2 A, 10 A overload) | F521 bounds any lasting current to 0.29 A. Short 2.67 A. |
+| DERATE-2 | R542 | pass | dnp yes on the Flow sheet; owner-sign-off.md S-120 | Not fitted, no stress. |
+| DERATE-2 | R543 | pass | dnp yes on the Flow sheet; owner-sign-off.md S-120 | Not fitted, no stress. |
+| DERATE-2 | R544 | pass | dnp yes on the Flow sheet; owner-sign-off.md S-120 | Not fitted, no stress. |
+| DERATE-2 | R545 | pass | UNI-ROYAL V.3 section 6 (100 mW); circuit-verdicts.md FLOW_IN and R545 | 59.8 mW of 60 mW in bootloader contention, near zero in service. |
+| DERATE-2 | R570 | pass | UNI-ROYAL V.3 sections 6, 7 (0402, 62.5 mW, 50 V); circuit-verdicts.md R570 | 1 mW of 37.5 mW. |
+| DERATE-2 | R571 | pass | UNI-ROYAL V.3 sections 6, 7 (0402); circuit-verdicts.md R571 | 1 mW of 37.5 mW. |
+| DERATE-2 | R572 | pass | dnp yes on the Current sheet; owner-sign-off.md S-120 | Not fitted, no stress. |
+| DERATE-2 | R573 | pass | UNI-ROYAL V.3 sections 6, 7 (0402); DS12110 Rev 11 Table 110 | 1 mW in service. With PA2 driven by the bootloader, 11.6 mW at most of 37.5 mW. |
+| DERATE-2 | R574 | pass | UNI-ROYAL V.3 sections 6, 7 (0402); circuit-verdicts.md R574 | 1 mW of 37.5 mW. |
+| DERATE-2 | R575 | pass | UNI-ROYAL V.3 sections 6, 7 (0402); circuit-verdicts.md R575 | 1 mW of 37.5 mW. |
+| DERATE-2 | R576 | pass | dnp yes on the Current sheet; owner-sign-off.md S-120 | Not fitted, no stress. |
+| DERATE-2 | R577 | pass | UNI-ROYAL V.3 sections 6, 7 (0402); circuit-verdicts.md R577 | 1 mW at most of 37.5 mW. |
+| DERATE-2 | R601 | pass | circuit-proof.md E1.3 (FRC sheet FJ-JS-3001-V3.0 p.4-5: 1 W, 200 V) | 84.3 V rms of 200 V; 23.9 mW of 600 mW. |
+| DERATE-2 | R602 | pass | circuit-proof.md E1.3 (FRC sheet FJ-JS-3001-V3.0 p.4-5: 1 W, 200 V) | As R601. |
+| DERATE-2 | R603 | pass | circuit-proof.md E1.3 (FRC sheet FJ-JS-3001-V3.0 p.4-5: 1 W, 200 V) | As R601. |
+| DERATE-2 | R604 | pass | circuit-proof.md E1.3 (UNI-ROYAL 0603, 100 mW) | 62.7 uW of 60 mW. |
+| DERATE-2 | R605 | pass | 0603WAF499JT5E (100 mW); circuit-proof.md E1.1 | 0.4 mA at most: microwatts of 60 mW. |
+| DERATE-2 | R606 | pass | 0603WAF499JT5E (100 mW); netlist R606 | Input bias current only: microwatts of 60 mW. |
+| DERATE-2 | R607 | pass | 0603WAF4700T5E (100 mW); circuit-proof.md E1.7 | 41 mW in a shunt fault against 60 mW; the pin current is finding 8.37's subject. |
+| DERATE-2 | R608 | pass | 0603WAF4700T5E (100 mW); netlist R608 | Input bias current only. |
+| DERATE-2 | R609 | pass | 0603WAF330JT5E (100 mW); circuit-proof.md E1.9 | Clock edge current into a few pF: a few mW of 60 mW. |
+| DERATE-2 | R610 | pass | 0603WAF330JT5E (100 mW); circuit-proof.md E1.8 | SPI edge current only: a few mW of 60 mW. |
+| DERATE-2 | R611 | pass | 0603WAF330JT5E (100 mW); circuit-proof.md E1.8 | As R610. |
+| DERATE-2 | R612 | pass | 0603WAF330JT5E (100 mW); circuit-proof.md E1.8 | As R610. |
+| DERATE-2 | R613 | pass | 0603WAF330JT5E (100 mW); circuit-proof.md E1.8 | As R610; 20 mA of contention would be 13 mW of 60 mW. |
+| DERATE-2 | R614 | pass | 0603WAF1003T5E (100 mW); netlist +3V3 | 3.6 V across 100 kohm: 0.13 mW of 60 mW. |
+| DERATE-2 | R615 | pass | 0603WAF1003T5E (100 mW); netlist +3V3 | 0.13 mW of 60 mW. |
+| DERATE-2 | R630 | pass | circuit-proof.md E2.2 (HP series p.14-15: HP12 2 W, 300 V) | 126.5 V rms of 300 V; 275 mW of 1.2 W; 1101 mW with R631 shorted. |
+| DERATE-2 | R631 | pass | circuit-proof.md E2.2 (HP series p.14-15: HP12 2 W, 300 V) | As R630. |
+| DERATE-2 | R632 | pass | 0603WAF2202T5E (100 mW); netlist +3V3 | 3.6 V across 22 kohm: 0.6 mW of 60 mW. |
+| DERATE-2 | R640 | pass | Yageo RT series V.16 (May 06, 2025) p.5 Table 2, p.6 (Mouser copy); circuit-proof.md E3.5 | 1.0 mW against 60 mW (0.6 x 1/10 W at 70 degC); 2.06 V of 75 V. |
+| DERATE-2 | R641 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 0.13 mW against 60 mW; 3.6 V of 75 V. |
+| DERATE-2 | R643 | pass | Yageo RT series V.16 (May 06, 2025) p.5 Table 2, p.6 (Mouser copy); circuit-proof.md E3.5 | 9.0 mW against 60 mW; 2.06 V of 75 V. |
+| DERATE-2 | R645 | pass | Yageo RT series V.16 (May 06, 2025) p.5 Table 2, p.6 (Mouser copy); circuit-proof.md E3.5 | 1.0 mW against 60 mW (0.6 x 1/10 W at 70 degC); 2.06 V of 75 V. |
+| DERATE-2 | R646 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 0.13 mW against 60 mW; 3.6 V of 75 V. |
+| DERATE-2 | R648 | pass | Yageo RT series V.16 (May 06, 2025) p.5 Table 2, p.6 (Mouser copy); circuit-proof.md E3.5 | 9.0 mW against 60 mW; 2.06 V of 75 V. |
+| DERATE-2 | R649 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 10M: microwatts; 5.25 V in a fault of 75 V. |
+| DERATE-2 | R650 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 10M: microwatts; 5.25 V in a fault of 75 V. |
+| DERATE-2 | R651 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 10M: microwatts; 5.25 V in a fault of 75 V. |
+| DERATE-2 | R652 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 10M: microwatts; 5.25 V in a fault of 75 V. |
+| DERATE-2 | R653 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 10M: microwatts; 5.25 V in a fault of 75 V. |
+| DERATE-2 | R654 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; derating-policy.yaml | 10M: microwatts; 5.25 V in a fault of 75 V. |
+| DERATE-2 | R655 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; signal-study.md section 2 | Carries only the charging current of two logic inputs, a few mW at most against 60 mW; under 3.6 V of 75 V. |
+| DERATE-2 | R656 | pass | UNI-ROYAL thick film V.3 p.4 sec 6, p.5 sec 7; signal-study.md section 2 | Carries only the charging current of two logic inputs, a few mW at most against 60 mW; under 3.6 V of 75 V. |
+| DERATE-2 | R670 | pass | 0603WAF1000T5E (100 mW); circuit-proof.md E4.3 | No steady current; microwatts of 60 mW. |
+| DERATE-2 | R671 | pass | 0603WAF1000T5E (100 mW); circuit-proof.md E4.3 | As R670. |
+| DERATE-2 | R672 | pass | 0603WAF1003T5E (100 mW); netlist /WT1_CLK | 0.13 mW of 60 mW. |
+| DERATE-2 | R675 | pass | 0603WAF1000T5E (100 mW); circuit-proof.md E4.3 | As R670. |
+| DERATE-2 | R676 | pass | 0603WAF1000T5E (100 mW); circuit-proof.md E4.3 | As R670. |
+| DERATE-2 | R677 | pass | 0603WAF1003T5E (100 mW); netlist /WT2_CLK | 0.13 mW of 60 mW. |
+| DERATE-2 | R690 | pass | UNI-ROYAL thick film V.3 p.5 sec 7 (0 ohm, 1 A); circuit-proof.md E3.4, E3.5 | 4.9 mA, 52 mA in a fault, of 1 A. |
+| DERATE-2 | R691 | pass | UNI-ROYAL thick film V.3 p.5 sec 7 (0 ohm, 1 A); circuit-proof.md E3.4, E3.5 | 4.9 mA, 52 mA in a fault, of 1 A. |
+| DERATE-2 | R701 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Gate series part, only edge current and 36 uA; far under 60 mW. |
+| DERATE-2 | R702 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 3.6 V across 100 kohm is 0.13 mW against 60 mW. |
+| DERATE-2 | R703 | pass | UNI-ROYAL 1206 sheet (1/4 W, 200 V); circuit-proof.md section D | About 101 mW with the LED drop against 150 mW. |
+| DERATE-2 | R704 | pass | Vishay 20043 p.1, p.5; circuit-proof.md:334 | 174 V against 500 V; about 0.11 W against 0.9 W; 111.5 W pulse against 600 W at 10 us. |
+| DERATE-2 | R705 | pass | Vishay 20043 p.1, p.5; circuit-proof.md:334 | 174 V against 500 V; about 0.11 W against 0.9 W; 111.5 W pulse against 600 W at 10 us. |
+| DERATE-2 | R711 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Gate series part, only edge current and 36 uA; far under 60 mW. |
+| DERATE-2 | R712 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 3.6 V across 100 kohm is 0.13 mW against 60 mW. |
+| DERATE-2 | R713 | pass | UNI-ROYAL 1206 sheet (1/4 W, 200 V); circuit-proof.md section D | About 101 mW with the LED drop against 150 mW. |
+| DERATE-2 | R714 | pass | Vishay 20043 p.1, p.5; circuit-proof.md:334 | 174 V against 500 V; about 0.11 W against 0.9 W; 111.5 W pulse against 600 W at 10 us. |
+| DERATE-2 | R715 | pass | Vishay 20043 p.1, p.5; circuit-proof.md:334 | 174 V against 500 V; about 0.11 W against 0.9 W; 111.5 W pulse against 600 W at 10 us. |
+| DERATE-2 | R731 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Gate series part, only edge current and 36 uA; far under 60 mW. |
+| DERATE-2 | R732 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 3.6 V across 100 kohm is 0.13 mW against 60 mW. |
+| DERATE-2 | R741 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Gate series part, only edge current and 36 uA; far under 60 mW. |
+| DERATE-2 | R742 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 3.6 V across 100 kohm is 0.13 mW against 60 mW. |
+| DERATE-2 | R761 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Gate series part, only edge current and 36 uA; far under 60 mW. |
+| DERATE-2 | R762 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 3.6 V across 100 kohm is 0.13 mW against 60 mW. |
+| DERATE-2 | R763 | fail | UNI-ROYAL 1206 sheet (1/4 W); circuit-proof.md section D; clause (u) | 155 mW with the return shorted to +5V_WB against the 150 mW share; accepted: finding 7.60 |
+| DERATE-2 | R764 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 5.5 V across 109 kohm in series is under 0.1 mW against 60 mW. |
+| DERATE-2 | R765 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Under 0.3 mW against 60 mW. |
+| DERATE-2 | R771 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Gate series part, only edge current and 36 uA; far under 60 mW. |
+| DERATE-2 | R772 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 3.6 V across 100 kohm is 0.13 mW against 60 mW. |
+| DERATE-2 | R773 | fail | UNI-ROYAL 1206 sheet (1/4 W); circuit-proof.md section D; clause (u) | 155 mW with the return shorted to +5V_WB against the 150 mW share; accepted: finding 7.60 |
+| DERATE-2 | R774 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | 5.5 V across 109 kohm in series is under 0.1 mW against 60 mW. |
+| DERATE-2 | R775 | pass | UNI-ROYAL 0603 sheet (1/10 W, 75 V) | Under 0.3 mW against 60 mW. |
+| DERATE-2 | R791 | pass | UNI-ROYAL chip resistor sheet V.3 (0603 1/10 W at 70 degC, 75 V); circuit-proof.md 'Gauge harness short' | 51.6 mW in a harness short against 60 mW. |
+| DERATE-2 | R792 | pass | UNI-ROYAL V.3; circuit-proof.md 'Gauge harness short' | 51.6 mW against 60 mW. |
+| DERATE-2 | R793 | pass | UNI-ROYAL V.3; circuit-proof.md 'Gauge harness short' | 51.6 mW against 60 mW. |
+| DERATE-2 | R794 | pass | UNI-ROYAL V.3; circuit-proof.md 'Gauge harness short' | 51.6 mW against 60 mW. |
+| DERATE-2 | R795 | pass | UNI-ROYAL V.3; circuit-proof.md 'Gauge harness short' | 51.6 mW against 60 mW. |
+| DERATE-2 | R796 | pass | UNI-ROYAL V.3 (0603 1/10 W); circuit-proof.md 'Gauge buffer inputs and 5 V absent' | 2.9 mA squared x 1 kohm = 8.4 mW against 60 mW. |
+| DERATE-2 | R797 | pass | UNI-ROYAL V.3; circuit-proof.md same row | 8.4 mW against 60 mW. |
+| DERATE-2 | R798 | pass | UNI-ROYAL V.3; circuit-proof.md same row | 8.4 mW against 60 mW. |
+| DERATE-2 | R799 | pass | UNI-ROYAL V.3; circuit-proof.md same row | 8.4 mW against 60 mW. |
+| DERATE-2 | R800 | pass | UNI-ROYAL V.3; circuit-proof.md same row | 8.4 mW against 60 mW. |
+| DERATE-2 | R801 | pass | UNI-ROYAL V.3 (0603 1/10 W, 75 V) | 3.6 V squared / 10 kohm = 1.3 mW against 60 mW. |
+| DERATE-2 | R802 | pass | UNI-ROYAL V.3 (0603) | 1.3 mW against 60 mW. |
+| DERATE-2 | R803 | pass | UNI-ROYAL V.3 (0603) | 1.3 mW against 60 mW. |
+| DERATE-2 | R804 | pass | UNI-ROYAL V.3 (0603) | 1.3 mW against 60 mW. |
+| DERATE-2 | R805 | pass | UNI-ROYAL V.3 (0603) | 1.3 mW against 60 mW. |
+| DERATE-2 | R806 | pass | UNI-ROYAL V.3 (0603) | 5.25 V squared / 10 kohm = 2.8 mW against 60 mW. |
+| DERATE-2 | R807 | fail | UNI-ROYAL V.3 (1206 1/4 W at 70 degC); circuit-proof.md low-water row; owner-sign-off.md S-104; earlier-findings 8.35 | finding 8.35: 155 mW with J791 pin 7 shorted against 150 mW; closed by S-104. 76 mW in service. |
+| DERATE-2 | R821 | pass | UNI-ROYAL V.3 (0603 1/10 W) | Gate resistor; at most 3.6 V / 10.1 kohm = 0.36 mA steady, under 0.1 mW. |
+| DERATE-2 | R822 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 3.6 V squared / 10 kohm = 1.3 mW against 60 mW. |
+| DERATE-2 | R823 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 5.25 V squared / 22 kohm = 1.3 mW against 60 mW. |
+| DERATE-2 | R824 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 1.3 mW against 60 mW. |
+| DERATE-2 | R825 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 1.3 mW against 60 mW. |
+| DERATE-2 | R826 | pass | UNI-ROYAL V.3 (0603 1/10 W) | Gate resistor into 100 kohm; negligible steady power. |
+| DERATE-2 | R827 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 3.6 V squared / 100 kohm = 0.13 mW. |
+| DERATE-2 | R828 | fail | UNI-ROYAL V.3 (1206 1/4 W); circuit-proof.md buzzer row; open-items.md 'Wall board interface limits'; earlier-findings 7.59 | finding 7.59: 150 mW is met only with a buzzer of 35.6 ohm or more; closed as a wall-board requirement. |
+| DERATE-2 | R829 | pass | UNI-ROYAL V.3 (0603 1/10 W) | Gate resistor into 100 kohm; negligible steady power. |
+| DERATE-2 | R830 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 0.13 mW. |
+| DERATE-2 | R831 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 3.6 V squared / 10 kohm = 1.3 mW against 60 mW. |
+| DERATE-2 | R832 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 1.3 mW against 60 mW. |
+| DERATE-2 | R833 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 1.3 mW against 60 mW. |
+| DERATE-2 | R834 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 1.3 mW against 60 mW. |
+| DERATE-2 | R835 | pass | UNI-ROYAL V.3 (0603 1/10 W) | 1.3 mW against 60 mW. |
+| DERATE-2 | R861 | pass | UNI-ROYAL V.3 (0603 1/10 W); circuit-proof.md knob row | 6.0 mW with the contact closed against 60 mW. |
+| DERATE-2 | R862 | pass | UNI-ROYAL V.3; circuit-proof.md knob row | 6.0 mW against 60 mW. |
+| DERATE-2 | R863 | pass | UNI-ROYAL V.3; circuit-proof.md knob row | 6.0 mW against 60 mW. |
+| DERATE-2 | RT301 | fail | Ruilon NTC series A6 2023-10-16 p.2, p.5; circuit-proof.md B inrush row; circuit-verdicts.md RT301 | finding 9.10: current and temperature are inside the rating (0.43 A of 2 A, 98 of 150 degC), but no voltage rating exists for a fitted mains part |
+| DERATE-2 | RV101 | pass | Littelfuse TMOV series 10/01/19, as cited in circuit-proof.md F4; circuit-verdicts.md RV101 | 253 V rms against 300 VAC; at most 83 degC against 85 degC; surge judged under SURGE-1. |
+| DERATE-2 | SW401 | pass | parts-specification.yaml SW401 (XKB TS-1187A, 50 mA 12 V dc) | 3.6 V and 0.12 mA |
+| DERATE-2 | T701 | fail | DS2114 Rev 15 Tables 1, 4, 5; circuit-proof.md section D; open-items.md M27 | Tj 114.9 degC against the 110 degC cap, on a typical-only thermal resistance; carried: finding 7.47 |
+| DERATE-2 | T711 | pass | DS2114 Rev 15 Tables 1, 4, 5; circuit-proof.md section D | Tj 88.6 degC against 110 degC; clamp 559 V against 600 V (0.75 x 800 V). |
+| DERATE-2 | TP201 | pass | Sheet 102, bare test pad; derating-policy.yaml test point class | No part rating to derate. |
+| DERATE-2 | TP202 | pass | Sheet 102, bare test pad; derating-policy.yaml test point class | No part rating to derate. |
+| DERATE-2 | TP204 | pass | Sheet 102, bare test pad; derating-policy.yaml test point class | No part rating to derate. |
+| DERATE-2 | TP205 | pass | Sheet 102, bare test pad; derating-policy.yaml test point class | No part rating to derate. |
+| DERATE-2 | TP206 | pass | Sheet 102, bare test pad; derating-policy.yaml test point class | No part rating to derate. |
+| DERATE-2 | TP207 | pass | Sheet 102, bare test pad; derating-policy.yaml test point class | No part rating to derate. |
+| DERATE-2 | TP301 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP302 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP303 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP401 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP402 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP403 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP404 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP405 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP406 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP407 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP408 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP409 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP410 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP411 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP412 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP413 | pass | derating-policy.yaml test point | Bare pad, nothing to derate |
+| DERATE-2 | TP501 | pass | Thermistor sheet TP501; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP502 | pass | Thermistor sheet TP502; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP503 | pass | Thermistor sheet TP503; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP522 | pass | Flow sheet TP522; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP523 | pass | Flow sheet TP523; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP525 | pass | Flow sheet TP525; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP526 | pass | Flow sheet TP526; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP527 | pass | Flow sheet TP527; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP528 | pass | Flow sheet TP528; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP529 | pass | Flow sheet TP529; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP530 | pass | Flow sheet TP530; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP531 | pass | Flow sheet TP531; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP532 | pass | Flow sheet TP532; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP570 | pass | Current sheet TP570; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP571 | pass | Current sheet TP571; derating-policy.yaml test point | Bare probe pad, no maker rating to derate. |
+| DERATE-2 | TP602 | pass | derating-policy.yaml, test point; netlist TP602 | Bare pad with no maker rating to derate; 3.6 V. |
+| DERATE-2 | TP609 | pass | derating-policy.yaml, test point; netlist TP609 | Bare pad with no maker rating; 3.5 V at most. |
+| DERATE-2 | TP610 | pass | derating-policy.yaml, test point; netlist TP610 | Bare pad with no maker rating; 3.6 V. |
+| DERATE-2 | TP620 | pass | TP620; derating-policy.yaml test point class | Bare copper pad; no maker rating to derate. |
+| DERATE-2 | TP621 | pass | TP621; derating-policy.yaml test point class | Bare copper pad; no maker rating to derate. |
+| DERATE-2 | TP622 | pass | TP622; derating-policy.yaml test point class | Bare copper pad; no maker rating to derate. |
+| DERATE-2 | TP623 | pass | TP623; derating-policy.yaml test point class | Bare copper pad; no maker rating to derate. |
+| DERATE-2 | TP630 | pass | derating-policy.yaml, test point; netlist TP630 | Bare pad with no maker rating; 3.6 V. |
+| DERATE-2 | TP670 | pass | derating-policy.yaml, test point; netlist TP670 | Bare pad with no maker rating; 3.6 V. |
+| DERATE-2 | TP671 | pass | derating-policy.yaml, test point; netlist TP671 | Bare pad with no maker rating; about 2.5 V. |
+| DERATE-2 | TP673 | pass | derating-policy.yaml, test point; netlist TP673 | Bare pad with no maker rating; about 2.5 V. |
+| DERATE-2 | TP690 | pass | TP690; derating-policy.yaml test point class | Bare copper pad; no maker rating to derate. |
+| DERATE-2 | TP691 | pass | TP691; derating-policy.yaml test point class | Bare copper pad; no maker rating to derate. |
+| DERATE-2 | TP731 | pass | 710 sheet; parts-specification.yaml (class none) | Bare copper pad, no maker rating; logic level and no load current. |
+| DERATE-2 | TP741 | pass | 710 sheet; parts-specification.yaml (class none) | Bare copper pad, no maker rating; logic level and no load current. |
+| DERATE-2 | TP761 | pass | 720 sheet; parts-specification.yaml:3330 | Bare copper pad, no maker rating; 5.25 V and no load current. |
+| DERATE-2 | TP762 | pass | 720 sheet; parts-specification.yaml (class none) | Bare copper pad, no maker rating; logic level and no load current. |
+| DERATE-2 | TP772 | pass | 720 sheet; parts-specification.yaml (class none) | Bare copper pad, no maker rating; logic level and no load current. |
+| DERATE-2 | TP791 | pass | review.net TP791; derating-policy.yaml test point | Bare copper pad that carries no load current. |
+| DERATE-2 | TP792 | pass | review.net TP792; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP793 | pass | review.net TP793; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP794 | pass | review.net TP794; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP795 | pass | review.net TP795; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP796 | pass | review.net TP796; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP821 | pass | review.net TP821; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP824 | pass | review.net TP824; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP831 | pass | review.net TP831; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP832 | pass | review.net TP832; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP833 | pass | review.net TP833; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP834 | pass | review.net TP834; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP835 | pass | review.net TP835; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | TP861 | pass | review.net TP861; derating-policy.yaml test point | Bare pad, no load current. |
+| DERATE-2 | U201 | pass | SCLS322R 5.1 to 5.3; circuit-verdicts.md U201 | 5.25 V against 7 V and 5.5 V recommended; load is R208 only, 53 uA; negligible heating. |
+| DERATE-2 | U203 | fail | SCLS322R 5.1 IO +-25 mA; circuit-verdicts.md U203, POL_BUF, F16 | 105 to 113 mA edge peak into C202 and C204, no series resistor: finding 7.48, accepted (w). finding 9.4: its record rows are stale. |
+| DERATE-2 | U301 | pass | IRM-20-SPEC 2025-11-21 (305 Vac; 2.0 A at 70 degC by the curve); circuit-proof.md rail budget; policy 0.75 | 253 V; 1.078 A of 2.0 A is 54 % |
+| DERATE-2 | U302 | pass | LT1963A 1963aff (+/-20 V, Table 5); circuit-proof.md B thermal row | 0.301 A gives 106.8 degC against the 110 degC cap, on the stated copper |
+| DERATE-2 | U401 | pass | DS12110 Rev 11 Tables 109, 119, 222; circuit-proof.md B junction row | 3.4 V against 4.0 V; 106.7 degC against 110 degC at 200 MHz VOS3 |
+| DERATE-2 | U402 | pass | TI TLV803 SBVS157 (7 V, RESET 5 mA) | 3.4 V and 0.12 mA |
+| DERATE-2 | U520 | fail | SCES351Y 5.1 (VI 6.5 V), 5.3; derating-policy.yaml integrated circuit 1; earlier-findings.md 7.57 | finding 7.57: same cause, the 6.75 V module trip. A push-pull meter then puts 6.75 V on pin 2. In normal service 5.25 V of 6.5 V is met. |
+| DERATE-2 | U601 | pass | SBASA56 6.1, 6.4 (68.5 K/W), 6.5, 6.8 (23 mA) | 3.6 V of 6.5 V; 83 mW gives about 76 degC of 110 degC; 358 V of 1700 V peak. |
+| DERATE-2 | U602 | pass | LTV-814S BNS-OD-C131/A4 (50 mA, 70 mW, 35 V, 100 degC); circuit-proof.md E2.2 | 3.07 mA; 4.3 mW of 35 mW; 3.6 V of 26 V; 70 degC air. |
+| DERATE-2 | U620 | pass | MAX31865 Rev 3 p.2; circuit-verdicts.md line 639; derating-policy.yaml | 3.6 V of 4.0 V; 30 mW x 29 K/W = 0.9 K, so 71 degC against 110 degC. |
+| DERATE-2 | U621 | pass | MAX31865 Rev 3 p.2; circuit-verdicts.md line 639; derating-policy.yaml | 3.6 V of 4.0 V; 30 mW x 29 K/W = 0.9 K, so 71 degC against 110 degC. |
+| DERATE-2 | U630 | fail | Avia HX711 V2.0 (2.6 to 5.5 V, no absolute maximum); derating-policy.yaml | finding 7.57: no absolute maximum to hold the 6.75 V module trip to. |
+| DERATE-2 | U631 | fail | Avia HX711 V2.0 (2.6 to 5.5 V, no absolute maximum); derating-policy.yaml | finding 7.57: same cause as U630. |
+| DERATE-2 | U701 | fail | MOC3052M/D Rev 4 maximum ratings; clause (u) | Emitter 31.6 mW against the 30.1 mW share at 70 degC; accepted: finding 7.49 |
+| DERATE-2 | U711 | fail | MOC3052M/D Rev 4 maximum ratings; clause (u) | Emitter 31.6 mW against the 30.1 mW share at 70 degC; accepted: finding 7.49 |
+| DERATE-2 | U791 | fail | SCLS306E 5.1 (VCC 7 V, IO 35 mA); earlier-findings 7.62 | finding 7.62: 10.3 V in the cable position of JP301 against 7 V; closed by (b), (r). Output current of 10.5 mA is inside its limit. |
+| DERATE-2 | Y401 | fail | parts-specification.yaml Y401 (100 uW max); circuit-proof.md B HSE row | finding 7.54: drive level is bounded by no source; carried to M4 |
+| DERATE-2 | Y402 | fail | Epson Q13FC13500004 sheet (0.5 uW max); open-items.md M5 | finding 7.54: now fitted, drive level is bounded by no source; carried to M5 |
+| DERATE-2 | Y601 | pass | SiT8008B Rev 1.08 Table 3 (4 V, 150 degC); circuit-verdicts.md Y601 | 3.6 V of 4 V at share 1; 4.94 mA is about 18 mW; 70 degC air under the 85 degC grade. |
+| DERATE-2 | Z201 | fail | BZX84 series Rev. 7 Fig. 1, as cited in open-items.md M34; circuit-verdicts.md Z201, Z202 | Pulse shown inside the curve only to 3.47 H; coil inductance unknown, bound 4.57 H. Finding 7.50, carried by M34 with a fallback part. |
+| DERATE-2 | Z202 | fail | BZX84 series Rev. 7 Fig. 1, as cited in open-items.md M34; circuit-verdicts.md Z201, Z202 | Pulse shown inside the curve only to 3.47 H; coil inductance unknown, bound 4.57 H. Finding 7.50, carried by M34 with a fallback part. |
+| DRAW-1 | Controller | fail | sheets/main-board-Controller.svg; 31-controller.kicad_sch | finding 7.67: decoupling, crystal, VCAP and reset circuits stand apart, joined by labels; carried (5.25-5.28) |
+| DRAW-1 | Current sensing inputs | fail | sheets/main-board-Current sensing inputs.svg, D570, D571 | finding 7.71: the D570 and D571 value texts overprint the CURR1_SIG and CURR2_SIG labels. |
+| DRAW-1 | Flow, pressure and spare analogue inputs | fail | sheets/main-board-Flow, pressure and spare analogue inputs.svg, J520-J525, F520-F528, U520, R545 | finding 7.70: circuits are stubs joined by labels, and GND text overprints the supply labels. R545 over the U520 value is finding 8.23. |
+| DRAW-1 | Gauge drive | fail | 730-gauge-drive.kicad_sch: label +5V_GAUGE_SRC (40.64, 211.45) over F791 value (43.18, 205.74, vertical); ANODE_GAUGE (279.4, 209.55) at R807; no title block; judged from coordinates, not a rendered image | finding 8.36: the overprints and label-only stubs are still there; carried by items 5.25 to 5.28. |
+| DRAW-1 | Heater LED drive and wall board header | fail | 720 sheet, +5V_WB_SRC label and F761 value at x 182.88 to 185.42; independent-review.md 9.1 | The +5V_WB_SRC label still runs into the F761 value text: finding 8.32 |
+| DRAW-1 | In-stream temperature converters | fail | E3-in-stream-temperature-converters.kicad_sch, R653, J624, J629 | finding 9.14: a part crosses the frame, and ground symbols and a value overprint labels and the title block. |
+| DRAW-1 | Interlock | fail | 102-interlock.kicad_sch label and text positions; convention items 4, 8 | Circuits joined by labels, channels cross, R205 and R206 text on the POL_NODE labels. Finding 7.64, carried by items 5.25 to 5.28. |
+| DRAW-1 | Knob, tank-level and reed inputs | fail | 750-knob-tank-level-and-reed-inputs.kicad_sch: GND symbols (45.72, 78.74) and (45.72, 73.66) at J861's pins; no title block; judged from coordinates | finding 7.73: GND text over the J861 pin labels and the empty title are still there; carried by items 5.25 to 5.28. |
+| DRAW-1 | Load-cell amplifiers | fail | E4-load-cell-amplifiers.kicad_sch (J630, J635, stubs, notes at lines 2271 and 2281); drawing convention items 4, 7 and 8 | finding 7.72 and finding 8.52: GND over the sense labels, detached stubs and the misleading oscillator note remain. |
+| DRAW-1 | Logic supply | fail | sheets/main-board-Logic supply.svg | finding 8.8: LINE, LINE_MOD and PWR_FLAG still overprint at U301 pin 1 and U302's value lies over its OUT pin; carried by class |
+| DRAW-1 | Mains entry and load feed | fail | 101-mains-entry-and-load-feed.kicad_sch label and text positions; convention items 1, 4, 8 | F101, RV101, C101, R101 to R104 joined by labels, holes and fiducials on the sheet: finding 7.65. Resistor texts over bodies: finding 8.2. Both carried. |
+| DRAW-1 | Operator panel and indicators | fail | 740-operator-panel-and-indicators.kicad_sch: ANODE_SW vertical at (104.14, 62.23) through Q822 value (96.52, 55.88); ANODE_LS_G, BUZZER_G, LOWWATER_G at the gate pins; no title block; judged from coordinates | finding 7.73: the text overlaps are still there; carried by items 5.25 to 5.28. |
+| DRAW-1 | Pump drives | fail | 700 sheet D701, T701, NEUTRAL label; schematic-review.md:8495 | Clamp and triac texts and the NEUTRAL and MT2 labels are still crowded, and circuits are joined by labels; carried: finding 8.30 |
+| DRAW-1 | Supply voltage and current measurement | fail | E1-supply-voltage-and-current-measurement.kicad_sch (R604, AMC_HGND, F601, F602, VMEAS_DIV); drawing convention items 4 and 8 | finding 7.72 and finding 8.45: the same text overprints and label-joined stubs remain. |
+| DRAW-1 | Thermistor inputs | fail | sheets/main-board-Thermistor inputs.svg, J501-J503, R502, R504, R506 | finding 7.69: NTC_x_SENS labels run under R502, R504 and R506, and TEMP_x values touch GND. Items 1 to 7 are met. |
+| DRAW-1 | Valve drives | fail | 710-valve-drives.kicad_sch:1761, 1771; independent-review.md 9.1 | Both notes still describe 3 V coils and R733, R743, which do not exist; kept as a note: finding 8.32 |
+| DRAW-1 | Zero-crossing detector | fail | E2-zero-crossing-detector.kicad_sch (R630-R632 fields; note at line 1096); drawing convention item 8 | finding 8.8: R630, R631 and R632 values still overprint their references, and the mains-presence note is still stale. |
+| DRAW-1 | main-board | fail | sheets/main-board.svg (297.0 x 210.0 mm); main-board.kicad_sch: paper A4 (line 6), positions and sizes of the 17 sheet symbols, no title_block; Schematic drawing convention items 1 to 8. Items 1, 4 and 6 are met: hierarchy only, sheets joined by labels, rails by name. Item 7 does not arise (no connector). | finding 9.30: items 2 and 8 not met. Same class as finding 7.74, whose carry left the sheet to be redrawn; the drawing still fails and shows overlaps 7.74 does not name. |
+
+### Findings
+
+| Finding | Raised by | Severity | What and where | Closed by |
+|---|---|---|---|---|
+| 9.1 | FAULT-1 | safety | Interlock sheet, K201, POL_COIL_LO, Z201, Z202, U201, U203. The fault table in circuit-proof.md (rows POL_COIL_LO, Clamp branch, K201 contact, and the text on an oscillating buffer) and circuit-verdicts.md row Interlock FAULT-1 bound these faults by the series thermostats and an owed one-shot non-restoring cutoff. open-items.md (a), note of 2026-12-24, says no cutoff is fitted and none is owed; only each heater's own self-resetting thermostat remains. The closure of 7.32 returns the finding if the cutoff is not fitted before mains. The record must name the element that now bounds each fault and state what stays unprotected: the thermostat cycles, and it does not act on the pumps and valves fed from LINE1. The start-up weld check is not delivered yet. | overridden by: clause (a) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER` as amended on 2026-12-24 in the owner's own words: no one-shot thermal cutoff is fitted and none is owed, and each heater's own self-resetting thermostat bounds that heater. The records no longer call a cutoff fitted or owed: `circuit-proof.md` fault table rows POL_COIL_LO, Clamp branch and K201 contact, the oscillating-buffer text and the paragraph 'What bounds a contact that stays closed, and what does not' under the table; `circuit-verdicts.md` row Interlock FAULT-1; `open-items.md` item (a). They state what stays unprotected: the thermostat cycles the heater until the machine is disconnected, nothing independent of the controller stops the pumps and valves fed from LINE1, and a contact that sticks after switch-on is looked for only at the next switch-on, by the start-up weld check (`REQ-SAFETY-CHAIN-001.C9`), shown on the simulated machine and not yet on a built one. accepted_by: David Baker; accepted_on: 2026-12-24 (his decision against a one-shot cutoff) |
+| 9.2 | SURGE-1 | safety | Mains entry and load feed, R101 to R104 (1206W4F1004T5E) from LINE to NEUTRAL behind RV101. The table in circuit-proof.md F4 of parts behind the clamp omits them. At the 812 to 983 V clamp each of the two series resistors takes about 406 to 492 V, over the maker's 400 V maximum overload voltage (UNI-ROYAL V.3 p.5); no microsecond pulse figure is stated. F4 judges R601 to R603, R630 and R631 on this same basis. Would close: a sourced pulse withstand, a higher-voltage part, or a recorded acceptance. | overridden by: clause (z18) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, R101 to R104 over their maker's 400 V overload voltage (stated for 5 s) for some 20 us in a surge, at most 492 V each, with no microsecond figure stated; the arithmetic and what each failure does are in `circuit-proof.md` F4, rows R101 with R102 and R103 with R104 and the paragraph 'The discharge resistors R101 to R104', and in `circuit-verdicts.md` row R101, R102, R103, R104. accepted_by: David Baker; accepted_on: 2026-12-24 (his words "Accept all") |
+| 9.3 | CAPD-1 | function | Interlock sheet, /Interlock/POL_IN, R202 (10 nF X7R 50 V, CL10B103KB8NNNC), the filter that stops a bridge of controller pins 63 and 64 from pumping the interlock. circuit-proof.md uses 7.27 to 12.65 nF, but the Samsung catalogue holds no DC-bias curve for the part, circuit-verdicts.md row R202 does not judge CAPD-1, and neither finding 7.22 nor 8.10 names it. Would close: the maker's curve at 3.6 V, or the part named in the decision that carries unpublished figures to bring-up. | overridden by: `DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP`, whose text covers any figure a maker leaves out of its sheet, a ceramic capacitor's bias curve among its examples. R202 is a 10 nF X7R capacitor on a position lettered R. `circuit-verdicts.md` row R202 now judges CAPD-1, and the capacitance is read at bring-up against 7.27 to 12.65 nF (`open-items.md` M9; `bring-up/A.yaml`, row 'interlock input filter capacitor R202') |
+| 9.4 | DERATE-2 | quality | Interlock sheet, U203 and /Interlock/POL_BUF: stale record rows in circuit-verdicts.md. Row POL_BUF says two 100 nF coupling capacitors and a 110 mA peak; the netlist has 330 nF (C202, C204) and F16 gives 105 mA. Row U203 gives the power-up blip as 1.10 V, 17.3 ms and 30.2 mA; F19 gives 0.88 V, 11.4 ms and 9.6 mA. Would close: both rows restated for the circuit of 2026-12-01. | stale record corrected in the record commit following 962ecb6b: `circuit-verdicts.md` row POL_BUF now reads two 330 nF coupling capacitors (C202, C204) and a 105 mA peak, and row U203 a power-up blip of 0.88 V for 11.4 ms and 9.6 mA (F16 and F19) |
+| 9.5 | PINV-1 | safety | Logic supply, /Logic supply/LINE_BR and /Logic supply/LINE_MOD: RT301 (Ruilon NTC 10D-9) is now fitted in the mains feed (S-113, S-120) and can see up to 357.8 V peak at switch-on or into a module short. Its maker's sheet (A6, 2023-10-16) states no voltage rating, only a 150 uF limit at a 240 V test supply, under the 253 V top of the span. Finding 8.3 raised this and was closed partly because RT301 was not fitted, which is no longer true. S-113 accepts fitting it and does not mention the missing rating. Would close: a maker's voltage figure, a thermistor with a stated mains rating, or the owner's acceptance of the gap. | overridden by: clause (z19) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, RT301 (Ruilon NTC 10D-9) with no voltage rating from its maker; the 240 V is the supply its capacitance figure is tested at. Stated in `circuit-verdicts.md` row RT301, `circuit-proof.md` row 'Logic supply input: inrush and mains feed' and the RT301 comment of `parts-specification.yaml`. accepted_by: David Baker; accepted_on: 2026-12-24 (his words "Accept all") |
+| 9.6 | SUPPLY-1 | safety | Logic supply, F301 on /Logic supply/LINE_BR and /Logic supply/LINE_MOD: the records take F301's melting I2t as at least 1.0 A2s, from 10 A for no less than 10 ms. The maker's line (Hongda 40T, 2025-04-03, section 5.2, 1000 %) contradicts itself: the English says 1ms Min., the Chinese says more than 10 ms. At 1 ms the minimum is 0.1 A2s, below the calculated start-up pulse (0.14, 0.31 and 0.65 A2s for 22, 47 and 100 uF) and below M11's pass limit of 0.25 A2s. No record mentions the contradiction; the curve reading of 1.2 to 1.6 A2s near 1 ms supports the higher figure but is not a stated minimum. The module's input capacitance is also unpublished, and the closure of 7.29 rested on RT301 being unfitted. Would close: the maker's confirmation of the line or a stated melting I2t, with M11's limit reset to match. | overridden by: clause (z20) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, F301's melting energy, at least 0.1 A2s on the English line of its maker's sheet and 1.0 A2s on the Chinese, against a calculated start-up pulse of 0.14 to 0.65 A2s. The contradiction is stated in `circuit-proof.md` (the F301 row), `circuit-verdicts.md` row U301 and the F301 comment of `parts-specification.yaml`; `open-items.md` M11 reads the pulse at bring-up and, above 0.1 A2s, the fuse's resistance before and after ten cold starts. accepted_by: David Baker; accepted_on: 2026-12-24 (his words "Accept all") |
+| 9.7 | SUPPLY-2 | function | circuit-proof.md F7 (supervisor U402 on +3V3) gives the regulator's lowest output as 3.08 V and works the dip room from it (0.21 V and 0.09 V). U302 is the LT1963A, whose lowest output is 3.200 V (1963aff; circuit-proof.md section B), so the room is 0.33 V and 0.21 V. open-items.md M13 and M19 use the same old 3.08 V. The error is on the cautious side, but the record contradicts itself. Would close: F7, M13 and M19 restated at 3.200 V. | stale record corrected in the record commit following 962ecb6b: `circuit-proof.md` F7 and `open-items.md` M13 and M19 now work from the LT1963A's lowest output of 3.200 V: 0.33 V and 0.21 V over the supervisor's window, and at most 0.20 V of dip to the converters' 3.0 V minimum |
+| 9.8 | DERATE-2 | quality | Logic supply, C303 (CL10A106KP8NNNC, 10 V, on +5V): the policy allows 0.6 x 10 V = 6.0 V. The module's over-voltage trip puts up to 6.75 V on it (67.5 %, the figure circuit-verdicts.md itself gives beside PASS), and D402's clamp level in the cable position is 10.3 V, over the full 10 V rating. derating-policy.yaml has no exception for C303, and acceptances (k), (b) and (r) do not name it. Would close: a 16 V or 25 V part, or a signed exception. | overridden by: clauses (k), (b) and (r) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER` (the module's over-voltage trip and the cable-position surge, for every part on +5V), with C303 named in them by S-131 of `owner-sign-off.md`; in normal use it stands at 52.5 % against the 60 % share. `circuit-verdicts.md` row C303 states the three states. No policy exception is entered, because the check refuses one that no failure uses. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.9 | DERATE-2 | quality | Controller, R402 (220 ohm, 0603, 100 mW): with +3V3 shorted while a probe drives 5.5 V on VTref it takes 25 mA and 0.14 W, against 60 mW allowed (0.6 x 100 mW) and over its full rating. circuit-proof.md section B states the overload and calls it a bench fault, but derating-policy.yaml has no exception and no sign-off names it. The earlier 1 kohm part took 30 mW. Would close: a 1206 part (0.25 W, 0.15 W allowed), a higher value, or a signed exception. | overridden by: S-132 of `owner-sign-off.md`: R402 takes 25 mA and 0.14 W in its 100 mW rating only when +3V3 is shorted on the bench while a probe drives 5.5 V, and failing open it only removes the probe's reference voltage; `circuit-verdicts.md` row R402, JP402. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.10 | DERATE-2 | safety | Logic supply, RT301 (Ruilon NTC 10D-9): now a fitted mains part, with no maker voltage rating to set against 357.8 V peak. The derating policy's thermistor class makes the maker's maximum voltage the limit, while parts-specification.yaml puts RT301 in class none, which drops the check. The maker's 2 A is also tested at 25 degC only, with no derating curve for 70 degC air (0.43 A is used). circuit-verdicts.md marks the part PASS without saying the voltage is unrated. Would close: as finding 1, with the verdict row corrected. | overridden by: clause (z19) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, which covers finding 9.10 with 9.5: RT301's 2 A is stated at 25 degC with no derating curve, and the part carries 0.43 A at most. Stated in `circuit-verdicts.md` row RT301 and `circuit-proof.md` row 'Logic supply input: inrush and mains feed'. accepted_by: David Baker; accepted_on: 2026-12-24 (his words "Accept all") |
+| 9.11 | PINV-1 | function | In-stream temperature converters, /In-stream temperature converters/PT1_REFN and PT2_REFN (U620, U621 pins 3 REFIN- and 4 ISENSOR). With a PT1000 (element cap off) and a probe lead touching 5.25 V, the maker's 350 uA leakage through 4.22k on top of BIAS at 2.06 V gives 3.54 V. The absolute maximum is VDD+0.3 V = 3.50 V at the regulator's 3.2 V minimum, so it is 0.04 V over (circuit-proof.md E3.4). circuit-verdicts.md line 639 states the excess and still says PASS. Owner sign-off S-126 says such a touch reaches only the +/-50 V pins and does not mention this corner. The sum also assumes BIAS holds 2.06 V while sinking current, but the datasheet specifies BIAS only for 0.2 to 5.75 mA of output current (p.3). | overridden by: S-133 of `owner-sign-off.md`, which adds this corner to S-126: 3.54 V on REFIN- and ISENSOR against 3.50 V, from at most about 350 uA through 4.22 kohm, with a PT1000, a lead at 5 V, the largest leakage and the lowest rail together. `circuit-verdicts.md` row U620 U621 records it as a shortfall and no longer as a pass, and says that the BIAS figure behind the sum is not stated for current flowing in. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.12 | SUPPLY-2 | function | In-stream temperature converters, U620 and U621 on +3V3. circuit-proof.md F7 line 661 gives the MAX31865 VDD minimum as 2.97 V. The datasheet (19-6478 Rev 3, p.2) says 3.0 V for VDD and DVDD. The supervisor U402 trips at 2.87 to 2.99 V, so between its trip point and 3.0 V the converters can run below their minimum with no reset, and the record's margin rests on a wrong figure. This continues the +3V3 half of 7.30. | stale record corrected in the record commit following 962ecb6b: `circuit-proof.md` F7 now gives the MAX31865's VDD and DVDD minimum as 3.0 V. It says that between the supervisor's trip and 3.0 V the converters may misread with no reset, that no supply check catches it (the controller's own flag changes at 2.69 to 2.83 V), and what is left: the converter's fault test and the firmware's plausibility criteria. The rail is read against 3.0 V at bring-up (`open-items.md` M19) |
+| 9.13 | DERATE-2 | quality | In-stream temperature converters, J620 and J625 (XH-4PA). The schematic rating field and parts-specification.yaml say 3 A 250 V, JST XH. The fitted part's sheet in datasheets/ (Shanghai Zhouri ZR20171018-204, A/0) is a mechanical drawing with no voltage, current or temperature rating, so the rating has no source for this part. The working stress is small: 4.9 mA and 2.2 V, or 5.25 V on a touch. | overridden by: S-136 of `owner-sign-off.md`: the maker of J620 and J625 (ZHOURI XH-4PA) publishes a mechanical drawing and no rating. The missing source is stated in `circuit-verdicts.md` row J620 J625 and in the comments of `parts-specification.yaml`; the working stress is 4.9 mA and at most 5.25 V. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.14 | DRAW-1 | cosmetic | In-stream temperature converters sheet. R653 at (152.4, 198.12) mm lies across the bottom frame line at y 198.0, with its PT2_BIAS label outside the frame at y 201.93. The GND symbols at J624 (248.92, 58.42) and J629 (248.92, 160.02) print over the PT1_FORCE2/PT1_FORCEP and PT2_FORCE2/PT2_FORCEP labels. The J629 value (254, 167.64) lies in the title block. The causes of 7.72 and 8.50 also remain: J628 on the title block, TP690/TP691 text over R690/R691, and parts joined only by labels. | overridden by: the DRAW-1 class carried by items 5.25 to 5.28 of `DEC-SCHEMATIC-REVIEW-FINDINGS-CARRIED-BY-OWNER` to `SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C7` (`schematic-review.md`, closure after round 7, row 7.64 to 7.68, 7.72 to 7.74), as 7.72 and 8.50 were; drawing text and symbol overlaps change no net, and the sheet files are design files, not edited here |
+| 9.15 | PINV-1 | function | Thermistor inputs /NTC_WAND (U401.32, PC4) and Flow, pressure and spare analogue inputs /STMP_AN (U401.33, PC5): both are TT_a pins. DS12110 Rev 11 Table 112 limits TT_xx inputs to VDD + 0.3 V in operation: 3.7 V at a 3.4 V rail, 3.5 V at 3.2 V. circuit-proof.md section C compares them only with the 4.0 V absolute maximum. Its own figures exceed the operating limit: NTC_WAND 3.83 V at a 3.4 V rail with the lead on 5.25 V; STMP_AN 3.53 V at a 5.25 V output (over at a 3.2 V rail), and up to 3.81 V where D532 clamps. The BAS70W-04 drop (0.41 V maximum at 1 mA) does not guarantee 0.3 V. Would close: these two channels on FT_a pins, a lower divider ratio or clamp level, or a recorded acceptance of the excursion. | overridden by: S-134 of `owner-sign-off.md`. PC4 stands 0.13 to 0.14 V over its operating limit of VDD + 0.3 V while the wand thermistor's lead touches 5.25 V, and PC5 0.03 V over with its sensor's output shorted to its supply and the regulator at 3.2 V. Both stay under the 4.0 V absolute maximum. The maker allows no positive injection into the pins and states that none occurs below that maximum (DS12110 Rev 11 Table 110 note 3); the 1.4 to 1.5 mA flows through the clamp D506. `circuit-proof.md` section C, rows 'Thermistor lines against a lead cross-shorted to 5 V' and 'Steam-path fallback input', now state both limits, with `circuit-verdicts.md` rows D506, D532, net NTC_WAND and net STMP_AN and `open-items.md` row 'PC4 and PC5 are 3.3 V-only pins'. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.16 | DERATE-2 | quality | Flow, pressure and spare analogue inputs, F521 (MF-NSMF012-2) feeding the display unit through R541 and J522.1 (/Flow, pressure and spare analogue inputs/BRWD_3V3): the fuse holds only 80 mA at 70 C (Bourns MF-NSMF Rev. AF 09/26). No record I found gives the display's supply current. bring-up/C.yaml line 70 allows it 3 mA, the pressure transducer's figure, and says the real draw is 'its own record's'. circuit-proof.md, short-safe 3.3 V feeds, and circuit-verdicts.md F521 still judge F521 on a 3 mA sensor. A display drawing more than 80 mA could trip the fuse, and the +3V3 budget understates the load. Would close: the display's maximum current recorded and shown under 80 mA, or a larger fuse with the +3V3 budget restated. | stale record corrected in the record commit following 962ecb6b: no display unit is chosen and no record or graph node states its current, so the records no longer count it as a 3 mA sensor. `open-items.md` row 'display unit's supply current' and `bring-up/C.yaml` (key signal 'Display unit supply current') read it before the unit is fed from J522, with a limit of 60 mA, three quarters of the 80 mA F521 holds at 70 degC, and with the +3V3 budget restated first above 28 mA; `circuit-proof.md` rows 'Short-safe 3.3 V feeds' and the +3V3 rail budget and `circuit-verdicts.md` rows F521 and J522 say the same |
+| 9.17 | CABLE-1 | function | Current sensing inputs, J570 (CURR1_H) and J571 (CURR2_H), B3B-XH-A, pins +5V, signal, GND: no current sensor or harness is chosen (circuit-verdicts.md J570 and J571 say no harness trace exists). There is no wiring source, numbering view, key reference or contact-to-contact trace. Finding 8.22 covers only J521 to J525. The same 3-way housing on J520 has GND on pin 2 and signal on pin 3, so a sensor wired to the J520 order would have its ground and output exchanged. Would close: the sensor and lead chosen and traced row by row, or the headers recorded as not to be used until that is done. | stale record corrected in the record commit following 962ecb6b: J570 and J571 are recorded as not to be used until a current sensor and its lead are chosen and traced contact by contact, with the J520 order named (ground on pin 2 and signal on pin 3, against signal on 2 and ground on 3): `open-items.md` row 'current sensor chosen', `circuit-verdicts.md` rows J570 and J571, `bring-up/C.yaml` pins J570.1 and J571.1, and `fabrication-notes.md` 'Headers J570 and J571, not to be used yet' |
+| 9.18 | PINV-1 | function | Heater LED drive and wall board header, /MAINS_PRES_C (U401 PE15) and /MAINS_PRES_S (U401 PB11): bring-up/D.yaml lines 65 and 66, bring-up-provision.md lines 259 and 260 and traceability.md:44 (M12) let the wall board drive J761.5 and J761.6 to 5.5 V. Through 27 kohm and 82 kohm that is 4.12 to 4.16 V on the pin, over the 4.0 V limit with VDD absent (DS12110 Rev 11 Table 109). circuit-proof.md:338 and open-items.md rows 80 and 82 limit the drive to 5.29 V. The records must all say 5.29 V. | stale record corrected in the record commit following 962ecb6b: `bring-up/D.yaml` pins J761.5 and J761.6, `bring-up-provision.md`, `traceability.md` row M12 and `circuit-verdicts.md` net MAINS_PRES_C_J now limit the wall board's drive to 5.29 V, as `circuit-proof.md` and `open-items.md` row 'Wall board interface limits' did |
+| 9.19 | PINV-2 | function | Heater LED drive and wall board header, /MAINS_PRES_C and /MAINS_PRES_S with the controller unpowered and the wall board driving: the 5.5 V allowed by bring-up/D.yaml:65-66, bring-up-provision.md:259-260 and traceability.md:44 puts up to 4.16 V on PE15 and PB11 against 4.0 V with VDD absent. Only the 5.29 V limit of circuit-proof.md:338 holds the pins within their rating. | stale record corrected in the record commit following 962ecb6b: the same rows as finding 9.18: the drive limit is 5.29 V everywhere, which puts 4.0 V on PE15 and PB11 with VDD absent, their absolute maximum |
+| 9.20 | PARTS-1 | function | Pump drives, U701 and U711: circuit-verdicts.md describes gate networks that are no longer fitted. Lines 384 and 385 say four 200 ohm resistors, 800 ohm, 0.47 A peak; lines 513 to 518 say 400 ohm, 0.90 A peak. The sheet has two 270 ohm resistors and the fuse F702 or F712, 559.6 to 586.4 ohm, 0.639 A peak (circuit-proof.md:333). The circuit meets the 358 ohm minimum; the verdict rows need correcting. | stale record corrected in the record commit following 962ecb6b: `circuit-verdicts.md` rows U701 and U711 and the six pump gate nets (PUMP_C_ and PUMP_S_GATE_R, _OPTO_MT and _TRIAC_G) now give two 270 ohm resistors and the fuse F702 or F712 in series, 559.6 to 586.4 ohm and 0.639 A peak, against the 358 ohm minimum |
+| 9.21 | DERATE-2 | quality | Heater LED drive and wall board header, JP761: circuit-verdicts.md:470 passes the link at 3 A, but the fitted parts are a JXTCONN PH2.54-1X2P-H25 header and a BOOMELE shorting jumper (C100114). parts-specification.yaml:3314 states no rating for the header, and datasheets/ holds no sheet for either; the only 3 A header sheet there is XFCN PZ254V-11-02P, a different maker's part. The load is small (0.06 A, 0.46 A at the F761 trip), but the rating is unsourced. | overridden by: S-136 of `owner-sign-off.md`: no maker's sheet gives a rating for the header JXTCONN PH2.54-1X2P-H25 or the jumper C100114. `circuit-verdicts.md` rows JP761, JP791 and JP821 state the 3 A as unsourced, with 0.06 A working in JP761 and 0.46 A at the trip of F761, and the comments of `parts-specification.yaml` say the same. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.22 | DERATE-2 | safety | Pump drives, F702 and F712 (LTC2410-0050TSK, 50 mA): the maker's sheet (Revision 2020, p.1) gives agency file E549536 for 0.1 A to 15 A only, so the fitted 50 mA type is outside the approved range and its 250 VAC and 50 A breaking figures rest on the maker's statement alone. circuit-proof.md:335 relies on this fuse as the only bound on a gate-string fault on the mains, and the F702 and F712 entries of derating-policy.yaml accept only the 1.2 % overvoltage. No record read here states the missing approval. | overridden by: clause (z21) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, F702 and F712 (LTC2410-0050TSK, 50 mA), outside the 0.1 A to 15 A of their maker's agency file E549536, so their 250 VAC and 50 A figures rest on the maker's statement alone. Stated in `circuit-proof.md` row 'Pump gate resistor fault' and in the F702 and F712 comments of `parts-specification.yaml`. accepted_by: David Baker; accepted_on: 2026-12-24 (his words "Accept all") |
+| 9.23 | PINV-2 | function | Gauge drive sheet, nets /Gauge drive/GAUGE_RST_B, GAUGE_STEP1_B, GAUGE_DIR1_B, GAUGE_DIR2_B and GAUGE_STEP2_B (R791 to R795, J791 pins 3, 4, 5, 8, 9): with JP791 open or the gauge assembly unpowered, U791 drives up to (5.25 - 0.7) V / 465 ohm = 9.8 mA per line into the retained VID6608's inputs. Its maker allows VDD + 0.3 V on a pin and states no input clamp current, so the state is unproven (circuit-proof.md 'Gauge back-fed state' says the same). Same cause as 7.11, which was raised under PINV-1 and accepted in (z5). | overridden by: acceptance (z5) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, confirmed by the owner on 2026-11-06 ('Accept all and resign'), whose text covers the gauge control lines back-fed into the driver's inputs with the gauge assembly unpowered or JP791 open, at 9.8 mA per line; read at bring-up as `open-items.md` M32 |
+| 9.24 | PINV-2 | function | Operator panel and indicators sheet, nets /KEY1 to /KEY5 (U401 PE2 to PE6, J821 pins 3 to 6 and 8): the 5 V /ANODE_RAIL reaches the key pins through the panel indicators with no isolating part. If +3V3 is lost alone while ANODE_GATE is high, 45 to 76 us are available and the rail takes 78 us typical, 140 us worst, to turn off, so a pin stands over its absolute maximum for up to 96 us (owner-sign-off.md S-88, S-127). Same cause as 7.13, which was raised under PINV-1; held by the bring-up rule in S-88. | overridden by: S-88 of `owner-sign-off.md`, with its figures as S-127 restates them (45 to 76 us available against a turn-off of 78 us typical and 140 us worst, up to 96 us over): the state is a fault-only residual, held by the bring-up rule not to remove +3V3 while firmware drives ANODE_GATE (`bring-up/B.yaml` notes, anode rail rule). No new acceptance |
+| 9.25 | DERATE-2 | quality | Operator panel and indicators sheet, net /ANODE_RAIL: a harness short of J821 pin 7 to ground is fed from +5V through Q822 and JP821 with no fuse or limiter, only the supply module's own limit. No record shows the current inside the ratings: J821 2.0 A (Molex 35362-0950), JP821 3 A, Q822 1.6 A (0.5 x 3.2 A at 70 degC, AO3401A Rev 3.1). Same cause as 7.79 and 7.82, which were free-pass findings accepted in (t). | overridden by: acceptance (t) of `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`, which names the ANODE_RAIL conductors of J791 and J821 among the unfused harness feeds, with the supply module's hiccup limit as the bound, and (z7), which accepts the warm Q822 of the same short |
+| 9.26 | DERATE-2 | quality | Operator panel and indicators sheet, D822 to D826 (PESD5V0F1BL, VRWM 5.5 V) on /KEY1 to /KEY5: circuit-proof.md takes the line to 5.25 V through an unlit indicator, 95 % of stand-off. parts-specification.yaml still classes them semiconductor (share 0.75 = 4.125 V), and no exception names them: S-103 covers D791 to D798 only, and the transient clamp class in derating-policy.yaml covers thirteen other positions. S-125 says those thirteen are all the clamps above three quarters of stand-off, which is wrong: these five are left out, and so is D796 (Gauge drive, 5.25 V, line 3755), which S-103 accepts but whose class was not changed. Correct S-125 and the policy comment, and put the six parts in the transient clamp class with an acceptance for D822 to D826. | overridden by: the class 'transient clamp' of `derating-policy.yaml`, which judges a clamp at its maker's stand-off voltage: D796 and D822 to D826 are now in it (`parts-specification.yaml`), nineteen positions named, 5.25 V against 5.5 V. S-135 of `owner-sign-off.md` corrects S-125's count and accepts D822 to D826; S-103 had accepted D796. accepted_by: David Baker (signed on his behalf by Claude under his standing instruction of 2026-11-07); accepted_on: 2026-12-24 |
+| 9.27 | PINV-1 | cosmetic | circuit-verdicts.md is out of date for these sheets: the rows of GAUGE_RST_Y, GAUGE_STEP1_Y, GAUGE_DIR1_Y, GAUGE_STEP2_Y and GAUGE_DIR2_Y (lines 539 to 555) say 'into 100 ohm' where R791 to R795 are 470 ohm, and the Q821 row (line 392) says a 100 kohm pull-down where R822 is 10 kohm. The verdicts still hold with the fitted values. | stale record corrected in the record commit following 962ecb6b: `circuit-verdicts.md` nets GAUGE_RST_Y, GAUGE_STEP1_Y, GAUGE_DIR1_Y, GAUGE_STEP2_Y and GAUGE_DIR2_Y now read 470 ohm (R791 to R795) and row Q821 a 10 kohm pull-down (R822) |
+| 9.28 | PARTS-1 | cosmetic | Gauge drive sheet, C791 at U791: circuit-verdicts.md line 454 cites SCLS306C, says the maker states no decoupling value and leaves the row as a finding. The current sheet, SCLS306E (May 2022) section 8, recommends 0.1 uF, which C791 meets. The record should cite it and close the row. | met: SN74HCT541 sheet SCLS306E (May 2022) section 8 recommends 0.1 uF and C791 is 100 nF; `circuit-verdicts.md` row C791 now cites it and passes, and `open-items.md` row 'Decoupling of U791' is closed |
+| 9.29 | PINV-2 | function | Load-cell amplifiers sheet, /WT1_DATA (U630.12 to U401.86 PD5) and /WT2_DATA (U631.12 to U401.83 PD2). Each HX711 has VSUP and AVDD on +5V_WT1 or +5V_WT2 and DVDD on +3V3, so it can hold 5 V while +3V3, and with it U401, is absent. The Avia HX711 V2.0 sheet states neither the state of DOUT with AVDD present and DVDD absent nor any limit for the pin. Both lines run straight to U401 with no series resistor, so nothing on the schematic bounds the current into the unpowered controller pin. Unproven, not shown to be exceeded. Would close: a maker statement for DOUT in that state, a series resistor in each data line, or a bring-up reading of both lines with +5V present and +3V3 absent. | overridden by: `DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP`: the HX711 sheet states neither DOUT's level nor a pin limit with DVDD absent. `open-items.md` M37, `bring-up/E.yaml` (row M37) and step 0 of the first-power sequence in `bring-up/B.yaml` read WT1_DATA and WT2_DATA with +5V present and +3V3 absent, before mains, against the 4.0 V absolute maximum of PD5 and PD2 with VDD absent, and say what to do if it is exceeded: remove F630 and F635 and fit no load cell until 10 kohm is in series in each line |
+| 9.30 | DRAW-1 | cosmetic | Root sheet main-board, continues 7.74. The page is A4 (297 x 210 mm) but the sheet symbols run to x 299.7 mm and y 304.8 mm. Load-cell amplifiers and Heater LED drive and wall board header (both from y 209.55), Operator panel and indicators (from y 234.95) and Knob, tank-level and reed inputs (from y 279.4) lie off the page, so the drawing omits four of the 17 sheets; Gauge drive runs off the bottom (to y 229.9) and Mains entry and load feed off the right edge. Not named in 7.74: the Mains entry and load feed symbol (x 250.19 to 299.72, y 80.01 to 160.02) covers the whole Pump drives symbol (x 250.19 to 294.64, y 124.46 to 154.94). In-stream temperature converters (from x 129.54, y 149.86) still lies over Controller (to x 154.94, y 180.34). There is no title block, and the sheet carries only the design's own name (convention items 2 and 8). Would close: a larger page, symbols placed without overlap, and a title. | overridden by: the DRAW-1 class carried by items 5.25 to 5.28 of `DEC-SCHEMATIC-REVIEW-FINDINGS-CARRIED-BY-OWNER` to `SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C7` (`schematic-review.md`, closure after round 7, row 7.64 to 7.68, 7.72 to 7.74), as 7.74 was. Four sheet symbols lie off the A4 page: Load-cell amplifiers, Heater LED drive and wall board header, Operator panel and indicators, and Knob, tank-level and reed inputs. The Mains entry and load feed symbol covers Pump drives. The drawing changes no net, each sheet is complete in its own file, and the root sheet is a design file, not edited here |
+| 9.31 | free pass | quality | USB bench power (Logic supply JP301, Controller F401 and D402, Gauge drive C792 and JP791): the records do not match the board. (a) circuit-proof.md row 'USB power: inrush and hot-plug' and its not-met row count 81.3 uF behind F401 and omit C792 (47 uF on +5V_GAUGE, fed from +5V through F791 and JP791). fabrication-notes.md has JP791's jumper fitted by the assembler, and the ordered steps of the 'Rail USB cable power' row in bring-up-provision.md do not open it, so as shipped about 128 uF nominal is plugged onto the port; the stated 329 uC charge and 8.1 times ratio are too low. Finding 8.33 noted the omission, but its closure changed only open-items.md M13. (b) The same bring-up row limits the plug-in peak to 6.0 V as 'the 3.3 V regulator's recommended input maximum'. U302 is now the LT1963AEST-3.3 (20 V absolute maximum input); the parts that limit this rail are U201 and U791 at 7 V. (c) The same row expects about 4.35 V at a 0.32 A bench load and cites circuit-proof.md, whose rows give 0.239 A and 4.406 to 4.426 V. Would close: C792 counted, or JP791 opened as a step, and the limit and expected reading restated. | stale record corrected in the record commit following 962ecb6b: C792 is counted, and the small capacitors were summed again from the netlist: 129.8 uF nominal, 581 uC and 13 times the 10 uF limit as delivered, 82.8 uF and 8.3 times with JP791 open (`circuit-proof.md`, 'USB power: inrush and hot-plug' and its not-met row; `circuit-proof/b_usb_power.py` and its output; `open-items.md` row 'Cable power: capacitance behind the fuse'; S-137 of `owner-sign-off.md`). `bring-up/B.yaml`, 'USB cable power', now limits the plug-in peak to 7.0 V, the absolute maximum of U201, U203 and U791, and expects at least 4.41 V at a draw of 0.239 A with the indicators off and 0.344 A with six on |
+| 9.32 | free pass | quality | Records that contradict the netlist or each other after the board change. (a) Flow, pressure and spare analogue inputs, R527: bring-up-provision.md line 86 and bring-up/C.yaml line 21 call it the 100 ohm series resistor; the netlist and circuit-proof.md line 313 have 220 ohm. (b) Panel and knob lines: open-items.md lines 75 and 320 say the key and knob lines carry no clamp; the netlist has D822 to D826 on KEY1 to KEY5 and D861, D862 on KNOB_HOT and KNOB_STEAM. (c) open-items.md lines 39 to 41 give 0.122 A and 0.219 A, 84.3 uF and 1.055 A (circuit-verdicts.md line 142 also has 1.055 A), where circuit-proof.md gives 0.143 A and 0.239 A, 81.3 uF and 1.078 A. (d) circuit-verdicts.md line 75 passes NEUTRAL_IN on TP105, which is not in the netlist. Would close: these lines corrected to the netlist and to circuit-proof.md. | stale record corrected in the record commit following 962ecb6b: (a) `bring-up/C.yaml` row BREW_SCL reads 220 ohm for R527; (b) `open-items.md` rows 'ESD level at the connectors and the debug header' and 4.18 name the clamps D822 to D826, D861 and D862; (c) `open-items.md` rows on cable power and the JP301 conductor read 0.143 A, 0.239 A and 1.078 A, the capacitance as finding 9.31 counts it, and `circuit-verdicts.md` row JP301 reads 1.078 A; (d) `circuit-verdicts.md` rows LINE_IN, LINE, LINE1, NEUTRAL_IN and NEUTRAL no longer name the test points TP101 and TP103 to TP106, which are not in the netlist |
+| 9.33 | free pass | cosmetic | Test points on the Logic supply, Controller, Thermistor inputs, Flow, pressure and spare analogue inputs and Current sensing inputs sheets (TP301 to TP303, TP401 to TP413, TP501 to TP503, TP522, TP523, TP525 to TP532, TP570, TP571): the Rating field, and schematic-spec.yaml where it repeats it (for example line 1812), says 'pad 1.5 mm', while the footprint of each is TestPoint_Pad_D1.0mm_Tight and owner-sign-off.md line 98 says the test points are 1.0 mm pads. Would close: the Rating text corrected to 1.0 mm. | overridden by: S-52 of `owner-sign-off.md`, which rules that the test points are 1.0 mm pads, as the footprint TestPoint_Pad_D1.0mm_Tight is. `sheets/*.yaml` and `schematic-spec.yaml` now read 1.0 mm. The Rating field in the schematic, and the rating in `parts-specification.yaml` that the pre-order check holds equal to it, keep the old words until the schematic is next changed; the note at the head of `parts-specification.yaml` says so |
+| 9.34 | CABLE-1 | function | J791 (SP2, Gauge drive sheet) and J821 (CON2, Operator panel and indicators sheet), both Molex 35362-0950: no record in the folder ties contact 1 of the measured harness maps to the latch side of the retained 35507-0900 plugs. connector-pinouts.md numbers the contacts from the original board's edges (SP2 contact 1 nearest the top, CON2 contact 1 nearest the bottom). sherlock-header-record.md numbers the new headers from the bump face (pin 1 on the right looking at it, bumps to +x, pin 1 at the top on both). The missing link is the bump side of the original SP2 and CON2, or the lever side of each plug against its contact 1. A reversed order is therefore not excluded, and it would put map contact n on header pin 10-n. On J791 the assembly's VCC5 and ground contacts would then land on GAUGE_STEP2_B and GAUGE_DIR2_B, and its FB and DIRB inputs on +5V_GAUGE and GND, leaving the driver without its supply and with 5 V on an input. On J821 the switch common would land on BUZZER_P, the buzzer drive contact on GND, the PWR line on ANODE_RAIL and the indicator anode on KEY1, so keys, indicators and buzzer would not work. No bring-up step found checks contact 1 of either plug before mating. Would close: for each retained plug, record from a stated view (for example the lever face towards the viewer, wires up) which end is contact 1, proved by signal: on SP2 the VCC5 conductor with ground next to it, on CON2 the buzzer contact that reaches Q8 with the R59 contact next to it. Compare that with circuit 1 of SD-35507-001 and SD-35362-002. Alternatively, record the original headers' bump direction in the datum view, or a trial mating with a 35362-0950 showing by continuity that contact 1 meets pin 1. | met: contact 1 of each retained plug meets pin 1. The original board's photographs show the latch bumps of SP2 facing the right edge and those of CON2 facing left, and the maker's drawing SD-35362-002 puts circuit 1 on the right of a viewer who looks at the bump face. That is the top end of SP2 and the bottom end of CON2, the ends the machine record measured as contact 1, and the new headers follow the same drawing. Written into `sherlock-header-record.md` (the C2 list, 'Contact 1 of each retained plug meets pin 1') and `docs/sunbeam-em7000/connector-pinouts.md` § Gauge harness. No plug has yet been mated with a new header |
+
+### Cannot judge, re-run
+
+The first pass left two rows `cannot judge`, CABLE-1 on J791 and on J821, for want of the harness record. `connector-pinouts.md` and `sherlock-header-record.md` were added to the folder and those two rows judged again by a fresh reviewer under the same rules. Both fail, as finding 9.34. Result: 0 cannot judge.
+
+### Earlier findings
+
+The findings of rounds 1 to 8 stand as those rounds closed them. This round's rows cite them where a row fails for the same cause and the record closes it by a reason, and raise no new finding for them. One of them came back: the closure of 7.32 rested on a one-shot thermal cutoff that is no longer fitted or owed. It is judged again as finding 9.1.
+
+### Value proof
+
+`sim:circuit-proof` ran after the record corrections, on the working tree that the record commit holds: all 114 decks of this board hold the schematic's resistor and capacitor values, and each prints its committed measurements when run again under ngspice (`PASS`). The calculation scripts were run in a scratch copy: every one of the eight that has a committed output, other than the deck runner's, printed it exactly, and the two sheet checks (`C_check_sheets.py`, `E_check_sheets.py`) report no problem. `C_check_sheets.py` first failed on the test points' pad size, which finding 9.33's correction had changed in the three sheets and not in their generator; `C_gen_sheets.py` now writes 1.0 mm too, and the check passes.
+
+### Records changed by this round (the record commit following 962ecb6b)
+
+`circuit-proof.md`, `circuit-verdicts.md`, `open-items.md`, `bring-up/A.yaml` to `bring-up/E.yaml` with `bring-up-provision.md` regenerated from them, `traceability.md`, `ordering-record.md`, `fabrication-notes.md`, `derating-policy.yaml`, `parts-specification.yaml`, `schematic-spec.yaml`, six files of `sheets/`, the calculation scripts `b_branch_fuse.py`, `b_supply_protection.py` and `b_usb_power.py` with their outputs, `C_gen_sheets.py`, `sherlock-header-record.md`, `connector-pinouts.md`, the trunk figure in `layout-plan.md` and `design-rules.md` (1.078 A, 0.411 mm), `owner-sign-off.md` (S-131 to S-138), `separation-basis.yaml` (the 1.98 mm acceptance) and `DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER`.
+
+### Round 9 counts
+
+1355 verdict rows: 907 pass, 446 fail, 2 not applicable, 0 cannot judge. 34 findings: 6 of safety severity, 13 function, 10 quality, 5 cosmetic. Closure: 11 by a stale-record correction in the record commit following 962ecb6b, 2 met by a source the record now cites (9.28, 9.34) and 21 overridden by a decision, a policy class or a signed entry. The 6 safety findings (9.1, 9.2, 9.5, 9.6, 9.10, 9.22) each close by the owner's own acceptance of 2026-12-24. No finding is closed by a change to the schematic, so no further round is owed by a change.
+
+**Closing statement.** The caller's own checks pass with 0 problems on this round: every item judged for every net, part and sheet it selects, none left `cannot judge`, every `fail` raising a finding or citing one an earlier round closed, and no Closed by written by a reviewer. All 34 findings are closed in the Closed by column above, and no owner item is open. Round 9 is the clean full round on schematic a8318a8f and meets the method's closing conditions for the main board's schematic.

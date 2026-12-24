@@ -199,7 +199,7 @@ parts:
 - ref: TP401
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -212,7 +212,7 @@ parts:
 - ref: TP402
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -225,7 +225,7 @@ parts:
 - ref: TP403
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -368,7 +368,7 @@ parts:
 - ref: TP404
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -420,7 +420,7 @@ parts:
 - ref: TP405
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -459,7 +459,7 @@ parts:
 - ref: TP406
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -472,7 +472,7 @@ parts:
 - ref: TP407
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -485,7 +485,7 @@ parts:
 - ref: TP408
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -498,7 +498,7 @@ parts:
 - ref: TP409
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -511,7 +511,7 @@ parts:
 - ref: TP410
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -550,7 +550,7 @@ parts:
 - ref: TP411
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -563,7 +563,7 @@ parts:
 - ref: TP412
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -628,7 +628,7 @@ parts:
 - ref: TP413
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'

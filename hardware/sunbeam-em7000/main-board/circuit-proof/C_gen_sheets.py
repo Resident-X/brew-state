@@ -87,7 +87,7 @@ PART = {
                  rating="4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness",
                  footprint="Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
                  mpn="B4B-XH-A(LF)(SN)", maker="JST", lcsc="C144395", cls="extended", hand=True),
-    "TP": dict(lib_id="Connector:TestPoint", value="TestPoint", rating="pad 1.5mm",
+    "TP": dict(lib_id="Connector:TestPoint", value="TestPoint", rating="pad 1.0 mm",
                footprint="main-board:TestPoint_Pad_D1.0mm_Tight", mpn="", maker="", lcsc="", cls="none"),
     "BUF": dict(lib_id="74xGxx:74LVC1G17", value="SN74LVC1G17", rating="6.5 V absolute maximum VCC and input, Schmitt buffer, 5.5V inputs",
                 footprint="Package_TO_SOT_SMD:SOT-353_SC-70-5", mpn="SN74LVC1G17DCKR",
