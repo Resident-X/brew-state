@@ -3,15 +3,16 @@ type: deliverable
 category: solution
 title: The unfitted link's drawn fields and the specification generator's texts are corrected with the main board's next design change
 status: active
-version: 2
+version: 3
 text: |
-  Why this exists. Three groups of words in the main board's design files are wrong. The first two describe the board as it was before SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS, and the third misplaces two parts it was built with. All three were found after the layout review had closed. The review's history check counts every file of the board's folder that is not markdown or YAML as a design file, so an edit to any of them would reopen the review and ask for another full round, for words that change nothing on the board.
+  Why this exists. Four groups of words in the main board's design files are wrong. Three describe the board as it was before SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS, and one misplaces two parts it was built with. All were found after the layout review had closed. The review's history check counts every file of the board's folder that is not markdown or YAML as a design file, so an edit to any of them would reopen the review and ask for another full round, for words that change nothing on the board.
 
   - The hidden part-number and Rating fields of JP303 on the logic supply sheet still describe an owner-fitted wire of 1.5 mm2. The position is marked not fitted and stays open, and no wire goes in it.
   - The generator of the schematic specification, spec-tools/build_spec.py, still holds the clock crystal as fitted or not by an open item, and the in-stream probes as two PT1000. The specification it writes has been corrected, and a test refuses one built with the earlier texts.
   - The SPI bus proof, circuit-proof/E_spi_bus.py, and its log say on two lines that R655 and R656 stand after the bus's 33 ohm parts, and work the delay to the two temperature converters with 101 ohm (3.23 ns) and the drop as 101 uV. The 33 ohm parts R610 and R611 stand in the mains measurement chip's own branch, so the converters' path holds 68 ohm alone: 2.18 ns and 68 uV. The circuit proof states the correction beside the row that cites the script, and no margin rests on the wrong figures.
+  - Comments in two scripts, which nothing reads. In layout-chain/route_north.py, the VALVE_COM track's width is explained by "the 0.4 A of F731", whose link is 0.5 A now; the 0.4 mm of outer copper still outlasts that link and a 0.4 A one. The same script gives pin 5 of U701 and U711 the distances it had before the pads were reshaped (2.331 and 2.137 mm to the opto feeds, 1.776, 2.133, 1.999 and 2.07 mm to the gate tracks), where the separation basis has them as now measured (2.406 and 2.277 mm, and 2.223, 2.242, 1.999 and 2.029 mm). In signal-study/analysis.py, C416 and C417 are called not fitted; both are fitted, and the script reads their values from the board.
 
-  What it does. Corrects all three in the same change as the next edit to the main board's design files, builds the specification again from the corrected generator, runs the bus proof again and commits its log, and takes the correction out of the circuit proof's row. Until then nothing depends on it: the order, the assembler's notes and the bring-up provision all say what the board is.
+  What it does. Corrects all four in the same change as the next edit to the main board's design files, builds the specification again from the corrected generator, runs the bus proof again and commits its log, and takes the correction out of the circuit proof's row. Until then nothing depends on it: the order, the assembler's notes and the bring-up provision all say what the board is.
 
   Out of scope: any change to a part, a net or copper, and opening a design file for these words alone.
 links:
