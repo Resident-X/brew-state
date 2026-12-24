@@ -318,7 +318,7 @@ uint32_t hw_monotonic_millis(void);
  * power exists only while rising edges keep arriving, so the caller produces
  * them by raising and lowering this output itself; nothing else drives it. Each
  * phase is held for at least the interlock drive's minimum before it is ended
- * here -- 50 us high, 100 us low -- so a caller that changes it sooner is held
+ * here -- 50 us high, 150 us low -- so a caller that changes it sooner is held
  * until the minimum has passed rather than producing a phase the interlock
  * cannot see. Asking for the level it already has changes nothing.
  */

@@ -13,7 +13,7 @@
 #
 # The contact follows the proof-of-life output as the main board's interlock
 # does: rising edges keep it closed and nothing else does. A rising edge counts
-# only if the low phase before it lasted at least 100 us and the high phase
+# only if the low phase before it lasted at least 150 us and the high phase
 # before that at least 50 us, the least the interlock's drive needs. It closes
 # once edges have been arriving for the relay's operate time and opens a fixed
 # hold after the last of them. Why it last opened is recorded with the time:
@@ -120,7 +120,7 @@ INJECTIONS = {
     "steam-casting-temperature-not-established": Effect(casting_unestablished=STEAM),
 }
 
-LOW_PHASE_MIN_US = 100
+LOW_PHASE_MIN_US = 150
 HIGH_PHASE_MIN_US = 50
 # The relay's rated operate time, 15 ms at most (parts-specification.yaml).
 OPERATE_US = 15000

@@ -42,6 +42,7 @@ def define(path, name):
 
 class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
     # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C2: No threshold of the hardware protective chain is relaxed on the strength of the firmware's detection
+    # SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C9: The target firmware's proof-of-life output holds its low phase for at least 150 us and its high phase for at least 50 us before each edge that follows. The test that pins the two phases to the main board's record asserts both figures and fails on a low phase of 100 us. The simulated machine's interlock accepts a pulse only at the phases the board's record states, so firmware that shortens the low phase loses load power there. The bring-up reading of the output is stated at the same two figures. Out of scope: the 10 ms refresh, the 100 ms removal interval and every other firmware change.
     def test_no_chain_figure_the_protective_chain_rests_on_is_loosened_by_the_firmware_or_the_plant(self):
         """No figure the hardware protective chain rests on is loosened by a copy
         of it in the firmware or the plant model, and the controller's own draw
@@ -131,7 +132,7 @@ class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
         - firmware/src/control/control.h: thermostat copy 107 C, step
           interval 10 ms.
         - firmware/src/control/steam_control.h: thermostat copy 195 C.
-        - firmware/src/hw/stm32/hw_stm32.c: proof-of-life pulse 50/100 us.
+        - firmware/src/hw/stm32/hw_stm32.c: proof-of-life pulse 50/150 us.
         - firmware/emulation/peripherals/mains_plant.py: hold 80 ms
           (the model's figure, inside the recorded 100 ms), operate 15 ms.
         - firmware/params/load_draw.declaration: draw trip 50 mA, at switch-on
@@ -189,7 +190,7 @@ class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
         for figure, held, recorded in ceilings:
             with self.subTest(figure=figure):
                 self.assertLessEqual(held, recorded)
-        for name, recorded in (("PROOF_OF_LIFE_HIGH_US", 50), ("PROOF_OF_LIFE_LOW_US", 100)):
+        for name, recorded in (("PROOF_OF_LIFE_HIGH_US", 50), ("PROOF_OF_LIFE_LOW_US", 150)):
             with self.subTest(figure=name):
                 self.assertEqual(define(port, name), recorded)
 
