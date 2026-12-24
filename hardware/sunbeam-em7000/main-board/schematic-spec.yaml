@@ -1830,9 +1830,9 @@ sheets:
     class: extended
     hand: true
     function: 'selector for the 5 V rail''s source: the one shorting jumper (C100114) sits on pins 1-2 for the module (as drawn, in service) or on pins 2-3 for cable power; a shorting jumper spans two adjacent pins and pin
-      2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: the back carries MOD beside pin 1 and USB beside pin 3 of JP301, and no text saying which of the two is powered from mains. GAUGE_DIR1,
-      printed beside pin 2, is the name of a test point and not a position. The front carries only its pin-1 mark: it has no free place for a legend at the minimum text height of the board (0.8 mm). The positions in full are
-      read from this record: pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off). First power: a 22 ohm 5 W resistor''s leads soldered to pins 1 and 2 in place of the jumper'
+      2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: the back carries MOD beside pin 1 and USB beside pin 3 of JP301, and no text saying which of the two is powered from mains. GAUGE_DIR1 and
+      DBG_VTREF, printed near its pins, are the names of test points and not positions. The front carries only its designator and pin-1 mark: it has no free place for a legend at the minimum text height of the board (0.8 mm).
+      The positions in full are read from this record: pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off). First power: a 22 ohm 5 W resistor''s leads soldered to pins 1 and 2 in place of the jumper'
     mains: false
     sim_exclude: false
   - ref: C303

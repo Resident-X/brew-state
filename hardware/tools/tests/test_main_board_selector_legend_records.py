@@ -25,7 +25,9 @@ LEGEND = re.compile(r"1-2 MODULE|2-3 USB ONLY|MAINS OFF")
 #: The statement a record makes of a board that carries no text beside the selector.
 NONE_STATEMENT = re.compile(r"the board carries no text stating the positions beside JP301", re.IGNORECASE)
 #: The statement a record makes of the texts printed beside the selector: the side, then each text with the pin it stands beside.
-PRINTED_STATEMENT = re.compile(r"the (back|front) carries (\w+) beside pin (\d) and (\w+) beside pin (\d) of JP301")
+PRINTED_STATEMENT = re.compile(r"the (back|front) carries (\w+) beside pin (\d) and (\w+) beside pin (\d) of JP301", re.IGNORECASE)
+#: Which position powers the board from mains, as every record naming the text states it.
+POSITIONS_STATEMENT = "pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off)"
 #: How far from a pin's centre a text's own point may stand and still be read as beside it, mm.
 BESIDE = 3.0
 RECORDS_NAMING_THE_TEXT = (
@@ -96,7 +98,7 @@ def stated_legends(folders):
 
 def stated_prints(text):
     """Each statement `text` makes of what is printed beside the selector, in the form `printed_beside` gives."""
-    return [{(side, pin_a): text_a, (side, pin_b): text_b} for side, text_a, pin_a, text_b, pin_b in PRINTED_STATEMENT.findall(text)]
+    return [{(side.lower(), pin_a): text_a, (side.lower(), pin_b): text_b} for side, text_a, pin_a, text_b, pin_b in PRINTED_STATEMENT.findall(text)]
 
 
 def wrong_prints(folders, board_path):
@@ -130,6 +132,11 @@ class TheBoardAndTheRecordsAgreeOnTheTextBesideJP301(unittest.TestCase):
                 text = " ".join(handle.read().split())
             self.assertEqual([printed], stated_prints(text), f"{name} does not state what the board prints beside JP301")
             self.assertIn("no text saying which of the two is powered from mains", text, name)
+            self.assertIn(POSITIONS_STATEMENT, text, name)
+        with open(BOARD, encoding="utf-8") as handle:
+            nets = {pad.number: pad.net for pad in board_geometry.pads(sexpr.parse_one(handle.read())) if pad.reference == "JP301"}
+        self.assertEqual({"1": "+5V_MOD", "2": "+5V", "3": "USB_VBUS_F"}, {pin: net.rsplit("/", 1)[-1] for pin, net in nets.items()},
+                         "the pins no longer carry the module, the rail and the cable the statement gives them")
 
     def test_no_record_states_legend_text_the_board_lacks(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
@@ -209,6 +216,7 @@ class TheSearchFindsARecordStatingTextTheBoardLacks(unittest.TestCase):
         self.assertEqual({("back", "1"): "MOD", ("back", "3"): "USB"}, printed_beside(self.board))
         self.assertFalse(self.judged("The back carries nothing here; the back carries MOD beside pin 1\n   and USB beside pin 3 of JP301."))
         self.assertTrue(self.judged("the back carries USB beside pin 1 and MOD beside pin 3 of JP301"), "the two positions swapped")
+        self.assertTrue(self.judged("The back carries USB beside pin 1 and MOD beside pin 3 of JP301"), "the swapped statement opening a sentence")
         self.assertTrue(self.judged("the front carries MOD beside pin 1 and USB beside pin 3 of JP301"), "the wrong side")
         self.assertTrue(self.judged("The board carries no text stating the positions beside JP301."), "a record denying the text the board prints")
 
