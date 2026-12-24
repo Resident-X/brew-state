@@ -293,6 +293,6 @@ Every one of these is signed. None changes a signed figure of the basis (accepte
 
 ## The board as it stands
 
-- Board file `main-board.kicad_pcb`, sha256 142971134e1ddc86da4034412365f489f991e55b45445c84bfef2ad708142311 (the board of 2026-12-24).
+- Board file `main-board.kicad_pcb`, sha256 176232133d57864165d3b205fbb9261b149701d5b5a9199f15320a93c0b65f56 (the board of 2026-12-24).
 - 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-24), 617 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
 - The back silkscreen carries the test points' net names, the probe settings table with the names of its caps, the functions of the connectors whose front has no room for them, and `MOD` and `USB` at the two positions of the selector JP301. It once carried the text "JLCJLCJLCJLC" at about (100, 8) mm on B.SilkS, drawn as the placeholder for the maker's order number; the maker's page on marking a board (https://jlcpcb.com/help/article/How-to-mark-on-PCB) states the order number has not been available since May 2026 and that the text must not be added to a silkscreen layer for that purpose, so on the next order it would print as those letters. The text is removed from the board file and from `silkscreen.yaml`; it was silkscreen only, so no copper, mask or drill changed. The owner's earlier decision on whether to pay to have it removed no longer arises.
