@@ -24,7 +24,7 @@ Maker figures are from JLCPCB's published capabilities page (https://jlcpcb.com/
 | 0.7 mm pad, 0.3 mm drill | 1 | (0.7 - 0.3) / 2 = 0.20 mm (the maker's recommended figure) | one on `+5V` |
 | 0.75 mm pad, 0.3 mm drill | 59 | 0.225 mm | mains-class vias (the `Mains` classes' routing default) |
 
-The board has 615 vias, read from the board file on 2026-12-24; the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via is placed in a surface-mount pad on purpose, but the hole of one meets the edge of a pad at C403 pin 1 and stands in the pad at F571 pin 1, and one stands in the back test pad TP671; one more, at (55.0, 29.34), has its hole 0.016 mm from U701 pin 4. Solder can run into such a hole if the maker does not fill it, so the order asks for the vias to be filled and plated over. The board setup's minimum annular width is 0.15 mm, the ring of the 555 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
+The board has 617 vias, read from the board file on 2026-12-24; the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via is placed in a surface-mount pad on purpose, but the hole of one meets the edge of a pad at C403 pin 1 and stands in the pad at F571 pin 1, and one stands in the back test pad TP671; one more, at (55.0, 29.34), has its hole 0.016 mm from U701 pin 4. Solder can run into such a hole if the maker does not fill it, so the order asks for the vias to be filled and plated over. The board setup's minimum annular width is 0.15 mm, the ring of the 555 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
 
 ## Plated holes with no inner-layer copper
 
@@ -197,6 +197,7 @@ The tank reed element is a glass-bodied switch that stands on the back of the bo
 2. Form the leads to the 20.0 mm pitch and check the spacing after forming against the footprint's 20.0 mm: the leads must go in without being sprung.
 3. The maker's minimum distance from the glass seal to the first bend is not stated by the records: hold the lead with pliers between the seal and the bend, and bend on the pliers' far side, so no bending force reaches the glass.
 4. Do not cut the leads with a shear that shocks the glass: hold the lead with pliers between the seal and the cut, and cut on the far side of the pliers.
+5. Solder pad 1, the north pad at (122, 91.5), with a fine tip held from the east side: the fitted fuse F527 stands 1.58 mm from the pad's edge on its west side. Look at both joints of F527 afterwards.
 
 ### Tab column, west edge
 
@@ -222,7 +223,7 @@ The solder pads at pins 4, 5 and 6 of U701 and U711 are narrower than the usual 
 
 RT301 (Ruilon NTC10D-9, LCSC C3790) is fitted by the assembler, in the module's mains feed between the branch fuse F301 and the module. It has no polarity.
 
-JP303, the pair of plated holes marked for a link across the same two points, stays empty. Neither the assembler nor the owner fits a wire there: it would short the thermistor out. JP303 is left out of the position file and marked not fitted in the board, the schematic and the parts specification. If RT301 is ever taken off, the board has no 5 V until another is fitted.
+JP303, the pair of plated holes across the same two points, stays empty; the board prints `LEAVE OPEN` between them. Neither the assembler nor the owner fits a wire there: it would short the thermistor out. JP303 is left out of the position file and marked not fitted in the board, the schematic and the parts specification. If RT301 is ever taken off, the board has no 5 V until another is fitted.
 
 First power is run through a dim-bulb tester in the mains cord (a 60 W to 100 W, 230 V lamp in series with the live conductor). No part on the board is touched for it, and the tester is removed once the first-power steps in `bring-up-provision.md` are done.
 
@@ -279,7 +280,7 @@ The two 9-way harness headers, J791 (gauge, `SP2`) and J821 (operator panel, `CO
 
 Both are unresolved in the records and must be checked at the quote, not assumed:
 
-1. **Finish of vias over 0.55 mm at six layers.** The maker fills and plates over vias of 0.15 to 0.55 mm diameter by default at six layers and above; the page says nothing about a via over 0.55 mm. The board has 615 vias, all with a pad over that range (555 of 0.6 mm, 1 of 0.7 mm, 59 of 0.75 mm) and a 0.3 mm hole, none of 0.55 mm or less. Four of them stand in or against a pad that is soldered or probed (Vias and drills, above), so the order asks for filled and plated-over vias in words.
+1. **Finish of vias over 0.55 mm at six layers.** The maker fills and plates over vias of 0.15 to 0.55 mm diameter by default at six layers and above; the page says nothing about a via over 0.55 mm. The board has 617 vias, all with a pad over that range (557 of 0.6 mm, 1 of 0.7 mm, 59 of 0.75 mm) and a 0.3 mm hole, none of 0.55 mm or less. Four of them stand in or against a pad that is soldered or probed (Vias and drills, above), so the order asks for filled and plated-over vias in words.
 2. **The six-layer engineering and board fee and the ENIG charge at 131 x 125.6 mm.** Only the quote reads them; the cost estimate carries an estimate, not a quote.
 
 ## Deviations carried by this board, all signed
@@ -293,5 +294,5 @@ Every one of these is signed. None changes a signed figure of the basis (accepte
 ## The board as it stands
 
 - Board file `main-board.kicad_pcb`, sha256 142971134e1ddc86da4034412365f489f991e55b45445c84bfef2ad708142311 (the board of 2026-12-24).
-- 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-24), 615 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
-- The back silkscreen carries no free text. It carried the text "JLCJLCJLCJLC" at about (100, 8) mm on B.SilkS, drawn as the placeholder for the maker's order number; the maker's page on marking a board (https://jlcpcb.com/help/article/How-to-mark-on-PCB) states the order number has not been available since May 2026 and that the text must not be added to a silkscreen layer for that purpose, so on the next order it would print as those letters. The text is removed from the board file and from `silkscreen.yaml`; it was silkscreen only, so no copper, mask or drill changed. The owner's earlier decision on whether to pay to have it removed no longer arises.
+- 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-24), 617 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
+- The back silkscreen carries the test points' net names, the probe settings table with the names of its caps, the functions of the connectors whose front has no room for them, and `MOD` and `USB` at the two positions of the selector JP301. It once carried the text "JLCJLCJLCJLC" at about (100, 8) mm on B.SilkS, drawn as the placeholder for the maker's order number; the maker's page on marking a board (https://jlcpcb.com/help/article/How-to-mark-on-PCB) states the order number has not been available since May 2026 and that the text must not be added to a silkscreen layer for that purpose, so on the next order it would print as those letters. The text is removed from the board file and from `silkscreen.yaml`; it was silkscreen only, so no copper, mask or drill changed. The owner's earlier decision on whether to pay to have it removed no longer arises.

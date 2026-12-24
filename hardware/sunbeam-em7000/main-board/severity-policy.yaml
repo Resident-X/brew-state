@@ -17,7 +17,7 @@
 # difference) are signed in workmanship-acceptance.yaml, which keeps the nets strict. Counts are the lines the check reports on the board;
 # a count above the recorded one fails, a count below is fine.
 # SIGNER: "owner (signed on behalf, session 2026-11-12)". The silkscreen and designator entries are in no recorded relaxation (none mentions
-# silkscreen): added under the standing instruction for the owner to confirm. track_width is recorded for 1 line.
+# silkscreen): added under the standing instruction for the owner to confirm.
 #
 severity_policy:
   # silk_overlap: 26 line(s) reported on the board
@@ -41,13 +41,6 @@ severity_policy:
     reason: "A reference designator standing inside a courtyard or nearer another part than its own. Cosmetic: the board is assembled from the bill of materials and positions, not from the designator text, and the denser cells (the controller block, the pump strips) have no room for every designator clear of every courtyard."
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-24"
-  # track_width: 1 line(s) reported on the board
-  - class: track_width
-    severity: WARNING
-    count: 1
-    reason: "A track narrower than its net class's figure. The one line is a 0.71 mm ground track at (107.65, 9.8) mm on the front, 0.3 mm wide where the ground class asks 0.45 mm. The 40 lines the earlier routing held on mains trunk copper are gone with the re-lay."
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-24"
   # test_point_courtyard: 64 line(s) reported on the board
   - class: test_point_courtyard
     severity: WARNING
@@ -66,6 +59,6 @@ severity_policy:
   - class: reference_off_silkscreen
     severity: WARNING
     count: 156
-    reason: "The re-laid board is denser than the earlier one, and the silkscreen tool puts the designators it cannot place on the fabrication layer, the earlier board's own convention. Designators with no legal spot beside their part, even at 0.8 mm text, stay on the fabrication layer. The 156 are 148 machine-placed parts (69 resistors, 36 capacitors, 33 diodes, 6 fuses, 2 integrated circuits, 1 transistor, 1 crystal) and the 8 connectors J502, J503, J521, J620, J624, J629, J761 and J821, each of which carries a printed name of its function on the front or the back. The count rose from 129 when the jumper-set probe front end put its parts and their jumper names round U620 and U621. The fabrication drawing carries every designator, and the bill of materials and positions assemble the board; the printed designator is a bench aid, not a manufacturing input. 8 of the lines name parts of the mains region (C602, C603, C604, C606, C608, F601, R605, R607): a printed designator on the fabrication layer is no copper, no spacing and no safety fact, and the entry relaxes nothing on the mains side."
+    reason: "The re-laid board is denser than the earlier one, and the silkscreen tool puts the designators it cannot place on the fabrication layer, the earlier board's own convention. Designators with no legal spot beside their part, even at 0.8 mm text, stay on the fabrication layer. The 156 are 148 machine-placed parts (69 resistors, 36 capacitors, 33 diodes, 6 fuses, 2 integrated circuits, 1 transistor, 1 crystal) and the 8 connectors J502, J503, J521, J620, J624, J629, J761 and J821, each of which carries its function's name or its own designator as a printed text on the front or the back (J620 PT1 H and J821 CON2 on the front; J502 TEMP S, J503 TEMP W, J521 STEAM P, J761 WALL BOARD, J624 and J629 on the back). The count rose from 129 when the jumper-set probe front end put its parts and their jumper names round U620 and U621. The fabrication drawing carries every designator, and the bill of materials and positions assemble the board; the printed designator is a bench aid, not a manufacturing input. 8 of the lines name parts of the mains region (C602, C603, C604, C606, C608, F601, R605, R607): a printed designator on the fabrication layer is no copper, no spacing and no safety fact, and the entry relaxes nothing on the mains side."
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-24"

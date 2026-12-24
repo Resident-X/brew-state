@@ -52,7 +52,7 @@ legends:
     prefer: [30.35, 15.15]
     lines: [{text: DANGER, size: 2.0}, {text: MAINS VOLTAGE, size: 2.0}]
 
-# The back carries no fixed text. The maker prints no order number on the board and its page on marking a board
+# The maker prints no order number on the board and its page on marking a board
 # (https://jlcpcb.com/help/article/How-to-mark-on-PCB) says the text must not be drawn on a silkscreen layer for that purpose.
 fixed_texts:
   - {id: title, text: "BREW STATE", side: F, size: 2.0, at: [86.0, 4.5]}
@@ -85,32 +85,51 @@ fixed_texts:
   - {id: pt1-f2-1, text: "GND", side: B, size: 1.0, at: [89.75, 123.94], angle: 0, max_move: 0.5}
   - {id: pt2-f2-3, text: "F+", side: B, size: 1.0, at: [86.25, 124.2], angle: 0, max_move: 0.5}
   - {id: pt2-f2-2, text: "F2", side: B, size: 1.0, at: [83.2, 124.0], angle: 0, max_move: 0.5}
-  - {id: pt2-f2-1, text: "GND", side: B, size: 1.0, at: [81.15, 122.15], angle: 0, max_move: 0.5}
   - {id: pt1-elem, text: "ELEM", side: B, size: 1.0, at: [87.75, 113.37], angle: 0, max_move: 0.5}
-  - {id: pt2-elem, text: "ELEM", side: B, size: 1.0, at: [80.38, 119.47], angle: 90, max_move: 0.5}
   - {id: pt1-fr, text: "F+R+", side: B, size: 1.0, at: [86.4, 99.04], angle: 0, max_move: 0.5}
-  - {id: pt1-rf, text: "R-F-", side: B, size: 1.0, at: [110.49, 113.62], angle: 0, max_move: 0.5}
-  - {id: pt2-fr, text: "F+R+", side: B, size: 1.0, at: [81.0, 104.14], angle: 0, max_move: 0.5}
-  - {id: pt2-rf, text: "R-F-", side: B, size: 1.0, at: [81.5, 108.29], angle: 0, max_move: 0.5}
-  - {id: kept-amc-ain0p, text: "AMC_AIN0P", side: B, size: 1.0, at: [40.735, 92.6729], angle: 0, max_move: 0.5}
-  - {id: kept-amc-dcdc-hgnd, text: "AMC_DCDC_HGND", side: B, size: 1.0, at: [41.5474, 82.8729], angle: 0, max_move: 0.5}
-  - {id: kept-amc-dcdc-out, text: "AMC_DCDC_OUT", side: B, size: 1.0, at: [39.8222, 75.2229], angle: 0, max_move: 0.5}
-  - {id: kept-amc-hldo-in, text: "AMC_HLDO_IN", side: B, size: 1.0, at: [48.1771, 71.8412], angle: 90, max_move: 0.5}
-  - {id: kept-amc-hldo-out, text: "AMC_HLDO_OUT", side: B, size: 1.0, at: [45.2246, 90.0229], angle: 0, max_move: 0.5}
-  - {id: kept-vmeas-div, text: "VMEAS_DIV", side: B, size: 1.0, at: [34.0874, 79.8729], angle: 0, max_move: 0.5}
   - {id: kept-link-vtref, text: "LINK VTREF", side: F, size: 0.8, at: [80.4423, 41.445], angle: 90, max_move: 0.5}
   - {id: kept-sp2, text: "SP2", side: F, size: 0.8, at: [123.8796, 32.3658], angle: 0, max_move: 0.5}
   - {id: kept-temp-c, text: "TEMP C", side: F, size: 0.8, at: [95.2368, 38.6998], angle: 0, max_move: 0.5}
   - {id: kept-pt1-h, text: "PT1 H", side: F, size: 0.8, at: [98.42, 101.72], angle: 0, max_move: 0.5}
-  - {id: kept-pt2-forcen-src, text: "PT2_FORCEN_SRC", side: B, size: 1.0, at: [85.32, 109.8], angle: 0, max_move: 0.5}
   - {id: pt-caps-0, text: "PT100 ELEM ON, PT1000 OFF", side: B, size: 1.0, at: [70.23, 58.65], angle: 90, max_move: 0.5}
   - {id: pt-caps-1, text: "2-WIRE F2-GND, F+R+, R-F-", side: B, size: 1.0, at: [71.83, 58.55], angle: 90, max_move: 0.5}
   - {id: pt-caps-2, text: "3-WIRE F2-F+, R-F-", side: B, size: 1.0, at: [73.18, 58.55], angle: 90, max_move: 0.5}
   - {id: pt-caps-3, text: "4-WIRE F2-GND", side: B, size: 1.0, at: [74.68, 58.6], angle: 90, max_move: 0.5}
   - {id: gnd-front, text: "GND", side: F, size: 1.0, at: [69.5, 112.25], angle: 0, max_move: 0.5}
-  - {id: back-j502, text: "J502", side: B, size: 1.0, at: [120.39, 52.08], angle: 90, max_move: 0.5}
-  - {id: back-j503, text: "J503", side: B, size: 1.0, at: [117.02, 44.94], angle: 0, max_move: 0.5}
-  - {id: back-j521, text: "J521", side: B, size: 1.0, at: [98.2, 126.26], angle: 0, max_move: 0.5}
-  - {id: back-j624, text: "J624", side: B, size: 1.0, at: [93.7, 121.95], angle: 0, max_move: 0.5}
-  - {id: back-j629, text: "J629", side: B, size: 1.0, at: [77.09, 126.51], angle: 0, max_move: 0.5}
-  - {id: back-j761, text: "J761", side: B, size: 1.0, at: [123.88, 36.82], angle: 0, max_move: 0.5}
+  # Seated on 2026-12-24 for layout review round 10: each connector's function beside its own pins (on the back where the front has no room), the
+  # caps' names at their pins, the two positions of JP301, the warning in the empty holes of JP303 and the rating of the fuse F711. Test points
+  # taken off the board take their printed names with them.
+  - {id: r10-jp303-leave-leave, text: "LEAVE", side: F, size: 0.8, at: [22.25, 49.3], angle: 0, max_move: 0.5}
+  - {id: r10-jp303-open-open, text: "OPEN", side: F, size: 0.8, at: [22.25, 50.7], angle: 0, max_move: 0.5}
+  - {id: r10-j629-gnd, text: "J629 GND", side: B, size: 1.0, at: [76.1, 126.68], angle: 0, max_move: 0.5}
+  - {id: r10-j624, text: "J624", side: B, size: 1.0, at: [97.13, 126.68], angle: 0, max_move: 0.5}
+  - {id: r10-j571-curr2-not-used, text: "CURR2 NOT USED", side: B, size: 0.8, at: [108.31, 55.13], angle: 90, max_move: 0.5}
+  - {id: r10-pt2-forcen-src, text: "PT2_FORCEN_SRC", side: B, size: 0.8, at: [85.22, 110.03], angle: 0, max_move: 0.5}
+  - {id: r10-jp301a-mod, text: "MOD", side: B, size: 1.0, at: [91.44, 45.63], angle: 0, max_move: 0.5}
+  - {id: r10-pt2-bias, text: "PT2_BIAS", side: B, size: 0.8, at: [82.21, 122.18], angle: 0, max_move: 0.5}
+  - {id: r10-key2, text: "KEY2", side: B, size: 1.0, at: [107.27, 37.0], angle: 0, max_move: 0.5}
+  - {id: r10-brwd-3v3-src, text: "BRWD_3V3_SRC", side: B, size: 0.8, at: [72.81, 113.68], angle: 0, max_move: 0.5}
+  - {id: r10-5v-gauge, text: "+5V_GAUGE", side: B, size: 1.0, at: [120.54, 15.78], angle: 90, max_move: 0.5}
+  - {id: r10-wt1-data, text: "WT1_DATA", side: B, size: 0.8, at: [108.35, 107.58], angle: 0, max_move: 0.5}
+  - {id: r10-sparea-3v3-src, text: "SPAREA_3V3_SRC", side: B, size: 1.0, at: [94.73, 28.62], angle: 0, max_move: 0.5}
+  - {id: r10-pt1-forcen-src, text: "PT1_FORCEN_SRC", side: B, size: 1.0, at: [97.82, 116.67], angle: 90, max_move: 0.5}
+  - {id: r10-j570-curr1-not-used, text: "J570 CURR1 NOT USED", side: B, size: 0.8, at: [113.16, 55.7], angle: 90, max_move: 0.5}
+  - {id: r10-f711-t500ma-250v, text: "T500mA 250V", side: F, size: 1.0, at: [28.58, 14.67], angle: 0, max_move: 0.5}
+  - {id: r10-jp301b-usb, text: "USB", side: B, size: 1.0, at: [88.04, 52.71], angle: 0, max_move: 0.5}
+  - {id: r10-j502-temp-s, text: "J502 TEMP S", side: B, size: 1.0, at: [122.27, 54.99], angle: 0, max_move: 0.5}
+  - {id: r10-j628-r-f, text: "R-F-", side: B, size: 0.8, at: [82.86, 114.03], angle: 0, max_move: 0.5}
+  - {id: r10-j626-elem, text: "ELEM", side: B, size: 1.0, at: [76.73, 119.05], angle: 0, max_move: 0.5}
+  - {id: r10-j627-f-r, text: "F+R+", side: B, size: 1.0, at: [82.11, 102.61], angle: 0, max_move: 0.5}
+  - {id: r10-j623-r-f, text: "R-F-", side: B, size: 1.0, at: [110.85, 115.3], angle: 0, max_move: 0.5}
+  - {id: r10-j625-pt2-h, text: "J625 PT2 H", side: B, size: 1.0, at: [81.53, 104.25], angle: 0, max_move: 0.5}
+  - {id: r10-j521-steam-p, text: "J521 STEAM P", side: B, size: 1.0, at: [104.23, 122.47], angle: 0, max_move: 0.5}
+  - {id: r10-j503-temp-w, text: "J503 TEMP W", side: B, size: 1.0, at: [123.49, 46.44], angle: 90, max_move: 0.5}
+  - {id: r10-j524-brew-a, text: "J524 BREW A", side: B, size: 1.0, at: [112.05, 96.65], angle: 90, max_move: 0.5}
+  - {id: r10-j525-spare-an2, text: "J525 SPARE AN2", side: B, size: 1.0, at: [101.98, 20.09], angle: 0, max_move: 0.5}
+  - {id: r10-j861-knob, text: "J861 KNOB", side: B, size: 1.0, at: [89.13, 40.99], angle: 0, max_move: 0.5}
+  - {id: r10-j522-brew-p, text: "BREW P", side: F, size: 1.0, at: [124.22, 120.01], angle: 0, max_move: 0.5}
+  - {id: r10-j523-spare-a, text: "J523 SPARE A", side: B, size: 1.0, at: [105.23, 25.99], angle: 0, max_move: 0.5}
+  - {id: r10-j761-wall-board, text: "J761 WALL BOARD", side: B, size: 1.0, at: [126.62, 42.81], angle: 90, max_move: 0.5}
+  - {id: r10-j635-wt2, text: "J635 WT2", side: B, size: 1.0, at: [103.86, 108.92], angle: 0, max_move: 0.5}
+  - {id: r10-j630-wt1, text: "WT1", side: F, size: 1.0, at: [101.01, 101.87], angle: 90, max_move: 0.5}
+  - {id: r10-j402-usb, text: "J402 USB", side: B, size: 1.0, at: [82.23, 83.05], angle: 0, max_move: 0.5}
