@@ -44,3 +44,7 @@ links:
     type: justified-by
   - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-6 (independent brief reviewer)
+  fingerprint: 93162fa2a581d6d3f12fc581f18ef2b8e6c172c102ab56ccd5045948af7176ce
+  gating_profile: ""
