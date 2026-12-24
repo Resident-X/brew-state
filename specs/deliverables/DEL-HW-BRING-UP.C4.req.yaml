@@ -13,7 +13,7 @@ text: |
 
   The touch current from each accessible conductive part is read at the isolation test and at that current-limited first connection and compared with the limit the owner states for that route, and a reading outside it fails.
 
-  After the main fuse F101 has opened for any reason, mains is not reconnected until a meter shows the interlock relay's contact open with the controller unpowered, because the current that opened the fuse can weld that contact.
+  After the main fuse F101 has opened for any reason, mains is not reconnected until a meter shows the interlock relay's contact open with the controller unpowered, because the current that opened the fuse can weld that contact. The same current passes through a heater's thermostat when the fault is on that heater, so that thermostat is also shown again to open when warmed. Where the fault is not located, both are.
 links:
   - target: DEL-HW-BRING-UP
     type: criterion-of

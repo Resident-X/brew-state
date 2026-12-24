@@ -6,13 +6,13 @@ status: active
 priority: must
 authority: external
 managed: false
-version: 2
+version: 3
 text: |
   The retrofit puts a hobbyist-built controller in charge of kilowatt-scale mains heating and near-boiling water, in a domestic kitchen, in a machine people stand directly in front of.
 
   The authority behind this obligation is external. The wiring rules the installation answers to, and the rating of the circuit the machine is plugged into, are not project preferences and do not bend because a persona would prefer faster service. Which rules apply differs by jurisdiction and is declared rather than assumed; the physics of an element left energised does not differ at all.
 
-  The governing assumption is that the firmware will fail. This is a one-person hobby project running a control law of some sophistication on hardware that has never carried it before, and assuming otherwise is not engineering. Everything asserted here must therefore hold with the controller hung, crashed, mid-reflash, or confidently commanding the wrong thing.
+  The governing assumption is that the firmware will fail. This is a one-person hobby project running a control law of some sophistication on hardware that has never carried it before, and assuming otherwise is not engineering. Everything asserted here must therefore hold with the controller hung, crashed, mid-reflash, or confidently commanding the wrong thing. There is one exception, in the last of those cases. Where the design relies on a fault the controller latches to keep a heater off, the heater does not stay off if the controller goes on commanding heat while still proving it is alive. The temperature is still bounded without the firmware, by the cutoff on each heater, which may close again as it cools. The criterion on what follows the last line of protection states this limit.
 
   This obligation sits above both personas and overrides them wherever they conflict. It is expected to conflict: serving a group quickly is precisely the behaviour that pushes hardest against the supply limit. The conflict resolves in favour of this node every time, and the job of the control design is to get as close to the personas' goals as the obligation permits, never to trade against it.
 rationale: |
@@ -21,3 +21,5 @@ rationale: |
   Separated from the persona layer deliberately. Nothing here traces to a stakeholder wanting better coffee, and expressing it as a persona goal would wrongly imply it is negotiable against other goals held by the same person. The safety chain exists for the case where every persona goal has already been abandoned.
 
   Scoped to hold independently of firmware because the firmware is the least trustworthy element in the system. It is bespoke, unproven, written by one person, and carries a control law complex enough that its failure modes are not fully enumerable in advance. A safety argument that depends on it is an argument that assumes away the most likely fault.
+
+  The exception is stated because no cutoff that stays open once it has operated is fitted to either heater, which the owner decided on 2026-12-24 (DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER, clause (a)). What it gives up is the heater staying off afterwards, not the bound on its temperature. Fitting such a cutoff would remove the exception.

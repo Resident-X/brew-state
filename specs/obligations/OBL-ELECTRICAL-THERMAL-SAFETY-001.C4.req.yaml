@@ -11,6 +11,8 @@ text: |
   Once the last line has acted, the heater must therefore stay off until a person intervenes, so that its operation forces someone to find out why before the machine runs again. It must also be placed so that nothing else in the system, including the protection it backs up, can keep delivering power to the heater once it has acted.
 
   A device that cannot restore itself meets this. So does a fault the controller holds latched, where it acts through two switches in series and the one nearer the supply is held closed only by hardware that opens it when the controller stops proving it is alive. The second form leans on the controller, so it is enough only where each heater also has a cutoff that acts on its own temperature without the controller, and where a temperature reading that is falsely low is caught and takes the machine to its safe state.
+
+  The second form has a limit. It does not hold the heater off when the controller itself goes on commanding heat while still proving it is alive: nothing latches, both switches stay closed, and the cutoff on the heater alone bounds the temperature. A cutoff that restores itself then switches the heater off and on until a person disconnects the machine, which is the repeated attempt described above.
 links:
   - target: OBL-ELECTRICAL-THERMAL-SAFETY-001
     type: criterion-of
