@@ -1,6 +1,7 @@
-"""The main board's seven BAT54SW,115 clamps, R301 and the board's assembled side, read from the committed board and records as the solution's criteria state them."""
+"""The main board's seven dual Schottky clamps (three BAS70W-04 on the thermistor inputs, four BAT54SW,115 on the I2C lines), R301 and the board's assembled side, read from the committed board and records as the solution's criteria state them."""
 from __future__ import annotations
 
+import collections
 import contextlib
 import copy
 import itertools
@@ -29,10 +30,12 @@ BOARD = os.path.join(REPO, FOLDER)
 PROJECT = os.path.join(FOLDER, "main-board.kicad_pro")
 LAYOUT = os.path.join(BOARD, "main-board.kicad_pcb")
 
-CLAMPS = ("D502", "D504", "D506", "D523", "D524", "D527", "D528")
+THERMISTOR_CLAMPS = ("D502", "D504", "D506")
+I2C_CLAMPS = ("D523", "D524", "D527", "D528")
+CLAMPS = THERMISTOR_CLAMPS + I2C_CLAMPS
+#: The clamps of the analogue fallback dividers: the BAS70W-04 too, and none of the seven.
+DIVIDER_CLAMPS = ("D532", "D533", "D534")
 OLD_NUMBER = "C47546"
-NEW_NUMBER = "C78606"
-MPN = "BAT54SW,115"
 FOOTPRINT = "SOT-323_SC-70"
 #: Each clamp's supply net and signal node, as the schematic carries them; pad 1 is GND on all seven.
 SUPPLY = {"D502": "+3V3A", "D504": "+3V3A", "D506": "+3V3A", "D523": "+3V3", "D524": "+3V3", "D527": "+3V3", "D528": "+3V3"}
@@ -43,24 +46,43 @@ FRONT = ("D502", "D506", "R301")
 FILL_CONTACT_MM = 0.01
 KEEP_CLEAR_MM = 10.0
 
-#: The maker's sheet of the swapped part: Nexperia BAT54W series, product data sheet, Rev. 3, 20 November 2012
+#: What a clamp part is and what its maker's sheet states: the fields the board and records carry (value, maker's number, catalogue
+#: number, rating text), the clamps of the seven that carry it, the other positions that may name its number, and per diode the VF
+#: maxima by IF, the IR maximum with its test condition, the capacitance maximum, VR, IF and the package's power.
+Part = collections.namedtuple("Part", "value mpn lcsc rating clamps others vf_max_v ir_max_a ir_condition cd_max_f vr_max_v if_max_a ptot_mw")
+#: Nexperia BAT54W series, product data sheet, Rev. 3, 20 November 2012
 #: (https://www.lcsc.com/datasheet/lcsc_datasheet_2407241045_Nexperia-BAT54SW-115_C78606.pdf, the file behind it
 #: datasheet.lcsc.com/datasheet/pdf/2d3d1fa2dfdc64e7bd0483bee1291320.pdf, 10 pages, read with pdftotext).
 #: Table 7 (page 4), per diode, Tamb = 25 degC, pulse test tp <= 300 us, delta <= 0.02: VF maxima by IF, IR at VR = 25 V, Cd at 1 MHz, VR = 1 V.
-SHEET_VF_MAX_V = {0.1e-3: 0.240, 1e-3: 0.320, 10e-3: 0.400, 30e-3: 0.500, 100e-3: 0.800}
-SHEET_IR_MAX_A = 2e-6
-SHEET_CD_MAX_F = 10e-12
 #: Table 5 (page 3), limiting values: VR and IF per diode; Ptot per device, one diode loaded, Tamb <= 25 degC, on FR4 with single-sided copper.
-SHEET_VR_MAX_V = 30.0
-SHEET_IF_MAX_A = 0.2
-SHEET_PTOT_MW = 200.0
 #: Table 2 (page 2), the BAT54SW pinning: pin 1 anode of diode 1, pin 2 cathode of diode 2, pin 3 cathode of diode 1 and anode of diode 2.
+BAT54SW = Part("BAT54SW", "BAT54SW,115", "C78606", "dual series Schottky 30V 200mA", I2C_CLAMPS, (),
+               {0.1e-3: 0.240, 1e-3: 0.320, 10e-3: 0.400, 30e-3: 0.500, 100e-3: 0.800}, 2e-6, "25 V, 25 degC", 10e-12, 30.0, 0.2, 200.0)
+#: Jiangsu Changjiang Electronics Technology (JCET, www.cj-elec.com; the catalogue's maker name is Jiangsu Changjing), "BAS70W/-04/-05/-06
+#: Schottky barrier diode, SOT-323 Plastic-Encapsulate Diodes", revision "E,Oct,2015", 4 pages, the sheet LCSC serves for C77309
+#: (file sha256 d7767cbab9cdc9306085bfafb71bf16cc9614b09c1908db534962c1394db7a70, read with pdftotext and page 2's curves from the PDF's own vectors).
+#: Page 1, "Electrical characteristics", Ta = 25 degC: VF at most 410 mV at IF = 1 mA and 1000 mV at 15 mA; IR at most 100 nA at VR = 50 V; CD at most 2 pF at VR = 0 V, f = 1 MHz.
+#: Page 1, "Maximum ratings", Ta = 25 degC: VR 70 V; IF, forward continuous current, 70 mA; PD 200 mW.
+#: Page 1, the BAS70W-04 circuit drawing: pin 1 the anode of diode 1, pin 2 the cathode of diode 2, pin 3 the node between them, as the BAT54SW.
+BAS70W = Part("BAS70W-04", "BAS70W-04", "C77309", "dual series Schottky 70V 70mA", THERMISTOR_CLAMPS, DIVIDER_CLAMPS,
+              {1e-3: 0.410, 15e-3: 1.000}, 100e-9, "50 V, 25 degC", 2e-12, 70.0, 0.07, 200.0)
+PARTS = (BAS70W, BAT54SW)
+PART_OF = {reference: part for part in PARTS for reference in part.clamps}
+#: The BAS70W-04 sheet's page 2, "Reverse Characteristics" (typical, pulsed), the only word it has on leakage at temperature: A at
+#: {reverse volts: (at 25 degC, at 100 degC)}, the middle of the drawn line. The curves start at 1 V.
+BAS70W_CURVE_A = {1.0: (0.00998e-6, 1.51e-6), 3.0: (0.0118e-6, 1.77e-6)}
+BAS70W_CURVE_DEGC = (25.0, 100.0)
+#: The width of that drawn line, 0.96 pt where a decade of current is 33.6 pt, as a share of the current: how far apart two readings of one curve may lie.
+CURVE_LINE_SHARE = 10 ** (0.96 / 33.6) - 1
+#: The two parts' pinning, the same in both sheets.
 SHEET_PINS = {"1": "anode (diode 1)", "2": "cathode (diode 2)", "3": "common"}
 #: The names the repository's BAT54S-family symbol gives those functions (its pin names in KiCad's netlist: A, K, COM).
 SYMBOL_PIN_OF_FUNCTION = {"anode (diode 1)": "A", "cathode (diode 2)": "K", "common": "COM"}
-#: Diode model of the clamp decks, which the decks' own comment says is fitted to the Table 7 maxima, and the room it may sit below one in volts (rounding of the fit).
+#: The room a deck's diode model, fitted to the sheet's VF maxima, may sit below one in volts (rounding of the fit).
 FIT_ROOM_V = 0.001
 THERMAL_VOLTAGE_V = 0.025852
+#: The circuit each thermistor clamp deck states: the lead at 5.25 V through a 1 kohm resistor.
+CROSS_SHORT_V, SERIES_OHM = 5.25, 1000.0
 
 
 # --- Reading the board and the records --------------------------------------------------------
@@ -265,7 +287,7 @@ def courtyard_problems(tree, references):
 
 
 def clamp_board_problems(tree, parts, pin_nets):
-    """Every way the seven clamps on the board differ from what C2 states, against the schematic's parts and pin nets."""
+    """Every way the seven clamps on the board differ from what C2 states, each with its own part, against the schematic's parts and pin nets."""
     held = footprints(tree)
     problems = []
     for reference in CLAMPS:
@@ -275,12 +297,13 @@ def clamp_board_problems(tree, parts, pin_nets):
             continue
         board = properties(footprint)
         symbol = parts[reference]
+        part = PART_OF[reference]
         if layer_of(footprint) != "F.Cu":
             problems.append(f"{reference} is not on F.Cu")
         if library_item(footprint) != FOOTPRINT:
             problems.append(f"{reference} has footprint {library_item(footprint)}")
-        if board.get("LCSC") != NEW_NUMBER or board.get("MPN") != MPN:
-            problems.append(f"{reference} carries {board.get('LCSC')} / {board.get('MPN')} on the board")
+        if board.get("LCSC") != part.lcsc or board.get("MPN") != part.mpn or board.get("Value") != part.value:
+            problems.append(f"{reference} carries {board.get('LCSC')} / {board.get('MPN')} / {board.get('Value')} on the board, not {part.lcsc}")
         if OLD_NUMBER in sexpr.dump(footprint) or OLD_NUMBER in symbol["fields"].values():
             problems.append(f"{reference} still carries {OLD_NUMBER}")
         if symbol["footprint"].split(":")[-1] != library_item(footprint):
@@ -442,15 +465,19 @@ def verdict_rows(text):
 
 
 def row_problems(text, rows_of=verdict_rows):
-    """Clamp rows of the circuit verdicts that do not name BAT54SW and C78606, and rows naming C78606 for another reference."""
+    """Clamp rows of the circuit verdicts that do not name the part and number their clamp carries, and rows naming a clamp's number for a reference that does not carry it."""
     problems = []
     for row in rows_of(text):
         reference = re.match(r"\| (D\d{3}) \(", row).group(1)
+        named = row.split("|")[1]
         if reference in CLAMPS:
-            if "BAT54SW" not in row.split("|")[1] or NEW_NUMBER not in row.split("|")[1] or OLD_NUMBER in row:
-                problems.append(f"{reference}: {row.split('|')[1].strip()}")
-        elif NEW_NUMBER in row.split("|")[1]:
-            problems.append(f"{reference} names {NEW_NUMBER} but is not a clamp of the seven")
+            part = PART_OF[reference]
+            if f"({part.value} {part.lcsc})" not in named or OLD_NUMBER in row:
+                problems.append(f"{reference}: {named.strip()}")
+            continue
+        for part in PARTS:
+            if part.lcsc in named and reference not in part.others:
+                problems.append(f"{reference} names {part.lcsc} but does not carry it")
     return problems
 
 
@@ -459,20 +486,25 @@ def traceability_problems(text):
     for line in text.split("\n"):
         if OLD_NUMBER in line:
             problems.append(f"names {OLD_NUMBER}: {line[:60]}")
-        for match in re.finditer(r"\b(D5\d\d)\b[^|]{0,6}?BAT54S(?!W)", line):
-            problems.append(f"{match.group(1)} is paired with BAT54S, not BAT54SW")
+        for reference, name in re.findall(r"\b(D5\d\d)\b[^|]{0,6}?\b(BAT54\w*|BAS70[\w-]*)", line):
+            if reference in CLAMPS and name != PART_OF[reference].value:
+                problems.append(f"{reference} is paired with {name}, not {PART_OF[reference].value}")
     return problems
 
 
 def part_entry_problems(entries, key, number_key):
-    """The entries of a per-reference record that name C78606: they are the seven and each carries what C2 and C5 state."""
+    """Each part's number is named by the clamps that carry it and the other positions that may, and by no other; and each of the seven has an entry with its own part's value and the footprint."""
     problems = []
-    named = {entry[key] for entry in entries if str(entry.get(number_key)) == NEW_NUMBER}
-    if named != set(CLAMPS):
-        problems.append(f"entries naming {NEW_NUMBER}: {sorted(named)}")
+    for part in PARTS:
+        named = {entry[key] for entry in entries if str(entry.get(number_key)) == part.lcsc}
+        if named != set(part.clamps + part.others):
+            problems.append(f"entries naming {part.lcsc}: {sorted(named)}")
     for entry in entries:
-        if entry.get(key) in CLAMPS and (str(entry.get(number_key)) != NEW_NUMBER or "BAT54SW" not in str(entry.get("value"))
-                                         or FOOTPRINT not in str(entry.get("package") or entry.get("footprint"))):
+        if entry.get(key) not in CLAMPS:
+            continue
+        part = PART_OF[entry[key]]
+        if str(entry.get(number_key)) != part.lcsc or entry.get("value") != part.value \
+                or FOOTPRINT not in str(entry.get("package") or entry.get("footprint")):
             problems.append(f"{entry.get(key)} reads {entry.get(number_key)} / {entry.get('value')}")
     return problems
 
@@ -490,7 +522,7 @@ def sheet_entries():
 # --- The sheet comparison (C6) -----------------------------------------------------------------
 
 
-def model_voltage(current, saturation=7.793e-9, emission=1.04, resistance=3.6):
+def model_voltage(current, saturation, emission, resistance):
     return emission * THERMAL_VOLTAGE_V * math.log(current / saturation + 1) + current * resistance
 
 
@@ -500,24 +532,88 @@ def model_of(text):
     return tuple(float(value) for value in match.groups()) if match else None
 
 
-def deck_model():
-    """The model the generator writes into the clamp decks."""
-    return model_of(read_text("circuit-proof", "C_gen_decks.py"))
+def generator_models(text=None):
+    """Each clamp model the deck generator holds, by the value of the part its comment names."""
+    text = text if text is not None else read_text("circuit-proof", "C_gen_decks.py")
+    return {line.split("* ", 1)[1].split(" as two diodes", 1)[0]: model_of(line)
+            for line in text.split("\n") if re.match(r"\w+ = \"\* \S+ as two diodes", line)}
 
 
 def deck_names():
     return [name for name in sorted(os.listdir(os.path.join(BOARD, "circuit-proof"))) if re.match(r"C_.*_clamp\.cir$", name)]
 
 
-def deck_models():
-    """The model of each clamp deck as the committed deck is run."""
-    return [model_of(read_text("circuit-proof", name)) for name in deck_names()]
+def deck_problems(texts):
+    """What the clamp decks, given as texts, lack: each thermistor clamp in one deck, joined as the board joins it, with its part named and no other."""
+    problems = []
+    held = {}
+    for text in texts:
+        for reference in re.findall(r"^\* (D\d{3}): pin 1", text, re.M):
+            held.setdefault(reference, []).append(text)
+    if sorted(held) != sorted(THERMISTOR_CLAMPS) or any(len(found) != 1 for found in held.values()):
+        problems.append(f"the clamp decks hold {sorted(held)}")
+    for reference in sorted(set(held) & set(CLAMPS)):
+        text, part = held[reference][0], PART_OF[reference]
+        named = re.findall(r"^\* (\S+) as two diodes", text, re.M)
+        if named != [part.value]:
+            problems.append(f"the deck of {reference} models {named}, not {part.value}")
+        for line in (f"{reference}_1 0 {SIGNAL[reference]} DSCH", f"{reference}_2 {SIGNAL[reference]} {SUPPLY[reference]} DSCH"):
+            if line not in text.split("\n"):
+                problems.append(f"the deck of {reference} has no line {line!r}")
+    return problems
+
+
+def deck_points(text):
+    """(current in A, volts across the clamp) of each supply level a clamp deck's log prints."""
+    found = {}
+    for name, level, value in re.findall(r"^(pin|iclamp_ma)_rail(\dp\d) = (\S+)", text, re.M):
+        found.setdefault(level, {})[name] = float(value)
+    return [(row["iclamp_ma"] * 1e-3, row["pin"] - float(level.replace("p", "."))) for level, row in sorted(found.items())]
+
+
+def front_end_script():
+    return read_text("circuit-proof", "C_front_ends.py")
+
+
+def log_line_between(cold, hot, share):
+    """The current a straight line on the curve's logarithmic scale gives at `share` of the way from the cold curve to the hot one."""
+    return cold * (hot / cold) ** share
+
+
+def sheet_curve_leakage(tc):
+    """The sheet's typical leakage at 3 V between its two temperatures, straight on the logarithmic scale against degC: the way the records read it."""
+    low, high = BAS70W_CURVE_DEGC
+    return log_line_between(*BAS70W_CURVE_A[3.0], (tc - low) / (high - low))
+
+
+def sheet_curve_leakage_by_kelvin(tc):
+    """The same between the two curves with the logarithm straight against 1/T, as a Schottky diode's leakage goes: higher in between than the reading above."""
+    low, high = (1 / (t + 273.15) for t in BAS70W_CURVE_DEGC)
+    return log_line_between(*BAS70W_CURVE_A[3.0], (low - 1 / (tc + 273.15)) / (low - high))
+
+
+def script_curve(text):
+    """The BAS70W-04 curve points the front-end script carries, {reverse volts: (A at 25 degC, A at the upper curve)}, and the upper curve's temperature."""
+    points = re.search(r'"BAS70W-04-CJ": \{([^}]*)\}', text).group(1)
+    hot = float(re.search(r'^T_HOT = .*"BAS70W-04-CJ": ([0-9.]+)', text, re.M).group(1))
+    return {float(v): (float(a), float(b)) for v, a, b in re.findall(r"([0-9.]+): \(([0-9.e+-]+), ([0-9.e+-]+)\)", points)}, hot
 
 
 def used_leakage(text=None):
-    """The clamp's reverse leakage the front-end proof script carries, the first term of its ILEAK sum."""
-    text = text if text is not None else read_text("circuit-proof", "C_front_ends.py")
-    return float(re.search(r"^ILEAK = ([0-9.e+-]+) \+", text, re.M).group(1))
+    """The thermistor clamps' reverse leakage the front-end proof script carries into its ILEAK sum: a multiple of its curve at a stated voltage and temperature."""
+    text = text if text is not None else front_end_script()
+    if re.search(r"^ILEAK = I_CLAMP_70 \+", text, re.M) is None:
+        raise AssertionError("the script's ILEAK sum does not open with I_CLAMP_70")
+    factor, volts, tc = (float(v) for v in re.search(r'^I_CLAMP_70 = ([0-9.]+) \* i_rev\("BAS70W-04-CJ", ([0-9.]+), ([0-9.]+)\)', text, re.M).groups())
+    points, hot = script_curve(text)
+    return factor * log_line_between(*points[volts], (tc - 25.0) / (hot - 25.0))
+
+
+def script_maxima(text=None):
+    """The 25 degC leakage maxima the front-end script scales by the curves: (the BAS70W-04's, the BAT54SW's)."""
+    text = text if text is not None else front_end_script()
+    return (float(re.search(r"^I_MAX_25 = ([0-9.e+-]+)", text, re.M).group(1)),
+            float(re.search(r'I_MAX_25 \* ratio if part == "BAS70W-04-CJ" else ([0-9.e+-]+) \* ratio', text).group(1)))
 
 
 def term_value(term):
@@ -529,7 +625,7 @@ def term_value(term):
 
 def pin_capacitance_terms(text=None):
     """The terms of the line-capacitance sum the front-end script evaluates, in the order it writes them (the clamp's is the last)."""
-    text = text if text is not None else read_text("circuit-proof", "C_front_ends.py")
+    text = text if text is not None else front_end_script()
     expression = re.search(r"^c_pins = ([^#\n]+?)\s*(?:#|$)", text, re.M).group(1)
     return [term_value(term.strip()) for term in expression.split("+")]
 
@@ -543,47 +639,81 @@ def budget_leakage(text=None):
     return [float(v) * 1e-6 for v in re.findall(r"BAT54SW ([0-9.]+) uA", text)]
 
 
-def clamp_rows(text=None):
+def budget_share_now(text=None):
+    """The front end's error in degC the error budget states for the present thermistor clamps."""
+    text = text if text is not None else read_text("error-budget.md")
+    return float(re.search(r"the front end's 1\.05 degC becomes ([0-9.]+) degC", text).group(1))
+
+
+def logged_share():
+    """The front end's error at 88 degC, beta 3950 K, with the 1 % divider, as the front-end log prints it."""
+    text = read_text("circuit-proof", "C_front_ends.log")
+    block = text[text.index("1 % 100 ppm/K divider"):]
+    return float(re.search(r"beta  3950 K : worst front-end error \(degC\) at 25/60/88/100/150 degC =((?:\s+[0-9.]+){5})", block).group(1).split()[2])
+
+
+def clamp_rows(part, text=None):
     text = text if text is not None else read_text("circuit-verdicts.md")
-    return [row for row in verdict_rows(text) if re.match(r"\| D\d{3} \(BAT54SW", row)]
+    return [row for row in verdict_rows(text) if re.match(rf"\| D\d{{3}} \({re.escape(part.value)} ", row) and row[2:6] in part.clamps]
 
 
-def verdict_power_mw(rows=None):
-    """Every Ptot the verdict rows of the seven state for the clamps, in mW."""
-    return [float(f) for row in (rows if rows is not None else clamp_rows()) for f in re.findall(r"against Ptot ([0-9.]+) mW", row)]
+def verdict_power_mw(rows):
+    """Every Ptot the verdict rows state for the clamps, in mW."""
+    return [float(f) for row in rows for f in re.findall(r"against Ptot ([0-9.]+) mW", row)]
 
 
-def verdict_current_limits_a(rows=None):
-    return [float(f) * 1e-3 for row in (rows if rows is not None else clamp_rows()) for f in re.findall(r"IF [0-9.]+ mA of ([0-9.]+) mA", row)]
+def verdict_currents_a(rows):
+    """(current, rating) in A of each 'IF x mA of y mA' the rows state."""
+    return [(float(i) * 1e-3, float(f) * 1e-3) for row in rows for i, f in re.findall(r"IF ([0-9.]+) mA of ([0-9.]+) mA", row)]
 
 
-def verdict_voltage_limits_v(rows=None):
-    return [float(f) for row in (rows if rows is not None else clamp_rows()) for f in re.findall(r"VR [0-9.]+ V of ([0-9.]+) V", row)]
+def verdict_surge_ratings_a(rows):
+    """The forward rating the rows hold the clamp's share of a discharge to."""
+    return [float(f) * 1e-3 for row in rows for f in re.findall(r"mA of an 8 kV spike, under its ([0-9.]+) mA", row)]
 
 
-def verdict_leakages_a(rows=None):
-    return [float(f) * 1e-6 for row in (rows if rows is not None else clamp_rows()) for f in re.findall(r"Leakage ([0-9.]+) uA", row)]
+def verdict_voltage_limits_v(rows):
+    return [float(f) for row in rows for f in re.findall(r"VR [0-9.]+ V of ([0-9.]+) V", row)]
 
 
-def verdict_capacitances_f(rows=None):
-    return [float(f) * 1e-12 for row in (rows if rows is not None else clamp_rows()) for f in re.findall(r"Capacitance ([0-9.]+) pF max", row)]
+def verdict_leakages_a(rows):
+    """{temperature in degC: [A]} of the typical leakage the thermistor rows state."""
+    found = {}
+    for row in rows:
+        for text in re.findall(r"Leakage ((?:[0-9.]+ uA at [0-9.]+ degC(?: and )?)+) \(typical curve\)", row):
+            for amps, tc in re.findall(r"([0-9.]+) uA at ([0-9.]+) degC", text):
+                found.setdefault(float(tc), []).append(float(amps) * 1e-6)
+    return found
 
 
-def verdict_forward_points(rows=None):
-    """(current in A, volts) of every forward-voltage figure the rows use: the 'N mA point (VF x V)' of the thermistor rows, the
-    'the N A point of Table 7 (x V)' of the I2C rows, and the 'I mA x V' bound of the power estimate, which Table 7 bounds at its next point up."""
+def verdict_capacitances_f(rows):
+    return [float(f) * 1e-12 for row in rows for f in re.findall(r"Capacitance ([0-9.]+) pF max", row)]
+
+
+def verdict_forward_points(rows):
+    """(current in A, volts) of every forward-voltage figure the rows use: 'the N A point of Table 7 (x V)' of the I2C rows, and in the thermistor
+    rows the two pin levels, each less its supply, at the current the cross-shorted lead drives through the series resistor."""
     points = []
-    for row in (rows if rows is not None else clamp_rows()):
-        points += [(float(i) * 1e-3, float(v)) for i, v in re.findall(r"([0-9.]+) mA point \(VF ([0-9.]+) V\)", row)]
+    for row in rows:
         points += [(float(i), float(v)) for i, v in re.findall(r"the ([0-9.]+) A point of Table 7 \(([0-9.]+) V\)", row)]
-        points += [(float(i) * 1e-3, float(v)) for i, v in re.findall(r"([0-9.]+) mA x ([0-9.]+) V", row)]
+        for low, low_rail, high, high_rail in re.findall(r"the pin sits at ([0-9.]+) V \(\+3V3A ([0-9.]+) V\) to ([0-9.]+) V \(([0-9.]+) V", row):
+            points += [((CROSS_SHORT_V - float(pin)) / SERIES_OHM, float(pin) - float(rail)) for pin, rail in ((low, low_rail), (high, high_rail))]
     return points
 
 
-def sheet_forward_ceiling(current):
-    """The sheet's VF maximum at the first tabulated current at or above `current`, or None above the table."""
-    above = [limit for point, limit in sorted(SHEET_VF_MAX_V.items()) if point >= current * (1 - 1e-9)]
-    return above[0] if above else None
+def sheet_forward_floor(part, current):
+    """The least volts a figure held to the sheet's VF maxima may state at `current`, or None above the table.
+
+    At a tabulated current it is that maximum. Between two it is the straight line joining them: a diode's voltage against current bends
+    downward, so every curve through the two maxima lies on or above that line. Below the first point it is the first maximum.
+    """
+    points = sorted(part.vf_max_v.items())
+    if current <= points[0][0]:
+        return points[0][1]
+    for (low, low_v), (high, high_v) in zip(points, points[1:]):
+        if current <= high * (1 + 1e-9):
+            return low_v + (high_v - low_v) * (current - low) / (high - low)
+    return None
 
 
 def symbol_pins(netlist):
@@ -602,49 +732,50 @@ def symbol_pins(netlist):
     return found
 
 
-def comparison_problems(leaks_a, models, voltage_limits_v, power_mw, capacitances_f, current_limits_a, forward_points, pins):
-    """Each way a figure the records use is worse than the sheet's, the use being the number it is passed."""
+def comparison_problems(part, leaks_a, models, voltage_limits_v, power_mw, capacitances_f, current_limits_a, forward_points, pins):
+    """Each way a figure the records use for a part's clamps is worse than its sheet's, the use being the number it is passed.
+
+    `leaks_a` holds (figure used, the sheet's figure, the sheet's condition); `capacitances_f` may be empty only for a part no line-capacitance sum counts.
+    """
     problems = []
     if not leaks_a:
         problems.append("no record states the leakage")
-    for leak in leaks_a:
-        if leak < SHEET_IR_MAX_A:
-            problems.append(f"the leakage used, {leak:g} A, is below the sheet's {SHEET_IR_MAX_A:g} A at 25 V, 25 degC")
+    for leak, floor, condition in leaks_a:
+        if leak < floor * (1 - 1e-9):
+            problems.append(f"the leakage used, {leak:g} A, is below the sheet's {floor:g} A at {condition}")
     if not models or None in models:
         problems.append("a clamp deck states no diode model")
     for model in models:
-        for current, ceiling in SHEET_VF_MAX_V.items():
+        for current, ceiling in part.vf_max_v.items():
             if model is not None and model_voltage(current, *model) < ceiling - FIT_ROOM_V:
                 problems.append(f"the deck model gives {model_voltage(current, *model):.4f} V at {current:g} A, under the sheet's {ceiling} V maximum")
     if not forward_points:
         problems.append("no verdict row states a forward voltage")
     for current, volts in forward_points:
-        ceiling = sheet_forward_ceiling(current)
-        if ceiling is None:
+        floor = sheet_forward_floor(part, current)
+        if floor is None:
             problems.append(f"a forward voltage used at {current:g} A is above the sheet's table")
-        elif volts < ceiling - FIT_ROOM_V:
-            problems.append(f"a record uses {volts:g} V at {current:g} A, under the sheet's {ceiling} V maximum")
+        elif volts < floor - FIT_ROOM_V:
+            problems.append(f"a record uses {volts:g} V at {current:g} A, under the {floor:.4g} V the sheet's maxima give")
     if not voltage_limits_v:
         problems.append("no record states the reverse voltage")
     for limit in voltage_limits_v:
-        if limit > SHEET_VR_MAX_V:
-            problems.append(f"a pin limit of {limit:g} V is above the sheet's {SHEET_VR_MAX_V:g} V")
+        if limit > part.vr_max_v:
+            problems.append(f"a pin limit of {limit:g} V is above the sheet's {part.vr_max_v:g} V")
     for figure in power_mw:
-        if figure > SHEET_PTOT_MW:
-            problems.append(f"a power rating of {figure:g} mW is above the sheet's {SHEET_PTOT_MW:g} mW")
-    if not power_mw:
-        problems.append("no verdict row states the sheet's power figure")
-    if not capacitances_f:
+        if figure > part.ptot_mw:
+            problems.append(f"a power rating of {figure:g} mW is above the sheet's {part.ptot_mw:g} mW")
+    if not capacitances_f and part is BAT54SW:
         problems.append("no record states the capacitance")
     for capacitance in capacitances_f:
-        if capacitance < SHEET_CD_MAX_F:
-            problems.append(f"the capacitance used, {capacitance:g} F, is below the sheet's {SHEET_CD_MAX_F:g} F")
-    if not current_limits_a:
+        if capacitance < part.cd_max_f:
+            problems.append(f"the capacitance used, {capacitance:g} F, is below the sheet's {part.cd_max_f:g} F")
+    if not current_limits_a and part is BAS70W:
         problems.append("no verdict row states the forward current rating")
     for current in current_limits_a:
-        if current > SHEET_IF_MAX_A:
-            problems.append(f"a forward current rating of {current:g} A is above the sheet's {SHEET_IF_MAX_A:g} A")
-    for reference in CLAMPS:
+        if current > part.if_max_a:
+            problems.append(f"a forward current rating of {current:g} A is above the sheet's {part.if_max_a:g} A")
+    for reference in part.clamps:
         held = pins.get(reference)
         if held is None:
             problems.append(f"{reference} has no pins in the schematic's netlist")
@@ -658,16 +789,42 @@ def comparison_problems(leaks_a, models, voltage_limits_v, power_mw, capacitance
     return problems
 
 
-def pin_limit_figures():
-    limits = record("pin-limits.yaml")
-    entry = [part for part in limits["parts"] if str(part["lcsc"]) == NEW_NUMBER][0]
-    return entry, [abs(float(pin[side])) for pin in entry["pins"] for side in ("absolute_max_v", "absolute_min_v")]
+def pin_limit_figures(part):
+    entry = [entry for entry in record("pin-limits.yaml")["parts"] if str(entry["lcsc"]) == part.lcsc][0]
+    return [abs(float(pin[side])) for pin in entry["pins"] for side in ("absolute_max_v", "absolute_min_v")]
 
 
-def derated_voltage_v():
+def derating_share(quantity):
     policy = record("derating-policy.yaml")
-    share = [c for c in policy["classes"] if c["class"] == "semiconductor"][0]["voltage"]["share"]
-    return share * SHEET_VR_MAX_V
+    return [c for c in policy["classes"] if c["class"] == "semiconductor"][0][quantity]["share"]
+
+
+def worst_power_mw(part, current):
+    """The most a clamp can dissipate at `current`: that current times the sheet's VF maximum at its next tabulated current up."""
+    return current * min(volts for point, volts in part.vf_max_v.items() if point >= current) * 1e3
+
+
+def curve_leaks(figures):
+    """The comparison entries of {degC: [A]} read off the BAS70W-04's typical curve, each allowed the width of the drawn line."""
+    return [(leak, sheet_curve_leakage(tc) * (1 - CURVE_LINE_SHARE), f"3 V, {tc:g} degC, typical, between the sheet's curves")
+            for tc, leaks in figures.items() for leak in leaks]
+
+
+def script_leaks(text=None):
+    """The comparison entries of the front-end script's own BAS70W-04 figures: its maximum, each point of its curve and the leakage it carries into the thermistor sum."""
+    text = text if text is not None else front_end_script()
+    points, hot = script_curve(text)
+    if hot != BAS70W_CURVE_DEGC[1] or sorted(points) != [0.5, 3.0]:
+        raise AssertionError(f"the script reads the curve at {sorted(points)} V and {hot} degC")
+    entries = [(script_maxima(text)[0], BAS70W.ir_max_a, BAS70W.ir_condition)]
+    # The script's 0.5 V point stands for the sheet's 1 V, where the curves start.
+    for volts, sheet_volts in ((0.5, 1.0), (3.0, 3.0)):
+        entries += [(used, stated * (1 - CURVE_LINE_SHARE), f"{sheet_volts:g} V, {tc:g} degC, typical curve")
+                    for used, stated, tc in zip(points[volts], BAS70W_CURVE_A[sheet_volts], BAS70W_CURVE_DEGC)]
+    used = used_leakage(text)
+    entries.append((used, BAS70W.ir_max_a, BAS70W.ir_condition))
+    entries.append((used, sheet_curve_leakage_by_kelvin(70.0), "3 V, 70 degC, typical, between the sheet's curves against 1/T"))
+    return entries
 
 
 def unsigned_violation_lines(lines):
@@ -725,7 +882,7 @@ def covered_shortfall_problems(accepted):
 #: pitch the board holds them to (the footprint's own description says "can stand 2.5 mm apart"), and the five harness headers
 #: whose plated holes the separation basis record accepts by a same_connector_pins entry.
 TEST_POINT_FOOTPRINT = "TestPoint_Pad_D1.0mm_Tight"
-TEST_POINT_COUNT = 68
+TEST_POINT_COUNT = 69
 TEST_POINT_PITCH_MM = 2.5
 SAME_CONNECTOR_HEADERS = ("J630", "J635", "J791", "J821", "J861")
 
@@ -978,21 +1135,26 @@ class BoardSide(Committed):
 
 class ClampParts(Committed):
     # SOL-MAIN-BOARD-BACK-SIDE-PARTS-AND-VIAS-IN-PADS-MOVED-BY-THE-PLACEMENT-METHOD.C2: D502, D504, D506, D523, D524, D527 and D528 carry the Nexperia BAT54SW,115 (LCSC C78606) in a SOT-323 footprint in both the schematic symbol and the board, with matching footprint, LCSC, MPN and description fields; the bill of materials holds that one line for the seven parts; D502 and D506 stand on F.Cu, D504, D523, D524, D527 and D528 stay on F.Cu, and each of the seven has its courtyard clear of every other courtyard; and on the board pad 1 is on GND, pad 2 on its supply (+3V3A for D502, D504 and D506, +3V3 for the others) and pad 3 on its signal node (NTC_COF for D502, NTC_STM for D504, NTC_WAND for D506, STM_SCL and STM_SDA for D523 and D524, BREW_SCL and BREW_SDA for D527 and D528), each the net the schematic symbol's pin of the same number carries. The test fails on a swapped pad 1 and 2, on a footprint field that disagrees with the schematic, on any of the seven still carrying C47546 in the symbol, board or bill of materials, and on a pad on a net other than the schematic's. Out of scope: the records that name the part (the part-records criterion covers them), the electrical-equivalence reading, the routing of the moved parts, R301 and the vias.
+    # The part named for D502, D504 and D506 is superseded: since 2026-12-24 they carry the Jiangsu Changjing BAS70W-04 (LCSC C77309), the same package and pin order, and the BAT54SW,115 stays on D523, D524, D527 and D528, so the bill of materials holds one line for each part.
     def test_the_seven_clamps_are_the_sot_323_part_with_the_schematics_fields_and_nets_and_clear_courtyards(self):
         self.assertEqual(clamp_board_problems(self.tree, self.parts, self.pin_nets), [])
         self.assertEqual(courtyard_problems(self.tree, CLAMPS), [])
-        # The parts the schematic and the board both carry as C78606 are the seven and no other.
-        on_board = sorted(r for r, f in footprints(self.tree).items() if properties(f).get("LCSC") == NEW_NUMBER)
-        in_schematic = sorted(r for r, p in self.parts.items() if p["fields"].get("LCSC") == NEW_NUMBER)
-        self.assertEqual(on_board, sorted(CLAMPS))
-        self.assertEqual(in_schematic, sorted(CLAMPS))
-        # The bill of materials groups parts by value, footprint and number: the seven are one line.
-        lines = {(properties(footprints(self.tree)[r]).get("Value"), library_item(footprints(self.tree)[r]),
-                  properties(footprints(self.tree)[r]).get("LCSC")) for r in CLAMPS}
-        self.assertEqual(lines, {("BAT54SW", FOOTPRINT, NEW_NUMBER)})
+        # The parts the schematic and the board both carry under each number are the clamps of that part and the divider clamps, and no other.
+        for part in PARTS:
+            holders = sorted(part.clamps + part.others)
+            self.assertEqual(sorted(r for r, f in footprints(self.tree).items() if properties(f).get("LCSC") == part.lcsc), holders)
+            self.assertEqual(sorted(r for r, p in self.parts.items() if p["fields"].get("LCSC") == part.lcsc), holders)
+
+        def bill_lines(tree, references):
+            # The bill of materials groups parts by value, footprint and number.
+            held = footprints(tree)
+            return {(properties(held[r]).get("Value"), library_item(held[r]), properties(held[r]).get("LCSC")) for r in references}
+
         specification = {p["reference"]: p for p in record("parts-specification.yaml")["positions"] if p["reference"] in CLAMPS}
-        self.assertEqual({(p["value"], p["package"], p["rating"], str(p["lcsc"])) for p in specification.values()},
-                         {("BAT54SW", FOOTPRINT, "dual series Schottky 30V 200mA", NEW_NUMBER)})
+        for part in PARTS:
+            self.assertEqual(bill_lines(self.tree, part.clamps), {(part.value, FOOTPRINT, part.lcsc)})
+            self.assertEqual({(p["value"], p["package"], p["rating"], str(p["lcsc"])) for r, p in specification.items() if r in part.clamps},
+                             {(part.value, FOOTPRINT, part.rating, part.lcsc)})
         # Faults: swapped pads 1 and 2, a footprint field that disagrees, the old number, a wrong net, a courtyard overlap.
         swapped = copy.deepcopy(self.tree)
         for pad in sexpr.children(footprints(swapped)["D504"], "pad"):
@@ -1009,6 +1171,15 @@ class ClampParts(Committed):
             if str(prop[1]) == "LCSC":
                 prop[2] = OLD_NUMBER
         self.assertTrue(any("D527" in p and OLD_NUMBER in p for p in clamp_board_problems(old, self.parts, self.pin_nets)))
+        # A clamp carrying the other clamp part in board and symbol alike, one each way: only its own part's fields can name it.
+        for reference, wrong_part in (("D504", BAT54SW), ("D528", BAS70W)):
+            crossed, crossed_parts = copy.deepcopy(self.tree), copy.deepcopy(self.parts)
+            for prop in sexpr.children(footprints(crossed)[reference], "property"):
+                if str(prop[1]) in ("LCSC", "MPN", "Value"):
+                    prop[2] = {"LCSC": wrong_part.lcsc, "MPN": wrong_part.mpn, "Value": wrong_part.value}[str(prop[1])]
+            crossed_parts[reference]["fields"].update(LCSC=wrong_part.lcsc, MPN=wrong_part.mpn)
+            self.assertEqual(clamp_board_problems(crossed, crossed_parts, self.pin_nets),
+                             [f"{reference} carries {wrong_part.lcsc} / {wrong_part.mpn} / {wrong_part.value} on the board, not {PART_OF[reference].lcsc}"])
         # Only the symbol/netlist LCSC field of one clamp still says C47546, everything else swapped: that clamp is named, and no other.
         symbol_only = copy.deepcopy(self.parts)
         symbol_only["D524"]["fields"]["LCSC"] = OLD_NUMBER
@@ -1037,16 +1208,13 @@ class ClampParts(Committed):
         named = clamp_board_problems(both, self.parts, agreed)
         self.assertTrue(any(p.startswith("D502 pad 2") for p in named), named)
         self.assertTrue(all(p.startswith("D502 ") for p in named), named)
-        # One clamp with a different LCSC (and one with a different value) no longer forms the one bill-of-materials line.
-        for field, value in (("LCSC", "C12345"), ("Value", "BAT54S")):
+        # One clamp with a different LCSC (and one with a different value) no longer forms its part's one bill-of-materials line.
+        for reference, field, value in (("D524", "LCSC", "C12345"), ("D524", "Value", "BAT54S"), ("D506", "LCSC", "C78606"), ("D506", "Value", "BAT54SW")):
             split = copy.deepcopy(self.tree)
-            for prop in sexpr.children(footprints(split)["D524"], "property"):
+            for prop in sexpr.children(footprints(split)[reference], "property"):
                 if str(prop[1]) == field:
                     prop[2] = value
-            split_lines = {(properties(footprints(split)[r]).get("Value"), library_item(footprints(split)[r]),
-                            properties(footprints(split)[r]).get("LCSC")) for r in CLAMPS}
-            self.assertNotEqual(split_lines, {("BAT54SW", FOOTPRINT, NEW_NUMBER)}, field)
-            self.assertEqual(len(split_lines), 2, field)
+            self.assertEqual(len(bill_lines(split, PART_OF[reference].clamps)), 2, (reference, field))
         # A courtyard overlap on a clamp other than D502.
         stacked = copy.deepcopy(self.tree)
         node, other_at = sexpr.child(footprints(stacked)["D528"], "at"), sexpr.child(footprints(stacked)["D527"], "at")
@@ -1093,12 +1261,14 @@ class RStandsClear(Committed):
 
 class RecordsNameTheSwappedPart(Committed):
     # SOL-MAIN-BOARD-BACK-SIDE-PARTS-AND-VIAS-IN-PADS-MOVED-BY-THE-PLACEMENT-METHOD.C5: Every record in the main board folder that names the clamp part for any of D502, D504, D506, D523, D524, D527 and D528 states the swapped part, Nexperia BAT54SW,115 (LCSC C78606): the per-reference rows of the parts specification, the per-reference rows of the schematic specification and of every sheet record that names a clamp, the per-reference clamp rows of the circuit verdicts, the circuit-proof clamp decks and the generators and comments that write them, the traceability rows that name the clamp, and the catalogue extract, which carries an entry for C78606 so the board tier's catalogue check passes. The pin-limits record's single shared clamp entry is re-keyed to C78606 with pins 1, 2 and 3 limited from the maker's sheet, with no split entries, and the C47546 clamp entry is gone unless another part still uses it, so the pin-limit and derating check evaluates all seven references and prints no skipped-part line for any. The test fails when any such record still names C47546 for one of the seven, when a record names C78606 for a reference outside the seven, when the pin-limits record lacks the C78606 entry or keeps a second clamp entry for the same references, when the catalogue extract lacks C78606, and when the check run on the main board evaluates a clamp reference against no entry. Out of scope: the electrical-equivalence reading (the equivalence criterion), and the schematic symbol and board fields.
+    # The part named for D502, D504 and D506 is superseded: since 2026-12-24 they carry the Jiangsu Changjing BAS70W-04 (LCSC C77309), the same package and pin order, and the BAT54SW,115 stays on D523, D524, D527 and D528; the records name each clamp's own part, C77309 is also named for D532, D533 and D534, and each number has one pin-limits entry.
     def test_every_record_naming_a_clamp_states_the_swapped_part_and_the_pin_limit_check_resolves_all_seven(self):
         self.assertEqual(old_number_lines(), [])
         limits = record("pin-limits.yaml")
-        clamp = [part for part in limits["parts"] if str(part["lcsc"]) == NEW_NUMBER]
-        self.assertEqual(len(clamp), 1)
-        self.assertEqual({str(pin["pin"]) for pin in clamp[0]["pins"]}, {"1", "2", "3"})
+        for part in PARTS:
+            clamp = [entry for entry in limits["parts"] if str(entry["lcsc"]) == part.lcsc]
+            self.assertEqual(len(clamp), 1, part.lcsc)
+            self.assertEqual({str(pin["pin"]) for pin in clamp[0]["pins"]}, {"1", "2", "3"}, part.lcsc)
         self.assertEqual([part for part in limits["parts"] if str(part["lcsc"]) == OLD_NUMBER], [])
         loaded, problems = board_check.load_pin_limits(board_check.require_yaml(), REPO, repository(), design(), False)
         self.assertEqual(problems, [])
@@ -1108,44 +1278,59 @@ class RecordsNameTheSwappedPart(Committed):
             pins.setdefault(reference, set()).add(pin)
         self.assertEqual(unresolved_clamps(loaded, placed, pins), [])
         extract = record("catalogue-extract.yaml")
-        self.assertIn(NEW_NUMBER, [str(entry["lcsc"]) for entry in extract["entries"]])
+        for part in PARTS:
+            self.assertEqual([str(entry["lcsc"]) for entry in extract["entries"]].count(part.lcsc), 1, part.lcsc)
         # The per-reference records, row by row.
         self.assertEqual(part_entry_problems(record("parts-specification.yaml")["positions"], "reference", "lcsc"), [])
         spec = [part for sheet in record("schematic-spec.yaml")["sheets"] for part in sheet["parts"]]
         self.assertEqual(part_entry_problems(spec, "ref", "lcsc"), [])
-        spoiled = copy.deepcopy(spec)
-        next(part for part in spoiled if part["ref"] == "D506")["lcsc"] = OLD_NUMBER
-        self.assertTrue(part_entry_problems(spoiled, "ref", "lcsc"))
+        for reference, number in (("D506", OLD_NUMBER), ("D506", BAT54SW.lcsc), ("D523", BAS70W.lcsc)):
+            spoiled = copy.deepcopy(spec)
+            next(part for part in spoiled if part["ref"] == reference)["lcsc"] = number
+            self.assertTrue(any(p.startswith(f"{reference} reads {number}") for p in part_entry_problems(spoiled, "ref", "lcsc")))
         self.assertEqual(part_entry_problems(sheet_entries(), "ref", "lcsc"), [])
         self.assertEqual(row_problems(read_text("circuit-verdicts.md")), [])
         self.assertEqual(traceability_problems(read_text("traceability.md")), [])
-        self.assertIn("D502 BAT54SW", read_text("traceability.md"))
+        self.assertIn("D502 BAS70W-04", read_text("traceability.md"))
         self.assertIn("D523/D524 BAT54SW", read_text("traceability.md"))
+        # The clamp decks model each thermistor clamp's own part on its own node.
+        decks = [read_text("circuit-proof", name) for name in deck_names()]
+        self.assertEqual(deck_problems(decks), [])
         # Faults, each fed as a synthetic input.
-        stale = copy.deepcopy(loaded)
-        for part in stale["parts"]:
-            if str(part["lcsc"]) == NEW_NUMBER:
-                part["lcsc"] = OLD_NUMBER
-        self.assertEqual(len(unresolved_clamps(stale, placed, pins)), len(CLAMPS))
-        split = copy.deepcopy(loaded)
-        for part in split["parts"]:
-            if str(part["lcsc"]) == NEW_NUMBER:
-                part["pins"] = part["pins"][:2]
-        self.assertTrue(all("pin 3" in p for p in unresolved_clamps(split, placed, pins)))
+        self.assertEqual(deck_problems([decks[0].replace("* BAS70W-04 as", "* BAT54SW as")] + decks[1:]), ["the deck of D502 models ['BAT54SW'], not BAS70W-04"])
+        self.assertTrue(any("the clamp decks hold" in p for p in deck_problems(decks[1:])))
+        self.assertTrue(any("has no line" in p for p in deck_problems([decks[0].replace("D502_2 NTC_COF +3V3A", "D502_2 +3V3A NTC_COF")] + decks[1:])))
+        for number in (BAS70W, BAT54SW):
+            stale, split = copy.deepcopy(loaded), copy.deepcopy(loaded)
+            next(part for part in stale["parts"] if str(part["lcsc"]) == number.lcsc)["lcsc"] = OLD_NUMBER
+            self.assertEqual([p.split(" ")[0] for p in unresolved_clamps(stale, placed, pins)], list(number.clamps))
+            entry = next(part for part in split["parts"] if str(part["lcsc"]) == number.lcsc)
+            entry["pins"] = entry["pins"][:2]
+            self.assertEqual([p.split(" is ")[0] for p in unresolved_clamps(split, placed, pins)], [f"{r} pin 3" for r in number.clamps])
         wrong = copy.deepcopy(placed)
         wrong["D524"]["lcsc"] = OLD_NUMBER
         self.assertEqual(len(unresolved_clamps(loaded, wrong, pins)), 1)
-        rows = read_text("circuit-verdicts.md").replace("| D523 (BAT54SW C78606)", "| D523 (BAT54S C47546)")
-        self.assertTrue(any("D523" in p for p in row_problems(rows)))
-        outsider = read_text("circuit-verdicts.md").replace("| D521 (PESD5V0F1BL C45961)", "| D521 (PESD5V0F1BL C78606)")
-        self.assertTrue(any("D521 names" in p for p in row_problems(outsider)))
-        self.assertTrue(traceability_problems(read_text("traceability.md").replace("D502 BAT54SW", "D502 BAT54S")))
+        verdicts = read_text("circuit-verdicts.md")
+        for stated, spoilt, finding in (("| D523 (BAT54SW C78606)", "| D523 (BAT54S C47546)", "D523: "), ("| D523 (BAT54SW C78606)", "| D523 (BAS70W-04 C77309)", "D523: "),
+                                        ("| D504 (BAS70W-04 C77309)", "| D504 (BAT54SW C78606)", "D504: "),
+                                        ("| D521 (PESD5V0F1BL C45961)", "| D521 (PESD5V0F1BL C78606)", "D521 names C78606"),
+                                        ("| D521 (PESD5V0F1BL C45961)", "| D521 (PESD5V0F1BL C77309)", "D521 names C77309")):
+            self.assertIn(stated, verdicts)
+            found = row_problems(verdicts.replace(stated, spoilt))
+            self.assertEqual(len(found), 1, found)
+            self.assertTrue(found[0].startswith(finding), found)
+        trace = read_text("traceability.md")
+        for stated, spoilt in (("D502 BAS70W-04", "D502 BAT54S"), ("D502 BAS70W-04", "D502 BAT54SW"), ("D523/D524 BAT54SW", "D523/D524 BAT54S"), ("D523/D524 BAT54SW", "D523/D524 BAS70W-04")):
+            self.assertTrue(traceability_problems(trace.replace(stated, spoilt)), spoilt)
         entries = copy.deepcopy(record("parts-specification.yaml")["positions"])
         next(e for e in entries if e["reference"] == "D504")["lcsc"] = OLD_NUMBER
         self.assertTrue(part_entry_problems(entries, "reference", "lcsc"))
-        extra = copy.deepcopy(entries)
-        next(e for e in extra if e["reference"] == "D521")["lcsc"] = NEW_NUMBER
-        self.assertTrue(any("entries naming" in p for p in part_entry_problems(extra, "reference", "lcsc")))
+        for part in PARTS:
+            extra = copy.deepcopy(record("parts-specification.yaml")["positions"])
+            next(e for e in extra if e["reference"] == "D521")["lcsc"] = part.lcsc
+            found = part_entry_problems(extra, "reference", "lcsc")
+            self.assertEqual(len(found), 1, found)
+            self.assertTrue(found[0].startswith(f"entries naming {part.lcsc}") and "D521" in found[0], found)
         self.assertEqual(uncommented("x.yaml", "# C47546 history\nlcsc: C78606"), ["lcsc: C78606"])
         self.assertEqual(len(uncommented("x.yaml", "lcsc: C47546")), 1)
         self.assertEqual(len(uncommented("x.md", "# heading naming C47546")), 1)
@@ -1158,81 +1343,168 @@ class RecordsNameTheSwappedPart(Committed):
 
 class SheetFigures(Committed):
     # SOL-MAIN-BOARD-BACK-SIDE-PARTS-AND-VIAS-IN-PADS-MOVED-BY-THE-PLACEMENT-METHOD.C6: The maker's sheet for the swapped part (https://www.lcsc.com/datasheet/lcsc_datasheet_2407241045_Nexperia-BAT54SW-115_C78606.pdf, fetched by curl and read with pdftotext) is read, and each figure the records use for each of the seven clamp references is compared with the sheet's figure for the BAT54SW,115 with the arithmetic shown in the evidence. The uses are read from the netlist: the thermistor inputs NTC_COF (D502), NTC_STM (D504) and NTC_WAND (D506), the steam-path pressure I2C pins STM_SCL and STM_SDA (D523, D524) and the brew-path pressure I2C pins BREW_SCL and BREW_SDA (D527, D528). The figures compared are reverse leakage against the 2 uA at 25 V and 25 degC that the error budget's 0.56 degC clamp-leakage term and the front-end proof script use; forward voltage against the 0.24 V at 0.1 mA and 0.32 V at 1 mA maxima that fit the thermistor clamp decks, the shorted-lead verdict rows and the I2C pin-voltage rows; reverse voltage against the 30 V of the pin limits and the 0.75 derating share of 22.5 V; total power and forward current against the 200 mW and 200 mA the derating rows use; diode capacitance against the 10 pF of the line-capacitance sums, thermistor and I2C bus alike; and the sheet's pin functions against the board's pads, pin 1 the anode of diode 1, pin 2 the cathode of diode 2 and pin 3 the common node. Each figure of the swapped part is at least as good as the one used, or the record that uses it is re-derived with the sheet's figure and its margin shown to hold. The inspection fails on a sheet figure worse than the one a record uses with that record unchanged, on a node among the seven uses left uncompared, and on a figure compared without the sheet's test condition. Out of scope: parts other than the BAT54SW,115, and measurement on built boards.
+    # The part named for D502, D504 and D506 is superseded: since 2026-12-24 they carry the Jiangsu Changjing BAS70W-04 (LCSC C77309), the same package and pin order, and the BAT54SW,115 stays on D523, D524, D527 and D528; the thermistor clamps' figures are compared with the BAS70W-04 maker's sheet and the I2C clamps' with the BAT54SW,115 sheet.
     def test_every_figure_the_records_use_for_the_clamps_is_no_better_than_the_sheet_states_and_the_pins_match(self):
-        _, limits_v = pin_limit_figures()
-        rows = clamp_rows()
-        self.assertEqual(len(rows), len(CLAMPS))
-        decks = deck_models()
-        self.assertEqual(len(decks), 3)
-        self.assertEqual(decks, [deck_model()] * 3)
-        terms = pin_capacitance_terms()
-        # The generator's own statement of the pins' capacitance is the sum of the terms the script evaluates.
-        self.assertAlmostEqual(sum(terms) * 1e12, float(re.search(r"the pins take ([0-9.]+) pF", read_text("circuit-proof", "C_gen_decks.py")).group(1)), places=6)
-        used = dict(leaks_a=[used_leakage()] + budget_leakage() + verdict_leakages_a(rows), models=decks,
-                    voltage_limits_v=limits_v + verdict_voltage_limits_v(rows), power_mw=verdict_power_mw(rows),
-                    capacitances_f=[used_capacitance()] + verdict_capacitances_f(rows), current_limits_a=verdict_current_limits_a(rows),
-                    forward_points=verdict_forward_points(rows), pins=symbol_pins(self.netlist))
-        self.assertEqual(comparison_problems(**used), [])
-        # What each reading found, so a clause that stopped matching would leave a count short: three thermistor rows and four I2C rows.
-        self.assertEqual(len(used["current_limits_a"]), 3)
-        self.assertEqual(len(used["power_mw"]), 3)
-        self.assertEqual(used["current_limits_a"], [SHEET_IF_MAX_A] * 3)
-        self.assertEqual(len(used["leaks_a"]), 1 + len(budget_leakage()) + 3)
-        self.assertGreaterEqual(len(budget_leakage()), 1)
-        self.assertEqual(len(verdict_capacitances_f(rows)), 4)
-        self.assertEqual(len(used["forward_points"]), 3 * 2 + 4)
-        # The derating row's 0.75 share of the sheet's 30 V is 22.5 V, above the 3.929 V the highest clamp pin reaches.
-        self.assertAlmostEqual(derated_voltage_v(), 22.5)
+        pins = symbol_pins(self.netlist)
         # The pins are the symbol's own, in the netlist the schematic exports, for each of the seven: pin 1 A, pin 2 K, pin 3 COM, all passive;
         # on the board pin 1 is on GND, pin 2 on the supply and pin 3 on the signal node.
         for reference in CLAMPS:
-            self.assertEqual(used["pins"][reference], {"1": ("A", "passive"), "2": ("K", "passive"), "3": ("COM", "passive")})
+            self.assertEqual(pins[reference], {"1": ("A", "passive"), "2": ("K", "passive"), "3": ("COM", "passive")})
             nets = pad_nets(self.tree, reference)
             self.assertEqual((bare(nets["1"]), bare(nets["2"]), bare(nets["3"])), ("GND", SUPPLY[reference], SIGNAL[reference]))
-        # The seven uses are the thermistor inputs and the two I2C buses, each a clamp of the seven on the node it names.
-        self.assertEqual(set(SIGNAL.values()), {"NTC_COF", "NTC_STM", "NTC_WAND", "STM_SCL", "STM_SDA", "BREW_SCL", "BREW_SDA"})
+        # The seven uses are the thermistor inputs and the two I2C buses, each a clamp of the seven on the node it names and each under one of the two sheets.
+        self.assertEqual({SIGNAL[r] for r in BAS70W.clamps}, {"NTC_COF", "NTC_STM", "NTC_WAND"})
+        self.assertEqual({SIGNAL[r] for r in BAT54SW.clamps}, {"STM_SCL", "STM_SDA", "BREW_SCL", "BREW_SDA"})
+        self.check_thermistor_clamps(pins)
+        self.check_i2c_clamps(pins)
+
+    def check_pin_faults(self, part, used):
+        # A symbol whose pins 1 and 2 are swapped, one missing its pin 3, and a clamp with no pins.
+        reference = part.clamps[-1]
+        swapped, short = copy.deepcopy(used["pins"]), copy.deepcopy(used["pins"])
+        swapped[reference]["1"], swapped[reference]["2"] = swapped[reference]["2"], swapped[reference]["1"]
+        del short[reference]["3"]
+        self.assertTrue(any(p.startswith(f"{reference} pin 1") for p in comparison_problems(part, **dict(used, pins=swapped))))
+        self.assertTrue(any(f"{reference} has pins" in p for p in comparison_problems(part, **dict(used, pins=short))))
+        self.assertTrue(any(f"{reference} has no pins" in p for p in comparison_problems(part, **dict(used, pins={r: v for r, v in used["pins"].items() if r != reference}))))
+
+    def check_thermistor_clamps(self, pins):
+        """D502, D504 and D506 against the BAS70W-04 sheet."""
+        rows = clamp_rows(BAS70W)
+        self.assertEqual(len(rows), 3)
+        deck_texts = [read_text("circuit-proof", name) for name in deck_names()]
+        decks = [model_of(text) for text in deck_texts]
+        self.assertEqual(len(decks), 3)
+        self.assertEqual(decks, [generator_models()["BAS70W-04"]] * 3)
+        logged = [deck_points(read_text("circuit-proof", name.replace(".cir", ".log"))) for name in deck_names()]
+        self.assertEqual([len(points) for points in logged], [4] * 3)
+        leakages = verdict_leakages_a(rows)
+        self.assertEqual({tc: len(found) for tc, found in leakages.items()}, {70.0: 3, 85.0: 3})
+        currents = verdict_currents_a(rows)
+        self.assertEqual(len(currents), 3)
+        used = dict(leaks_a=script_leaks() + curve_leaks(leakages), models=decks,
+                    voltage_limits_v=pin_limit_figures(BAS70W) + verdict_voltage_limits_v(rows), power_mw=verdict_power_mw(rows),
+                    capacitances_f=verdict_capacitances_f(rows), current_limits_a=[rating for _, rating in currents] + verdict_surge_ratings_a(rows),
+                    forward_points=verdict_forward_points(rows) + [point for points in logged for point in points], pins=pins)
+        self.assertEqual(comparison_problems(BAS70W, **used), [])
+        # What each reading found, so a clause that stopped matching would leave a count short.
+        self.assertEqual(used["current_limits_a"], [BAS70W.if_max_a] * 6)
+        self.assertEqual(len(verdict_forward_points(rows)), 3 * 2)
+        self.assertEqual(len(used["voltage_limits_v"]), 3 * 2 + 3)
+        self.assertEqual(len(used["leaks_a"]), 7 + 6)
+        # The current the rows state is the most the decks' logs print for the supply levels the rows name, 3.3 V and 3.4 V, to the digit they give.
+        for current, _ in currents:
+            self.assertAlmostEqual(current, max(i for points in logged for i, _ in points[:2]), delta=0.05e-3)
+        # The rows state no power, so it is worked out here: the clamp current at the sheet's next VF maximum up (1.0 V at 15 mA), inside the policy's share of the sheet's 200 mW.
+        self.assertLess(worst_power_mw(BAS70W, max(i for i, _ in currents)), derating_share("power") * BAS70W.ptot_mw)
+        self.assertAlmostEqual(worst_power_mw(BAS70W, 1.5e-3), 1.5)
+        self.assertRaises(ValueError, worst_power_mw, BAS70W, 26e-3)
+        # The derating policy's 0.75 share of the sheet's 70 V is 52.5 V, above the 3.6 V the rows state across a clamp.
+        self.assertAlmostEqual(derating_share("voltage") * BAS70W.vr_max_v, 52.5)
+        # The leakage the script carries is what its log prints, and the error budget's present figure is the log's.
+        log = read_text("circuit-proof", "C_front_ends.log")
+        self.assertAlmostEqual(used_leakage() * 1e6, float(re.search(r"leakage taken: clamp ([0-9.]+) uA", log).group(1)), delta=0.005)
+        self.assertEqual(budget_share_now(), logged_share())
+        self.assertNotEqual(budget_share_now(read_text("error-budget.md").replace("becomes 0.68 degC", "becomes 0.38 degC")), logged_share())
 
         def worse(**change):
-            return comparison_problems(**dict(used, **change))
+            return comparison_problems(BAS70W, **dict(used, **change))
 
         # Faults, each fed as a synthetic record text or reading: every figure made worse than the sheet's is found.
-        # (a) forward current: a verdict row text with a limit above the sheet's 200 mA, read the way the real rows are.
-        bigger = [row.replace("of 200 mA", "of 400 mA") for row in rows]
-        self.assertTrue(any("forward current rating" in p for p in worse(current_limits_a=verdict_current_limits_a(bigger))))
+        self.check_pin_faults(BAS70W, used)
+        # (a) forward current: a verdict row text with a limit above the sheet's 70 mA, in either place the rows state it.
+        bigger = [row.replace("of 70 mA", "of 200 mA") for row in rows]
+        self.assertEqual(len([p for p in worse(current_limits_a=[rating for _, rating in verdict_currents_a(bigger)]) if "forward current rating" in p]), 3)
+        surge = [row.replace("under its 70 mA", "under its 100 mA") for row in rows]
+        self.assertEqual(len([p for p in worse(current_limits_a=verdict_surge_ratings_a(surge)) if "forward current rating" in p]), 3)
         self.assertTrue(worse(current_limits_a=[]))
-        # (b) pins: a symbol whose pins 1 and 2 are swapped, and one missing its pin 3.
-        swapped = copy.deepcopy(used["pins"])
-        swapped["D506"]["1"], swapped["D506"]["2"] = swapped["D506"]["2"], swapped["D506"]["1"]
-        self.assertTrue(any(p.startswith("D506 pin 1") for p in worse(pins=swapped)))
-        short = copy.deepcopy(used["pins"])
-        del short["D528"]["3"]
-        self.assertTrue(any("D528 has pins" in p for p in worse(pins=short)))
-        self.assertTrue(any("D502 has no pins" in p for p in worse(pins={r: v for r, v in used["pins"].items() if r != "D502"})))
-        # (c) capacitance: the front-end script's sum with the clamp's term made smaller than the sheet's 10 pF, and a verdict row text likewise.
-        script = read_text("circuit-proof", "C_front_ends.py")
+        # (b) forward voltage: the BAT54SW's model left in a deck, a fitted model that gives less, a log and a verdict row with a lower pin level, and a current above the table.
+        self.assertTrue(any("deck model gives" in p for p in worse(models=decks[1:] + [generator_models()["BAT54SW"]])))
+        weak = deck_texts[0].replace("N=1.04", "N=1.00")
+        self.assertNotEqual(weak, deck_texts[0])
+        self.assertTrue(any("deck model gives" in p for p in worse(models=decks[1:] + [model_of(weak)])))
+        self.assertTrue(worse(models=[]))
+        self.assertTrue(worse(models=[model_of("no model here")]))
+        old_levels = [row.replace("sits at 3.74 V", "sits at 3.635 V").replace("to 3.83 V", "to 3.73 V") for row in rows]
+        self.assertEqual(len([p for p in worse(forward_points=verdict_forward_points(old_levels)) if "a record uses" in p]), 6)
+        low_log = read_text("circuit-proof", "C_ntc_cof_clamp.log").replace("pin_rail3p4 = 3.834842e+00", "pin_rail3p4 = 3.734842e+00")
+        self.assertEqual(len([p for p in worse(forward_points=deck_points(low_log)) if "a record uses" in p]), 1)
+        self.assertTrue(any("above the sheet's table" in p for p in worse(forward_points=[(26e-3, 1.4)])))
+        self.assertTrue(worse(forward_points=[]))
+        # (c) leakage: the script's maximum, a point of its curve, the multiple it carries, and a verdict row, each made smaller than the sheet's.
+        script = front_end_script()
+        for stated, spoilt, count in (("I_MAX_25 = 0.1e-6", "I_MAX_25 = 0.05e-6", 1), ("3.0: (0.013e-6, 1.7e-6)", "3.0: (0.013e-6, 1.5e-6)", 1),
+                                      ("0.5: (0.010e-6, 1.5e-6), 3.0: (0.013e-6", "0.5: (0.008e-6, 1.5e-6), 3.0: (0.013e-6", 1),
+                                      ("I_CLAMP_70 = 2 * i_rev", "I_CLAMP_70 = 1 * i_rev", 1), ('"BAS70W-04-CJ", 3.0, 70.0)   #', '"BAS70W-04-CJ", 3.0, 25.0)   #', 2)):
+            self.assertIn(stated, script)
+            self.assertEqual(len([p for p in worse(leaks_a=script_leaks(script.replace(stated, spoilt))) if "leakage used" in p]), count, spoilt)
+        for stated, spoilt in (("0.24 uA at 70 degC", "0.12 uA at 70 degC"), ("0.64 uA at 85 degC", "0.32 uA at 85 degC")):
+            small = verdict_leakages_a([row.replace(stated, spoilt) for row in rows])
+            self.assertEqual(len([p for p in worse(leaks_a=curve_leaks(small)) if "leakage used" in p]), 3, spoilt)
+        self.assertTrue(worse(leaks_a=[]))
+        # (d) reverse voltage, power and capacitance, the last two stated by no row today and compared if one does.
+        self.assertTrue(any("pin limit" in p for p in worse(voltage_limits_v=used["voltage_limits_v"] + [75.0])))
+        self.assertEqual(len([p for p in worse(voltage_limits_v=verdict_voltage_limits_v([row.replace("of 70 V", "of 100 V") for row in rows])) if "pin limit" in p]), 3)
+        self.assertTrue(worse(voltage_limits_v=[]))
+        self.assertTrue(any("power rating" in p for p in worse(power_mw=verdict_power_mw([rows[0] + " against Ptot 250 mW"]))))
+        self.assertTrue(any("capacitance used" in p for p in worse(capacitances_f=verdict_capacitances_f([rows[0] + " Capacitance 1 pF max"]))))
+
+    def check_i2c_clamps(self, pins):
+        """D523, D524, D527 and D528 against the BAT54SW,115 sheet."""
+        rows = clamp_rows(BAT54SW)
+        self.assertEqual(len(rows), 4)
+        terms = pin_capacitance_terms()
+        # The generator's own statement of the pins' capacitance is the sum of the terms the script evaluates.
+        self.assertAlmostEqual(sum(terms) * 1e12, float(re.search(r"the pins take ([0-9.]+) pF", read_text("circuit-proof", "C_gen_decks.py")).group(1)), places=6)
+
+        def maxima(figures):
+            return [(figure, BAT54SW.ir_max_a, BAT54SW.ir_condition) for figure in figures]
+
+        used = dict(leaks_a=maxima([script_maxima()[1]] + budget_leakage()), models=[generator_models()["BAT54SW"]],
+                    voltage_limits_v=pin_limit_figures(BAT54SW) + verdict_voltage_limits_v(rows), power_mw=verdict_power_mw(rows),
+                    capacitances_f=[used_capacitance()] + verdict_capacitances_f(rows), current_limits_a=[rating for _, rating in verdict_currents_a(rows)],
+                    forward_points=verdict_forward_points(rows), pins=pins)
+        self.assertEqual(comparison_problems(BAT54SW, **used), [])
+        # What each reading found, so a clause that stopped matching would leave a count short.
+        self.assertGreaterEqual(len(budget_leakage()), 1)
+        self.assertEqual(len(verdict_capacitances_f(rows)), 4)
+        self.assertEqual(used["forward_points"], [(0.1, 0.8)] * 4)
+        self.assertEqual(len(used["voltage_limits_v"]), 3 * 2)
+        # The derating policy's 0.75 share of the sheet's 30 V is 22.5 V, above the 3.6 V supply the clamps stand across.
+        self.assertAlmostEqual(derating_share("voltage") * BAT54SW.vr_max_v, 22.5)
+
+        def worse(**change):
+            return comparison_problems(BAT54SW, **dict(used, **change))
+
+        # Faults, each fed as a synthetic record text or reading: every figure made worse than the sheet's is found.
+        self.check_pin_faults(BAT54SW, used)
+        # (a) forward current and power, stated by no I2C row today and compared if one does.
+        self.assertTrue(any("forward current rating" in p for p in worse(current_limits_a=[r for _, r in verdict_currents_a([rows[0] + " IF 1.6 mA of 400 mA"])])))
+        self.assertTrue(any("power rating" in p for p in worse(power_mw=verdict_power_mw([rows[0] + " against Ptot 250 mW"]))))
+        # (b) capacitance: the front-end script's sum with the clamp's term made smaller than the sheet's 10 pF, and a verdict row text likewise.
+        script = front_end_script()
         smaller = script.replace("2 * 0.55e-12 + 10e-12", "2 * 0.55e-12 + 6e-12")
         self.assertNotEqual(smaller, script)
         self.assertEqual(used_capacitance(smaller), 6e-12)
         self.assertTrue(any("capacitance used" in p for p in worse(capacitances_f=[used_capacitance(smaller)])))
         small_rows = [row.replace("Capacitance 10 pF max", "Capacitance 4 pF max") for row in rows]
-        self.assertTrue(any("capacitance used" in p for p in worse(capacitances_f=verdict_capacitances_f(small_rows))))
-        # (d) forward voltage: a deck whose model gives less than the sheet's maxima, and a verdict row text with a lower figure than Table 7's.
-        deck = read_text("circuit-proof", deck_names()[0])
-        weak = deck.replace("N=1.04", "N=1.00")
-        self.assertNotEqual(weak, deck)
-        self.assertTrue(any("deck model gives" in p for p in worse(models=decks[1:] + [model_of(weak)])))
-        low_rows = [row.replace("(VF 0.5 V)", "(VF 0.4 V)").replace("Table 7 (0.8 V)", "Table 7 (0.6 V)") for row in rows]
-        self.assertEqual(len([p for p in worse(forward_points=verdict_forward_points(low_rows)) if "a record uses" in p]), 3 + 4)
-        # (e) leakage in the error budget and the verdict rows, reverse voltage, power: each made worse than the sheet's.
-        self.assertTrue(any("leakage used" in p for p in worse(leaks_a=budget_leakage(read_text("error-budget.md").replace("BAT54SW 2 uA", "BAT54SW 1 uA")))))
-        self.assertTrue(any("leakage used" in p for p in worse(leaks_a=verdict_leakages_a([row.replace("Leakage 2 uA", "Leakage 1 uA") for row in rows]))))
-        self.assertTrue(any("leakage used" in p for p in worse(leaks_a=[used_leakage(script.replace("ILEAK = 2e-6", "ILEAK = 1e-6"))])))
-        self.assertTrue(any("pin limit" in p for p in worse(voltage_limits_v=limits_v + [36.0])))
-        self.assertTrue(any("pin limit" in p for p in worse(voltage_limits_v=verdict_voltage_limits_v([row.replace("of 30 V", "of 40 V") for row in rows]))))
-        self.assertTrue(any("power rating" in p for p in worse(power_mw=[250.0])))
-        self.assertTrue(worse(power_mw=[]))
-        self.assertTrue(worse(leaks_a=[]))
+        self.assertEqual(len([p for p in worse(capacitances_f=verdict_capacitances_f(small_rows)) if "capacitance used" in p]), 4)
         self.assertTrue(worse(capacitances_f=[]))
+        # (c) forward voltage: a model that gives less than the sheet's maxima, and a verdict row text with a lower figure than Table 7's.
+        weak = generator_models(read_text("circuit-proof", "C_gen_decks.py").replace("N=1.04", "N=1.00"))
+        self.assertTrue(any("deck model gives" in p for p in worse(models=[weak["BAT54SW"]])))
+        low_rows = [row.replace("Table 7 (0.8 V)", "Table 7 (0.6 V)") for row in rows]
+        self.assertEqual(len([p for p in worse(forward_points=verdict_forward_points(low_rows)) if "a record uses" in p]), 4)
+        self.assertTrue(worse(forward_points=[]))
+        # (d) leakage in the error budget and the script, and reverse voltage: each made worse than the sheet's.
+        budget = read_text("error-budget.md")
+        self.assertIn("BAT54SW 2 uA", budget)
+        self.assertTrue(any("leakage used" in p for p in worse(leaks_a=maxima(budget_leakage(budget.replace("BAT54SW 2 uA", "BAT54SW 1 uA"))))))
+        self.assertTrue(any("leakage used" in p for p in worse(leaks_a=maxima([script_maxima(script.replace("else 2e-6 * ratio", "else 1e-6 * ratio"))[1]]))))
+        self.assertTrue(worse(leaks_a=[]))
+        self.assertTrue(any("pin limit" in p for p in worse(voltage_limits_v=used["voltage_limits_v"] + [36.0])))
+        self.assertTrue(any("pin limit" in p for p in worse(voltage_limits_v=verdict_voltage_limits_v([rows[0] + " VR 3.6 V of 40 V"]))))
+        self.assertTrue(worse(voltage_limits_v=[]))
 
 
 class FullCheckEnvironment(unittest.TestCase):
@@ -1308,10 +1580,10 @@ class FullCheck(Committed):
 
     # SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C8: The pre-order check, run on the finished layout against the records the schematic leaf authored, passes, and a failing rule is resolved by a change to the design or to a record, never by judging the failure unimportant. The run includes the plated-hole spacing rule with no hole_to_hole violation outside the same_connector_pins entries of the record, each such entry and each mains exception entry confirmed against the finished layout, and the test-point courtyard rule, which the board's 84 test points meet by using a small test-point footprint in the board's own library whose courtyard clears that rule at their pitch. Authoring the records, and comparing the cable between the two boards' headers pin for pin, are out of scope.
     def test_the_74_test_points_use_the_small_footprint_that_clears_the_courtyard_rule_and_each_same_connector_header_pair_is_accepted_once(self):
-        # The test points: all 68 on the board's own small footprint.
+        # The test points: all 69 on the board's own small footprint.
         items = pad_footprints_of_test_points(self.tree)
         self.assertEqual(pad_footprint_problems(items), [])
-        self.assertIn("67 test points, not 68", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
+        self.assertIn("68 test points, not 69", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
         renamed = dict(items, **{sorted(items)[0]: "TestPoint_Pad_D1.0mm_Drill0.5mm"})
         self.assertEqual(pad_footprint_problems(renamed), [f"{sorted(items)[0]} uses TestPoint_Pad_D1.0mm_Drill0.5mm"])
         # The courtyard arithmetic: the footprint's drawn courtyard at the board's pitch leaves the rule's distance, pad to courtyard and courtyard to courtyard.
