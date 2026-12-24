@@ -178,8 +178,8 @@ Largest number of threshold re-crossings in any run (both signals, every corner,
 | U630.1 (+5V_WT1) | C674 100 nF 3.1 mm (pour), C671 10000 nF 20.8 mm (pour) | 0.0134 | 0.0682 | 0.8024 | 177.83 | 133.35 |
 | U630.3 (+5V_WT1) | C674 100 nF 1.9 mm (track), C671 10000 nF 18.3 mm (pour) | 0.0135 | 0.2172 | 0.6349 | 223.87 | 158.49 |
 | U630.16 (+3V3) | C401 100 nF 18.0 mm (pour), C642 100 nF 18.5 mm (pour), C673 100 nF 20.8 mm (pour), C407 4700 nF 25.5 mm (pour), C610 1000 nF 39.4 mm (pour), C305 22000 nF 44.3 mm (pour), C304 22000 nF 46.1 mm (pour) | 0.0071 | 0.0094 | 0.2722 | 530.88 | 421.7 |
-| U631.1 (+5V_WT2) | C679 100 nF 3.5 mm (pour), C676 10000 nF 17.6 mm (track) | 0.026 | 0.0546 | 1.7011 | 5.01 | 74.99 |
-| U631.3 (+5V_WT2) | C679 100 nF 2.4 mm (track), C676 10000 nF 20.1 mm (pour) | 0.0135 | 0.0234 | 0.9761 | 149.62 | 118.85 |
+| U631.1 (+5V_WT2) | C679 100 nF 3.5 mm (pour), C676 10000 nF 17.6 mm (track) | 0.026 | 0.0413 | 1.2129 | 5.31 | 94.41 |
+| U631.3 (+5V_WT2) | C679 100 nF 2.4 mm (track), C676 10000 nF 20.1 mm (pour) | 0.0135 | 0.1243 | 0.7262 | 199.53 | 149.62 |
 | U631.16 (+3V3) | C407 4700 nF 5.9 mm (pour), C402 100 nF 6.9 mm (pour), C610 1000 nF 20.0 mm (pour), C305 22000 nF 26.3 mm (pour), C304 22000 nF 28.4 mm (pour) | 0.0069 | 0.1344 | 0.3603 | 398.11 | 316.23 |
 
 ## Section 6: bring-up access points on the board as it stands

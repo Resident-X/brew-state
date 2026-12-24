@@ -1,13 +1,13 @@
 # The board files the signal study reads (paths from the repository root; the check re-runs the study with only these present), and the commit they are the files of. `task sim:signal-study` and the round's
 # board tooling tests (hardware/tools/tests/test_signal_study_manifest_current.py) hold every file listed here to its sha256;
 # a change to the main board's copper therefore fails until its leaf re-runs the study (run_study.py) and records the new hashes.
-commit: c94cace545575db1537cf56a2ea816bdffc3464c
-# the commit that draws the jumper-set probe front end, the SPI damping resistors, the load-cell supply capacitors and the review's
-# other fixes on the board as one change; the issue before it modelled 9c8ffa3a08963c3fc0b6604090bbb3692f93ad37. No independent
+commit: c88b7836b5a991a6cebe4cf6ce1ff7aade0c3cca
+# the commit that adds the ground vias at U631 and C679 and the other fixes of layout review round 10 to the board change of c94cace5
+# (the jumper-set probe front end, the SPI damping resistors, the load-cell supply capacitors); the issue before that modelled 9c8ffa3a08963c3fc0b6604090bbb3692f93ad37. No independent
 # review has seen this commit; its review under SOL-HW-CONTROLLER-BOARDS-ORDERED.C11 is owed before payment.
 model_of: the main board's layout and its project file (net classes and board rules) as they stand at that commit
 inputs:
   - path: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb
-    sha256: 142971134e1ddc86da4034412365f489f991e55b45445c84bfef2ad708142311
+    sha256: 176232133d57864165d3b205fbb9261b149701d5b5a9199f15320a93c0b65f56
   - path: hardware/sunbeam-em7000/main-board/main-board.kicad_pro
     sha256: 269ce292208b4c29a668c0d0c74246bf565f5c276d357f5fb05bdae540ef7c92

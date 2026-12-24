@@ -4213,8 +4213,8 @@
    "caps": [
     {
      "d_mm": 3.528342528723663,
-     "ground_leg_mm": 6.89,
-     "l_loop_nh": 4.129,
+     "ground_leg_mm": 1.35,
+     "l_loop_nh": 2.578,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C679",
@@ -4244,8 +4244,8 @@
    "caps": [
     {
      "d_mm": 2.4490000000000123,
-     "ground_leg_mm": 6.89,
-     "l_loop_nh": 3.564,
+     "ground_leg_mm": 1.35,
+     "l_loop_nh": 2.013,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C679",
@@ -5448,8 +5448,8 @@
    "caps": [
     {
      "d_mm": 3.528342528723663,
-     "ground_leg_mm": 6.89,
-     "l_loop_nh": 4.929,
+     "ground_leg_mm": 1.35,
+     "l_loop_nh": 3.378,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C679",
@@ -5479,8 +5479,8 @@
    "caps": [
     {
      "d_mm": 2.4490000000000123,
-     "ground_leg_mm": 6.89,
-     "l_loop_nh": 4.364,
+     "ground_leg_mm": 1.35,
+     "l_loop_nh": 2.813,
      "layer": "F.Cu",
      "number": "1",
      "ref": "C679",
