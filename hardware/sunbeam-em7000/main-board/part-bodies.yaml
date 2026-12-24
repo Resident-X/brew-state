@@ -15,9 +15,10 @@
 # Footprints the committed board uses that this table has no maker reading for: J101 to J103 and
 # J106 to J110 (Tab_TE_63849-1, the earlier reading was for the Bozhong BTC-3 tab), owned by
 # DEL-HW-MAIN-BOARD-DESIGNED.C20. The audit names those parts as missing until a reading is added.
-# K201 (Relay_HF115F-I_1HS3A), F101 (Fuse_SETfuse_SCT520PT_Axial_P28.0mm) and RV101
-# (RV_Disc_14D471K_P7.5mm) carry the maker's body dimensions, read 2026-11-19 from the maker
-# documents the parts specification cites; a rectangle uses the maker's maximum tolerance.
+# K201 (Relay_HF115F-I_1HS3A) and F101 (Fuse_SETfuse_SCT520PT_Axial_P28.0mm) carry the maker's body
+# dimensions, read 2026-11-19 from the maker documents the parts specification cites, and RV101
+# (RV_Disc_14D471K_P7.5mm, the footprint's name; the part is the Littelfuse TMOV14RP300E) the maker's
+# largest body, read 2026-12-23; a rectangle uses the maker's maximum tolerance.
 footprints:
   main-board:Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical:
     kind: stock/other
@@ -110,15 +111,20 @@ footprints:
   main-board:RV_Disc_14D471K_P7.5mm:
     kind: varistor
     hand_fitted: true
-    height_mm: 20.0
-    source: 'Ruilon 14D series metal oxide varistor data sheet Version A3, revised 2023-10-27
-      (datasheet.lcsc.com 305ba13b482fd415d345c9b9446eb189.pdf) p.4: D(max) 17.0, H(max) 20.0,
-      D1 7.5 +/-1.0, T(max) 6.2 for the 430-560 V models (Table 2); the disc stands on its two leads,
-      which leave it on its two faces, 7.5 apart along it and 3.0 across it (the footprint''s staggered
-      pair, pad 2 at 7.5, 3.0 from pad 1), so the disc is 17.0 wide and 6.2 thick, centred on the
-      midpoint of the pair'
+    height_mm: 25.0
+    source: 'Littelfuse TMOV14RP300E (C1527424), thermally protected 14 mm varistor, TMOV and iTMOV varistor
+      series data sheet, revised 04/13/16, p.6, device dimensions, 14 mm size: 17.0 across the disc (D), 11.0 thick
+      (E, 300 to 460 V parts) and 22.0 tall (A), each the maker''s maximum. Drawn here centred on the midpoint
+      of the pair of pads (7.5 apart along the disc and 3.0 across it). The footprint keeps the name of the disc it was first drawn for; its holes have not moved. The
+      height is above the board and not above the body''s own base: the 22 mm body stands 3 mm off the board, as
+      its fitting note asks (fabrication-notes.md, the note for RV101), so its top is 25 mm above the board. That
+      is 2.9 mm under the 27.9 mm the division record allows in the interior
+      (docs/sunbeam-em7000/controller-board-division.md, the height rows); the 23.3 mm limit holds only within
+      about 2 mm of a wall, and the body''s nearest side stands at x 3.25, which is 2.25 mm inside the board''s
+      own edge at x 1.0, so it does not apply. In the fitted board the body is leaned about 2.5 mm north, off
+      C101 and over F301, which these rectangles do not show.'
     rects:
-    - {name: disc, x0: -4.75, y0: -1.5, x1: 12.25, y1: 9.5, height_mm: 22.0}
+    - {name: body, x0: -4.75, y0: -1.5, x1: 12.25, y1: 9.5, height_mm: 25.0}
   main-board:Relay_HF115F-I_1HS3A:
     kind: relay
     hand_fitted: true

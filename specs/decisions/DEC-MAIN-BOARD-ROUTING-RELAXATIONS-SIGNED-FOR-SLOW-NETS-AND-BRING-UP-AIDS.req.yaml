@@ -3,9 +3,9 @@ type: decision
 category: tactical
 title: The v2 main board's routing relaxations are signed for slow nets, supplies and bring-up aids, each with the reason the rule is not needed there
 status: active
-version: 1
+version: 2
 decided_by: owner (signed on behalf, session 2026-11-12)
-text: |
+text: |-
   The owner accepts, for the routed v2 main board, the relaxations of layout practice listed below, signed on the owner's behalf in the session of 2026-11-12 under the owner's standing instruction to sign on his behalf and list the signed items for him at the end. Each is a recorded finding that the rule's purpose is not at stake on this board for the net or part named, not a finding that the rule is unimportant. The board has no radio-frequency signal, its fastest edge-rate nets are the 8 MHz crystal, the full-speed USB pair and the SPI3 bus at 4 MHz or lower, and every net below is a slow level, a supply or a bring-up aid.
 
   Routing relaxations, each for slow nets:
@@ -20,6 +20,8 @@ text: |
   Region-rule exceptions: the 32 parts-in-region lines the check reported (a part whose courtyard crosses the edge of a region that does not list it, of 36 parts in 37 entries as listed) are carried by listing each part in the region it reaches into, in the three places that hold the list. Each part stands at the pin, connector or lane it serves, and the region rectangles are the floorplan's own drawing, so moving the parts would undo the routing the moves were made for.
 
   Kept strictly, not relaxed: mains clearance and creepage, and Mains-class copper identical to the baseline; the crystal limits; sense and reference integrity; the USB pair's basics and its ESD part; digital decoupling closeness; SPI3 as written; test-point reachability; the pin order of J791 and J821; the reed J862 and the mains tabs. The relaxations are signed by: owner (signed on behalf, session 2026-11-12).
+
+  Amended on 2026-12-24 for the board change that sets the in-stream probes by jumpers, signed on the owner's behalf under the same instruction. The PT2_FORCE2 entry falls: R647 and R642 are no longer on the board. Controller pin 11 has its via now, on its own track at (108.9, 78.4), so of the two pins named without a via site only pin 6 keeps the thread. The parts listed in a region they reach into are those the design rules record lists for the changed board. The other entries stand.
 rationale: |
   Context: the layout practice asks that a failing item be resolved by a change to the board or by a recorded finding that the item is met, does not apply, or is overridden by a named requirement or item. The neat redraw of the main board's low-voltage copper left items the rules would flag that no change to the board resolves without making the routing worse: lanes that need the back layer, an extra via where a wrong-layer run was the alternative, a feed that must stay a thread because the pin has no via site, and parts that stand across a region edge at the pin they serve. Each needed a record naming the net, the rule and why this board does not need it.
 

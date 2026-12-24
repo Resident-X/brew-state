@@ -20,11 +20,11 @@ Maker figures are from JLCPCB's published capabilities page (https://jlcpcb.com/
 
 | Via | Count in the placed board | Annular width | Use |
 |---|---|---|---|
-| 0.6 mm pad, 0.3 mm drill | 512 | (0.6 - 0.3) / 2 = 0.15 mm (the maker's absolute minimum, below its 0.20 mm recommendation) | every ordinary via: signal, ground and supply nets |
+| 0.6 mm pad, 0.3 mm drill | 555 | (0.6 - 0.3) / 2 = 0.15 mm (the maker's absolute minimum, below its 0.20 mm recommendation) | every ordinary via: signal, ground and supply nets |
 | 0.7 mm pad, 0.3 mm drill | 1 | (0.7 - 0.3) / 2 = 0.20 mm (the maker's recommended figure) | one on `+5V` |
-| 0.75 mm pad, 0.3 mm drill | 60 | 0.225 mm | mains-class vias (the `Mains` classes' routing default) |
+| 0.75 mm pad, 0.3 mm drill | 59 | 0.225 mm | mains-class vias (the `Mains` classes' routing default) |
 
-The board has 573 vias, read from the board file on 2026-12-03, after the mains side was re-laid and the north, east and south blocks were re-routed (the four ground vias beside the tab of U302 stand where they stood); the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via stands inside a surface-mount pad. The board setup's minimum annular width is 0.15 mm, the ring of the 512 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
+The board has 615 vias, read from the board file on 2026-12-24; the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via is placed in a surface-mount pad on purpose, but the hole of one meets the edge of a pad at C403 pin 1 and stands in the pad at F571 pin 1, and one stands in the back test pad TP671; one more, at (55.0, 29.34), has its hole 0.016 mm from U701 pin 4. Solder can run into such a hole if the maker does not fill it, so the order asks for the vias to be filled and plated over. The board setup's minimum annular width is 0.15 mm, the ring of the 555 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
 
 ## Plated holes with no inner-layer copper
 
@@ -140,7 +140,7 @@ After bring-up, once the machine is deemed functional from a hardware perspectiv
 
 ### Home application steps
 
-1. Finish every bring-up repair first. The dim-bulb tester is out of the mains cord and the wire link JP303 is fitted, and any part to be fitted later (RT301, never with JP303) is fitted before coating, since a later part is soldered through the film.
+1. Finish every bring-up repair first. The dim-bulb tester is out of the mains cord. Any part still to be changed is changed before coating, since a later part is soldered through the film. JP303 stays an empty pair of holes and is coated over.
 2. Clean both faces with 99.9 % isopropyl alcohol and a clean brush, remove flux residue, and let the board dry. Handle by the edges.
 3. Mask the keep-outs below with masking tape or a peelable mask, and plug the connector sockets and fuse holders with tape or foam. Do not let the tape lie on a pad it is to leave open without pressing it flat.
 4. In a well-ventilated place away from flames, sparks and heaters (outdoors or by an open door, no pilot light or heater running), shake the can, spray a test pattern, then spray the board 20 to 25 cm away at 45 degrees in thin coats, rotating the board 90 degrees between coats, waiting 3 min between coats. Spray the bottom face the same way after the top has handled dry (10 min), propping the board on its edges. Aim for 25 to 75 um: two or three thin coats per face, never a heavy one, which traps solvent. Coverage check: one face of the board is 131.0 x 125.6 mm = 164.5 cm2 (about 330 cm2 for both faces), and the sheet gives 5 700 cm2 per can at the recommended thickness, so one can is enough for the job.
@@ -156,19 +156,19 @@ Each part or area is derived from the board file and `parts-specification.yaml` 
 - **F701, F711, F731** (fuse holders, 5 x 20 mm): the clip contacts and the fuse ends must stay bare so a fuse can be changed. Mask the whole holder; coat the pads at the pins on the bottom face. F101 is a soldered pigtail fuse and is coated; F301, F702 and F712 are soldered surface-mount fuses (a 10.5 x 3.2 mm tube and two 2410 parts) and are coated the same way.
 - **K201, K731, K741** (relays): film must not enter the case or its seams. The sealing type of these three is not read in the records, so treat them as vented: mask the case body above the board, coat the board and the pin bases on both faces so the gaps between their mains pins are covered.
 - **J401** (SWD debug header) and **J402** (USB panel cable header): programming and the bench USB power path; mask the pins and the socket.
-- **JP301, JP302, JP401, JP402, JP761, JP791, JP821** (jumper headers): the shorting jumper or the open link is moved or read in service; mask the header and its pins. JP303 is a wire link soldered in, not a header: it is coated.
-- **J501, J502, J503, J520, J521, J522, J523, J524, J525, J570, J571, J620, J622, J623, J625, J627, J628, J630, J635, J761, J791, J821, J861** (sensor, probe, load-cell, wall-board, gauge, panel and knob headers and sockets): a plug mates in them; mask the connector body, its pins and the mating cavity. The solder fillets on the other face are coated.
+- **JP301, JP302, JP401, JP402, JP761, JP791, JP821** (jumper headers): the shorting jumper or the open link is moved or read in service; mask the header and its pins. JP303 is not a header but an empty pair of mains holes: it is coated.
+- **J501, J502, J503, J520, J521, J522, J523, J524, J525, J570, J571, J620, J621, J622, J623, J624, J625, J626, J627, J628, J629, J630, J635, J761, J791, J821, J861** (sensor, probe, load-cell, wall-board, gauge, panel and knob headers and sockets, and the probe jumper headers J621 to J624 and J626 to J629): a plug or a shorting cap mates in them; mask the connector body, its pins and the mating cavity. The solder fillets on the other face are coated.
 - **SW401** (reset switch): film under the actuator can stick the switch; mask it.
 - **H1, H2, H3, H4** (M3 lid screw holes, 3.4 mm, non-plated): mask the hole and a ring 3 mm wide round it, so a screw head or washer seats on the board and not on a film that creeps; H3 stands in the `mains` region, so its gap to the neighbouring mains pad is coated outside that ring. The tooling holes H5 and H6 are not keep-outs: they serve only the assembly.
 - **The tank reed element at J862** (hand fitted, glass body): mask the glass body; the pads and solder joints are coated once it is soldered and tested.
 
-Not keep-outs, and coated: the test points on B.Cu (the sixteen bare mains-side test pads TP101 to TP108, TP603 to TP608, TP702 and TP712 of the earlier drawings are removed, so 68 of the 84 remain, all on low-voltage nets, and no bare mains pad faces the enclosure floor: the mains readings they served are taken at the tab blades and the fuse leads, `bring-up/A.yaml` and `bring-up/D.yaml`, and at the top-side part pads `bring-up/E.yaml` names; the bring-up bench tests that probe the remaining pads are done before the coat goes on; a later probe is made through the film with a sharp probe tip, or the film is removed from the pad with the removal solvent); the resistor and capacitor pads; the fiducials FID1, FID2 and FID3 (an assembly aid, no function after assembly); the crystals Y401, Y402, Y601; the triacs T701 and T711 (their copper lands are the heat path and the film does not impair them; no heat sink is fitted to the board, and none is listed in the parts specification).
+Not keep-outs, and coated: the test points on B.Cu (the sixteen bare mains-side test pads TP101 to TP108, TP603 to TP608, TP702 and TP712 of the earlier drawings are removed, so 68 of the 84 remain there, all on low-voltage nets, with a 69th, the ground pad TP207, on F.Cu, and no bare mains pad faces the enclosure floor: the mains readings they served are taken at the tab blades and the fuse leads, `bring-up/A.yaml` and `bring-up/D.yaml`, and at the top-side part pads `bring-up/E.yaml` names; the bring-up bench tests that probe the remaining pads are done before the coat goes on; a later probe is made through the film with a sharp probe tip, or the film is removed from the pad with the removal solvent); the resistor and capacitor pads; the fiducials FID1, FID2 and FID3 (an assembly aid, no function after assembly); the crystals Y401, Y402, Y601; the triacs T701 and T711 (their copper lands are the heat path and the film does not impair them; no heat sink is fitted to the board, and none is listed in the parts specification).
 
 Applying the coat and choosing its supplier are out of scope of the criterion. The bring-up humidity step (`DEL-HW-BRING-UP`) is the only check planned for the pollution degree 2 credit, and it reads the closed machine, coated or not.
 
 ## Mask, silkscreen and assembly
 
-No record chooses a solder mask colour or a silkscreen colour. The maker's quote defaults read on 2026-10-13 are green mask and white silkscreen; a colour other than green, red, yellow, blue or purple has a wider minimum mask bridge (black and white, 0.13 mm against 0.10 mm), so any change to a colour is a decision for the quote. The board's designators are on F.SilkS (and B.SilkS for the test pads), 346 of 475 of them on the final board of 2026-12-03 (`layout-plan.md`, MFG-7 states the 129 that are not); the mains warning stands on both sides inside the mains area, 2.0 mm text with an 8 mm triangle on the back and 1.5 mm text with a 6 mm triangle on the front, and F101's rating and the name of each tab stand beside the part. Assembly options (side, count, which parts) are in `parts-specification.yaml` and the cost estimate, not here.
+No record chooses a solder mask colour or a silkscreen colour. The maker's quote defaults read on 2026-10-13 are green mask and white silkscreen; a colour other than green, red, yellow, blue or purple has a wider minimum mask bridge (black and white, 0.13 mm against 0.10 mm), so any change to a colour is a decision for the quote. The board's designators are on F.SilkS (and B.SilkS for the test pads), 324 of 480 of them on the board of 2026-12-24 (`severity-policy.yaml`, reference_off_silkscreen, counts those that are not); the mains warning stands on both sides inside the mains area, 2.0 mm text with an 8 mm triangle on the back and 1.5 mm text with a 6 mm triangle on the front, and F101's rating and the name of each tab stand beside the part. Assembly options (side, count, which parts) are in `parts-specification.yaml` and the cost estimate, not here.
 
 ### Tooling holes H5 and H6, for the assembler's economy assembly
 
@@ -183,7 +183,7 @@ Each is the footprint `MountingHole_1.152mm_Tooling`: a non-plated hole of 1.152
 
 ### Shorting jumpers and the position JP301 ships in
 
-The board ships with one shorting jumper on the 5 V source selector JP301, on pins 1 and 2 (the module position: the board takes its 5 V from the mains module U301). The assembler supplies and fits that jumper: it is the position `JP301_JUMPER` of `parts-specification.yaml` (catalogue number C100114, BOOMELE 2.54 mm shorting jumper, quantity 1, fitted by the assembler), a line of its own beside the header's line (C2937625). Every other jumpered header except JP401 has its jumper the same way, as a position named `<header>_JUMPER` with the same number and quantity 1: JP302, JP402, J622, J623, J627, J628, JP761, JP791 and JP821, 10 jumpers in all. JP401 (BOOT0 to +3V3) is the exception: its jumper `JP401_JUMPER` ships loose with the board, on no assembler line, because a fitted jumper ties BOOT0 high and starts the controller in the ST bootloader at every reset; the order's parts list (`parts-list-full.csv`) holds these 10 `_JUMPER` rows and none for JP401. Where a bench step moves or removes a jumper (the first-power sequence, the USB bench power position on pins 2 and 3), it starts from this shipped state.
+The board ships with one shorting jumper on the 5 V source selector JP301, on pins 1 and 2 (the module position: the board takes its 5 V from the mains module U301). The assembler supplies and fits that jumper: it is the position `JP301_JUMPER` of `parts-specification.yaml` (catalogue number C100114, BOOMELE 2.54 mm shorting jumper, quantity 1, fitted by the assembler), a line of its own beside the header's line (C2937625). Every other jumpered header except JP401 has its jumper the same way, as a position named `<header>_JUMPER` with the same number and quantity 1: JP302, JP402, J621, J622, J623, J624, J626, J627, J628, J629, JP761, JP791 and JP821, 14 jumpers in all. On the 3-pin headers J624 and J629 the jumper goes on pins 1 and 2, the end printed GND on the back, and not on pins 2 and 3. JP401 (BOOT0 to +3V3) is the exception: its jumper `JP401_JUMPER` ships loose with the board, on no assembler line, because a fitted jumper ties BOOT0 high and starts the controller in the ST bootloader at every reset; the order's parts list (`parts-list-full.csv`) holds these 14 `_JUMPER` rows and none for JP401. Where a bench step moves or removes a jumper (the first-power sequence, the USB bench power position on pins 2 and 3), it starts from this shipped state.
 
 ### Tank reed J862, fitted by hand
 
@@ -198,16 +198,75 @@ The tank reed element is a glass-bodied switch that stands on the back of the bo
 
 When the tabs and their leads are fitted by hand, support the board under the tab column near (7.0, 94.45) mm, midway between the tabs J103 (7.0, 90.2) and J102 (7.0, 98.7), with an insulating rest post, so that pushing a lead onto a tab does not flex the board at the notch beside the column.
 
-### Wire link JP303, fitted by hand
+### Surge varistor RV101, for the assembler
 
-The live between the fuse F101 and everything it feeds is continuous copper: the first-power link JP101 was removed on 2026-12-01 (finding M92, the owner's decision), and first power is run with a dim-bulb tester in the mains cord. The module feed link JP303 (between LINE_BR and LINE_MOD, downstream of the branch fuse F301) is two plated holes 10.0 mm apart (footprint JP101_WireLink_P10mm), with no catalogue number. JP303 is left out of the position file (the footprint carries `exclude_from_pos_files`) and listed in the bill of materials without an assembler part number, so the assembler's parts match leaves it unmatched and does not fit it. JP303 is not marked "exclude from bill of materials" on the board because the pre-order check reads a board footprint with that mark as a mounting fixing and holds it to the Mains hole distance, and the link is a mains terminal. It is fitted, not left empty: the position is not marked do-not-populate, and the wire is fitted by hand.
+Position RV101 is the thermally protected varistor Littelfuse TMOV14RP300E (LCSC C1527424), a radial part with two leads 7.5 mm apart. Its body is larger than the outline of a plain 14 mm disc: up to 17 mm wide, 11 mm thick and 22 mm tall. It has a thermal cut-off inside that too much heat opens for good, and nobody can see that this has happened. So:
 
-1. First power: run it through a dim-bulb tester in the mains cord (a 60 W to 100 W, 230 V lamp in series with the live conductor); no part on the board is touched for it, and the tester is removed once the first-power steps in `bring-up-provision.md` are done.
-2. JP303: fit a 1.5 mm2 copper wire link between the two holes, its insulation rated for the 253 V rms working voltage and a 70 degC enclosure air (no component-lead off-cut: its insulation and cross-section are not stated); remove it if the inrush thermistor RT301 is ever fitted, never both (`open-items.md`).
+1. Fit it after C101, the film capacitor beside it, and solder it last of all, by hand. It does not go through reflow or wave soldering.
+2. Hold the body 3 mm above the board, and at least 1 mm from C101. Lean it away from C101, over the fuse F301 if need be; it may overhang F301.
+3. Clip a heat sink on each lead, between the body and the board, while its joint is made.
+4. Use an iron at 350 degC at most, for 5 s a joint at most, and let the part cool between the two joints.
+5. Fit nothing else in its place. If this part cannot be supplied, leave the position empty and tell the customer.
+
+The leads may go in either way round.
+
+### Joints to inspect at U701 and U711, for the assembler
+
+The solder pads at pins 4, 5 and 6 of U701 and U711 are narrower than the usual land for this package: 1.0 mm wide under feet of up to 0.51 mm, with about 0.3 mm of pad behind each foot. Look at these six joints on every board under magnification and correct any with no fillet along the foot. At pin 4 of U701 look also for solder lost into the via beside the pad, at (55.0, 29.34) mm on the board; if the joint is starved, add solder by hand.
+
+### Inrush thermistor RT301 and the empty holes JP303
+
+RT301 (Ruilon NTC10D-9, LCSC C3790) is fitted by the assembler, in the module's mains feed between the branch fuse F301 and the module. It has no polarity.
+
+JP303, the pair of plated holes marked for a link across the same two points, stays empty. Neither the assembler nor the owner fits a wire there: it would short the thermistor out. JP303 is left out of the position file and marked not fitted in the board, the schematic and the parts specification. If RT301 is ever taken off, the board has no 5 V until another is fitted.
+
+First power is run through a dim-bulb tester in the mains cord (a 60 W to 100 W, 230 V lamp in series with the live conductor). No part on the board is touched for it, and the tester is removed once the first-power steps in `bring-up-provision.md` are done.
+
+### Fuse links in the holders
+
+Only ceramic links of the rating printed at each holder go in, never glass, which may not break the fault current an outlet can deliver. All are 5 x 20 mm, slow-blow, 250 V AC.
+
+| Holder | Feeds | Link |
+|---|---|---|
+| F701 | coffee pump | 0.8 A, SETfuse SCT520T0.8A250V |
+| F711 | steam pump | 0.5 A, SETfuse SCT520T0.5A250V |
+| F731, printed T500mA 250V | both water valves | 0.5 A, SETfuse SCT520T0.5A250V |
+
+Spare links are bought at the same ratings. F711 and F731 take the same one.
+
+### Setting the in-stream probe jumpers
+
+This table is all that is needed to set a probe channel, with the board, a multimeter and the probe. The board has two channels that work alike. Each has one 4-pin probe header and four small jumper headers that take push-on shorting caps.
+
+**Switch the mains off at the plug before changing the element cap (J621 or J626)**, and take the USB lead off too if one is in: its pins are bare metal on the low-voltage supply. It is simplest to change all the caps with the power off.
+
+| Header | Channel 1 | Channel 2 | Printed on the back of the board |
+|---|---|---|---|
+| Probe header, 4 pins | J620 | J625 | |
+| Element cap, 2 pins | J621 | J626 | ELEM |
+| FORCE2 cap, 3 pins | J624 | J629 | GND, F2, F+ beside pins 1, 2, 3 |
+| F+ to R+ cap, 2 pins | J622 | J627 | F+R+ |
+| R- to F- cap, 2 pins | J623 | J628 | R-F- |
+
+Pin 1 of each header is the pad that is square, or square with rounded corners; the other pads are round or oval.
+
+Choose the row for the probe's wire count and then the element column. Each element and wire count is one setting, six in all.
+
+| Probe wires | FORCE2 cap (J624, J629) | F+ to R+ cap (J622, J627) | R- to F- cap (J623, J628) | Element cap (J621, J626), PT100 | Element cap (J621, J626), PT1000 | Probe wires go to probe header (J620, J625) | Caps used, PT100 / PT1000 |
+|---|---|---|---|---|---|---|---|
+| 2 | on pins 1 and 2 | on | on | on | off | one wire on pin 1, the other on pin 4 | 4 / 3 |
+| 3 | on pins 2 and 3 | off | on | on | off | the two joined wires on pins 1 and 2, the single wire on pin 4 | 3 / 2 |
+| 4 | on pins 1 and 2 | off | off | on | off | one joined pair on pins 1 and 2, the other pair on pins 3 and 4 | 2 / 1 |
+
+- **Which wires are joined.** On a 3-wire or 4-wire probe, two wires that run to the same end of the element read near 0 ohm between them, or a few ohms for a long lead. Two wires at opposite ends read the element: at room temperature about 108 ohm for a PT100 and about 1080 ohm for a PT1000. That reading also tells which element the probe has.
+- **First setting.** Both channels arrive set for a 2-wire PT100: caps on the element header, on FORCE2 pins 1 and 2, on F+ to R+ and on R- to F-.
+- **Caps to buy: none.** The assembler fits four caps on each channel, eight in all, and no setting uses more than four. Keep the ones a setting leaves over; a cap parked on one pin alone does nothing. A lost one is replaced by any 2.54 mm pitch shorting cap.
+- **Tell the software.** The board cannot report the element or the wire count, so both are entered in the software after the caps are changed.
+- **Check it.** The probe steps of `bring-up-provision.md` give the voltage to read. A reading more than 2.5 degC from a room thermometer means a cap, a wire or the software setting is wrong.
 
 ### Harness headers J791 and J821, bought and fitted by hand
 
-The two 9-way harness headers, J791 (gauge, `SP2`) and J821 (operator panel, `CON2`), are the Molex Sherlock header 35362-0950, the family the retained plugs latch onto (`sherlock-header-record.md`). The owner buys them and fits them by hand (the owner's ruling of 2026-12-20): the catalogue entry read for the part, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at 1 to 49 pieces and the maker's status not recommended for new designs, all on 2026-12-20, and the pre-order check refuses an assembler-fitted part with that status. Neither position carries a catalogue number. Each is left out of the position file (the footprint carries `exclude_from_pos_files`) and listed in the bill of materials without an assembler part number, as JP303 is, so the assembler leaves both empty; neither is marked "exclude from bill of materials", for the reason given for JP303 above.
+The two 9-way harness headers, J791 (gauge, `SP2`) and J821 (operator panel, `CON2`), are the Molex Sherlock header 35362-0950, the family the retained plugs latch onto (`sherlock-header-record.md`). The owner buys them and fits them by hand (the owner's ruling of 2026-12-20): the catalogue entry read for the part, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at 1 to 49 pieces and the maker's status not recommended for new designs, all on 2026-12-20, and the pre-order check refuses an assembler-fitted part with that status. Neither position carries a catalogue number. Each is left out of the position file (the footprint carries `exclude_from_pos_files`) and listed in the bill of materials without an assembler part number, so the assembler leaves both empty; neither is marked "exclude from bill of materials".
 
 1. Buy two Molex 35362-0950 headers, with spares, from a distributor that stocks them, by maker and part number. The mating housing 35507-0900 is the retained harness's and is not bought. Molex's suggested replacement 53253-0970 has no face bumps, does not latch the retained plugs and is not a substitute.
 2. Fit each header on the front side with its bump face towards its clamp column, as the silkscreen's pin-1 mark and the footprint's outline show, seated flat, and solder its nine pins on the back.
@@ -216,12 +275,12 @@ The two 9-way harness headers, J791 (gauge, `SP2`) and J821 (operator panel, `CO
 
 Both are unresolved in the records and must be checked at the quote, not assumed:
 
-1. **Finish of vias over 0.55 mm at six layers.** The maker fills and plates over vias of 0.15 to 0.55 mm diameter by default at six layers and above; the page says nothing about a via over 0.55 mm. The board has 573 vias, all with a pad over that range (512 of 0.6 mm, 1 of 0.7 mm, 60 of 0.75 mm) and a 0.3 mm hole, none of 0.55 mm or less; no via stands inside a surface-mount pad.
+1. **Finish of vias over 0.55 mm at six layers.** The maker fills and plates over vias of 0.15 to 0.55 mm diameter by default at six layers and above; the page says nothing about a via over 0.55 mm. The board has 615 vias, all with a pad over that range (555 of 0.6 mm, 1 of 0.7 mm, 59 of 0.75 mm) and a 0.3 mm hole, none of 0.55 mm or less. Four of them stand in or against a pad that is soldered or probed (Vias and drills, above), so the order asks for filled and plated-over vias in words.
 2. **The six-layer engineering and board fee and the ENIG charge at 131 x 125.6 mm.** Only the quote reads them; the cost estimate carries an estimate, not a quote.
 
 ## Deviations carried by this board, all signed
 
-Every one of these is signed. None changes a signed figure of the basis (accepted by the owner on 2026-11-18, after the acceptances of 2026-11-05 and 2026-11-06 that it supersedes on every entry, and re-signed on 2026-11-28 when he accepted seven further pairs). They are held, with their measurements, in `owner-sign-off.md`; this file points to them and does not restate them.
+Every one of these is signed. None changes a signed figure of the basis (accepted by the owner on 2026-11-18, after the acceptances of 2026-11-05 and 2026-11-06 that it supersedes on every entry, and re-signed on 2026-11-28 when he accepted seven further pairs, on 2026-12-20 for the Sherlock headers, and on 2026-12-23 with the three distances that count the parts' bodies). They are held, with their measurements, in `owner-sign-off.md`; this file points to them and does not restate them.
 
 - The 0.15 mm annular width of the 0.6 / 0.3 mm via (above): `owner-sign-off.md` S-24, signed on the owner's behalf under his standing instruction of 2026-11-07.
 - The detour ratios of routed critical nets: `owner-sign-off.md` S-48 and S-49, signed on the owner's behalf in the workmanship acceptance lines (`workmanship-acceptance.yaml`, sessions of 2026-11-12 and 2026-11-14; the S-49 line of the coffee pump LED anode net, 2026-11-14). The mains-to-mains spacing shortfalls the layout check reports are excused by the basis's signed exceptions (47 today: 42 accepted_on 2026-11-18 and 5 item-pair entries accepted_on 2026-11-28, which cover seven pairs; the 42 first accepted as 33 on 2026-11-06, of which the C606 pad pair was removed on 2026-11-07, then 23 first accepted on 2026-11-06, 3 on 2026-11-07 and 16 on 2026-11-14, each of those acceptances superseded on every one of the 42 by the owner's acceptance of 2026-11-18).
@@ -229,6 +288,6 @@ Every one of these is signed. None changes a signed figure of the basis (accepte
 
 ## The board as it stands
 
-- Board file `main-board.kicad_pcb`, sha256 38eb68f21d9cf9577df23d9291782348fceb2bc139937090c323dc511d4f8e02 (the board of 2026-11-17).
-- 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-03), 573 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
+- Board file `main-board.kicad_pcb`, sha256 142971134e1ddc86da4034412365f489f991e55b45445c84bfef2ad708142311 (the board of 2026-12-24).
+- 264 locked items in the mains classes (163 tracks, 74 vias and 27 zones, read with `locked_copper.py record` on 2026-12-24), 615 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
 - The back silkscreen carries no free text. It carried the text "JLCJLCJLCJLC" at about (100, 8) mm on B.SilkS, drawn as the placeholder for the maker's order number; the maker's page on marking a board (https://jlcpcb.com/help/article/How-to-mark-on-PCB) states the order number has not been available since May 2026 and that the text must not be added to a silkscreen layer for that purpose, so on the next order it would print as those letters. The text is removed from the board file and from `silkscreen.yaml`; it was silkscreen only, so no copper, mask or drill changed. The owner's earlier decision on whether to pay to have it removed no longer arises.

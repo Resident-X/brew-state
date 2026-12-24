@@ -6,9 +6,8 @@ rails:
   load_side: LINE_MOD
   test_points:
   - F301
-  links:
-  - JP303
-  what: 'Mains-referenced feed of the logic supply module U301 pin 1, between net LINE (F101''s load-side lead, probe there) and LINE_MOD: through the branch fuse F301 (Hongda 40T 1A250V, 1 A time-lag, a surface-mount 10.5 x 3.2 mm fuse, LINE to LINE_BR; probe at its two end caps) and then the link JP303. JP303 is a wire link in service (two plated holes, 7.0 mm between pad edges, the wire-link footprint) and carries the module''s 0.4 A typical at 230 Vac. RT301 (Ruilon NTC10D-9, 10 ohm cold, C3790) is an unfitted alternative across the same two nets (LINE_BR and LINE_MOD). Bring-up step (logic supply step 8): at the first cold start from mains watch the branch fuse F301 and the entry fuse F101; fit RT301 in place of JP303 (remove the link, never fit both) only if F301 or F101 opens at a cold start, and say so in the bring-up record; if neither opens, leave RT301 unfitted. F301 stays in the feed either way. All of these parts and LINE_BR and LINE_MOD are mains class.'
+  links: []
+  what: 'Mains-referenced feed of the logic supply module U301 pin 1, between net LINE (F101''s load-side lead, probe there) and LINE_MOD: through the branch fuse F301 (Hongda 40T 1A250V, 1 A time-lag, a surface-mount 10.5 x 3.2 mm fuse, LINE to LINE_BR; probe at its two end caps) and then the inrush thermistor RT301 (Ruilon NTC10D-9, 10 ohm cold, C3790), which carries the module''s 0.4 A typical at 230 Vac. JP303, a pair of plated holes across the same two nets (LINE_BR and LINE_MOD), stays open: a wire there would short the thermistor out, so nothing is ever fitted in it while RT301 is on the board. The feed has no link to open; it is dead with the cord out. RT301 runs hot in service (about 98 degC calculated), so it is not touched until it has cooled. Bring-up step (logic supply step 8): at the first cold start from mains watch the branch fuse F301 and the entry fuse F101; if either opens, stop and find the fault, because the thermistor already limits the inrush. All of these parts and LINE_BR and LINE_MOD are mains class.'
 - name: +5V
   source_sides:
   - +5V_MOD
@@ -42,7 +41,7 @@ rails:
   - JP302
   - JP402
   what: 'Two sources. Regulator: U302 (LT1963AEST-3.3#TRPBF, 20 V input rating) from +5V, with C303 at its input and C304 and C305 (22 uF X5R each) at its output on +3V3_REG, TP302 and JP302 (1x2 header and jumper). Supervisor U402 (TLV803S) watches +3V3 and holds NRST low below 2.87 to 2.99 V. Debug probe: J401.1 VTref
-    on DBG_VTREF with TP405, then R402 (1 kohm, the current-limit means) to +3V3_DBG and JP402 (1x2 header and jumper). Open JP302 to measure +3V3_REG unloaded (but see the 5 V pull-up rule and the anode rail rule in notes below: never open JP302 while firmware drives ANODE_GATE high with CON2 or SP2 plugged in);
+    on DBG_VTREF with TP405, then R402 (220 ohm, the current-limit means) to +3V3_DBG and JP402 (1x2 header and jumper). Open JP302 to measure +3V3_REG unloaded (but see the 5 V pull-up rule and the anode rail rule in notes below: never open JP302 while firmware drives ANODE_GATE high with CON2 or SP2 plugged in);
     open JP402 to remove the probe path. Pins through which power leaves: sensor and header 3V3 pins on other sheets.'
 - name: +3V3A
   source_sides:
@@ -73,14 +72,14 @@ producer_only:
   - C413
   test_point: TP401
 key_signals:
-- {name: "Carried: Y402 shunt capacitance C0 (row M3)", net: "LSE_IN", test_point: "", block: "Applies only if a crystal is placed at the bench (Y402 is not fitted). Before mains: LCR meter at 1 kHz on a spare Y402 from the same reel, C0 at most 2.58 pF; then firmware sweeps LSEDRV 00 to 11 and records the lowest setting at which LSERDY sets; it must set at 11. Limit and source: open-items.md, Bring-up measurements carried."}
+- {name: "Carried: Y402 shunt capacitance C0 (row M3)", net: "LSE_IN", test_point: "", block: "Before mains: LCR meter at 1 kHz on a spare Y402 from the same reel, C0 at most 2.58 pF; then firmware sweeps LSEDRV 00 to 11 and records the lowest setting at which LSERDY sets; it must set at 11. Limit and source: open-items.md, Bring-up measurements carried."}
 - {name: "Carried: crystal drive levels (rows M4 and M5)", net: "HSE_IN", test_point: "TP406", block: "Y401: Vrms at the crystal node with a probe of 10 pF or less, at most 0.82 V rms (drive level 100 uW max at ESR 80 ohm, C0 + CL 27 pF, 8 MHz). Y402 cannot be probed at home: worst case assumed, LSEDRV chosen as the lowest that starts it, 0.5 uW limit unproven. Limit and source: open-items.md, Bring-up measurements carried."}
 - {name: "Carried: VCAP capacitance (row M8)", net: "VCAP", test_point: "TP401", block: "Before mains, board unpowered: multimeter capacitance range across C412 or C413 (in circuit; both are on the net VCAP and GND, so the reading is the pair in parallel, nominally 4.4 uF); total at least 3.52 uF (2 x 1.76 uF) and at most 5.28 uF; a total under 4.14 uF (2 x 2.07 uF) is recorded for the owner as leaving no margin to the maker's 15 percent temperature limit; the reading includes no DC-bias loss. Fallback if under 3.52 uF: replace both by hand with a 2.2 uF X7R 0603 part (CL10B225KP8NNNC, C100082) in the same footprints. Limit and source: open-items.md, Bring-up measurements carried."}
-- {name: "Carried: supervisor window and load-step dip (row M19)", net: "NRST", test_point: "TP404", block: "Bench supply on +3V3 with JP302 open: falling threshold 2.87 to 2.99 V and td 120 to 280 ms; +3V3 at TP302 stays at or above 3.0 V while all peripherals are enabled and while 0.293 A is switched on the rail. Limit and source: open-items.md, Bring-up measurements carried."}
-- {name: "Carried: module inrush and entry fuse I2t (row M11)", net: "LINE_MOD", test_point: "F301", block: "Shunt R105 read at its own sense pads, pad 2 (net SHUNT_SENSE_IN) and pad 3 (net SHUNT_SENSE_NEUTRAL), which carry the shunt's own voltage, with an isolated or differential probe, single-shot at the first current-limited connection and at the first cold start with the lamp removed: integral of i squared dt at most 0.25 A2s (a quarter of the branch fuse F301's 1.0 A2s melting lower bound, Hongda 40T: 10 A for no less than 10 ms; the entry fuse F101's 50 A2s limit, 10 percent of its 500 A2s, is looser), F301 and F101 intact at ten cold starts; otherwise fit RT301 in series (in place of JP303), which cuts the integral to about 45 percent at 10 ohm. Limit and source: open-items.md, Bring-up measurements carried."}
+- {name: "Carried: supervisor window and load-step dip (row M19)", net: "NRST", test_point: "TP404", block: "Bench supply on +3V3 with JP302 open: falling threshold 2.87 to 2.99 V and td 120 to 280 ms; +3V3 at TP302 stays at or above 3.0 V while all peripherals are enabled and while 0.301 A is switched on the rail. Limit and source: open-items.md, Bring-up measurements carried."}
+- {name: "Carried: module inrush and entry fuse I2t (row M11)", net: "LINE_MOD", test_point: "F301", block: "Shunt R105 read at its own sense pads, pad 2 (net SHUNT_SENSE_IN) and pad 3 (net SHUNT_SENSE_NEUTRAL), which carry the shunt's own voltage, with an isolated or differential probe, single-shot at the first current-limited connection and at the first cold start with the lamp removed: integral of i squared dt at most 0.25 A2s (a quarter of the branch fuse F301's 1.0 A2s melting lower bound, Hongda 40T: 10 A for no less than 10 ms; the entry fuse F101's 50 A2s limit, 10 percent of its 500 A2s, is looser), F301 and F101 intact at ten cold starts. RT301 is in the feed and holds the inrush to about 20 A from cold and 32 A warm (calculated; about 44 A without it), so repeat the reading within a minute of switching off after 30 minutes at load, when the thermistor is still hot and limits least. A reading over the limit or a fuse that opens is a fault to find before the next start, and goes back to the owner. Limit and source: open-items.md, Bring-up measurements carried."}
 - {name: "Carried: C302 reverse voltage (row M17)", net: "+5V_MOD", test_point: "TP301", block: "Scope, DC-coupled, minimum held, across C302 through JP301 moves, cable plug-in and removal, and mains on and off: no reverse voltage beyond the 50 mV resolution. Limit and source: open-items.md, Bring-up measurements carried."}
-- {name: "Carried: C302 ripple current (row M36)", net: "+5V_MOD", test_point: "TP301", block: "First current-limited connection, then mains on, +5V loaded to 1.06 A with a 4.7 ohm 10 W resistor from JP301 pin 2 to GND: scope across C302 at TP301, AC coupled, short ground lead, ripple peak-to-peak and its frequency read; then, before or after, a spare C302 from the same reel, at room temperature like the board, its impedance at that frequency read (LCR meter at 100 kHz, or a function generator through 10 ohm and the scope: Z = Vcap / (Vres / 10 ohm)); the current is at most Vpp / (2 x Z) (square wave, the highest rms for a given peak-to-peak), and it must be at most 48 mArms: ripple at most 96 mA x Z. A failing reading fits a 47 uF 16 V electrolytic of higher rated ripple (low-impedance or polymer) on the same 6.3 mm footprint. Limit and source: open-items.md, Bring-up measurements carried."}
-- {name: "Carried: ceramics of the controller and logic supply (rows M7 and M10)", net: "", test_point: "", block: "Before mains, LCR meter: C414 and C415 19.0 to 21.0 pF and C416 and C417 4.45 to 4.95 pF on spares from the same reel; C303 and C418 by the charge-time method at least 50 percent of nominal. Limit and source: open-items.md, Bring-up measurements carried."}
+- {name: "Carried: C302 ripple current (row M36)", net: "+5V_MOD", test_point: "TP301", block: "First current-limited connection, then mains on, +5V loaded to 1.06 A with a 4.7 ohm 10 W resistor from JP301 pin 2 to GND: scope across C302 at TP301, AC coupled, short ground lead, ripple peak-to-peak and its frequency read; then, before or after, a spare C302 from the same reel, at room temperature like the board, its impedance at that frequency read (LCR meter at 100 kHz, or a function generator through 10 ohm and the scope: Z = Vcap / (Vres / 10 ohm)); the current is at most Vpp / (2 x Z) (square wave, the highest rms for a given peak-to-peak), and it must be at most 48 mArms: ripple at most 96 mA x Z. A failing reading fits a 47 uF 25 V electrolytic of higher rated ripple (low-impedance or polymer) on the same 6.3 mm footprint. Limit and source: open-items.md, Bring-up measurements carried."}
+- {name: "Carried: ceramics of the controller and logic supply (rows M7 and M10)", net: "", test_point: "", block: "Before mains, LCR meter: C414 and C415 19.0 to 21.0 pF and C416 and C417 17.1 to 18.9 pF, all on spares from the same reel; C303 and C418 by the charge-time method at least 50 percent of nominal. Limit and source: open-items.md, Bring-up measurements carried."}
 - name: reset
   net: NRST
   test_point: TP404
@@ -94,8 +93,7 @@ key_signals:
 - name: LSE clock
   net: LSE_IN
   test_point: ''
-  block: '32.768 kHz oscillator Y402 and its load capacitors C416 C417: not fitted (do not populate), so no clock runs on LSE_IN or LSE_OUT and there is nothing to measure; the pads and the 12.5 pF load capacitance are for a crystal fitted by hand, which would have no test point (a pad on that node would shift the frequency by a visible fraction) and would be judged by the RTC running in firmware (LSERDY flag). LSE
-    is an anticipated function with no requirement relying on it'
+  block: '32.768 kHz oscillator Y402 with its load capacitors C416 and C417 (18 pF each), fitted. It has no test point, because a pad or a probe on that node would shift the frequency by a visible fraction, so it is judged in firmware: the LSERDY flag sets and the RTC runs, at the drive setting row M3 finds. No requirement relies on this clock, so a crystal that does not start is recorded and stops nothing'
 - name: serial-wire data
   net: SWDIO
   test_point: TP407
@@ -128,7 +126,7 @@ connector_pins:
 - pin: J401.1
   net: DBG_VTREF
   class: supply_input
-  why: 'Cortex Debug VTref: a probe senses the target voltage here and some probes can also source power on it; classed a supply input and reaches +3V3 only through R402 (1 kohm) and JP402'
+  why: 'Cortex Debug VTref: a probe senses the target voltage here and some probes can also source power on it; classed a supply input and reaches +3V3 only through R402 (220 ohm) and JP402'
 - pin: J401.2
   net: SWDIO
   class: signal
@@ -188,7 +186,7 @@ connector_pins:
 - pin: U301.1
   net: LINE_MOD
   class: supply_input
-  why: mains live feed of the logic supply module, from net LINE through the branch fuse F301 and the link JP303 (or the unfitted thermistor RT301), upstream of the interlock contact (the module keeps power when the contact opens); mains-referenced
+  why: mains live feed of the logic supply module, from net LINE through the branch fuse F301 and the inrush thermistor RT301, upstream of the interlock contact (the module keeps power when the contact opens); mains-referenced
 - pin: F301.1
   net: LINE
   class: supply_input
@@ -196,23 +194,23 @@ connector_pins:
 - pin: F301.2
   net: LINE_BR
   class: signal
-  why: branch fuse of the module feed, load side, the fused feed to JP303 and RT301; mains-referenced
+  why: branch fuse of the module feed, load side, the fused feed to RT301 (and to the open link position JP303); mains-referenced
 - pin: JP303.1
   net: LINE_BR
   class: signal
-  why: module feed link, line side, net LINE_BR after the branch fuse F301; mains-referenced
+  why: open link position beside the thermistor RT301, line side, net LINE_BR after the branch fuse F301; nothing is fitted in it; mains-referenced
 - pin: JP303.2
   net: LINE_MOD
   class: signal
-  why: module feed link, module side, the module's live pin only; mains-referenced
+  why: open link position beside the thermistor RT301, module side; nothing is fitted in it; mains-referenced
 - pin: RT301.1
   net: LINE_BR
   class: signal
-  why: inrush thermistor, line side (not fitted), the same net as JP303.1; mains-referenced
+  why: inrush thermistor, line side (fitted), the same net as JP303.1; mains-referenced
 - pin: RT301.2
   net: LINE_MOD
   class: signal
-  why: inrush thermistor, module side (not fitted), the same net as JP303.2; mains-referenced
+  why: inrush thermistor, module side (fitted), the same net as JP303.2; mains-referenced
 - pin: U301.2
   net: NEUTRAL
   class: supply_input
@@ -263,11 +261,11 @@ connector_pins:
   why: boot strap jumper, tied to the 3.3 V rail; power reaches it only from the rail
 first_power:
 - input: J401.1 DBG_VTREF
-  means: R402, 1 kohm +/-1 %, on the board, in series between J401.1 (with TP405) and JP402; nothing but TP405 lies between the pin and R402
+  means: R402, 220 ohm +/-1 %, on the board, in series between J401.1 (with TP405) and JP402; nothing but TP405 lies between the pin and R402
   link: JP402
-  limited_current: 'I = V / R402: a probe that sources 5.0 V on VTref into a short on +3V3 gives 5.0 V / 1 kohm = 5.0 mA (5.5 mA at 5.5 V, 3.6 mA at 3.6 V); with the link open nothing flows'
+  limited_current: 'I = V / R402: a probe that sources 5.0 V on VTref into a short on +3V3 gives 5.0 V / 218 ohm = 23 mA (25 mA at 5.5 V, 17 mA at 3.6 V); into a rail that is up at 3.3 V a probe at 5.5 V passes about 10 mA; with the link open nothing flows'
 - input: U301.1 and U301.2 LINE and NEUTRAL (mains)
-  means: 'the first-power means of the board''s mains entry (owner A), which sits upstream of net LINE; the module takes LINE_MOD (LINE through the branch fuse F301 and the link JP303) and NEUTRAL and adds no means of its own. Interface requirement for the lead:
+  means: 'the first-power means of the board''s mains entry (owner A), which sits upstream of net LINE; the module takes LINE_MOD (LINE through the branch fuse F301 and the thermistor RT301) and NEUTRAL and adds no means of its own. Interface requirement for the lead:
     the net the module taps must be on the load side of that means. If A''s means is a lamp or resistor in the link between the entry fuse and net LINE, it limits the module''s cold-start inrush too; if
     the module tap is on the fuse''s own load-side lead pad ahead of that link, the module is not limited and the lead places a means here'
   link: owner A's position, not this sheet's
@@ -291,6 +289,6 @@ notes: 'Rule for owners of stages that pull a controller pin to +5V: with JP302 
 
   First power sequence for this block: (1) JP301 jumper removed, JP302 and JP402 open, JP401 open; (2) mains on through the board''s means (owner A); read +5V_MOD at TP301; (3) solder the 22 ohm 5 W resistor''s leads to JP301 pins 1 and 2, read
   +5V against it; replace it by the jumper on pins 1-2; (4) close JP302 and read +3V3_REG at TP302 and +3V3; (5) read +3V3A_FB at TP303, +3V3A and VREF+ (TP402), VCAP at TP401 (VOS3 after reset: 0.95 to 1.05 V; DS12110
-  Table 112); (6) connect the probe, close JP402 only if VTref sensing is wanted; (7) check NRST at TP404 high, HSE at TP406; with +3V3 falling (open JP302 and read TP404; the flash is blank or the loaded firmware leaves ANODE_GATE released, so the anode rail is off, or CON2 and SP2 are unplugged: the anode rail rule above) NRST must go low before +3V3 reaches 2.87 V and stay low for 120 to 280 ms after it recovers past the threshold plus 0.2 V (U402); (8) module feed: JP303 is fitted and RT301 is not; at the first cold start from mains watch the entry fuse F101, and fit RT301 in place of JP303 (remove the link, never fit both) only if F101 opens at a cold start; (9) after 30 minutes at load read the temperature next to C304 and C305 (X5R, 85 degC rating) with a thermocouple or a contact probe: it must stay under 85 degC, or the capacitors move away from the regulator tab.
+  Table 112); (6) connect the probe, close JP402 only if VTref sensing is wanted; (7) check NRST at TP404 high, HSE at TP406; with +3V3 falling (open JP302 and read TP404; the flash is blank or the loaded firmware leaves ANODE_GATE released, so the anode rail is off, or CON2 and SP2 are unplugged: the anode rail rule above) NRST must go low before +3V3 reaches 2.87 V and stay low for 120 to 280 ms after it recovers past the threshold plus 0.2 V (U402); (8) module feed: before mains, see that RT301 is fitted and JP303 is open; with neither the board has no 5 V, and a wire in JP303 shorts the thermistor out; at the first cold start from mains watch the branch fuse F301 and the entry fuse F101, and stop and find the fault if either opens; (9) after 30 minutes at load read the temperature next to C304 and C305 (X5R, 85 degC rating) with a thermocouple or a contact probe: it must stay under 85 degC, or the capacitors move away from the regulator tab.
 
   '

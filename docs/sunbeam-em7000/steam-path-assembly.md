@@ -38,7 +38,7 @@ The leg is a plain PTFE drop leg (`controller-design/temperature-sensing-front-e
 | First tee, to the second | The PTFE stub (brass nut, brass olive, insert) |
 | Second tee, from the first | The PTFE stub (brass nut, brass olive, insert) |
 | Second tee, out | The steam line on to the knob valve (brass nut, brass olive, insert) |
-| Second tee, spare | **Reserved** for the steam-outlet PT1000 probe (`DEC-IN-STREAM-PROBES-ANTICIPATED`). Closed with the plug `0126 04 00`, which takes the olive's place under a brass nut, until the probe is fitted. The probe is not selected or sited here |
+| Second tee, spare | **Reserved** for the steam-outlet PT100 probe (`DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED`). Closed with the plug `0126 04 00`, which takes the olive's place under a brass nut, until the probe is fitted. The probe is not selected or sited here |
 
 | Leg | Value |
 |---|---|
@@ -182,7 +182,7 @@ A joint that weeps or moves is remade and its test repeated, and the readings, t
 | PTFE condition | The body hangs on the PTFE leg and is bonded to nothing; no shield or case lead is connected | Functional insulation, below |
 | Insulation | Recorded as the maker publishes it. It is functional insulation and not a barrier (`DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL`), so a published withstand is not a class figure | The decision |
 
-J521 carries I2C1 or UART4 (`controller-pin-table.md` rows PB8 and PB9); the firmware reads whichever interface the chosen part uses at bring-up (`DEL-HW-BRING-UP.C8`). The analogue route's board terms (divider ratio, 5 V rail, feed fuse drop, together 4.51 % of the signal, `hardware/sunbeam-em7000/main-board/error-budget.md` § 3.4) add to a ratiometric candidate's published accuracy on J523; the figures below are the parts' own. The second tee's reserved port is an option for the steam-outlet PT1000 probe (`DEC-IN-STREAM-PROBES-ANTICIPATED`), not a decision on its placement.
+J521 carries I2C1 or UART4 (`controller-pin-table.md` rows PB8 and PB9); the firmware reads whichever interface the chosen part uses at bring-up (`DEL-HW-BRING-UP.C8`). The analogue route's board terms (divider ratio, 5 V rail, feed fuse drop, together 4.51 % of the signal, `hardware/sunbeam-em7000/main-board/error-budget.md` § 3.4) add to a ratiometric candidate's published accuracy on J523; the figures below are the parts' own. The second tee's reserved port is an option for the steam-outlet PT100 probe (`DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED`), not a decision on its placement.
 
 ### The candidates
 

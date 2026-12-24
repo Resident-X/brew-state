@@ -87,7 +87,7 @@ rows:
   count: 2
   token: none
   provenance:
-    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+    decision: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
 - id: brew-outlet-and-steam-outlet-temperature-probes-standing-five
   channel: channels:brew-outlet-and-steam-outlet-temperature-probes
   cell: standing
@@ -95,7 +95,7 @@ rows:
   count: 5
   token: none
   provenance:
-    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+    decision: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
 - id: brew-outlet-and-steam-outlet-temperature-probes-standing-two-2
   channel: channels:brew-outlet-and-steam-outlet-temperature-probes
   cell: standing
@@ -104,7 +104,7 @@ rows:
   token: none
   provenance:
     grade: inferred
-    basis: one chip select per converter and one converter per probe, as DEC-IN-STREAM-PROBES-ANTICIPATED states ("each ... read by an RTD-to-digital converter ... on a shared serial bus with its own chip select")
+    basis: one chip select per converter and one converter per probe, as DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED states ("each ... read by an RTD-to-digital converter ... on a shared serial bus with its own chip select")
     inputs:
     - channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-two
 - id: brew-outlet-and-steam-outlet-temperature-probes-standing-2
@@ -114,7 +114,7 @@ rows:
   count: 2
   token: none
   provenance:
-    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+    decision: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
 - id: brew-outlet-and-steam-outlet-temperature-probes-standing-3
   channel: channels:brew-outlet-and-steam-outlet-temperature-probes
   cell: standing
@@ -122,7 +122,15 @@ rows:
   count: 3
   token: none
   provenance:
-    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+    decision: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-4
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 4
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED
 - id: brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc
   channel: channels:brew-outlet-and-steam-outlet-temperature-probes
   cell: standing

@@ -2,7 +2,7 @@ id: DEC-IN-STREAM-PROBES-ANTICIPATED
 type: decision
 category: operational
 title: Two in-stream PT1000 probes are anticipated channels the controller reserves room for
-status: active
+status: deprecated
 version: 1
 decided_by: david
 text: |
@@ -30,3 +30,5 @@ links:
     type: addresses
   - target: REQ-MEASUREMENT-001.C9
     type: addresses
+attributes:
+  deprecation_reason: 'Superseded by DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED: the probes are PT100, and the board sets element and wire count by jumpers.'

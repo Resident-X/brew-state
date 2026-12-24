@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME)
 DESIGN = board_check.Design(os.path.join("hardware", "sunbeam-em7000", "board", "board.kicad_pro"))
 #: The day the reader is told it is: the day the record was signed. A date after it reads as unsigned.
-TODAY = datetime.date(2026, 12, 20)
+TODAY = datetime.date(2026, 12, 23)
 #: How many entries the record holds before its net-pair and same-part entries: the four triac creepage entries and the five connector entries.
 ORIGINAL_ENTRIES = 9
 #: The opto-triacs whose unconnected pin 5 has two same-part pairs each, held to the full mains figures: a creepage and a clearance entry per pair.
@@ -47,9 +47,11 @@ DRAFTED_EXCEPTIONS, USED_BY_A_SHORTFALL, REMOVED_AS_USED_BY_NONE = 98, 29, 69
 C606_REMOVED, R105_STALE_REMOVED, R606_REMOVED = 1, 2, 1
 #: The signature the record and every exception carry: the owner, with the note that Claude entered it on the owner's written instruction.
 OWNER = "David Baker"
-#: The owner's re-signing of 2026-12-20, in his words "fine accept": the record's own day, and the day of the same-connector entries of the two
+#: The record's own day: the owner's re-signing of 2026-12-23, with the three distances that count the parts' bodies.
+RECORD_DAY = "2026-12-23"
+#: The owner's re-signing of 2026-12-20, in his words "fine accept": the day of the same-connector entries of the two
 #: 9-way harness headers, which moved from the JST PH header's 0.75 mm drill (1.25 mm between hole edges) to the Molex Sherlock header's 0.80 mm (1.20 mm).
-RECORD_DAY = "2026-12-20"
+SHERLOCK_DAY = "2026-12-20"
 SHERLOCK_HEADERS = ("J791", "J821")
 SHERLOCK_ACCEPTED_BY = 'David Baker (owner), accepted in session 2026-12-20, words "fine accept"'
 
@@ -140,14 +142,14 @@ class SeparationBasisRecord(unittest.TestCase):
         for broken, what in ((dict((k, v) for k, v in data.items() if k != "accepted_by"), "accepted_by"),
                              (dict((k, v) for k, v in data.items() if k != "accepted_on"), "accepted_on"),
                              (dict(data, accepted_by="tbd"), "accepted_by"), (dict(data, accepted_by="<owner>"), "accepted_by"),
-                             (dict(data, accepted_on="2026-12-21"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
+                             (dict(data, accepted_on="2026-12-31"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
             found, problems = reading(broken)
             self.assertIsNone(found, (what, broken.get(what)))
             self.assertTrue(any(p.location.endswith(what) and "unsigned" in p.message for p in problems), (what, broken.get(what)))
         # an exception signed later than the record is no acceptance the record covers
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-12-21"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 21)))
+        late[0]["accepted_on"] = "2026-12-31"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 31)))
         for field, value in (("accepted_by", ""), ("accepted_by", "TBD"), ("accepted_on", "2099-01-01"), ("accepted_on", "")):
             self.assertIsNotNone(board_check.entry_unsigned(dict(data["accepted_exceptions"][0], **{field: value}), board_check.iso_date(data["accepted_on"]), TODAY), (field, value))
 
@@ -217,7 +219,7 @@ class SeparationBasisRecord(unittest.TestCase):
         # the removed barrier is recorded as functional insulation, with its reason
         self.assertIn("functional\n# insulation, and no barrier is declared for it", text)
         self.assertIn("DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL", text)
-        # the record's own day follows its latest re-signing (2026-12-20, the Sherlock headers); the 2026-12-09 signing stays in accepted_by
+        # the record's own day follows its latest re-signing (2026-12-23, the distances that count the parts' bodies); the 2026-12-09 signing stays in accepted_by
         self.assertEqual(data["accepted_on"], RECORD_DAY)
         self.assertIn("Sign both (Recommended)", data["accepted_by"])
         strongest = max(types.values(), key=board_check.STRENGTH.get)
@@ -452,7 +454,7 @@ class MainsToMainsRecord(unittest.TestCase):
         self.assertEqual(len(entries), SAME_PART_CLEARANCE_COUNT)
         self.assertEqual(len(entries), 8)
         expected = {frozenset((f"{ref}.1", f"{ref}.2")): 1.8 for ref in DISCHARGE_RESISTOR_REFS + GATE_RESISTOR_REFS}
-        expected.update({frozenset((f"{ref}.5", f"{ref}.{other}")): 0.76 for ref in NO_CONNECT_PART_REFS for other in (4, 6)})
+        expected.update({frozenset((f"{ref}.5", f"{ref}.{other}")): 1.54 for ref in NO_CONNECT_PART_REFS for other in (4, 6)})
         self.assertEqual({frozenset(e["between"]): e["accepted_mm"] for e in entries}, expected)
         self.assertEqual(len(expected), 8, "no pair is entered twice")
         # the old gate-resistor pairs are absent: their 1.8 mm entries were removed with the 1206 parts
@@ -803,7 +805,7 @@ class BoughtPartsJudged(unittest.TestCase):
 
 #: Each 2.0 mm-pitch harness header's plated-hole drill, the footprint its reason names, and the day its entry was last accepted.
 SAME_CONNECTOR_DRILLS = {"J630": (0.85, "own project footprint", "2026-11-18"), "J635": (0.85, "own project footprint", "2026-11-18"),
-                         "J791": (0.80, "Molex Sherlock footprint", RECORD_DAY), "J821": (0.80, "Molex Sherlock footprint", RECORD_DAY),
+                         "J791": (0.80, "Molex Sherlock footprint", SHERLOCK_DAY), "J821": (0.80, "Molex Sherlock footprint", SHERLOCK_DAY),
                          "J861": (0.75, "JST PH footprint", "2026-11-18")}
 
 
@@ -822,8 +824,8 @@ def sherlock_entry_problems(data, header):
         for phrase in ("0.80 mm drill of its Molex Sherlock footprint", "the maker's drawing SD-35362-002", "1.20 mm between the edges"):
             if phrase not in reason:
                 problems.append(f"{connector}: reason lacks {phrase!r}")
-        if str(entry.get("accepted_on")) != RECORD_DAY:
-            problems.append(f"{connector}: accepted_on {entry.get('accepted_on')}, not the re-acceptance day {RECORD_DAY}")
+        if str(entry.get("accepted_on")) != SHERLOCK_DAY:
+            problems.append(f"{connector}: accepted_on {entry.get('accepted_on')}, not the re-acceptance day {SHERLOCK_DAY}")
         if entry.get("accepted_by") != SHERLOCK_ACCEPTED_BY:
             problems.append(f"{connector}: accepted_by {entry.get('accepted_by')!r}, not the owner's re-acceptance")
     if str(data.get("accepted_on")) != RECORD_DAY or '"fine accept"' not in str(data.get("accepted_by")):
@@ -1291,7 +1293,7 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         case.assertEqual(len([e for e in entries if "R630" in e["reason"]]), 3)
         for position, entry in enumerate(entries):
             if entry.get("connector") in SHERLOCK_HEADERS:
-                case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (RECORD_DAY, SHERLOCK_ACCEPTED_BY), position)
+                case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (SHERLOCK_DAY, SHERLOCK_ACCEPTED_BY), position)
             elif position < EARLIER_EXCEPTIONS:
                 case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (cls.ACCEPTED, cls.ACCEPTED_BY), position)
             else:
@@ -1403,8 +1405,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         assert_reads_clean(self, problems)
         # a record dated before its exceptions, or an exception dated after the record, is not signed
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-12-21"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 21)))
+        late[0]["accepted_on"] = "2026-12-31"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 31)))
         # the check is real: an entry on any earlier day, with another signer, or a record on an earlier day is caught
         for position in range(len(data["accepted_exceptions"])):
             for day in (self.RESIGNED, self.ZERO_CROSS_DAY, self.RELAID):
@@ -1429,9 +1431,9 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         case.assertEqual(len(entries), EXCEPTION_COUNT)
         days = collections.Counter(str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries)
         case.assertEqual(days, collections.Counter({"2026-11-18": EARLIER_EXCEPTIONS - len(SHERLOCK_HEADERS), "2026-11-28": ITEM_PAIR_ENTRIES,
-                                                    RECORD_DAY: len(SHERLOCK_HEADERS)}))
+                                                    SHERLOCK_DAY: len(SHERLOCK_HEADERS)}))
         case.assertEqual([str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries[:EARLIER_EXCEPTIONS]],
-                         [RECORD_DAY if entry.get("connector") in SHERLOCK_HEADERS else "2026-11-18" for entry in entries[:EARLIER_EXCEPTIONS]])
+                         [SHERLOCK_DAY if entry.get("connector") in SHERLOCK_HEADERS else "2026-11-18" for entry in entries[:EARLIER_EXCEPTIONS]])
         case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), RECORD_DAY)
 
     def test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated(self):
@@ -1770,7 +1772,7 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
                     self.assertIn("NOT independent of the controller", entry["bounded_by"])
                 else:
                     self.assertIn(ref, NO_CONNECT_PART_REFS)
-                    for phrase in ("forces the gap", "pin 5", "0.76 mm edge to edge"):
+                    for phrase in ("forces the gap", "pin 5", "1.54 mm edge to edge"):
                         self.assertIn(phrase, entry["reason"])
                     self.assertIn("F101", entry["bounded_by"])
                 # a pair that also holds a creepage entry is bounded by the same words, so the two cannot drift apart
@@ -1813,7 +1815,7 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         creepage_between = [e for e in entries if "between" in e and e["constraint"] == "creepage"]
         self.assertEqual([e["between"][0].split(".")[0] for e in creepage_between[-4:]], ["U701", "U701", "U711", "U711"])
         for entry in creepage_between[-4:]:
-            self.assertEqual((entry["constraint"], entry["accepted_mm"]), ("creepage", 0.76))
+            self.assertEqual((entry["constraint"], entry["accepted_mm"]), ("creepage", 1.54))
         _, problems = reading()
         assert_reads_clean(self, problems)
         earlier = [(e["pair"], e["constraint"], tuple(e.get("between") or ()), e.get("connector"), e["accepted_mm"]) for e in entries[:ORIGINAL_ENTRIES]]
