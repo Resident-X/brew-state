@@ -680,7 +680,7 @@ def verdict_leakages_a(rows):
     """{temperature in degC: [A]} of the typical leakage the thermistor rows state."""
     found = {}
     for row in rows:
-        for text in re.findall(r"Leakage ((?:[0-9.]+ uA at [0-9.]+ degC(?: and )?)+) \(typical curve\)", row):
+        for text in re.findall(r"Leakage ((?:[0-9.]+ uA at [0-9.]+ degC(?: and )?)+), interpolated between the sheet's typical curves", row):
             for amps, tc in re.findall(r"([0-9.]+) uA at ([0-9.]+) degC", text):
                 found.setdefault(float(tc), []).append(float(amps) * 1e-6)
     return found
@@ -1389,13 +1389,14 @@ class SheetFigures(Committed):
         self.assertEqual(comparison_problems(BAS70W, **used), [])
         # What each reading found, so a clause that stopped matching would leave a count short.
         self.assertEqual(used["current_limits_a"], [BAS70W.if_max_a] * 6)
+        self.assertEqual(used["power_mw"], [BAS70W.ptot_mw] * 3)
         self.assertEqual(len(verdict_forward_points(rows)), 3 * 2)
         self.assertEqual(len(used["voltage_limits_v"]), 3 * 2 + 3)
         self.assertEqual(len(used["leaks_a"]), 7 + 6)
         # The current the rows state is the most the decks' logs print for the supply levels the rows name, 3.3 V and 3.4 V, to the digit they give.
         for current, _ in currents:
             self.assertAlmostEqual(current, max(i for points in logged for i, _ in points[:2]), delta=0.05e-3)
-        # The rows state no power, so it is worked out here: the clamp current at the sheet's next VF maximum up (1.0 V at 15 mA), inside the policy's share of the sheet's 200 mW.
+        # The rows hold the clamp to the sheet's 200 mW, and the 1.5 mW they state is worked out here: the clamp current at the sheet's next VF maximum up (1.0 V at 15 mA), inside the policy's share of the sheet's 200 mW.
         self.assertLess(worst_power_mw(BAS70W, max(i for i, _ in currents)), derating_share("power") * BAS70W.ptot_mw)
         self.assertAlmostEqual(worst_power_mw(BAS70W, 1.5e-3), 1.5)
         self.assertRaises(ValueError, worst_power_mw, BAS70W, 26e-3)
