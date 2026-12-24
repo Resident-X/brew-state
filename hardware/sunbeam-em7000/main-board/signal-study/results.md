@@ -164,23 +164,23 @@ Largest number of threshold re-crossings in any run (both signals, every corner,
 
 | Pin | Capacitors (distance, joined by) | 1 MHz | 10 MHz | 100 MHz | First above 1.4 base | pessimistic |
 |---|---|---|---|---|---|---|
-| U401.6 (+3V3) | C404 100 nF 2.3 mm (track), C405 100 nF 4.8 mm (track), C401 100 nF 6.7 mm (pour), C407 4700 nF 27.2 mm (pour), C305 22000 nF 31.0 mm (pour), C304 22000 nF 32.0 mm (pour), C610 1000 nF 38.6 mm (pour) | 0.007 | 0.0172 | 0.2471 | 595.66 | 446.68 |
-| U401.11 (+3V3) | C404 100 nF 3.4 mm (pour), C405 100 nF 5.6 mm (pour), C401 100 nF 9.1 mm (pour), C407 4700 nF 28.2 mm (pour), C305 22000 nF 30.0 mm (pour), C304 22000 nF 30.9 mm (pour), C610 1000 nF 38.9 mm (pour) | 0.007 | 0.0163 | 0.2545 | 562.34 | 446.68 |
-| U401.27 (+3V3) | C403 100 nF 4.1 mm (pour), C404 100 nF 12.0 mm (pour), C405 100 nF 13.6 mm (pour), C305 22000 nF 25.9 mm (pour), C304 22000 nF 26.1 mm (pour), C407 4700 nF 31.2 mm (pour), C610 1000 nF 39.2 mm (pour) | 0.0069 | 0.0151 | 0.2565 | 562.34 | 446.68 |
-| U401.50 (+3V3) | C406 100 nF 3.3 mm (track), C403 100 nF 11.7 mm (pour), C305 22000 nF 14.4 mm (pour), C304 22000 nF 14.9 mm (pour), C407 4700 nF 23.9 mm (pour), C610 1000 nF 28.9 mm (pour) | 0.0067 | 0.0259 | 0.3008 | 473.15 | 375.84 |
-| U401.75 (+3V3) | C402 100 nF 3.4 mm (pour), C407 4700 nF 12.4 mm (pour), C401 100 nF 13.4 mm (pour), C305 22000 nF 20.4 mm (pour), C304 22000 nF 22.1 mm (pour), C610 1000 nF 23.1 mm (pour) | 0.0069 | 0.0246 | 0.2975 | 473.15 | 375.84 |
-| U401.100 (+3V3) | C401 100 nF 2.2 mm (track), C404 100 nF 5.8 mm (pour), C405 100 nF 7.4 mm (pour), C407 4700 nF 24.4 mm (pour), C305 22000 nF 31.7 mm (pour), C304 22000 nF 32.9 mm (pour), C610 1000 nF 36.7 mm (pour) | 0.007 | 0.0216 | 0.2455 | 595.66 | 446.68 |
-| U601.13 (+3V3) | C609 1 nF 4.4 mm (track), C610 1000 nF 6.0 mm (track), C407 4700 nF 19.7 mm (pour), C305 22000 nF 23.9 mm (pour), C304 22000 nF 25.5 mm (pour) | 0.0069 | 0.0464 | 2.4668 | 94.41 | 94.41 |
-| U620.19 (+3V3) | C641 100 nF 1.8 mm (track), C647 100 nF 16.4 mm (pour), C646 100 nF 20.7 mm (pour), C407 4700 nF 28.2 mm (pour), C610 1000 nF 37.7 mm (pour), C305 22000 nF 51.4 mm (pour), C304 22000 nF 53.5 mm (pour) | 0.0072 | 0.0163 | 0.2454 | 595.66 | 446.68 |
-| U620.20 (+3V3) | C641 100 nF 1.9 mm (pour), C647 100 nF 16.3 mm (pour), C646 100 nF 20.6 mm (pour), C407 4700 nF 28.8 mm (pour), C610 1000 nF 38.3 mm (pour), C305 22000 nF 52.0 mm (pour), C304 22000 nF 54.1 mm (pour) | 0.0072 | 0.0145 | 0.2574 | 562.34 | 421.7 |
-| U621.19 (+3V3) | C647 100 nF 5.9 mm (pour), C641 100 nF 8.7 mm (pour), C646 100 nF 10.2 mm (pour), C407 4700 nF 30.1 mm (pour), C610 1000 nF 35.9 mm (pour), C305 22000 nF 52.7 mm (pour), C304 22000 nF 54.9 mm (pour) | 0.0072 | 0.0161 | 0.2573 | 562.34 | 446.68 |
-| U621.20 (+3V3) | C647 100 nF 5.8 mm (pour), C641 100 nF 8.8 mm (pour), C646 100 nF 10.1 mm (pour), C407 4700 nF 30.7 mm (pour), C610 1000 nF 36.6 mm (pour), C305 22000 nF 53.4 mm (pour), C304 22000 nF 55.5 mm (pour) | 0.0072 | 0.0162 | 0.2573 | 562.34 | 446.68 |
+| U401.6 (+3V3) | C404 100 nF 2.3 mm (track), C405 100 nF 4.8 mm (track), C401 100 nF 6.7 mm (pour), C407 4700 nF 27.2 mm (pour), C305 22000 nF 31.0 mm (pour), C304 22000 nF 32.0 mm (pour), C610 1000 nF 38.6 mm (pour) | 0.0069 | 0.0172 | 0.2465 | 595.66 | 446.68 |
+| U401.11 (+3V3) | C404 100 nF 3.4 mm (pour), C405 100 nF 5.6 mm (pour), C401 100 nF 9.1 mm (pour), C407 4700 nF 28.2 mm (pour), C305 22000 nF 30.0 mm (pour), C304 22000 nF 30.9 mm (pour), C610 1000 nF 38.9 mm (pour) | 0.0068 | 0.0163 | 0.2538 | 562.34 | 446.68 |
+| U401.27 (+3V3) | C403 100 nF 4.1 mm (pour), C404 100 nF 12.0 mm (pour), C405 100 nF 13.6 mm (pour), C305 22000 nF 25.9 mm (pour), C304 22000 nF 26.1 mm (pour), C407 4700 nF 31.2 mm (pour), C610 1000 nF 39.2 mm (pour) | 0.0068 | 0.0151 | 0.2558 | 562.34 | 446.68 |
+| U401.50 (+3V3) | C406 100 nF 3.3 mm (track), C403 100 nF 11.7 mm (pour), C305 22000 nF 14.4 mm (pour), C304 22000 nF 14.9 mm (pour), C407 4700 nF 23.9 mm (pour), C610 1000 nF 28.9 mm (pour) | 0.0066 | 0.026 | 0.2999 | 473.15 | 375.84 |
+| U401.75 (+3V3) | C402 100 nF 3.4 mm (pour), C407 4700 nF 12.4 mm (pour), C401 100 nF 13.4 mm (pour), C305 22000 nF 20.4 mm (pour), C304 22000 nF 22.1 mm (pour), C610 1000 nF 23.1 mm (pour) | 0.0067 | 0.0246 | 0.2966 | 473.15 | 375.84 |
+| U401.100 (+3V3) | C401 100 nF 2.2 mm (track), C404 100 nF 5.8 mm (pour), C405 100 nF 7.4 mm (pour), C407 4700 nF 24.4 mm (pour), C305 22000 nF 31.7 mm (pour), C304 22000 nF 32.9 mm (pour), C610 1000 nF 36.7 mm (pour) | 0.0069 | 0.0217 | 0.2449 | 595.66 | 446.68 |
+| U601.13 (+3V3) | C609 1 nF 4.4 mm (track), C610 1000 nF 6.0 mm (track), C407 4700 nF 19.7 mm (pour), C305 22000 nF 23.9 mm (pour), C304 22000 nF 25.5 mm (pour) | 0.0068 | 0.0462 | 2.5285 | 94.41 | 94.41 |
+| U620.19 (+3V3) | C641 100 nF 1.8 mm (track), C647 100 nF 16.4 mm (pour), C646 100 nF 20.7 mm (pour), C407 4700 nF 28.2 mm (pour), C610 1000 nF 37.7 mm (pour), C305 22000 nF 51.4 mm (pour), C304 22000 nF 53.5 mm (pour) | 0.007 | 0.0163 | 0.2448 | 595.66 | 446.68 |
+| U620.20 (+3V3) | C641 100 nF 1.9 mm (pour), C647 100 nF 16.3 mm (pour), C646 100 nF 20.6 mm (pour), C407 4700 nF 28.8 mm (pour), C610 1000 nF 38.3 mm (pour), C305 22000 nF 52.0 mm (pour), C304 22000 nF 54.1 mm (pour) | 0.007 | 0.0145 | 0.2567 | 562.34 | 446.68 |
+| U621.19 (+3V3) | C647 100 nF 5.9 mm (pour), C641 100 nF 8.7 mm (pour), C646 100 nF 10.2 mm (pour), C407 4700 nF 30.1 mm (pour), C610 1000 nF 35.9 mm (pour), C305 22000 nF 52.7 mm (pour), C304 22000 nF 54.9 mm (pour) | 0.007 | 0.0162 | 0.2566 | 562.34 | 446.68 |
+| U621.20 (+3V3) | C647 100 nF 5.8 mm (pour), C641 100 nF 8.8 mm (pour), C646 100 nF 10.1 mm (pour), C407 4700 nF 30.7 mm (pour), C610 1000 nF 36.6 mm (pour), C305 22000 nF 53.4 mm (pour), C304 22000 nF 55.5 mm (pour) | 0.007 | 0.0162 | 0.2567 | 562.34 | 446.68 |
 | U630.1 (+5V_WT1) | C674 100 nF 3.1 mm (pour), C671 10000 nF 20.8 mm (pour) | 0.0134 | 0.0682 | 0.8024 | 177.83 | 133.35 |
 | U630.3 (+5V_WT1) | C674 100 nF 1.9 mm (track), C671 10000 nF 18.3 mm (pour) | 0.0135 | 0.2172 | 0.6349 | 223.87 | 158.49 |
-| U630.16 (+3V3) | C401 100 nF 18.0 mm (pour), C642 100 nF 18.5 mm (pour), C673 100 nF 20.8 mm (pour), C407 4700 nF 25.5 mm (pour), C610 1000 nF 39.4 mm (pour), C305 22000 nF 44.3 mm (pour), C304 22000 nF 46.1 mm (pour) | 0.0071 | 0.0094 | 0.2722 | 530.88 | 421.7 |
+| U630.16 (+3V3) | C401 100 nF 18.0 mm (pour), C642 100 nF 18.5 mm (pour), C673 100 nF 20.8 mm (pour), C407 4700 nF 25.5 mm (pour), C610 1000 nF 39.4 mm (pour), C305 22000 nF 44.3 mm (pour), C304 22000 nF 46.1 mm (pour) | 0.007 | 0.0094 | 0.2715 | 530.88 | 421.7 |
 | U631.1 (+5V_WT2) | C679 100 nF 3.5 mm (pour), C676 10000 nF 17.6 mm (track) | 0.026 | 0.0413 | 1.2129 | 5.31 | 94.41 |
 | U631.3 (+5V_WT2) | C679 100 nF 2.4 mm (track), C676 10000 nF 20.1 mm (pour) | 0.0135 | 0.1243 | 0.7262 | 199.53 | 149.62 |
-| U631.16 (+3V3) | C407 4700 nF 5.9 mm (pour), C402 100 nF 6.9 mm (pour), C610 1000 nF 20.0 mm (pour), C305 22000 nF 26.3 mm (pour), C304 22000 nF 28.4 mm (pour) | 0.0069 | 0.1344 | 0.3603 | 398.11 | 316.23 |
+| U631.16 (+3V3) | C407 4700 nF 5.9 mm (pour), C402 100 nF 6.9 mm (pour), C610 1000 nF 20.0 mm (pour), C305 22000 nF 26.3 mm (pour), C304 22000 nF 28.4 mm (pour) | 0.0068 | 0.1345 | 0.359 | 398.11 | 316.23 |
 
 ## Section 6: bring-up access points on the board as it stands
 
