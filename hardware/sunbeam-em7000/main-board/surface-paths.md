@@ -214,7 +214,7 @@ The pre-order check measures the bare board. A part's body that stands less than
 
 ## Between two mains nets
 
-The check lists a path between two mains nets only where a body or lead makes it shorter than the bare board does. These are the ones at the optocouplers and the interlock relay. K201's open contact is accepted at 3.0 mm (2026-12-24), and U602 pin 2 to U701 pin 4 was accepted on 2026-12-23. Pin 5 of U701 and of U711 is joined to nothing outside the part. U602 pin 1 and U711 pin 6 are neutral and the steam pump's gate, about 1 V apart.
+The check lists a path between two mains nets only where a body or lead makes it shorter than the bare board does. These are the ones at the optocouplers and the interlock relay. The owner's acceptances, each at the makers' limits: `LINE` to `LINE1` over K201's open contact at 3.0 mm, `LINE_IN` to `LINE1` over K201's body at 4.86 mm, pin 5 to pins 4 and 6 of U701 and U711 at 0.33 mm, and U602 pin 2 to U701 pin 4 at 1.98 mm, all on 2026-12-24. Pin 5 is joined to nothing outside the part, but it stands between pins 4 and 6, so the two gaps beside it share the mains voltage between those pins. The copper of `PUMP_C_OPTO_MT` to U701 pin 5 is covered by the entry of the separation basis that accepts 2.32 mm for that pair. U602 pin 1 and the `NEUTRAL` copper are neutral, and U711 pin 6 is the steam pump's gate, about 1 V from it, so no mains voltage stands across those two.
 
 | From | To | Nominal, mm | Limits, mm | Bodies crossed | Asked, mm |
 | --- | --- | --- | --- | --- | --- |
