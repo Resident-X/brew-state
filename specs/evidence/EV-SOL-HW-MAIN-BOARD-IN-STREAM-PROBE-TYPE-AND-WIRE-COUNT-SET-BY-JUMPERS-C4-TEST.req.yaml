@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C4-TEST
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-24T23:03:06.676654Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_schematic_records.py::test_the_specification_gives_the_crystal_as_fitted_and_the_probe_type_as_set_by_caps,test_a_specification_built_with_the_earlier_board_texts_is_refused
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4
+    type: satisfies
