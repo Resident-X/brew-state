@@ -70,7 +70,9 @@ class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
         Firmware and model copies (before -> after):
         CONTROL_PROTECTION_TRIP_C 107 -> 107;
         STEAM_CONTROL_PROTECTION_TRIP_C 195 -> 195; CONTROL_STEP_INTERVAL_MS
-        10 -> 10; proof-of-life pulse 50/100 us -> 50/100 us; plant HOLD_US
+        10 -> 10; proof-of-life pulse 50/100 us -> 50/100 us (50/150 us
+        since the main board's probe-input change lengthened its low phase,
+        which the test below reads); plant HOLD_US
         80 ms -> 80 ms (the model's figure, inside the record's 100 ms, not
         a change to it); plant OPERATE_US 15 ms -> 15 ms. The 12 ms spacing
         holds on this branch's image
