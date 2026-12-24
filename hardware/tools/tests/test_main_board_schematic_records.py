@@ -283,7 +283,7 @@ class PanelCableUsbDrawn(unittest.TestCase):
             rows = [line for line in handle if line.startswith("| USB power: supply budget, bench state, F401 and the cable |")]
         self.assertEqual(len(rows), 1)
         self.assertIn("0.500 A", rows[0])
-        self.assertIn("0.3359 A", rows[0])
+        self.assertIn("0.3443 A", rows[0])
 
         def without(ref, pin):
             return {name: [p for p in pins if p[:2] != (ref, pin)] for name, pins in nets.items()}

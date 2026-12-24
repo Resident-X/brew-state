@@ -115,7 +115,7 @@ class EachJumperHasItsOwnLine(unittest.TestCase):
 
         spec, parts, numbers = real()
         members = jumpered_headers(spec, parts)
-        self.assertEqual(members, {"JP301", "JP302", "JP401", "JP402", "J622", "J623", "J627", "J628", "JP761", "JP791", "JP821"})
+        self.assertEqual(members, {"JP301", "JP302", "JP401", "JP402", "J621", "J622", "J623", "J624", "J626", "J627", "J628", "J629", "JP761", "JP791", "JP821"})
         self.assertEqual(jumper_problems(spec, parts, numbers), [])
         self.assertEqual({p["lcsc"] for p in spec if p["reference"].endswith(SUFFIX)}, {"C100114"})
 
