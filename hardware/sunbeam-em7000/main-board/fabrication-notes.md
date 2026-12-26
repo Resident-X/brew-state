@@ -203,6 +203,8 @@ The tank reed element is a glass-bodied switch that stands on the back of the bo
 
 When the tabs and their leads are fitted by hand, support the board under the tab column near (7.0, 94.45) mm, midway between the tabs J103 (7.0, 90.2) and J102 (7.0, 98.7), with an insulating rest post, so that pushing a lead onto a tab does not flex the board at the notch beside the column.
 
+**Tie the mains bundle clear of this edge, before any power.** Neutral copper runs 0.5 mm inside the board's left edge from y 63.5 to 80.4 mm on the back, under the solder mask only, and the enclosure's left wall is open there. The machine's bundle carries a green-and-yellow earth conductor past this edge. Refit the cable ties so that the conductor and every lead lie at least 10 mm from the edge and the underside, or sleeve the conductor where it passes.
+
 ### Surge varistor RV101, for the assembler
 
 Position RV101 is the thermally protected varistor Littelfuse TMOV14RP300E (LCSC C1527424), a radial part with two leads 7.5 mm apart. Its body is larger than the outline of a plain 14 mm disc: up to 17 mm wide, 11 mm thick and 22 mm tall. It has a thermal cut-off inside that too much heat opens for good, and nobody can see that this has happened. So:
@@ -215,9 +217,11 @@ Position RV101 is the thermally protected varistor Littelfuse TMOV14RP300E (LCSC
 
 The leads may go in either way round.
 
-### Joints to inspect at U701 and U711, for the assembler
+### Joints to inspect at U701, U711 and F301, for the assembler
 
 The solder pads at pins 4, 5 and 6 of U701 and U711 are narrower than the usual land for this package: 1.0 mm wide under feet of up to 0.51 mm, with about 0.3 mm of pad behind each foot. Look at these six joints on every board under magnification and correct any with no fillet along the foot. At pin 4 of U701 look also for solder lost into the via beside the pad, at (55.0, 29.34) mm on the board; if the joint is starved, add solder by hand.
+
+Look also at both ends of the fuse F301. Its pads end where the part's end caps do, so there is no fillet at the ends: the joint is the solder under each cap and the fillets along its two sides. Correct either end that shows no side fillet, or where the cap does not stand on its pad.
 
 ### Inrush thermistor RT301 and the empty holes JP303
 
