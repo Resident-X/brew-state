@@ -28,6 +28,8 @@ The same 14 rows were uploaded to JLCPCB for the owner's test quote of 2026-11-2
 - The export now includes `F.Paste` and `B.Paste` (`docs/board-design-method.md`, step 1, now names them), and the board's title block carries the revision `v1`, which the trial export's job file reads (`"Revision": "v1"`; it read `rev?`). The front paste layer holds the openings of the six surface-mount parts, the back one none.
 - The front silkscreen changed: the J911 legend `OUT_C COFFEE` is one line centred over J911 at y 79.575, the header legend reads `1 HEAT_C_LED_K`, `2 +5V_WB`, `3 HEAT_S_LED_K`, `MAIN BOARD J761` (`fabrication-notes.md`, Front silkscreen), and the opto-triac pin-1 dots and three references moved with their parts.
 
+**Exported again 2026-12-26 for the order**, from commit 22e628e1: 11 fabrication files, placement 14 rows, parts list 6 rows for 14 designators, each the same as the set of 2026-12-21 but for the date inside the fabrication files. No row or layer of this set is judged yet: that waits for the assembler's preview, and the tables below stay the record of the earlier board.
+
 ### Parts
 (Earlier state of 2026-11-22, kept as read then: 8 rows = 8 placement rows. U911, U921, R911, R912, R921, R922 and H1 carried exclude_from_pos_files and were hand-fitted or a hole, so they had no placement row. Since 2026-11-23 the six surface-mount parts are in the position file and the section above is the current record: 14 rows, H1 alone excluded.)
 
