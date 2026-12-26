@@ -1,10 +1,10 @@
 # Parts specification of the Sunbeam EM7000 main controller board: one position for every part
-# schematic-spec.yaml lists (469), in sheet order, the sheet named above each group.
+# schematic-spec.yaml lists (480), in sheet order, the sheet named above each group.
 # Each shorting jumper is a position of its own, named <header>_JUMPER, placed after the header it
-# serves (JP301, JP302, JP401, JP402, J622, J623, J627, J628, JP761, JP791 and JP821: 11 positions,
-# one jumper each, quantity 1 per position, 11 in all). It carries the assembler's catalogue number
+# serves (JP301, JP302, JP401, JP402, J621, J622, J623, J624, J626, J627, J628, J629, JP761, JP791 and
+# JP821: 15 positions, one jumper each, quantity 1 per position, 15 in all). It carries the assembler's catalogue number
 # C100114 and its fitted_by like any part. The schematic draws no symbol for a jumper (it is a cap on a
-# header's pins, not a board position), so these 11 are the positions beyond the schematic's 447. A
+# header's pins, not a board position), so these 15 are the positions beyond the schematic's 480. A
 # header line's number is the bare header; no header line's number or rating stands for the jumper.
 # A header whose drawn Rating field still names a jumper states no rating here, since the check holds
 # a stated rating to the drawn field.
@@ -26,12 +26,15 @@
 #                         maximum (an AC figure at its peak): an integrated circuit leads with its absolute
 #                         maximum supply, an isolating part with its isolation voltage, a relay with its
 #                         maximum switching voltage. Left out where the sheet states none (test points).
+#                         The test points of the logic supply, controller, thermistor, analogue-input and
+#                         current-sensing sheets carry "pad 1.5 mm" because the drawn field still says so; the pads
+#                         are 1.0 mm (the package named here, and sign-off entry S-52).
 #   lcsc                  the catalogue number as drawn; "none" where the part has none (test points,
 #                         owner-fitted links, hand-fitted wire), which the drawn symbol's LCSC field then
 #                         carries as exactly that word.
 #   class                 a class of derating-policy.yaml for a part whose rating states a figure in V, VDC or
 #                         VAC; "none" for a part whose rating states none. The classes with no row in the
-#                         policy's source table (fuse, resettable fuse, varistor, crystal and oscillator,
+#                         policy's source table (transient clamp, fuse, resettable fuse, varistor, crystal and oscillator,
 #                         thermistor, switch, jumper and link, test point, mains-rated safety part) take the
 #                         maker's rating as the limit, share 1, as the owner accepted on 2026-10-29. A tab, a
 #                         fuse clip, a link or a crystal whose sheet states no voltage is "none".
@@ -159,12 +162,13 @@ positions:
     lcsc: C22447834
     class: fuse
     fitted_by: assembler
-  # RV101: maker Ruilon; MPN 14D471K; catalogue class extended
+  # RV101: maker Littelfuse; MPN TMOV14RP300E; catalogue class extended
+  # Thermally protected: the part disconnects itself when a worn disc overheats (Littelfuse TMOV series). Fitted by hand after C101, as fabrication-notes.md says. Alternate, only if the owner says so: TMOV14RP320E, C444866.
   - reference: RV101
-    value: 14D471K
+    value: TMOV14RP300E
     package: RV_Disc_14D471K_P7.5mm
-    rating: 300 VAC max, 470 V class 14 mm disc, 423-517 V at 1 mA, 775 V clamp at 50 A
-    lcsc: C8852
+    rating: 300 VAC max, thermally protected 14 mm disc, body 17 x 11 mm at most
+    lcsc: C1527424
     class: varistor
     fitted_by: assembler
   # C101: maker KNSCHA; MPN MPX104K31C3KN15600; catalogue class extended
@@ -337,13 +341,14 @@ positions:
     lcsc: C25803
     class: none
     fitted_by: assembler
-  # R202: maker UNI-ROYAL; MPN 0603WAF1003T5E; catalogue class basic
+  # R202: maker Samsung Electro-Mechanics; MPN CL10B103KB8NNNC; catalogue class extended
+  # A 10 nF capacitor on the resistor pads of the second pull-down it replaces, hence the reference and the package.
   - reference: R202
-    value: 100k
+    value: 10n
     package: R_0603_1608Metric
-    rating: 1 % 0603 100 mW
-    lcsc: C25803
-    class: none
+    rating: X7R 50V 10% 0603
+    lcsc: C1589
+    class: capacitor
     fitted_by: assembler
   # R208: maker UNI-ROYAL; MPN 0603WAF1003T5E; catalogue class basic
   - reference: R208
@@ -546,6 +551,14 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
+  # TP207: maker not stated; MPN not stated; catalogue class none
+  # The one test point on the front face: the ground a probe reaches with the board in the machine.
+  - reference: TP207
+    value: TP_GND
+    package: TestPoint_Pad_D1.0mm_Tight
+    lcsc: none
+    class: none
+    fitted_by: none
 
   # ---- sheet: Logic supply
   # U301: maker Mean Well; MPN IRM-20-5; catalogue class extended
@@ -558,7 +571,8 @@ positions:
     class: integrated circuit
     fitted_by: assembler
   # F301: maker Hongda (Dongguan Hongda Electronic Technology); MPN 40T 1A250V; catalogue class extended
-  # Branch fuse of the logic supply module feed (finding M65): 1 A time-lag surface-mount fuse, 250 VAC, interrupting rating 1000 A at 250 VAC (UL 248-14) against about 680 A available at the board, melting I2t at least 1.0 A2s (10 A for no less than 10 ms) above the module's cold-start integral, opens 2 A within 60 s where F101 does not; assembler-fitted, replacing the 28 mm pigtail cartridge that found no place in the mains cell.
+  # Branch fuse of the logic supply module feed (finding M65): 1 A time-lag surface-mount fuse, 250 VAC, interrupting rating 1000 A at 250 VAC (UL 248-14) against about 680 A available at the board, melting I2t taken as at least 1.0 A2s (10 A for no less than 10 ms) above the module's cold-start integral, opens 2 A within 60 s where F101 does not; assembler-fitted, replacing the 28 mm pigtail cartridge that found no place in the mains cell.
+  # The maker's 1000 % line contradicts itself: the English says 1 ms minimum, the Chinese more than 10 ms. The rating below takes the Chinese figure, 1.0 A2s; on the English one the melting I2t is only shown to be at least 0.1 A2s, under the calculated start-up pulse of 0.14 to 0.65 A2s. The maker's curve, 1.2 to 1.6 A2s near 1 ms, supports the higher (finding 9.6, accepted by the owner in clause (z20) of the residual-risks decision; bring-up row M11).
   - reference: F301
     value: 1A_T_250V
     package: Fuse_Schurter_UMT250
@@ -566,24 +580,29 @@ positions:
     lcsc: C48392807
     class: fuse
     fitted_by: assembler
-  # JP303: maker none; MPN none (owner-fitted wire); catalogue class none
-  # Rating text only: the link now sits between LINE_BR (after the branch fuse F301) and LINE_MOD (finding M65); still a soldered owner-fitted wire.
+  # JP303: maker none; MPN none (no wire is ever fitted); catalogue class none
+  # NOT FITTED: the inrush thermistor RT301 is fitted across the same two nets, LINE_BR and LINE_MOD. No wire goes here: with one a short inside the module draws more than the 1000 A F301 can break. If RT301 is ever taken off, another is fitted in its place.
   - reference: JP303
     value: LINK_MOD
     package: JP101_WireLink_P10mm
-    rating: 'two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service, downstream of the branch fuse F301'
+    rating: 'two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; no link is fitted while RT301 is; the position is downstream of the branch fuse F301'
     lcsc: none
     class: none
+    fitted: 'no'
     fitted_by: owner
   # RT301: maker RUILON (Shenzhen Ruilongyuan Elec); MPN NTC 10D-9; catalogue class extended
-  # RT301 is class none: the maker's datasheet (rev. A6) states no voltage rating; its 240 V/120 V column is the test supply for the maximum capacitance, which the rating now states as a capacitance only
+  # Fitted, by the owner's decision of 2026-12-23, with the link JP303 left open.
+  # RT301 is class none: the maker's datasheet (rev. A6) states no voltage rating, so the derated-voltage rule has no figure to judge and does not judge this part.
+  # Its 240 V/120 V column is the test supply for the maximum capacitance and is not a rating; 240 V is also under the 253 V top of the supply span.
+  # The part can see up to 357.8 V peak at switch-on or into a short inside the module, and no maker's figure stands against that: a gap (findings 9.5
+  # and 9.10) the owner accepted on 2026-12-24 in clause (z19) of the residual-risks decision. The 2 A is tested at 25 degC and the maker gives no derating curve for the 70 degC air; the board uses 0.43 A at most.
   - reference: RT301
     value: NTC 10D-9
     package: C_Disc_D11.0mm_W5.0mm_P7.50mm
     rating: NTC inrush limiter 10 ohm at 25 degC +/-20 %, 2 A maximum steady state, 0.46 ohm residual, B 2700 K, 150 uF maximum load capacitance, no voltage rating stated by the maker, 11 mm disc, 7.5 mm lead pitch (Ruilon NTC series, rev. A6 2023-10-16)
     lcsc: C3790
     class: none
-    fitted: "no"
+    fitted_by: assembler
   # C301: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
   - reference: C301
     value: 100 nF
@@ -592,12 +611,13 @@ positions:
     lcsc: C14663
     class: capacitor
     fitted_by: assembler
-  # C302: maker SamYoung Electronics; MPN MVK 16V47 M 6.3*5.2; catalogue class extended
+  # C302: maker KNSCHA; MPN RST47UF25V036; catalogue class extended
+  # Rated for reflow at 260 degC; the part it replaces was rated for about 250 degC.
   - reference: C302
     value: 47 uF
     package: CP_Elec_6.3x5.2
-    rating: aluminium electrolytic 16 V 20 % SMD 6.3x5.2
-    lcsc: C165623
+    rating: aluminium electrolytic 25 V 20 % SMD 6.3x5.4, reflow 260 degC
+    lcsc: C4747959
     class: capacitor
     fitted_by: assembler
   # TP301: maker -; MPN -; catalogue class none
@@ -878,34 +898,31 @@ positions:
     class: capacitor
     fitted_by: assembler
   # Y402: maker Seiko Epson; MPN Q13FC13500004; catalogue class basic
-  # LSE crystal NOT FITTED (finding M7): no function of the machine uses the 32.768 kHz clock and the start-up margin cannot be shown (C0 maximum unstated, x1.25 at best on a typical C0); do not populate.
+  # LSE crystal, fitted by the owner's decision of 2026-12-23. No function relies on the 32.768 kHz clock; it needs 2.16 of the 2.7 uA/V the controller gives at its highest drive setting.
   - reference: Y402
     value: 32.768 kHz
     package: Crystal_SMD_3215-2Pin_3.2x1.5mm
     rating: FC-135 12.5 pF, +/-20 ppm, R1 70 kohm max, drive level 0.5 uW max, SMD3215-2P
     lcsc: C32346
     class: none
-    fitted: 'no'
     fitted_by: assembler
   # C416: maker Samsung Electro-Mechanics; MPN CL10C180JB8NNNC; catalogue class basic
-  # LSE load capacitor, NOT FITTED with Y402 (finding M7): the value a hand-fitted FC-135 (CL 12.5 pF) needs with the pin's 5 pF and the board's 2.7 and 2.1 pF per node is 17.6 pF; 18 pF C0G gives CL 12.7 pF (4.7 pF gave 6.05 pF).
+  # LSE load capacitor, fitted with Y402: the FC-135 (CL 12.5 pF) needs 17.6 pF with the pin's 5 pF and the board's 2.7 and 2.1 pF per node; 18 pF C0G gives CL 12.7 pF.
   - reference: C416
     value: 18 pF
     package: C_0603_1608Metric
     rating: C0G 50 V 5 % 0603
     lcsc: C1647
     class: capacitor
-    fitted: 'no'
     fitted_by: assembler
   # C417: maker Samsung Electro-Mechanics; MPN CL10C180JB8NNNC; catalogue class basic
-  # LSE load capacitor, NOT FITTED, as C416.
+  # LSE load capacitor, fitted with Y402, as C416.
   - reference: C417
     value: 18 pF
     package: C_0603_1608Metric
     rating: C0G 50 V 5 % 0603
     lcsc: C1647
     class: capacitor
-    fitted: 'no'
     fitted_by: assembler
   # SW401: maker XKB Connection; MPN TS-1187A-B-A-B; catalogue class basic
   - reference: SW401
@@ -988,12 +1005,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # R402: maker UNI-ROYAL; MPN 0603WAF1001T5E; catalogue class basic
+  # R402: maker UNI-ROYAL; MPN 0603WAF2200T5E; catalogue class basic
   - reference: R402
-    value: 1k
+    value: '220'
     package: R_0603_1608Metric
     rating: 1 % 0603 100 mW
-    lcsc: C21190
+    lcsc: C22962
     class: none
     fitted_by: assembler
   # JP402: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
@@ -1066,7 +1083,7 @@ positions:
     package: SOT-23-6
     rating: 5.25 V reverse stand-off, 2-line ESD array, IEC 61000-4-2 level 4 (15 kV air, 8 kV contact), 3.5 pF max per line to GND, SOT-23-6
     lcsc: C7519
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # TP411: maker -; MPN -; catalogue class none
   - reference: TP411
@@ -1090,7 +1107,7 @@ positions:
     package: D_SOD-123F
     rating: unidirectional TVS 200 W, VR 6.0 V, VBR 6.67 to 7.37 V, VC 10.3 V at 19.4 A, SOD-123FL
     lcsc: C207260
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # F401: maker Bourns; MPN MF-MSMF050-2; catalogue class extended
   - reference: F401
@@ -1493,12 +1510,13 @@ positions:
     lcsc: C1622
     class: capacitor
     fitted_by: assembler
-  # D502: maker Nexperia; MPN BAT54SW,115; catalogue class extended
+  # D502: maker Jiangsu Changjing Electronics Technology; MPN BAS70W-04; catalogue class extended
+  # Low leakage: with a warm clamp a broken sensor lead still reads colder than the coldest value the software accepts.
   - reference: D502
-    value: BAT54SW
+    value: BAS70W-04
     package: SOT-323_SC-70
-    rating: dual series Schottky 30V 200mA
-    lcsc: C78606
+    rating: dual series Schottky 70V 70mA
+    lcsc: C77309
     class: semiconductor
     fitted_by: assembler
   # TP501: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
@@ -1549,12 +1567,13 @@ positions:
     lcsc: C1622
     class: capacitor
     fitted_by: assembler
-  # D504: maker Nexperia; MPN BAT54SW,115; catalogue class extended
+  # D504: maker Jiangsu Changjing Electronics Technology; MPN BAS70W-04; catalogue class extended
+  # Low leakage: with a warm clamp a broken sensor lead still reads colder than the coldest value the software accepts.
   - reference: D504
-    value: BAT54SW
+    value: BAS70W-04
     package: SOT-323_SC-70
-    rating: dual series Schottky 30V 200mA
-    lcsc: C78606
+    rating: dual series Schottky 70V 70mA
+    lcsc: C77309
     class: semiconductor
     fitted_by: assembler
   # TP502: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
@@ -1605,12 +1624,13 @@ positions:
     lcsc: C1622
     class: capacitor
     fitted_by: assembler
-  # D506: maker Nexperia; MPN BAT54SW,115; catalogue class extended
+  # D506: maker Jiangsu Changjing Electronics Technology; MPN BAS70W-04; catalogue class extended
+  # Low leakage: with a warm clamp a broken sensor lead still reads colder than the coldest value the software accepts.
   - reference: D506
-    value: BAT54SW
+    value: BAS70W-04
     package: SOT-323_SC-70
-    rating: dual series Schottky 30V 200mA
-    lcsc: C78606
+    rating: dual series Schottky 70V 70mA
+    lcsc: C77309
     class: semiconductor
     fitted_by: assembler
   # TP503: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
@@ -1841,12 +1861,13 @@ positions:
     lcsc: C45961
     class: semiconductor
     fitted_by: assembler
-  # R527: maker UNI-ROYAL; MPN 0603WAF1000T5E; catalogue class basic
+  # R527: maker UNI-ROYAL; MPN 0603WAF2200T5E; catalogue class basic
+  # Series resistor of the display port's transmit line: a lead shorted to ground draws at most about 16 mA from the controller pin, inside its 20 mA.
   - reference: R527
-    value: '100'
+    value: '220'
     package: R_0603_1608Metric
     rating: 1% 100ppm/K 0603 100mW
-    lcsc: C22775
+    lcsc: C22962
     class: none
     fitted_by: assembler
   # R528: maker UNI-ROYAL; MPN 0603WAF1000T5E; catalogue class basic
@@ -1922,12 +1943,14 @@ positions:
     class: resettable fuse
     fitted_by: assembler
   # R542: maker UNI-ROYAL; MPN 1206W4F0000T5E; catalogue class basic
+  # NOT FITTED: a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe.
   - reference: R542
     value: '0'
     package: R_1206_3216Metric
     rating: 1206 zero-ohm link 2A rated 10A overload
     lcsc: C17888
     class: none
+    fitted: 'no'
     fitted_by: assembler
   # D529: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D529
@@ -2002,12 +2025,14 @@ positions:
     class: resettable fuse
     fitted_by: assembler
   # R543: maker UNI-ROYAL; MPN 1206W4F0000T5E; catalogue class basic
+  # NOT FITTED: a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe.
   - reference: R543
     value: '0'
     package: R_1206_3216Metric
     rating: 1206 zero-ohm link 2A rated 10A overload
     lcsc: C17888
     class: none
+    fitted: 'no'
     fitted_by: assembler
   # D530: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D530
@@ -2082,12 +2107,14 @@ positions:
     class: resettable fuse
     fitted_by: assembler
   # R544: maker UNI-ROYAL; MPN 1206W4F0000T5E; catalogue class basic
+  # NOT FITTED: a temperature probe's plug fits this header too, and with the link fitted it would join 5 V to the 3.3 V rail through the probe.
   - reference: R544
     value: '0'
     package: R_1206_3216Metric
     rating: 1206 zero-ohm link 2A rated 10A overload
     lcsc: C17888
     class: none
+    fitted: 'no'
     fitted_by: assembler
   # D531: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D531
@@ -2356,14 +2383,13 @@ positions:
     lcsc: C185112
     class: resettable fuse
     fitted_by: assembler
-
-  # ---- sheet: In-stream temperature converters
-  # C640: maker Samsung Electro-Mechanics; MPN CL10B103KB8NNNC; catalogue class extended
+  # C640: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
+  # 100 nF for both element types, in place of the 10 nF the converter maker's typical circuit gives a PT1000.
   - reference: C640
-    value: 10n
+    value: 100n
     package: C_0603_1608Metric
     rating: X7R 50V 10% 0603
-    lcsc: C1589
+    lcsc: C14663
     class: capacitor
     fitted_by: assembler
   # C641: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
@@ -2382,12 +2408,13 @@ positions:
     lcsc: C14663
     class: capacitor
     fitted_by: assembler
-  # C645: maker Samsung Electro-Mechanics; MPN CL10B103KB8NNNC; catalogue class extended
+  # C645: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
+  # 100 nF for both element types, in place of the 10 nF the converter maker's typical circuit gives a PT1000.
   - reference: C645
-    value: 10n
+    value: 100n
     package: C_0603_1608Metric
     rating: X7R 50V 10% 0603
-    lcsc: C1589
+    lcsc: C14663
     class: capacitor
     fitted_by: assembler
   # C646: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
@@ -2407,12 +2434,29 @@ positions:
     class: capacitor
     fitted_by: assembler
   # J620: maker ZHOURI (JST XH family); MPN XH-4PA; catalogue class extended
+  # The rating line is the drawn Rating field, the JST XH family's figures. The fitted part's sheet (Shanghai Zhouri ZR20171018-204, A/0) is a mechanical drawing and states no rating; the pins carry 4.9 mA and at most 5.25 V.
   - reference: J620
     value: PT1_H
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: JST XH 2.5 mm 3 A 250 V
     lcsc: C5258885
     class: relay and connector
+    fitted_by: assembler
+  # J621: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # J621: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J621_JUMPER.
+  - reference: J621
+    value: PT1_ELEM
+    package: PinHeader_1x02_P2.54mm_Vertical
+    lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # J621_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J621
+  - reference: J621_JUMPER
+    jumper_on: J621
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
+    class: none
     fitted_by: assembler
   # J622: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
   # J622: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J622_JUMPER.
@@ -2446,13 +2490,46 @@ positions:
     lcsc: C100114
     class: none
     fitted_by: assembler
+  # J624: maker XFCN; MPN PZ254V-11-03P; catalogue class extended
+  # J624: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J624_JUMPER.
+  - reference: J624
+    value: PT1_F2_SEL
+    package: PinHeader_1x03_P2.54mm_Vertical
+    lcsc: C2937625
+    class: none
+    fitted_by: assembler
+  # J624_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J624
+  - reference: J624_JUMPER
+    jumper_on: J624
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
+    class: none
+    fitted_by: assembler
   # J625: maker ZHOURI (JST XH family); MPN XH-4PA; catalogue class extended
+  # Rating line and working stress as J620: the fitted part's sheet states no rating.
   - reference: J625
     value: PT2_H
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: JST XH 2.5 mm 3 A 250 V
     lcsc: C5258885
     class: relay and connector
+    fitted_by: assembler
+  # J626: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # J626: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J626_JUMPER.
+  - reference: J626
+    value: PT2_ELEM
+    package: PinHeader_1x02_P2.54mm_Vertical
+    lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # J626_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J626
+  - reference: J626_JUMPER
+    jumper_on: J626
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
+    class: none
     fitted_by: assembler
   # J627: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
   # J627: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J627_JUMPER.
@@ -2486,12 +2563,29 @@ positions:
     lcsc: C100114
     class: none
     fitted_by: assembler
-  # R640: maker Panasonic; MPN ERA3AEB4021V; catalogue class extended
+  # J629: maker XFCN; MPN PZ254V-11-03P; catalogue class extended
+  # J629: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J629_JUMPER.
+  - reference: J629
+    value: PT2_F2_SEL
+    package: PinHeader_1x03_P2.54mm_Vertical
+    lcsc: C2937625
+    class: none
+    fitted_by: assembler
+  # J629_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J629
+  - reference: J629_JUMPER
+    jumper_on: J629
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
+    class: none
+    fitted_by: assembler
+  # R640: maker YAGEO; MPN RT0603BRB074K22L; catalogue class extended
+  # Reference resistor: 4.22 kohm alone for a PT1000, 422.9 ohm with R643 in parallel for a PT100.
   - reference: R640
-    value: 4.02k
+    value: 4.22k
     package: R_0603_1608Metric
-    rating: 0.1% 25ppm 0603 100mW thin film
-    lcsc: C491130
+    rating: 0.1% 10ppm 0603 100mW thin film
+    lcsc: C860418
     class: none
     fitted_by: assembler
   # R641: maker UNI-ROYAL; MPN 0603WAF1003T5E; catalogue class basic
@@ -2502,28 +2596,22 @@ positions:
     lcsc: C25803
     class: resistor
     fitted_by: assembler
-  # R642: maker UNI-ROYAL; MPN 0603WAF0000T5E; catalogue class basic
-  - reference: R642
-    value: '0'
+  # R643: maker YAGEO; MPN RT0603BRB07470RL; catalogue class extended
+  # In parallel with R640 when the cap is on J621, for a PT100.
+  - reference: R643
+    value: '470'
     package: R_0603_1608Metric
-    rating: 0603 0 ohm link
-    lcsc: C21189
+    rating: 0.1% 10ppm 0603 100mW thin film
+    lcsc: C860404
     class: none
     fitted_by: assembler
-  # R643: maker UNI-ROYAL; MPN 0603WAF0000T5E; catalogue class basic
-  - reference: R643
-    value: '0'
-    package: R_0603_1608Metric
-    rating: 0603 0 ohm link
-    lcsc: C21189
-    class: none
-    fitted: "no"
-  # R645: maker Panasonic; MPN ERA3AEB4021V; catalogue class extended
+  # R645: maker YAGEO; MPN RT0603BRB074K22L; catalogue class extended
+  # Reference resistor: 4.22 kohm alone for a PT1000, 422.9 ohm with R648 in parallel for a PT100.
   - reference: R645
-    value: 4.02k
+    value: 4.22k
     package: R_0603_1608Metric
-    rating: 0.1% 25ppm 0603 100mW thin film
-    lcsc: C491130
+    rating: 0.1% 10ppm 0603 100mW thin film
+    lcsc: C860418
     class: none
     fitted_by: assembler
   # R646: maker UNI-ROYAL; MPN 0603WAF1003T5E; catalogue class basic
@@ -2534,22 +2622,15 @@ positions:
     lcsc: C25803
     class: resistor
     fitted_by: assembler
-  # R647: maker UNI-ROYAL; MPN 0603WAF0000T5E; catalogue class basic
-  - reference: R647
-    value: '0'
+  # R648: maker YAGEO; MPN RT0603BRB07470RL; catalogue class extended
+  # In parallel with R645 when the cap is on J626, for a PT100.
+  - reference: R648
+    value: '470'
     package: R_0603_1608Metric
-    rating: 0603 0 ohm link
-    lcsc: C21189
+    rating: 0.1% 10ppm 0603 100mW thin film
+    lcsc: C860404
     class: none
     fitted_by: assembler
-  # R648: maker UNI-ROYAL; MPN 0603WAF0000T5E; catalogue class basic
-  - reference: R648
-    value: '0'
-    package: R_0603_1608Metric
-    rating: 0603 0 ohm link
-    lcsc: C21189
-    class: none
-    fitted: "no"
   # TP620: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
   - reference: TP620
     value: TP_PT1_BIAS
@@ -2642,6 +2723,60 @@ positions:
     lcsc: C7250
     class: none
     fitted_by: assembler
+  # R651: maker UNI-ROYAL; MPN 0603WAF1005T5E; catalogue class basic
+  # Fault detection of U620: 10 Mohm from RTDIN- to BIAS, so an open lead or a wrong cap setting reads out of range.
+  - reference: R651
+    value: 10Meg
+    package: R_0603_1608Metric
+    rating: 1% 100ppm/K 0603 100mW
+    lcsc: C7250
+    class: none
+    fitted_by: assembler
+  # R652: maker UNI-ROYAL; MPN 0603WAF1005T5E; catalogue class basic
+  # Fault detection of U620: 10 Mohm from FORCE2 to ground, so FORCE2 never floats.
+  - reference: R652
+    value: 10Meg
+    package: R_0603_1608Metric
+    rating: 1% 100ppm/K 0603 100mW
+    lcsc: C7250
+    class: none
+    fitted_by: assembler
+  # R653: maker UNI-ROYAL; MPN 0603WAF1005T5E; catalogue class basic
+  # Fault detection of U621, as R651.
+  - reference: R653
+    value: 10Meg
+    package: R_0603_1608Metric
+    rating: 1% 100ppm/K 0603 100mW
+    lcsc: C7250
+    class: none
+    fitted_by: assembler
+  # R654: maker UNI-ROYAL; MPN 0603WAF1005T5E; catalogue class basic
+  # Fault detection of U621, as R652.
+  - reference: R654
+    value: 10Meg
+    package: R_0603_1608Metric
+    rating: 1% 100ppm/K 0603 100mW
+    lcsc: C7250
+    class: none
+    fitted_by: assembler
+  # R655: maker UNI-ROYAL; MPN 0603WAF680JT5E; catalogue class extended
+  # Series damping of the SCK branch to U620 and U621.
+  - reference: R655
+    value: '68'
+    package: R_0603_1608Metric
+    rating: 1% 100mW 75V 0603
+    lcsc: C27592
+    class: resistor
+    fitted_by: assembler
+  # R656: maker UNI-ROYAL; MPN 0603WAF680JT5E; catalogue class extended
+  # Series damping of the MOSI branch to U620 and U621.
+  - reference: R656
+    value: '68'
+    package: R_0603_1608Metric
+    rating: 1% 100mW 75V 0603
+    lcsc: C27592
+    class: resistor
+    fitted_by: assembler
 
   # ---- sheet: Load-cell amplifiers
   # U630: maker Avia Semiconductor (Xiamen); MPN HX711; catalogue class extended
@@ -2706,6 +2841,15 @@ positions:
     package: C_0603_1608Metric
     rating: X7R 50 V 10 % 0603
     lcsc: C14663
+    class: capacitor
+    fitted_by: assembler
+  # C674: maker Samsung Electro-Mechanics; MPN CL05B104KB54PNC; catalogue class basic
+  # 100 nF at the 5 V supply pins of U630.
+  - reference: C674
+    value: 100n
+    package: C_0402_1005Metric
+    rating: X7R 50 V 10 % 0402
+    lcsc: C307331
     class: capacitor
     fitted_by: assembler
   # R672: maker UNI-ROYAL; MPN 0603WAF1003T5E; catalogue class basic
@@ -2794,6 +2938,15 @@ positions:
     lcsc: C14663
     class: capacitor
     fitted_by: assembler
+  # C679: maker YAGEO; MPN CC0603KRX7R9BB104; catalogue class basic
+  # 100 nF at the 5 V supply pins of U631.
+  - reference: C679
+    value: 100n
+    package: C_0603_1608Metric
+    rating: X7R 50 V 10 % 0603
+    lcsc: C14663
+    class: capacitor
+    fitted_by: assembler
   # R677: maker UNI-ROYAL; MPN 0603WAF1003T5E; catalogue class basic
   - reference: R677
     value: 100k
@@ -2834,7 +2987,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D631: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD clamp on WT1_SP_RAW at the load-cell header (finding M56): PESD5V0F1BL standoff 5.5 V above the 2.5 V common mode, IRM 1 nA typical and 100 nA at most at 5 V and 25 degC (27.5 uV offset at the maximum, tared), VCL 11 V at 1 A, 10 kV contact and air (Nexperia, 14 April 2023).
@@ -2843,7 +2996,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D632: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD clamp on WT2_SN_RAW at the load-cell header (finding M56): PESD5V0F1BL standoff 5.5 V above the 2.5 V common mode, IRM 1 nA typical and 100 nA at most at 5 V and 25 degC (27.5 uV offset at the maximum, tared), VCL 11 V at 1 A, 10 kV contact and air (Nexperia, 14 April 2023).
@@ -2852,7 +3005,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D633: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD clamp on WT2_SP_RAW at the load-cell header (finding M56): PESD5V0F1BL standoff 5.5 V above the 2.5 V common mode, IRM 1 nA typical and 100 nA at most at 5 V and 25 degC (27.5 uV offset at the maximum, tared), VCL 11 V at 1 A, 10 kV contact and air (Nexperia, 14 April 2023).
@@ -2861,7 +3014,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
 
   # ---- sheet: Pump drives
@@ -2933,7 +3086,7 @@ positions:
     class: resistor
     fitted_by: assembler
   # F702: maker LTC (LTC2410TSK series); MPN LTC2410-0050TSK; catalogue class extended
-  # Fuse of the coffee gate string (finding M36): opens a gate-loop fault (triac main path open, opto-triac LED on; at least 0.100 A rms, twice its rating) within 120 s, so the string is fusible and no resistor is held overloaded; carries the firing pulses (0.14 % of its I2t).
+  # Fuse of the coffee gate string (finding M36): opens a gate-loop fault (triac main path open, opto-triac LED on; at least 0.100 A rms, twice its rating) within 120 s, so the string is fusible and no resistor is held overloaded; carries the firing pulses (0.14 % of its I2t). The maker's sheet (Revision 2020, p.1) gives its agency file E549536 for 0.1 A to 15 A only, so this 50 mA type is outside it: its 250 VAC and 50 A breaking figures are the maker's own statement, accepted by the owner on 2026-12-24 in clause (z21) of the residual-risks decision.
   - reference: F702
     value: 50mA_T_250V
     package: Fuse_Littelfuse-NANO2-451_453
@@ -3017,7 +3170,7 @@ positions:
     class: resistor
     fitted_by: assembler
   # F712: maker LTC (LTC2410TSK series); MPN LTC2410-0050TSK; catalogue class extended
-  # As F702, steam gate string.
+  # As F702, steam gate string, and like it outside the maker's agency file (0.1 A to 15 A).
   - reference: F712
     value: 50mA_T_250V
     package: Fuse_Littelfuse-NANO2-451_453
@@ -3147,10 +3300,10 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # F731: maker SETfuse (cartridge) + Schurter (holder OGN, 3-132-873); MPN SCT520T0.4A250V; catalogue class extended
+  # F731: maker SETfuse (cartridge) + Schurter (holder OGN, 3-132-873); MPN SCT520T0.5A250V; catalogue class extended
   # As F701: Schurter OGN holder in place of the 250 V XC BLX-A.
   - reference: F731
-    value: 0.4A
+    value: 0.5A
     package: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); shared by both valve branches
     lcsc: C20110600
@@ -3168,6 +3321,7 @@ positions:
     fitted_by: assembler
   # JP761: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP761: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP761_JUMPER.
+  # The 3 A in the drawn field has no source: no maker's sheet is held for this header or for the jumper C100114. It carries 0.06 A, and 0.46 A when the fuse F761 trips.
   - reference: JP761
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
@@ -3339,6 +3493,7 @@ positions:
     fitted_by: assembler
   # JP791: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP791: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP791_JUMPER.
+  # The 3 A in the drawn field has no source, as JP761. It carries 0.14 A, and 0.46 A when the fuse F791 trips.
   - reference: JP791
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
@@ -3362,7 +3517,7 @@ positions:
     class: none
     fitted_by: none
   # J791: maker Molex; MPN 35362-0950; catalogue class none (bought and fitted by the owner, no catalogue number on the position)
-  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 and JP303 are owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
+  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 is owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
   - reference: J791
     value: SP2
     package: Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
@@ -3563,7 +3718,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D792: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on GAUGE_RST_B (pin 3) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3572,7 +3727,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D793: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on GAUGE_STEP1_B (pin 4) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3581,7 +3736,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D794: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on GAUGE_DIR1_B (pin 5) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3590,7 +3745,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D795: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on LOWWATER_CATHODE (pin 6) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3599,7 +3754,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D796: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on ANODE_GAUGE (pin 7) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3608,7 +3763,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D797: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on GAUGE_DIR2_B (pin 8) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3617,7 +3772,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D798: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on GAUGE_STEP2_B (pin 9) at the gauge connector (finding M41): PESD5V0F1BL standoff 5.5 V above the 5.25 V line, VBR 6 V minimum at 1 mA, IRM 100 nA at 5 V, VCL 11 V at 1 A, 15 V at 2.5 A (Nexperia, 14 April 2023).
@@ -3626,12 +3781,12 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
 
   # ---- sheet: Operator panel and indicators
   # J821: maker Molex; MPN 35362-0950; catalogue class none (bought and fitted by the owner, no catalogue number on the position)
-  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 and JP303 are owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
+  # The owner buys the header, with spares, from a distributor that stocks it and fits it by hand (the owner's ruling of 2026-12-20), as J862 is owner-fitted, so the assembler leaves the position empty: the catalogue entry read for it, LCSC C563771, showed stock 0 at JLCPCB and LCSC, 0.2602 USD at its first tier (1 to 49 pieces; LCSC 0.2547 USD at 5 pieces), and the maker's status not recommended for new design, all read on 2026-12-20 (catalogue-extract.yaml).
   - reference: J821
     value: CON2
     package: Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical
@@ -3697,6 +3852,7 @@ positions:
     fitted_by: assembler
   # JP821: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP821: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP821_JUMPER.
+  # The 3 A in the drawn field has no source, as JP761. It carries 0.14 A and has no fuse.
   - reference: JP821
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
@@ -3878,7 +4034,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D823: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY2 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -3887,7 +4043,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D824: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY3 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -3896,7 +4052,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D825: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY4 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -3905,7 +4061,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
   # D826: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   # ESD and surge clamp on KEY5 at its pull-up and controller pin (finding M44): PESD5V0F1BL; standoff 5.5 V above the 5.25 V the line reaches through the panel indicator, so it takes no indicator current as a clamp to +3V3 would; IRM 100 nA at 5 V costs 1 mV across the 10 kohm pull-up.
@@ -3914,7 +4070,7 @@ positions:
     package: D_SOD-882
     rating: bidirectional 5.5V standoff, 0.55pF max
     lcsc: C45961
-    class: semiconductor
+    class: transient clamp
     fitted_by: assembler
 
   # ---- sheet: Knob, tank-level and reed inputs

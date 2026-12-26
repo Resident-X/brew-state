@@ -20,10 +20,10 @@ with valve inrush                      11.03 A : 16 A @250 VAC (VDE 16 A @85 C, 
 fuse overload band 1.5 x 10 A          15.00 A : 16 A @250 VAC (VDE 16 A @85 C, the same figure) x1.07
 voltage 440 VAC / 358 V peak = 1.23 ; 440/253 = 1.74 ; switching power 4000 VA / (253 x 15 = 3795 VA) = 1.05 ; / (253 x 10.96 = 2773) = 1.44
 
-== Varistor 14D471K (Ruilon 14D series A3, 2023-10-27)
+== Varistor RV101, TMOV14RP300E (Littelfuse TMOV and iTMOV series; surge figures in A_surge.py)
 stays off: lowest varistor voltage 423 V vs 358 V peak = 1.18 ; max allowable 300 VAC vs 253 = 1.19 ; 385 VDC vs 358 V peak = 1.08
-clamp 775 V at 50 A (8/20 us) vs the 2.5 kV category-II surge (separation basis): 3.23 x lower; 1725/4500 = 0.38 ohm source impedance at which the 4500 A is met
-open interlock contact: 1000 VAC between open contacts = 1414 V peak vs 775 V clamp = 1.82
+clamp 983 V at most vs the 2.5 kV category-II surge (separation basis): 2.54 x lower; (2500 - 983)/6000 = 0.25 ohm source impedance at which its 6000 A single-pulse rating is met
+open interlock contact: 1000 VAC between open contacts = 1414 V peak vs 983 V clamp = 1.44
 
 == X2 capacitor discharge (KNSCHA MPX104K31C3KN15600: 0.1 uF +-10 %, 310 VAC rated; PSMA/How2Power article: below 34 V peak within 1 s after plug removal)
 two strings of 2 x 1 Mohm in parallel                   R=1.016 Mohm tau=0.112 s V(1 s)=0.0465 V ; time to 34 V = 0.263 s ; power at 253 V = 63.0 mW

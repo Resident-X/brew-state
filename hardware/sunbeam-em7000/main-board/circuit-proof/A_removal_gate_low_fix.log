@@ -30,10 +30,10 @@ vpol#branch                                  0
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 20151
-vstarta             =  3.48361e+00
-ta06                =  1.52446e-01
-tb06                =  1.52446e-01
-tdeca               =  5.25460e-02 targ=  1.52446e-01 trig=  9.99001e-02
-tdecb               =  5.25460e-02 targ=  1.52446e-01 trig=  9.99001e-02
+No. of Data Rows : 20254
+vstarta             =  3.47047e+00
+ta06                =  1.52459e-01
+tb06                =  1.52459e-01
+tdeca               =  5.25591e-02 targ=  1.52459e-01 trig=  9.99001e-02
+tdecb               =  5.25591e-02 targ=  1.52459e-01 trig=  9.99001e-02
 Note: Simulation executed from .control section 

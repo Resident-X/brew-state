@@ -905,6 +905,193 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector_Generic:Conn_01x03"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x03"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x03_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Generic:Conn_01x04"
 			(pin_names
 				(offset 1.016)
@@ -2114,7 +2301,7 @@
 		)
 		(uuid "90e5ee81-648a-4a3a-b456-83ab69792d04")
 	)
-	(label "PT1_FORCEP"
+	(label "PT1_REFN"
 		(at 144.78 43.18 0)
 		(effects
 			(font
@@ -2124,7 +2311,7 @@
 		)
 		(uuid "904e1362-fc8a-44b0-b78a-21bf09a218e2")
 	)
-	(label "PT1_FORCEP"
+	(label "PT1_REFN"
 		(at 144.78 45.72 0)
 		(effects
 			(font
@@ -2144,7 +2331,7 @@
 		)
 		(uuid "89d62077-6a73-4943-8271-9016940427e5")
 	)
-	(label "PT1_FORCEP"
+	(label "PT1_REFN"
 		(at 101.6 31.75 0)
 		(effects
 			(font
@@ -2174,7 +2361,7 @@
 		)
 		(uuid "91c73c13-f6f4-41d5-914e-f60837fc1f65")
 	)
-	(label "PT1_FORCEP"
+	(label "PT1_REFX"
 		(at 99.06 85.09 0)
 		(effects
 			(font
@@ -2184,7 +2371,7 @@
 		)
 		(uuid "b55a3e8b-554e-479d-9f16-bf4e14c53454")
 	)
-	(label "PT2_FORCEP"
+	(label "PT2_REFN"
 		(at 144.78 144.78 0)
 		(effects
 			(font
@@ -2194,7 +2381,7 @@
 		)
 		(uuid "086faf5c-fee6-4a10-8440-15182bad18a3")
 	)
-	(label "PT2_FORCEP"
+	(label "PT2_REFN"
 		(at 144.78 147.32 0)
 		(effects
 			(font
@@ -2214,7 +2401,7 @@
 		)
 		(uuid "7ce8bd99-97c1-4ff7-a944-937de26cb283")
 	)
-	(label "PT2_FORCEP"
+	(label "PT2_REFN"
 		(at 101.6 133.35 0)
 		(effects
 			(font
@@ -2244,7 +2431,7 @@
 		)
 		(uuid "edff4793-0562-4014-b81f-17f848cd7ecb")
 	)
-	(label "PT2_FORCEP"
+	(label "PT2_REFX"
 		(at 99.06 186.69 0)
 		(effects
 			(font
@@ -2514,7 +2701,7 @@
 		)
 		(uuid "cc249d0f-6c6e-4c48-9cb3-d7bc3641246d")
 	)
-	(label "PT1_FORCE2"
+	(label "PT1_REFN"
 		(at 99.06 72.39 0)
 		(effects
 			(font
@@ -2544,7 +2731,7 @@
 		)
 		(uuid "34edeb5d-c1c2-4997-95e9-cdce110c1fb0")
 	)
-	(label "PT2_FORCE2"
+	(label "PT2_REFN"
 		(at 99.06 173.99 0)
 		(effects
 			(font
@@ -2634,7 +2821,7 @@
 		)
 		(uuid "3b19f6a8-5d70-4c4d-8099-395573bf7e64")
 	)
-	(label "SPI3_MOSI"
+	(label "RTD_MOSI"
 		(at 96.52 139.7 180)
 		(effects
 			(font
@@ -2644,7 +2831,7 @@
 		)
 		(uuid "0e24342c-e2c2-4379-9686-3513e18561cd")
 	)
-	(label "SPI3_SCK"
+	(label "RTD_SCK"
 		(at 96.52 142.24 180)
 		(effects
 			(font
@@ -2686,27 +2873,25 @@
 		)
 		(uuid "a1c8deac-9957-4272-8cf0-c914de18fec3")
 	)
-	(hierarchical_label "SPI3_MOSI"
-		(shape input)
+	(label "RTD_MOSI"
 		(at 96.52 38.1 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
-		(uuid "0a1332f9-4344-440f-9cda-c93bfa594fb9")
+		(uuid "939d61dc-6eb1-48e2-839a-a6b004e77af5")
 	)
-	(hierarchical_label "SPI3_SCK"
-		(shape input)
+	(label "RTD_SCK"
 		(at 96.52 40.64 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
-		(uuid "7f4ff46d-49e6-4d89-832d-f368fe7f0783")
+		(uuid "c33f4584-b23b-41d8-893c-d01609de8895")
 	)
 	(hierarchical_label "SPI3_MISO"
 		(shape output)
@@ -2743,6 +2928,1058 @@
     (effects (font (size 1.27 1.27)) (justify left bottom))
     (uuid "6261cfaa-2a5c-4c7c-a38b-affe5b7f1d30")
   )
+	(symbol
+		(lib_id "Device:R")
+		(at 30.48 66.04 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5eb04521-7668-4387-b59b-a79924d8cea5")
+		(property "Reference" "R655"
+			(at 32.512 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "68"
+			(at 30.48 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "R655")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C27592"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF680JT5E"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1% 100mW 75V 0603"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(label "RTD_SCK"
+		(at 30.48 69.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "18a61865-cafe-4acf-b2cc-dfa7abf10ac2")
+	)
+	(hierarchical_label "SPI3_SCK"
+		(shape input)
+		(at 30.48 62.230000000000004 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9be6a8ea-7f8e-44c2-994b-7a5674043590")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 45.72 66.04 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f275418c-da2f-466e-9fdf-e1685f53f26c")
+		(property "Reference" "R656"
+			(at 47.752 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "68"
+			(at 45.72 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "R656")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C27592"
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF680JT5E"
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1% 100mW 75V 0603"
+			(at 45.72 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(label "RTD_MOSI"
+		(at 45.72 69.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f362b708-c15c-41bf-a2f2-34308c072307")
+	)
+	(hierarchical_label "SPI3_MOSI"
+		(shape input)
+		(at 45.72 62.230000000000004 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0ec69d37-2d1a-49ea-a4d8-f3636f1f16f1")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 152.4 96.52 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d46fd473-1759-4034-8356-d3438f5312b8")
+		(property "Reference" "R651"
+			(at 154.432 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10Meg"
+			(at 152.4 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "R651")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C7250"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1005T5E"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1% 100ppm/K 0603 100mW"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(label "PT1_RTDINN"
+		(at 152.4 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f7e0c9f7-7277-4169-bcf5-61309533d879")
+	)
+	(label "PT1_BIAS"
+		(at 152.4 100.33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "801f9610-4e8f-45b8-a32e-c45920c9a798")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 254.0 33.02 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5b626ed6-ce68-40dc-89e8-4b0ad362d4f3")
+		(property "Reference" "J621"
+			(at 254.0 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PT1_ELEM"
+			(at 254.0 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C492401"
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "PZ254V-11-02P + 2.54 Short Circuit Cap Closed"
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "XFCN + BOOMELE"
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1x2 2.54 mm header with jumper cap"
+			(at 254.0 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "J621")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PT1_BIAS"
+		(at 248.92 33.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c561da34-d470-4a9f-b093-dece91412b9d")
+	)
+	(label "PT1_REFX"
+		(at 248.92 35.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "cb05d830-bfc0-4dbf-b7e3-67f0d1335f89")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x03")
+		(at 254.0 60.96 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f29806b9-eea2-41df-92ba-9aa83687a316")
+		(property "Reference" "J624"
+			(at 254.0 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PT1_F2_SEL"
+			(at 254.0 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2937625"
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "PZ254V-11-03P + 2.54 Short Circuit Cap Closed"
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "XFCN + BOOMELE"
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1x3 2.54 mm header with jumper cap"
+			(at 254.0 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "J624")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 248.92 58.42 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b0370151-205b-4d60-8a31-377a695fdb90")
+		(property "Reference" "#PWR1901"
+			(at 248.92 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 248.92 62.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 248.92 58.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 248.92 58.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 248.92 58.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "#PWR1901")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PT1_FORCE2"
+		(at 248.92 60.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0647f9df-57cf-4427-ba6d-de4dd346b1f7")
+	)
+	(label "PT1_FORCEP"
+		(at 248.92 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8560e67f-5014-47bd-8a0b-6cbc922e8253")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 152.4 198.12 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "326ab6b3-9eaf-4cf5-9951-bd19c4b38f29")
+		(property "Reference" "R653"
+			(at 154.432 198.12 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10Meg"
+			(at 152.4 198.12 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "R653")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C7250"
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1005T5E"
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1% 100ppm/K 0603 100mW"
+			(at 152.4 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(label "PT2_RTDINN"
+		(at 152.4 194.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7cea1219-a3b3-4815-a424-d30ab57e7fe4")
+	)
+	(label "PT2_BIAS"
+		(at 152.4 201.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7487d785-342e-457f-a1db-874eb4e88572")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 254.0 134.62 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d05987a8-3dd3-4d8d-b9c5-b1ffca7f74ab")
+		(property "Reference" "J626"
+			(at 254.0 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PT2_ELEM"
+			(at 254.0 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C492401"
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "PZ254V-11-02P + 2.54 Short Circuit Cap Closed"
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "XFCN + BOOMELE"
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1x2 2.54 mm header with jumper cap"
+			(at 254.0 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "J626")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PT2_BIAS"
+		(at 248.92 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9d95dd6e-64e9-4c31-9c48-23396dd4373a")
+	)
+	(label "PT2_REFX"
+		(at 248.92 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "243e1573-f40e-4f05-9657-ad9f443740d8")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x03")
+		(at 254.0 162.56 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a773dcd5-b445-4316-a7b7-e4166c1621b6")
+		(property "Reference" "J629"
+			(at 254.0 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PT2_F2_SEL"
+			(at 254.0 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2937625"
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "PZ254V-11-03P + 2.54 Short Circuit Cap Closed"
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "XFCN + BOOMELE"
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "1x3 2.54 mm header with jumper cap"
+			(at 254.0 162.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "J629")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 248.92 160.02 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "25a73e7f-cc4c-43e3-b122-192301d71498")
+		(property "Reference" "#PWR1902"
+			(at 248.92 166.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 248.92 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 248.92 160.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 248.92 160.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 248.92 160.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
+					(reference "#PWR1902")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PT2_FORCE2"
+		(at 248.92 162.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3b5463fb-f449-4f60-9bfc-dec90f88ab29")
+	)
+	(label "PT2_FORCEP"
+		(at 248.92 165.1 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5e58fbf5-8b04-4765-b54d-89185d6cbac9")
+	)
 	(symbol
 		(lib_id "Sensor_Temperature:MAX31865xTP")
 		(at 127 50.8 0)
@@ -2855,7 +4092,7 @@
 				)
 			)
 		)
-		(property "Value" "4.02k"
+		(property "Value" "4.22k"
 			(at 101.6 25.4 90)
 			(effects
 				(font
@@ -2890,7 +4127,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C491130"
+		(property "LCSC" "C860418"
 			(at 101.6 25.4 0)
 			(hide yes)
 			(effects
@@ -2899,7 +4136,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB4021V"
+		(property "MPN" "RT0603BRB074K22L"
 			(at 101.6 25.4 0)
 			(hide yes)
 			(effects
@@ -2908,7 +4145,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Panasonic"
+		(property "Manufacturer" "YAGEO"
 			(at 101.6 25.4 0)
 			(hide yes)
 			(effects
@@ -2917,7 +4154,7 @@
 				)
 			)
 		)
-		(property "Rating" "0.1% 25ppm 0603 100mW thin film"
+		(property "Rating" "0.1% 10ppm 0603 100mW thin film"
 			(at 101.6 25.4 0)
 			(hide yes)
 			(effects
@@ -3409,7 +4646,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10n"
+		(property "Value" "100n"
 			(at 193.675 63.5 0)
 			(effects
 				(font
@@ -3445,7 +4682,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1589"
+		(property "LCSC" "C14663"
 			(at 193.04 60.96 0)
 			(hide yes)
 			(effects
@@ -3454,7 +4691,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B103KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 193.04 60.96 0)
 			(hide yes)
 			(effects
@@ -3463,7 +4700,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "YAGEO"
 			(at 193.04 60.96 0)
 			(hide yes)
 			(effects
@@ -3786,7 +5023,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "ce8da1e8-375b-4cb1-a735-c6b02dd6bb96")
-		(property "Reference" "R642"
+		(property "Reference" "R652"
 			(at 88.392 78.74 90)
 			(effects
 				(font
@@ -3794,7 +5031,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "10Meg"
 			(at 86.36 78.74 90)
 			(effects
 				(font
@@ -3829,7 +5066,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21189"
+		(property "LCSC" "C7250"
 			(at 86.36 78.74 0)
 			(hide yes)
 			(effects
@@ -3838,7 +5075,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF0000T5E"
+		(property "MPN" "0603WAF1005T5E"
 			(at 86.36 78.74 0)
 			(hide yes)
 			(effects
@@ -3856,7 +5093,7 @@
 				)
 			)
 		)
-		(property "Rating" "0603 0 ohm link"
+		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 86.36 78.74 0)
 			(hide yes)
 			(effects
@@ -3868,7 +5105,7 @@
 		(instances
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
-					(reference "R642")
+					(reference "R652")
 					(unit 1)
 				)
 			)
@@ -3880,7 +5117,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "2ba7b048-e446-4f64-93a9-88247aea71b5")
 		(property "Reference" "R643"
 			(at 101.092 78.74 90)
@@ -3890,7 +5127,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "470"
 			(at 99.06 78.74 90)
 			(effects
 				(font
@@ -3925,7 +5162,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21189"
+		(property "LCSC" "C860404"
 			(at 99.06 78.74 0)
 			(hide yes)
 			(effects
@@ -3934,7 +5171,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF0000T5E"
+		(property "MPN" "RT0603BRB07470RL"
 			(at 99.06 78.74 0)
 			(hide yes)
 			(effects
@@ -3943,7 +5180,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 99.06 78.74 0)
 			(hide yes)
 			(effects
@@ -3952,16 +5189,7 @@
 				)
 			)
 		)
-		(property "dnp" "true"
-			(at 99.06 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "0603 0 ohm link"
+		(property "Rating" "0.1% 10ppm 0603 100mW thin film"
 			(at 99.06 78.74 0)
 			(hide yes)
 			(effects
@@ -4229,7 +5457,7 @@
 				)
 			)
 		)
-		(property "Value" "4.02k"
+		(property "Value" "4.22k"
 			(at 101.6 127 90)
 			(effects
 				(font
@@ -4264,7 +5492,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C491130"
+		(property "LCSC" "C860418"
 			(at 101.6 127 0)
 			(hide yes)
 			(effects
@@ -4273,7 +5501,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB4021V"
+		(property "MPN" "RT0603BRB074K22L"
 			(at 101.6 127 0)
 			(hide yes)
 			(effects
@@ -4282,7 +5510,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Panasonic"
+		(property "Manufacturer" "YAGEO"
 			(at 101.6 127 0)
 			(hide yes)
 			(effects
@@ -4291,7 +5519,7 @@
 				)
 			)
 		)
-		(property "Rating" "0.1% 25ppm 0603 100mW thin film"
+		(property "Rating" "0.1% 10ppm 0603 100mW thin film"
 			(at 101.6 127 0)
 			(hide yes)
 			(effects
@@ -4783,7 +6011,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10n"
+		(property "Value" "100n"
 			(at 193.675 165.1 0)
 			(effects
 				(font
@@ -4819,7 +6047,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1589"
+		(property "LCSC" "C14663"
 			(at 193.04 162.56 0)
 			(hide yes)
 			(effects
@@ -4828,7 +6056,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B103KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 193.04 162.56 0)
 			(hide yes)
 			(effects
@@ -4837,7 +6065,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "YAGEO"
 			(at 193.04 162.56 0)
 			(hide yes)
 			(effects
@@ -5160,7 +6388,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "a4531a78-0937-4661-a3fc-e63b2cdb1b2b")
-		(property "Reference" "R647"
+		(property "Reference" "R654"
 			(at 88.392 180.34 90)
 			(effects
 				(font
@@ -5168,7 +6396,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "10Meg"
 			(at 86.36 180.34 90)
 			(effects
 				(font
@@ -5203,7 +6431,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21189"
+		(property "LCSC" "C7250"
 			(at 86.36 180.34 0)
 			(hide yes)
 			(effects
@@ -5212,7 +6440,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF0000T5E"
+		(property "MPN" "0603WAF1005T5E"
 			(at 86.36 180.34 0)
 			(hide yes)
 			(effects
@@ -5230,7 +6458,7 @@
 				)
 			)
 		)
-		(property "Rating" "0603 0 ohm link"
+		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 86.36 180.34 0)
 			(hide yes)
 			(effects
@@ -5242,7 +6470,7 @@
 		(instances
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/3acb68eb-b9be-4d14-8969-415df5e77791"
-					(reference "R647")
+					(reference "R654")
 					(unit 1)
 				)
 			)
@@ -5254,7 +6482,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "ca3e2139-84e4-474c-9c9b-c5a2e30f1081")
 		(property "Reference" "R648"
 			(at 101.092 180.34 90)
@@ -5264,7 +6492,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "470"
 			(at 99.06 180.34 90)
 			(effects
 				(font
@@ -5299,7 +6527,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21189"
+		(property "LCSC" "C860404"
 			(at 99.06 180.34 0)
 			(hide yes)
 			(effects
@@ -5308,7 +6536,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF0000T5E"
+		(property "MPN" "RT0603BRB07470RL"
 			(at 99.06 180.34 0)
 			(hide yes)
 			(effects
@@ -5317,7 +6545,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 99.06 180.34 0)
 			(hide yes)
 			(effects
@@ -5326,16 +6554,7 @@
 				)
 			)
 		)
-		(property "dnp" "true"
-			(at 99.06 180.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "0603 0 ohm link"
+		(property "Rating" "0.1% 10ppm 0603 100mW thin film"
 			(at 99.06 180.34 0)
 			(hide yes)
 			(effects

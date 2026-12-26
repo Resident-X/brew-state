@@ -1,0 +1,26 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T23:03:06.207142Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/fabrication-notes.md
+    - hardware/sunbeam-em7000/main-board/bring-up-provision.md
+    - docs/sunbeam-em7000/controller-io.md
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  Check of the headers, the settings table and the software's row, clause by clause.
+
+  - Set by caps alone: each channel has a 2-pin element header, a 3-pin FORCE2 header and the two 2-pin headers the earlier board had, all at 2.54 mm pitch. The settings table in fabrication-notes.md gives all six settings (PT100 or PT1000, each with two, three or four wires); none needs a soldered part or two caps end to end.
+  - The table alone is enough for the builder: it gives the probe header pin for each wire, the number of caps to buy, the instruction to change the element cap with the power off, and the first setting, a 2-wire PT100 on both channels with four caps a channel fitted by the assembler. The bring-up provision's probe steps point to it, and the back print carries a short line for the settings.
+  - The software's facts, in the in-stream probes' row of controller-io.md: element and wire count are told to the software; the 3-wire bit is set for a 3-wire probe only; the fault test runs about once a second, with the number of states that show nowhere else; a reading below -10 or above 220 degC is a fault; manual fault test timing for a PT1000 with the two times that need it; and the wait after the bias is turned on.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C1
+    type: satisfies

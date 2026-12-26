@@ -2883,7 +2883,7 @@
 				)
 			)
 		)
-		(property "Value" "0.4A"
+		(property "Value" "0.5A"
 			(at 71.12 108.585 90)
 			(effects
 				(font
@@ -2927,7 +2927,7 @@
 				)
 			)
 		)
-		(property "MPN" "SCT520T0.4A250V"
+		(property "MPN" "SCT520T0.5A250V"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(effects

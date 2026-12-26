@@ -1,0 +1,34 @@
+== 1. running
+  module at full load, 20 W at 216 V: 0.426 A; RT301 at 98 degC, 1.69 ohm, 0.31 W
+  this board's 5 V load, 1.08 A: about 0.12 A; RT301 at 73 degC, 2.8 ohm, 0.04 W
+PASS  thermistor rating at full load: 0.43 A against 2 A, 98 degC against 150 degC
+== 2. inrush at the 358 V crest, the module's own path taken as 8.1 ohm (its 40 A typical at 230 Vac)
+  no thermistor: 44.0 A
+  cold, 25 degC                 : 10.00 ohm, peak 19.7 A
+  cold, 20 % low                : 8.00 ohm, peak 22.2 A
+  at 70 degC air                : 3.05 ohm, peak 32.0 A
+  at once after a full-load run : 1.69 ohm, peak 36.4 A
+  the same, 20 % low            : 1.35 ohm, peak 37.7 A
+  I2t with  33 uF in the module (its value is not published): none 0.26, cold 0.12, 70 degC 0.19, after a run 0.22 A2s
+  I2t with  47 uF in the module (its value is not published): none 0.37, cold 0.17, 70 degC 0.27, after a run 0.31 A2s
+  I2t with 100 uF in the module (its value is not published): none 0.79, cold 0.35, 70 degC 0.57, after a run 0.65 A2s
+  F301's melting energy: its curve reads 2.7 A2s at 10 A; its table's Chinese text (10 ms at 1000 %) gives 1.0 A2s and the English text beside it (1 ms) 0.1 A2s; bring-up reads the charge pulse
+PASS  inrush against F301: 0.31 A2s at 47 uF straight after a run, against 1.0 A2s (x3.3); F301's peak-current rating is its 1000 A breaking capacity
+  the thermistor's own inrush rating is a capacitance, 150 uF at 240 V; the module's is not published (22 to 47 uF is usual at 20 W), so the bring-up reading of the charge pulse settles it
+== 3. a short inside the module, RT301 alone limiting (peak, 358 V)
+  cold, 25 degC                 : 10.00 ohm, 36 A
+  70 degC                       : 3.05 ohm, 117 A
+  running temperature 98 degC   : 1.69 ohm, 212 A
+  the same, 20 % low            : 1.35 ohm, 265 A
+PASS  F301 breaks it: 265 A at most against 1000 A (x3.8)
+  without RT301, outlet 9 m from a 6 kA switchboard (2.5 mm2 cable, 1.5 m of 1.0 mm2 cord, assumed): 1019 A rms
+  without RT301, outlet 3 m from a 6 kA switchboard (2.5 mm2 cable, 1.5 m of 1.0 mm2 cord, assumed): 1673 A rms
+  a short on LINE_BR between F301 and RT301 is not limited by RT301; that net is bare copper on this board
+== 4. heat given to its neighbours at full load (estimate)
+  RV101 3.8 mm from the body, pads 11.3 mm apart: through the board (half the heat) 4.6 K, through the air 6.7 K, radiated 1.9 K
+PASS  RV101 in RT301's heat: 83 degC against 85 degC with the module at its full 20 W; 72 degC at this board's own load
+  F301  10.5 mm from the body, pads 14.2 mm apart: through the board (half the heat) 2.9 K, through the air 0.0 K, radiated 2.7 K
+PASS  F301 in RT301's heat: 76 degC against 125 degC with the module at its full 20 W; 71 degC at this board's own load
+  not in these figures: each part's own loss and the warmth of the load-current copper (bring-up row M18)
+
+SUMMARY: 0 failing []

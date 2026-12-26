@@ -27,8 +27,9 @@
 (3) reset supervisor TLV803S on +3V3
     threshold 2.87 to 2.99 V falling (2.93 typical, +40 mV hysteresis typical: release 2.97 typical); regulator output at least 3.200 V: margin 0.21 V (no spurious reset)
     HX711 DVDD (Avia pin table)                      minimum 2.60 V: threshold window +0.27 to +0.39 V from it
-    oscillator Y601 and MAX31865 in the E records    minimum 2.97 V: threshold window -0.10 to +0.02 V from it
+    oscillator Y601 in the E records                 minimum 2.97 V: threshold window -0.10 to +0.02 V from it
     AMC131M02 DVDD (SBASA56 6.4)                     minimum 3.00 V: threshold window -0.13 to -0.01 V from it
+    MAX31865 VDD and DVDD (19-6478 Rev 3 p.2)        minimum 3.00 V: threshold window -0.13 to -0.01 V from it
     controller: BOR3 falling 2.54 to 2.68 V, PVD6 falling 2.69 to 2.83 V (DS12110 Table 116): the supervisor's lowest trip 2.87 V is 0.04 V above PVD6's highest 2.83 V, so reset asserts before BOR3 acts and before the controller leaves the PVD6 range
     window not covered for a load of 3.0 V minimum: a rail in 2.87 to 3.00 V is not reset on a part at the window's low end (up to 0.13 V). A 3.08 V-class threshold (MAX803 T grade, its sheet not read here) would put the window's top within a tenth of a volt of the regulator's lowest output 3.200 V and risk a reset on a load-step dip; the 2.93 V grade keeps 0.21 V
     reset timing: asserted while VDD < VIT- and for 120 to 280 ms after VDD >= VIT- + 0.2 V; with the controller's NRST pull-up and C418 the release adds at most 7.6 ms (circuit-proof.md, Reset row)
@@ -48,14 +49,12 @@
     clamp: level 4 15 kV air and 8 kV contact in the features (Table 1 prints 15 kV contact: contradiction, either meets level 4); VCL 12 V at 1 A and 17 V at 5 A (8/20 us); 3.5 pF maximum
     residue at PA11 and PA12: the clamp's own table gives 17 V at 5 A, against the controller's 6 V DC limit (4 V with VDD absent): 11 V over; the controller sheet states no pulse withstand, so the residue is not bounded by it
     8 kV contact through 330 ohm is 24 A: DS4260 2.1 gives 31.2 V with pin 5 open, about 23.0 V with D402 on the VBUS node (b_usb_power.py (e)); the 8/20 us table figure does not cover 24 A at 1 ns
-(6) pump triac clamps (D701, D711: Littelfuse SMCJ400CA across each triac, MT2 to NEUTRAL) and module inrush thermistor RT301, not fitted
+(6) pump triac clamps (D701, D711: Littelfuse SMCJ400CA across each triac, MT2 to NEUTRAL)
     idle: the 358 V crest of the supply is 0.895 of the 400 V stand-off and 1.25 times under the 447 V minimum breakdown; the clamp conducts from 316 V rms and leaks 1 uA at most at the stand-off
     turn-off kick at 45 mA, hot: (494 + (648 - 494) x 0.045 / 2.3) x 1.06 = 527 V; opto-triac 600 V is 1.14 times it, triac 800 V is 1.52 times it
-    surge through the coil's capacitance at 0.45 A, hot (interpolated between the 1 mA and 2.3 A points): (494 + (648 - 494) x 0.45 / 2.3) x 1.06 = 556 V; opto-triac 600 V is 1.08 times it
+    surge through the coil's capacitance at 0.50 A, hot (interpolated between the 1 mA and 2.3 A points): (494 + (648 - 494) x 0.50 / 2.3) x 1.06 = 559 V; opto-triac 600 V is 1.07 times it
     dissipation, the kick energy 50 times a second: 0.05 W (coffee, 1.5 H at 35 mA), 0.11 W (steam, 3.7 H), 0.43 W at the bound (8.5 H at 45 mA, 8.6 mJ); the coil inductance, iron loss and series diode are unmeasured
     entry varistor alone, a mains surge at the pump parts before the clamp: the triac's VDRM is 800 V and the opto-triac driver's (U701, U711) is 600 V, on the same MT2 node through 400 ohm
-    1 kV, clamp 800 to 805 V: triac 800 V over by 0 to 5 V; opto-triac 600 V over by 200 to 205 V
-    2 kV, clamp 867 to 887 V: triac 800 V over by 67 to 87 V; opto-triac 600 V over by 267 to 287 V
-    thermistor NTC10D-9: module 40 A typical at 230 Vac implies 8.1 ohm; at 358 V crest 44.0 A bare, 19.7 A with 10 ohm added (-55 %)
-    steady state: 0.46 ohm residual at 0.4 A (typical, 230 Vac) is 0.18 V and 0.07 W; the sheet's 2 A maximum steady current is 5x the module's 0.4 A; its 150 uF limit at 240 V against the module's input capacitance, which the module sheet does not state
-    link position: 1206 0 ohm chip rated 2 A with 10 A overload (UNI-ROYAL sheet, duration not stated) against 40 A typical inrush: a wire link is drawn instead
+    1 kV, RV101 at 812 V alone to 881 V on the mains crest (A_surge.py): triac 800 V over by 12 to 81 V; opto-triac 600 V over by 212 to 281 V
+    2 kV, RV101 at 954 to 983 V: triac 800 V over by 154 to 183 V; opto-triac 600 V over by 354 to 383 V
+    the module's inrush thermistor RT301 is worked in b_inrush_thermistor.py

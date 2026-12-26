@@ -133,9 +133,9 @@ check("gate fuse opens every gate-loop fault within 120 s", i_min >= 2.0 * 0.05 
       "smallest fault current %.3f A rms = x%.2f of 50 mA, x%.2f of its 47 mA at 70 degC (maker's curve 94 %%): the LTC2410TSK sheet's 200 %% point opens within 120 s, 400 %% within 1 s" % (i_min, i_min / 0.05, i_min / 0.047))
 print("   no flame: the CRCW-HP sheet's needle flame test (IEC 60695-11-5, 10 s) gives no burning after 30 s; the resistors carry at most the powers above, for at most 120 s (the fuse) at the low end and until the fuse or the film opens (milliseconds to a second at 4x the fuse) at the high end")
 print("   the opto-triac detector in this fault is over its dissipation rating in every full-wave case, so it may fail (open or short) first; either way the fuse ends the gate-loop current within 120 s")
-print("   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x%.2f; interpolated surge node 556 V (0.45 A, hot) = x%.2f; clamp 648 V at 2.3 A = x%.2f; entry varistor RV101 alone 775 V at 50 A = x%.2f, 800 to 890 V (1 to 2 kV surges, extrapolated) = x%.2f to x%.2f" % (600 / 527, 600 / 556, 600 / 648, 600 / 775, 600 / 800, 600 / 890))
-print("   against the triac's VDRM 800 V (T835-800B): 527 V = x%.2f; 556 V = x%.2f; 648 V = x%.2f" % (800 / 527, 800 / 556, 800 / 648))
-print("   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / %.0f ohm = %.2f to %.2f A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)" % (R_G * (1 - TOL_G), 800 / (R_G * (1 - TOL_G)), 890 / (R_G * (1 - TOL_G))))
+print("   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x%.2f; interpolated surge node 559 V (0.50 A, hot) = x%.2f; clamp 648 V at 2.3 A = x%.2f; entry varistor RV101 alone 812 to 983 V (1 to 2 kV surges, alone and on the mains crest, A_surge.py) = x%.2f to x%.2f" % (600 / 527, 600 / 559, 600 / 648, 600 / 812, 600 / 983))
+print("   against the triac's VDRM 800 V (T835-800B): 527 V = x%.2f; 559 V = x%.2f; 648 V = x%.2f" % (800 / 527, 800 / 559, 800 / 648))
+print("   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (812 to 983 V) / %.0f ohm = %.2f to %.2f A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)" % (R_G * (1 - TOL_G), 812 / (R_G * (1 - TOL_G)), 983 / (R_G * (1 - TOL_G))))
 print("   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; MOC3052M holding current 540 uA typical, so the opto-triac drops out once the triac conducts")
 
 # ---------------------------------------------------------------- 3. pump triac current and junction temperature
@@ -345,12 +345,12 @@ print("   high level: %.3f V vs VIH min %.3f V (pin leakage 350 nA and the clamp
 # ---------------------------------------------------------------- 12. fuses
 print("\n== 12. branch fuses (SETfuse SCT520 family, document V1.0 2024-2026; derating curve read at 70 degC)")
 K70 = 0.92                           # temperature derating plot: ~100 % at 23 degC falling to ~82 % at 125 degC; ~92 % at 70 degC, 'for reference only'
-fuses = (("coffee pump F701", 0.46, 0.8, 0.96), ("steam pump F711", 0.19, 0.5, 0.14), ("valve pair F731", 0.203, 0.4, 0.06))
+fuses = (("coffee pump F701", 0.46, 0.8, 0.96), ("steam pump F711", 0.19, 0.5, 0.14), ("valve pair F731", 0.203, 0.5, 0.14))
 for nm, i_run, i_n, i2t in fuses:
     cap = i_n * K70
     check("fuse %s" % nm, cap >= i_run, "In %.2f A x %.2f = %.3f A at 70 degC vs %.3f A (%.0f %% of capacity); 2.1 In = %.2f A opens within 30 min; melting I2t at 10 In = %.2f A2s; 4 In = %.1f A for 0.095..5 s"
           % (i_n, K70, cap, i_run, 100 * i_run / cap, 2.1 * i_n, i2t, 4 * i_n))
-print("   holder Schurter OGN 500 VAC (VDE) / 500 VAC/VDC (UL/CSA), 16 A: fuses at 0.4-0.8 A are 2.5-5 %% of it; 500 V vs the 253 V span top: x%.2f; the 250 VAC cartridges are the owner-accepted c2" % (500 / 253))
+print("   holder Schurter OGN 500 VAC (VDE) / 500 VAC/VDC (UL/CSA), 16 A: fuses at 0.5-0.8 A are 3-5 %% of it; 500 V vs the 253 V span top: x%.2f; the 250 VAC cartridges are the owner-accepted c2" % (500 / 253))
 
 # ---------------------------------------------------------------- 12b. gauge supply capacitor
 print("\n== 12b. C792 47 uF 16 V aluminium electrolytic (KNSCHA RST47UF16V034): the gauge driver asks 22 uF against latch-up (connector-pinouts.md, from the VID6608 datasheet rev 1)")
@@ -382,7 +382,7 @@ PTC = {"MF-NSMF012-2": (0.12, 0.08, 0.29, 1.35, 8.5, 30.0, 10.0, 0.2),
        "MF-NSMF020-2": (0.20, 0.12, 0.46, 0.60, 2.6, 24.0, 10.0, 0.6)}
 V_OVP = 6.75                         # IRM-20-5 over-voltage trip, upper end (circuit-proof.md, +5V over-voltage row)
 R_WIRE = 0.1                         # contact and cable allowance in the short, ohm (assumed)
-I_REST = 1.07                        # +5V load of everything else on the rail, A (circuit-proof.md, rail loads: 3.3 V total plus the record's 0.5 A)
+I_REST = 1.08                        # +5V load of everything else on the rail, A (circuit-proof.md, rail loads: 3.3 V total plus the record's 0.5 A)
 I_LIM = (4.2, 6.4)                   # IRM-20-5 overload protection, 105 % .. 160 % of 4 A (IRM-20-SPEC): constant current limiting, automatic recovery
 SAG_OK = 3.4 + 0.35                  # +5V needed to hold the +3V3 regulator in regulation (LT1963A dropout 0.35 V at 3.4 V out)
 feeds = (("F525", "J520 flow meter", "MF-NSMF012-2", 0.015, "record: flow meter 15 mA"),

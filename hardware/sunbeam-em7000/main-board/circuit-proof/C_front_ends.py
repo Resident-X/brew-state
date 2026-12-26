@@ -120,7 +120,7 @@ print("\n== PINV-1 / clamp leakage: steering clamp of each analogue divider node
 # Typical reverse current read off the maker's curves (the sheets print one maximum only, at 25 V and 25 degC), values +/- a factor of two from reading a log plot:
 #  BAT54W series, Nexperia Rev. 3 (20 Nov 2012) Fig. 2: 25 degC 0.25 uA at 0.5 V and 0.45 uA at 3 V; 85 degC 19 uA at 0.5 V and 26 uA at 3 V (maximum: 2 uA at 25 V, 25 degC)
 #  BAS70-04L, onsemi Rev. 15 (September 2026) Fig. 2: 25 degC 0.0015 uA at 0.5 V and 0.0022 uA at 3 V; 85 degC 0.22 uA at 0.5 V and 0.30 uA at 3 V (maximum: 0.1 uA at 50 V, 25 degC)
-#  BAS70W-04, Jiangsu Changjing (JCET) E, Oct 2015 (the part fitted at D532 D533 D534, SOT-323, C77309), Typical Characteristics, Reverse Characteristics (page 2; the curves start at 1 V, so the 1 V reading stands for 0.5 V, which is higher than the true value): 25 degC 0.010 uA at 0.5 V and 0.013 uA at 3 V; 100 degC 1.5 uA at 0.5 V and 1.7 uA at 3 V (maximum: 100 nA at 50 V, 25 degC; VF 410 mV maximum at 1 mA)
+#  BAS70W-04, Jiangsu Changjing (JCET) E, Oct 2015 (the part fitted at D502 D504 D506 D532 D533 D534, SOT-323, C77309), Typical Characteristics, Reverse Characteristics (page 2; the curves start at 1 V, so the 1 V reading stands for 0.5 V, which is higher than the true value): 25 degC 0.010 uA at 0.5 V and 0.013 uA at 3 V; 100 degC 1.5 uA at 0.5 V and 1.7 uA at 3 V (maximum: 100 nA at 50 V, 25 degC; VF 410 mV maximum at 1 mA)
 CURVES = {"BAT54SW": {0.5: (0.25e-6, 19e-6), 3.0: (0.45e-6, 26e-6)}, "BAS70-04LT1G": {0.5: (0.0015e-6, 0.22e-6), 3.0: (0.0022e-6, 0.30e-6)},
           "BAS70W-04-CJ": {0.5: (0.010e-6, 1.5e-6), 3.0: (0.013e-6, 1.7e-6)}}
 T_HOT = {"BAT54SW": 85.0, "BAS70-04LT1G": 85.0, "BAS70W-04-CJ": 100.0}   # the temperature of each maker's upper curve
@@ -168,7 +168,8 @@ check("clamp holds the converter pin under 4.0 V with +3V3A at 3.4 V", 3.4 + 0.4
 print("\n== thermistor front end: temperature error of the front end alone")
 RD = val(S1, "R501")
 RSER = val(S1, "R502")
-ILEAK = 2e-6 + 0.1e-6 + 0.25e-6   # BAT54SW IR max 2 uA (VR 25 V, 25 degC; Nexperia BAT54W series Rev. 3 Table 7, the figure the BAT54S sheet states too), TVS IRM max 100 nA (VRWM 5 V), pad leakage 250 nA (DS12110 Table 50)
+I_CLAMP_70 = 2 * i_rev("BAS70W-04-CJ", 3.0, 70.0)   # D502 D504 D506: twice the maker's typical curve at 70 degC, one diode of the pair, nothing taken off for the other
+ILEAK = I_CLAMP_70 + 0.1e-6 + 0.25e-6   # clamp, TVS IRM max 100 nA (VRWM 5 V), pad leakage 250 nA (DS12110 Table 50)
 VDD = 3.3
 R25 = 100e3   # consistent with the three measured values 95.8..98.3 kOhm at 25.4 degC (connector-pinouts.md)
 T25 = 298.15
@@ -186,6 +187,7 @@ def t_of(rn, beta):
 for t in (85.0, 90.0):
     print("  beta implied by R_NTC(%.0f degC) = 10 kOhm and R25 = 100 kOhm: %.0f K" % (t, math.log(10) / (1 / (t + 273.15) - 1 / T25) * -1))
 worst = {}
+print("  leakage taken: clamp %.2f uA (twice the BAS70W-04 curve at 70 degC), TVS 0.10 uA, pad 0.25 uA: %.2f uA" % (I_CLAMP_70 * 1e6, ILEAK * 1e6))
 
 
 def front_error(tc, beta, rd_factor, ileak):
@@ -212,6 +214,17 @@ for lab, hi, lo in (("1 % 100 ppm/K divider (C25804)", R_HI, R_LO), ("0.1 % 25 p
 print("  ADC offset and gain error are typical only in Table 78 / Table 176 (rev V: EO +-10 LSB, EG +-15 LSB); not a bound, so not in the sum:")
 dvdt = VDD / 4 * 3950 / (88 + 273.15) ** 2
 print("   25 LSB typ = %.2f mV = %.3f degC at 88 degC, beta 3950 K" % (25 * 3.3 / 65536 * 1e3, 25 * 3.3 / 65536 / dvdt))
+print("  a broken sensor wire: the node rises to +3V3A less the leakage through R501 and R502 (11 kOhm), and the firmware takes a reading under -10 degC as a broken wire")
+I_MAX_25 = 0.1e-6     # the maker's one maximum: 100 nA at 50 V and 25 degC
+for part, tc in (("BAS70W-04-CJ", 70.0), ("BAS70W-04-CJ", 85.0), ("BAT54SW", 85.0)):
+    ratio = i_rev(part, 3.0, tc) / i_rev(part, 3.0, 25.0)
+    for how, leak in (("maker's typical curve", i_rev(part, 3.0, tc)), ("twice the curve", 2 * i_rev(part, 3.0, tc)),
+                      ("the 25 degC maximum scaled by the curve", I_MAX_25 * ratio if part == "BAS70W-04-CJ" else 2e-6 * ratio)):
+        v = max(VDD - (leak + 0.35e-6) * (RD + RSER) * R_HI, 0.05)
+        reads = max(t_of(RD * v / (VDD - v), beta) for beta in (3838.0, 3950.0, 4097.0, 4300.0))
+        print("   %-12s at %.0f degC, %-41s %6.2f uA, reads %5.0f degC or colder (beta 3838 to 4300 K)" % (part, tc, how + ":", leak * 1e6, reads))
+        if part == "BAS70W-04-CJ" and "25 degC" not in how:
+            check("broken wire reads under -10 degC at %.0f degC, %s" % (tc, how), reads < -10.0)
 print("  This row does not close: beta and the element tolerance are pending in the records; the ADC accuracy is typical only.")
 
 # ================================================================= flow input
@@ -263,6 +276,26 @@ for vdd in (3.0, 3.3, 3.6):
     need = 0.1 * vdd
     print("  VDD %.1f V: sensor pulls low (0.4 V) through Rs: controller pin sees %.3f V; VIL(max) 0.3 VDD = %.3f V; margin %.3f V vs noise margin 0.1 VDD = %.3f V" % (vdd, vlow_ctrl, 0.3 * vdd, margin, need))
     check("low-level noise margin at VDD %.1f V" % vdd, margin >= need)
+
+# ================================================================= display port
+print("\n== display port J522: R527 in the controller's send line, R528 in its receive line (3.3 V serial, PB6 and PB7)")
+RAIL_TOP = 3.4                                  # LT1963A-3.3 output maximum
+rtx, rrx = val(S2, "R527"), val(S2, "R528")
+i_short = RAIL_TOP / (rtx * R_LO)
+print("  send lead shorted to ground, %.1f V rail, R527 at %.1f Ohm, the pin's own resistance taken as none: %.1f mA against the pin's 20 mA, %.0f mW in R527 against 100 mW" % (RAIL_TOP, rtx * R_LO, i_short * 1e3, i_short * RAIL_TOP * 1e3))
+check("display send lead shorted to ground: pin under 20 mA", i_short < 20e-3)
+check("display send lead shorted to ground: R527 inside 100 mW", i_short * RAIL_TOP < 100e-3)
+for vdd in (3.2, 3.4):
+    il = (vdd - 0.4) / (rp * R_LO)
+    low = 0.4 + il * rtx * R_HI                  # DS12110 Table 61: VOL 0.4 V at most at 8 mA; the 2.2 k pull-up is on the controller side, so the display's end carries only its input leakage
+    print("  %.1f V rail: controller sends low at %.2f V at most, with %.1f mA from the pull-up it stands beside; at the display, 1 uA of input leakage through R527 adds %.1f mV: %.2f V against 0.8 V (TTL) and %.2f V (0.3 VDD); high at least %.2f V against 2.0 V (TTL) and %.2f V (0.7 VDD)"
+          % (vdd, 0.4, il * 1e3, 1e-6 * rtx * R_HI * 1e3, 0.4 + 1e-6 * rtx * R_HI, 0.3 * vdd, vdd - 0.4 - 1e-6 * rtx * R_HI, 0.7 * vdd))
+    rx_low = 0.4 + (vdd - 0.4) / (rp * R_LO) * rrx * R_HI
+    print("  %.1f V rail: display sends low (0.4 V) through R528 against its 2.2 k pull-up: pin at %.2f V against %.2f V (0.3 VDD), margin %.2f V" % (vdd, rx_low, 0.3 * vdd, 0.3 * vdd - rx_low))
+    check("display receive low level at %.1f V" % vdd, rx_low < 0.3 * vdd)
+tau_tx = rtx * R_HI * 400e-12
+print("  edge at the display with 400 pF of lead: time constant %.0f ns, settled to 1 %% in %.2f us against the 8.7 us bit of 115200 baud" % (tau_tx * 1e9, 4.6 * tau_tx * 1e6))
+check("display edge settles inside a tenth of a 115200 baud bit", 4.6 * tau_tx < 0.87e-6)
 
 # ================================================================= PTC feeds
 print("\n== short-safe 3.3 V feeds: Bourns MF-NSMF012-2 (Rev. V 07/17)")

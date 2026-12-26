@@ -4,7 +4,7 @@ collector current.  Run: python3 -I E_zc_stress.py
 Sources: UNI-ROYAL High-Power Thick Film Chip Resistors HP series sheet, p.14 and the performance table on p.15 (HP12, 2512, the HP122WF5902T4E at 59 kohm: 2 W at 70 degC,
 max working voltage 300 V, max overload voltage 500 V, derating to 0 at 155 degC, 100 ppm/K for R above 50 mohm on the sheet and 75 ppm/K on the catalogue's line for this part, 1 % tolerance;
 the sheet's 100 ppm/K is used, the larger), Lite-On LTV-814 series BNS-OD-C131/A4 p.8-9 (IF +/-50 mA, P 70 mW, VF 1.4 V max at 20 mA, CTR 20-300 % at IF = +/-1 mA and VCE = 5 V, IC 0.2-3 mA at IF = 1 mA),
-constraints record (216-253 V ac, 50 Hz, air 70 degC; entry varistor 775 V at 50 A).
+constraints record (216-253 V ac, 50 Hz, air 70 degC; entry varistor at most 983 V, A_surge.py).
 """
 import math
 R_NOM = 59e3
@@ -27,7 +27,7 @@ p_hi = (253.0 / 2) ** 2 / r_lo
 print(f"worst resistor: {v_each:.1f} V rms against {V_WORK:.0f} V max working: {100*v_each/V_WORK:.1f} %; power {p_hi*1e3:.0f} mW against {P_RATED_W*1e3:.0f} mW at 70 degC air ({100*p_hi/P_RATED_W:.1f} %); derating policy resistor power share {POWER_SHARE}: limit {POWER_SHARE*P_RATED_W*1e3:.0f} mW, used {100*p_hi/(POWER_SHARE*P_RATED_W):.1f} % of it")
 print(f"  derating curve: rating 100 % up to 70 degC; the 70 degC air figure is the curve's flat end, so no derating applies at 70 degC (it applies above 70 degC to 0 at 155 degC)")
 print(f"  one resistor shorted: the other carries {253.0:.0f} V rms: {100*253.0/V_WORK:.0f} % of {V_WORK:.0f} V (within the working figure; its power {253.0**2/r_lo*1e3:.0f} mW against {P_RATED_W*1e3:.0f} mW, {100*253.0**2/r_lo/P_RATED_W:.0f} %, {100*253.0**2/r_lo/(POWER_SHARE*P_RATED_W):.0f} % of the derated {POWER_SHARE*P_RATED_W*1e3:.0f} mW)")
-print(f"  entry varistor clamp 775 V across the pair: {775/2:.0f} V each against {V_OVERLOAD:.0f} V max overload voltage (the sheet's short-time overload test applies 2.5 x the rated voltage for 5 s, p.6); the maker states no microsecond surge rating")
+print(f"  entry varistor clamp 983 V (2 kV surge on the mains crest) across the pair: {983/2:.0f} V each against {V_OVERLOAD:.0f} V max overload voltage (the sheet's short-time overload test applies 2.5 x the rated voltage for 5 s, p.6); the maker states no microsecond surge rating")
 print(f"  LED: peak {max((253*math.sqrt(2)-VF_TYP)/(2*r_lo),0)*1e3:.2f} mA against 50 mA (IF abs max): {100*((253*math.sqrt(2)-VF_TYP)/(2*r_lo))/50e-3:.1f} %; LED power peak {VF_MAX*(253*math.sqrt(2)-VF_TYP)/(2*r_lo)*1e3:.1f} mW against 70 mW")
 i_min = (216 * math.sqrt(2) - VF_MAX) / (2 * r_hi)
 print(f"LED peak current at the lowest supply, resistors high, VF max: {i_min*1e3:.3f} mA, against 1.0 mA, the one current at which the sheet states a collector current (IC >= 0.2 mA at CTR 20 %): {i_min/1e-3:.2f}x")

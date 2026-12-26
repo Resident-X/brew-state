@@ -18,6 +18,7 @@ alter C203 = 94.8n
 alter C205 = 94.8n
 alter C202 = 240n
 alter C204 = 240n
+alter CR202 = 12.65n
 run
 meas tran vpeakA MAX v(POL_GATE_A) FROM=0.117999000 TO=0.118100000
 meas tran gminA MIN v(POL_GATE_A) FROM=0.112000000 TO=0.117999000

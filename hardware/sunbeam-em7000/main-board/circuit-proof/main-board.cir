@@ -19,7 +19,7 @@ U301 __U301
 U401 __U401
 TP407 __TP407
 TP408 __TP408
-R402 /Controller/DBG_VTREF /Controller/+3V3_DBG 1k
+R402 /Controller/DBG_VTREF /Controller/+3V3_DBG 220
 C407 +3V3 GND 4.7u
 C406 +3V3 GND 100n
 C405 +3V3 GND 100n
@@ -121,7 +121,7 @@ R545 /Flow__pressure_and_spare_analogue_inputs/FLOW_BUF /FLOW_IN 220
 R529 /BREW_SCL +3V3 2.2k
 J522 __J522
 D525 __D525
-R527 /Flow__pressure_and_spare_analogue_inputs/BREW_SCL_X /BREW_SCL 100
+R527 /Flow__pressure_and_spare_analogue_inputs/BREW_SCL_X /BREW_SCL 220
 R530 /BREW_SDA +3V3 2.2k
 R528 /Flow__pressure_and_spare_analogue_inputs/BREW_SDA_X /BREW_SDA 100
 D526 __D526
@@ -176,85 +176,86 @@ F570 __F570
 C570 /CURR1_AN GND 47n
 R571 /Current_sensing_inputs/CURR1_DIV GND 20k
 R572 /Current_sensing_inputs/CURR1_DIV GND DNP
-F101 __F101
-J110 __J110
-FID1 __FID1
-FID3 __FID3
-FID2 __FID2
-J101 __J101
-J102 __J102
-R105 __R105
-H3 __H3
-H4 __H4
-J103 __J103
-H1 __H1
-H2 __H2
 R104 /Mains_entry_and_load_feed/DISCH_B /NEUTRAL 1Meg
 C101 /LINE /NEUTRAL 100nF_X2
-J108 __J108
-J109 __J109
-H5 __H5
-H6 __H6
 R103 /LINE /Mains_entry_and_load_feed/DISCH_B 1Meg
-RV101 /LINE /NEUTRAL 14D471K
 R101 /LINE /Mains_entry_and_load_feed/DISCH_A 1Meg
 R102 /Mains_entry_and_load_feed/DISCH_A /NEUTRAL 1Meg
+J102 __J102
+F101 __F101
+J110 __J110
+FID2 __FID2
+FID1 __FID1
+H2 __H2
+J101 __J101
+J103 __J103
+H1 __H1
+H3 __H3
+R105 __R105
+H4 __H4
+J109 __J109
+J108 __J108
+RV101 /LINE /NEUTRAL TMOV14RP300E
 J106 __J106
 J107 __J107
+H6 __H6
+H5 __H5
+FID3 __FID3
 R207 /POL_OUT /Interlock/POL_IN 1k
 C201 +5V GND 100n
-C202 /Interlock/POL_BUF /Interlock/POL_NODE_A 330n
 R208 /Interlock/POL_INV GND 100k
 R201 /Interlock/POL_IN GND 100k
-R202 /Interlock/POL_IN GND 100k
+R202 /Interlock/POL_IN GND 10n
 C206 +5V GND 100n
 U203 __U203
 U201 __U201
-R203 /Interlock/POL_GATE_A GND 270k
 Q202 __Q202
 Q201 __Q201
-Z202 __Z202
-R204 /Interlock/POL_GATE_B GND 270k
-C205 /Interlock/POL_GATE_B GND 100n
-D202 __D202
-C203 /Interlock/POL_GATE_A GND 100n
+TP207 __TP207
 TP201 __TP201
-TP204 __TP204
-R205 /Interlock/POL_NODE_A GND 100k
-D201 __D201
+C205 /Interlock/POL_GATE_B GND 100n
 TP202 __TP202
+R204 /Interlock/POL_GATE_B GND 270k
+R203 /Interlock/POL_GATE_A GND 270k
+C203 /Interlock/POL_GATE_A GND 100n
+C202 /Interlock/POL_BUF /Interlock/POL_NODE_A 330n
+D201 __D201
+R205 /Interlock/POL_NODE_A GND 100k
+TP204 __TP204
 R206 /Interlock/POL_NODE_B GND 100k
 C204 /Interlock/POL_BUF /Interlock/POL_NODE_B 330n
+D202 __D202
 D204 __D204
 D203 __D203
-Z201 __Z201
+Z202 __Z202
 D205 __D205
 D206 __D206
+Z201 __Z201
 K201 __K201
 TP205 __TP205
 TP206 __TP206
-F701 __F701
-F702 __F702
-R705 /Pump_drives/PUMP_C_GATE_R /Pump_drives/PUMP_C_GATE_R2 270
-R704 /Pump_drives/PUMP_C_MT2 /Pump_drives/PUMP_C_GATE_R 270
-T701 __T701
-D701 __D701
+F711 __F711
+T711 __T711
+D711 __D711
+F712 __F712
+R715 /Pump_drives/PUMP_S_GATE_R /Pump_drives/PUMP_S_GATE_R2 270
+R714 /Pump_drives/PUMP_S_MT2 /Pump_drives/PUMP_S_GATE_R 270
+R701 /PUMP_C_GATE /Pump_drives/PUMP_C_GATE_G 100
 R712 /Pump_drives/PUMP_S_GATE_G GND 100k
 Q711 __Q711
-U711 __U711
-R711 /PUMP_S_GATE /Pump_drives/PUMP_S_GATE_G 100
-R713 +5V /Pump_drives/PUMP_S_LED_A 180
-R715 /Pump_drives/PUMP_S_GATE_R /Pump_drives/PUMP_S_GATE_R2 270
-T711 __T711
-F711 __F711
-F712 __F712
-D711 __D711
-R714 /Pump_drives/PUMP_S_MT2 /Pump_drives/PUMP_S_GATE_R 270
-U701 __U701
 R702 /Pump_drives/PUMP_C_GATE_G GND 100k
 Q701 __Q701
+R711 /PUMP_S_GATE /Pump_drives/PUMP_S_GATE_G 100
+T701 __T701
+D701 __D701
+R705 /Pump_drives/PUMP_C_GATE_R /Pump_drives/PUMP_C_GATE_R2 270
+R704 /Pump_drives/PUMP_C_MT2 /Pump_drives/PUMP_C_GATE_R 270
+F701 __F701
+U701 __U701
+F702 __F702
+U711 __U711
 R703 +5V /Pump_drives/PUMP_C_LED_A 180
-R701 /PUMP_C_GATE /Pump_drives/PUMP_C_GATE_G 100
+R713 +5V /Pump_drives/PUMP_S_LED_A 180
 D741 __D741
 R742 /Valve_drives/VALVE_3W_G GND 100k
 R741 /VALVE_3W_DRV /Valve_drives/VALVE_3W_G 100
@@ -282,10 +283,10 @@ TP772 __TP772
 Q761 __Q761
 R764 /Heater_LED_drive_and_wall_board_header/MAINS_PRES_C_J /MAINS_PRES_C 27k
 R774 /Heater_LED_drive_and_wall_board_header/MAINS_PRES_S_J /MAINS_PRES_S 27k
+J761 __J761
+R765 /MAINS_PRES_C GND 82k
 R775 /MAINS_PRES_S GND 82k
 TP761 __TP761
-R765 /MAINS_PRES_C GND 82k
-J761 __J761
 R802 /Gauge_drive/GAUGE_STEP1_IN GND 10k
 TP794 __TP794
 R801 /Gauge_drive/GAUGE_RST_IN GND 10k
@@ -368,104 +369,114 @@ J862 __J862
 J861 __J861
 D861 __D861
 C862 /KNOB_STEAM GND 100n
-R604 /Supply_voltage_and_current_measurement/VMEAS_DIV /Supply_voltage_and_current_measurement/AMC_HGND 750
 R605 /Supply_voltage_and_current_measurement/VMEAS_DIV /Supply_voltage_and_current_measurement/AMC_AIN1P 49.9
 R606 /Supply_voltage_and_current_measurement/AMC_AIN1N /Supply_voltage_and_current_measurement/AMC_HGND 49.9
-C601 /Supply_voltage_and_current_measurement/AMC_AIN1P /Supply_voltage_and_current_measurement/AMC_AIN1N 4.7n
-F601 __F601
-F602 __F602
 C604 /Supply_voltage_and_current_measurement/AMC_DCDC_OUT /Supply_voltage_and_current_measurement/AMC_DCDC_HGND 1n
 C603 /Supply_voltage_and_current_measurement/AMC_DCDC_OUT /Supply_voltage_and_current_measurement/AMC_DCDC_HGND 1u
 C605 /Supply_voltage_and_current_measurement/AMC_HLDO_IN /Supply_voltage_and_current_measurement/AMC_HGND 100n
-C606 /Supply_voltage_and_current_measurement/AMC_HLDO_IN /Supply_voltage_and_current_measurement/AMC_HGND 1n
+C601 /Supply_voltage_and_current_measurement/AMC_AIN1P /Supply_voltage_and_current_measurement/AMC_AIN1N 4.7n
 C607 /Supply_voltage_and_current_measurement/AMC_HLDO_OUT /Supply_voltage_and_current_measurement/AMC_HGND 100n
+C606 /Supply_voltage_and_current_measurement/AMC_HLDO_IN /Supply_voltage_and_current_measurement/AMC_HGND 1n
 C608 /Supply_voltage_and_current_measurement/AMC_HLDO_OUT /Supply_voltage_and_current_measurement/AMC_HGND 1n
-R609 /Supply_voltage_and_current_measurement/AMC_CLK_OUT /Supply_voltage_and_current_measurement/AMC_CLKIN 33
-R613 /Supply_voltage_and_current_measurement/AMC_DOUT_PIN /SPI3_MISO 33
-R610 /SPI3_SCK /Supply_voltage_and_current_measurement/AMC_SCLK 33
-R614 +3V3 /Supply_voltage_and_current_measurement/AMC_CS_PIN 100k
 R615 +3V3 /AMC_RESET 100k
-R611 /SPI3_MOSI /Supply_voltage_and_current_measurement/AMC_DIN 33
-R612 /AMC_CS /Supply_voltage_and_current_measurement/AMC_CS_PIN 33
-Y601 __Y601
-R601 /LINE /Supply_voltage_and_current_measurement/VMEAS_N1 300k
-R602 /Supply_voltage_and_current_measurement/VMEAS_N1 /Supply_voltage_and_current_measurement/VMEAS_N2 300k
-C602 /Supply_voltage_and_current_measurement/AMC_AIN0P /Supply_voltage_and_current_measurement/AMC_AIN0N 4.7n
-R603 /Supply_voltage_and_current_measurement/VMEAS_N2 /Supply_voltage_and_current_measurement/VMEAS_DIV 300k
-NT601 __NT601
-R607 /SHUNT_SENSE_IN /Supply_voltage_and_current_measurement/AMC_AIN0P 470
-R608 /SHUNT_SENSE_NEUTRAL /Supply_voltage_and_current_measurement/AMC_AIN0N 470
-U601 __U601
-C611 +3V3 GND 100n
-C612 /Supply_voltage_and_current_measurement/AMC_DCDC_CAP GND 100n
-TP602 __TP602
+R609 /Supply_voltage_and_current_measurement/AMC_CLK_OUT /Supply_voltage_and_current_measurement/AMC_CLKIN 33
 TP609 __TP609
+TP602 __TP602
 TP610 __TP610
+Y601 __Y601
+R611 /SPI3_MOSI /Supply_voltage_and_current_measurement/AMC_DIN 33
+R610 /SPI3_SCK /Supply_voltage_and_current_measurement/AMC_SCLK 33
+R613 /Supply_voltage_and_current_measurement/AMC_DOUT_PIN /SPI3_MISO 33
+R612 /AMC_CS /Supply_voltage_and_current_measurement/AMC_CS_PIN 33
+R614 +3V3 /Supply_voltage_and_current_measurement/AMC_CS_PIN 100k
 C609 +3V3 GND 1n
 C610 +3V3 GND 1u
+F602 __F602
+F601 __F601
+C612 /Supply_voltage_and_current_measurement/AMC_DCDC_CAP GND 100n
+C611 +3V3 GND 100n
+U601 __U601
+R602 /Supply_voltage_and_current_measurement/VMEAS_N1 /Supply_voltage_and_current_measurement/VMEAS_N2 300k
+R603 /Supply_voltage_and_current_measurement/VMEAS_N2 /Supply_voltage_and_current_measurement/VMEAS_DIV 300k
+R604 /Supply_voltage_and_current_measurement/VMEAS_DIV /Supply_voltage_and_current_measurement/AMC_HGND 750
+C602 /Supply_voltage_and_current_measurement/AMC_AIN0P /Supply_voltage_and_current_measurement/AMC_AIN0N 4.7n
+R607 /SHUNT_SENSE_IN /Supply_voltage_and_current_measurement/AMC_AIN0P 470
+R608 /SHUNT_SENSE_NEUTRAL /Supply_voltage_and_current_measurement/AMC_AIN0N 470
+NT601 __NT601
+R601 /LINE /Supply_voltage_and_current_measurement/VMEAS_N1 300k
 U602 __U602
 TP630 __TP630
 C630 /ZC_IN GND 1n
 R630 /LINE /Zero-crossing_detector/ZC_N1 59k
 R631 /Zero-crossing_detector/ZC_N1 /Zero-crossing_detector/ZC_LED_A 59k
 R632 /ZC_IN +3V3 22k
-J620 __J620
-C640 /In-stream_temperature_converters/PT1_RTDINP /In-stream_temperature_converters/PT1_RTDINN 10n
-TP621 __TP621
-J625 __J625
-R691 /In-stream_temperature_converters/PT2_FORCEN_SRC /In-stream_temperature_converters/PT2_FORCEN 0
-TP691 __TP691
-C645 /In-stream_temperature_converters/PT2_RTDINP /In-stream_temperature_converters/PT2_RTDINN 10n
-TP623 __TP623
-J628 __J628
-J627 __J627
-R643 /In-stream_temperature_converters/PT1_FORCE2 /In-stream_temperature_converters/PT1_FORCEP 0
-U620 __U620
-TP620 __TP620
-R641 +3V3 /PT1_CS 100k
-R640 /In-stream_temperature_converters/PT1_BIAS /In-stream_temperature_converters/PT1_FORCEP 4.02k
-R649 /In-stream_temperature_converters/PT1_RTDINP /In-stream_temperature_converters/PT1_BIAS 10Meg
-R650 /In-stream_temperature_converters/PT2_RTDINP /In-stream_temperature_converters/PT2_BIAS 10Meg
-R642 /In-stream_temperature_converters/PT1_FORCE2 GND 0
-R645 /In-stream_temperature_converters/PT2_BIAS /In-stream_temperature_converters/PT2_FORCEP 4.02k
-R648 /In-stream_temperature_converters/PT2_FORCE2 /In-stream_temperature_converters/PT2_FORCEP 0
-R647 /In-stream_temperature_converters/PT2_FORCE2 GND 0
-TP622 __TP622
-R646 +3V3 /PT2_CS 100k
 J622 __J622
+R651 /In-stream_temperature_converters/PT1_RTDINN /In-stream_temperature_converters/PT1_BIAS 10Meg
 R690 /In-stream_temperature_converters/PT1_FORCEN_SRC /In-stream_temperature_converters/PT1_FORCEN 0
 TP690 __TP690
+C640 /In-stream_temperature_converters/PT1_RTDINP /In-stream_temperature_converters/PT1_RTDINN 100n
 J623 __J623
 C641 +3V3 GND 100n
 C642 +3V3 GND 100n
+J625 __J625
+C645 /In-stream_temperature_converters/PT2_RTDINP /In-stream_temperature_converters/PT2_RTDINN 100n
+J628 __J628
+J629 __J629
+J626 __J626
+J627 __J627
+TP623 __TP623
+U620 __U620
+R645 /In-stream_temperature_converters/PT2_BIAS /In-stream_temperature_converters/PT2_REFN 4.22k
+TP622 __TP622
+R646 +3V3 /PT2_CS 100k
+R650 /In-stream_temperature_converters/PT2_RTDINP /In-stream_temperature_converters/PT2_BIAS 10Meg
+R643 /In-stream_temperature_converters/PT1_REFN /In-stream_temperature_converters/PT1_REFX 470
+R652 /In-stream_temperature_converters/PT1_FORCE2 GND 10Meg
+R649 /In-stream_temperature_converters/PT1_RTDINP /In-stream_temperature_converters/PT1_BIAS 10Meg
 U621 __U621
+R691 /In-stream_temperature_converters/PT2_FORCEN_SRC /In-stream_temperature_converters/PT2_FORCEN 0
+TP691 __TP691
+R653 /In-stream_temperature_converters/PT2_RTDINN /In-stream_temperature_converters/PT2_BIAS 10Meg
 C646 +3V3 GND 100n
 C647 +3V3 GND 100n
+R640 /In-stream_temperature_converters/PT1_BIAS /In-stream_temperature_converters/PT1_REFN 4.22k
+TP620 __TP620
+R641 +3V3 /PT1_CS 100k
+R655 /SPI3_SCK /In-stream_temperature_converters/RTD_SCK 68
+R656 /SPI3_MOSI /In-stream_temperature_converters/RTD_MOSI 68
+J620 __J620
+TP621 __TP621
+J621 __J621
+J624 __J624
+R648 /In-stream_temperature_converters/PT2_REFN /In-stream_temperature_converters/PT2_REFX 470
+R654 /In-stream_temperature_converters/PT2_FORCE2 GND 10Meg
 C675 /Load-cell_amplifiers/WT2_INA_P /Load-cell_amplifiers/WT2_INA_N 100n
 TP673 __TP673
-C677 /Load-cell_amplifiers/WT2_VBG GND 100n
-C676 /Load-cell_amplifiers/+5V_WT2 GND 10u
-C678 +3V3 GND 100n
-U631 __U631
-R677 /WT2_CLK GND 100k
-TP671 __TP671
-C672 /Load-cell_amplifiers/WT1_VBG GND 100n
-C671 /Load-cell_amplifiers/+5V_WT1 GND 10u
-C670 /Load-cell_amplifiers/WT1_INA_P /Load-cell_amplifiers/WT1_INA_N 100n
-F630 __F630
-D630 __D630
-D631 __D631
-R670 /Load-cell_amplifiers/WT1_SP_RAW /Load-cell_amplifiers/WT1_INA_P 100
-R671 /Load-cell_amplifiers/WT1_SN_RAW /Load-cell_amplifiers/WT1_INA_N 100
-J630 __J630
 F635 __F635
 D632 __D632
 D633 __D633
 R675 /Load-cell_amplifiers/WT2_SP_RAW /Load-cell_amplifiers/WT2_INA_P 100
 R676 /Load-cell_amplifiers/WT2_SN_RAW /Load-cell_amplifiers/WT2_INA_N 100
 J635 __J635
-TP670 __TP670
-C673 +3V3 GND 100n
-R672 /WT1_CLK GND 100k
+C670 /Load-cell_amplifiers/WT1_INA_P /Load-cell_amplifiers/WT1_INA_N 100n
+TP671 __TP671
+F630 __F630
+D630 __D630
+D631 __D631
+R670 /Load-cell_amplifiers/WT1_SP_RAW /Load-cell_amplifiers/WT1_INA_P 100
+R671 /Load-cell_amplifiers/WT1_SN_RAW /Load-cell_amplifiers/WT1_INA_N 100
+J630 __J630
 U630 __U630
+C673 +3V3 GND 100n
+C672 /Load-cell_amplifiers/WT1_VBG GND 100n
+R672 /WT1_CLK GND 100k
+C674 /Load-cell_amplifiers/+5V_WT1 GND 100n
+TP670 __TP670
+C671 /Load-cell_amplifiers/+5V_WT1 GND 10u
+C676 /Load-cell_amplifiers/+5V_WT2 GND 10u
+U631 __U631
+C677 /Load-cell_amplifiers/WT2_VBG GND 100n
+C679 /Load-cell_amplifiers/+5V_WT2 GND 100n
+C678 +3V3 GND 100n
+R677 /WT2_CLK GND 100k
 .end

@@ -132,7 +132,7 @@ rows:
     count: none
     provenance:
       grade: published unverified
-      basis: "IEC 60751, the platinum resistance thermometer's nominal resistance at 0 °C, for the PT1000 probes DEC-IN-STREAM-PROBES-ANTICIPATED anticipates; the standard's text was not read for this entry"
+      basis: "IEC 60751, the platinum resistance thermometer's nominal resistance at 0 °C, for a PT1000 probe, which DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED lets either converter channel take; the standard's text was not read for this entry"
   - id: pt1000-at-100-c
     quantity: the resistance of a PT1000 element at 100 °C
     value: 1385 Ω

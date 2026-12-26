@@ -57,12 +57,12 @@ esr_lse_max = 70e3         # R1 max 70 kohm
 c0_lse_typ = 1.0e-12       # C0 typ 1 pF -- the sheet gives no maximum
 # DS12110 Rev 11 Table 132: Gmcritmax by LSEDRV[1:0]
 gm_lse = {"00 low": 0.5e-6, "01 medium low": 0.75e-6, "10 medium high": 1.7e-6, "11 high": 2.7e-6}
-c1l = c2l = 18e-12         # C416, C417: Samsung CL10C180JB8NNNC, C0G, +/-5 %, C1647 (4.7 pF before the review: CL 9.5 pF). Y402, C416, C417 are NOT FITTED (do not populate)
-print("LSE (Y402, C416 and C417 are not fitted: no function of the machine uses the 32.768 kHz clock and the start-up margin below cannot be shown; the figures are for a crystal fitted by hand)")
+c1l = c2l = 18e-12         # C416, C417: Samsung CL10C180JB8NNNC, C0G, +/-5 %, C1647 ; Y402, C416 and C417 are fitted
+print("LSE (Y402, C416 and C417 fitted; the crystal's sheet gives C0 as typical only, so bring-up reads the start-up)")
 sl_in, sl_out = CIO + 2.7e-12, CIO + 2.1e-12
 print("  node strays: pin 5 pF + board 2.7 pF = %.1f pF on LSE_IN, 5 + 2.1 = %.1f pF on LSE_OUT" % (sl_in * 1e12, sl_out * 1e12))
 sl_mean = (sl_in + sl_out) / 2
-print("  C1=C2 needed for CL=12.5 pF: C = 2 CL - mean stray = %.1f pF; 4.7 pF gave CL %.2f pF; 18 pF gives %.2f pF" % ((2 * cl_lse - sl_mean) * 1e12, cl_nodes(4.7e-12, 4.7e-12, sl_in, sl_out) * 1e12, cl_nodes(c1l, c2l, sl_in, sl_out) * 1e12))
+print("  C1=C2 needed for CL=12.5 pF: C = 2 CL - mean stray = %.1f pF; 18 pF gives %.2f pF" % ((2 * cl_lse - sl_mean) * 1e12, cl_nodes(c1l, c2l, sl_in, sl_out) * 1e12))
 print("  CL with 18 pF: nominal %.2f pF; at -5 %% with the low board strays %.2f pF; at +5 %% with the high %.2f pF" % (cl_nodes(c1l, c2l, sl_in, sl_out) * 1e12, cl_nodes(c1l * .95, c2l * .95, CIO + 1.6e-12, CIO + 1.2e-12) * 1e12, cl_nodes(c1l * 1.05, c2l * 1.05, CIO + 3.6e-12, CIO + 2.9e-12) * 1e12))
 assert abs(cl_nodes(c1l, c2l, sl_in, sl_out) - cl_lse) < 0.5e-12
 wl = 2 * math.pi * f_lse

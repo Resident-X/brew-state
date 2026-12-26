@@ -3,8 +3,8 @@ Clamp of NTC_COF: lead cross-shorted to a 5 V supply lead, node NTC_COF_SENS dri
 * Sim-only elements (names with SIM_) stand for the sensor, the converter's sample and hold and the supply.
 * Converter: DS12110 Rev 11 Table 77 / Table 174: CADC 4 pF (typ), 16 bit. Sampling settings and verdicts:
 * docs/sunbeam-em7000/converter-resolution-and-settling.md.
-* BAT54SW as two diodes, fitted to the forward-voltage MAXIMA of Nexperia BAT54W series Rev. 3 (20 November 2012) Table 7 (0.24 V at 0.1 mA, 0.32 at 1, 0.40 at 10, 0.50 at 30, 0.80 at 100 mA; the BAT54S 1 July 2022 sheet Table 7 states the same figures)
-.model DSCH D(IS=7.793e-9 N=1.04 RS=3.6)
+* BAS70W-04 as two diodes, fitted to the forward-voltage MAXIMA of the JCET BAS70W series sheet, E, Oct 2015, page 1 (0.41 V at 1 mA, 1.0 V at 15 mA, 25 degC)
+.model DSCH D(IS=9.4e-10 N=1.04 RS=36.9)
 VSIM_V3A +3V3A 0 3.3
 R501 +3V3A NTC_COF_SENS 10k
 VSIM_XSHORT NTC_COF_SENS 0 5.25

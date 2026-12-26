@@ -6,7 +6,7 @@ Rise time and low level of BREW_SCL and BREW_SDA, Standard-mode 100 kbit/s, 400 
 .model SWM SW(Ron=1m Roff=1e12 Vt=0.5 Vh=0.2)
 VSIM_V3V3 +3V3 0 3.6
 R529 BREW_SCL +3V3 2.2k
-R527 BREW_SCL_X BREW_SCL 100
+R527 BREW_SCL_X BREW_SCL 220
 * SDA has the same parts; only SCL is simulated, SDA is its twin with R530 R528
 * bus capacitance: UM10204 Rev 7.0 Table 11, Cb max 400 pF, of which the pins take 31.1 pF (sensor, controller pin, TVS, BAT54SW)
 CSIM_CABLE BREW_SCL_X 0 368.9p
@@ -18,7 +18,7 @@ VSIM_DRV SIM_DRV 0 PULSE(1 0 20u 1n 1n 100u 200u)
 .tran 20n 180u
 .control
 alter R529 = 2231.9
-alter R527 = 101.45
+alter R527 = 223.19
 alter CSIM_CABLE = 368.9p
 alter CSIM_BOARD = 31.1p
 run
@@ -26,7 +26,7 @@ meas tran tr_mcu_hi_cable TRIG v(BREW_SCL) VAL=1.08 RISE=1 TARG v(BREW_SCL) VAL=
 meas tran tr_sensor_hi_cable TRIG v(BREW_SCL_X) VAL=1.08 RISE=1 TARG v(BREW_SCL_X) VAL=2.52 RISE=1
 meas tran vlow_mcu_hi_cable FIND v(BREW_SCL) AT=15u
 alter R529 = 2231.9
-alter R527 = 101.45
+alter R527 = 223.19
 alter CSIM_CABLE = 31.1p
 alter CSIM_BOARD = 368.9p
 run

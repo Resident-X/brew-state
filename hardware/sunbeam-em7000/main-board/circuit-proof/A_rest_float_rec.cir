@@ -22,6 +22,7 @@ alter C203 = 105.6n
 alter C205 = 105.6n
 alter C202 = 417n
 alter C204 = 417n
+alter CR202 = 12.65n
 run
 meas tran vstartA FIND v(POL_GATE_A) AT=0.081000000
 meas tran tA06 WHEN v(POL_GATE_A)=0.6 FALL=1

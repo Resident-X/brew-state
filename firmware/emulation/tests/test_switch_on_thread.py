@@ -98,6 +98,7 @@ class Bench(object):
 class TheSupplyFollowsTheBoards(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: the load-power contact following the proof-of-life output and held only by pulses whose high phase is at least 50 us and low phase at least 100 us
+    # SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C9: The target firmware's proof-of-life output holds its low phase for at least 150 us and its high phase for at least 50 us before each edge that follows. The test that pins the two phases to the main board's record asserts both figures and fails on a low phase of 100 us. The simulated machine's interlock accepts a pulse only at the phases the board's record states, so firmware that shortens the low phase loses load power there. The bring-up reading of the output is stated at the same two figures. Out of scope: the 10 ms refresh, the 100 ms removal interval and every other firmware change.
     def test_only_pulses_of_the_interlocks_phases_hold_the_contact(self):
         def closes(high_us, low_us):
             supply = plant()
@@ -113,8 +114,10 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
             return supply.contact_closed
 
         self.assertTrue(closes(50, 9950))
-        self.assertTrue(closes(9900, 100))
+        self.assertTrue(closes(9900, 150))
         self.assertFalse(closes(49, 9950))
+        self.assertFalse(closes(9900, 149))
+        self.assertFalse(closes(9900, 100))
         self.assertFalse(closes(9900, 99))
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C3: the plant's load-power contact is closed only while the proof-of-life output receives rising edges, and opens within 100 ms of the last edge
@@ -1499,6 +1502,7 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assertEqual(truth["current_a_rms"], 0.055)
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C3: The firmware commands load power only by producing those edges from completed control steps, one rising edge per completed pass of the machine step in the main loop and at least one every 12 ms, the output raised at the end of one pass and lowered at the start of the next with each high phase at least 50 µs and each low phase at least 100 µs, as the main board's interlock drive needs
+    # SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C9: The target firmware's proof-of-life output holds its low phase for at least 150 us and its high phase for at least 50 us before each edge that follows. The test that pins the two phases to the main board's record asserts both figures and fails on a low phase of 100 us. The simulated machine's interlock accepts a pulse only at the phases the board's record states, so firmware that shortens the low phase loses load power there. The bring-up reading of the output is stated at the same two figures. Out of scope: the 10 ms refresh, the 100 ms removal interval and every other firmware change.
     def test_each_proof_of_life_phase_from_the_press_to_ready_is_long_enough(self):
         machine = Machine(self)
         machine.after(0.5)
@@ -1506,7 +1510,7 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         record = machine.after(2.5)
         truth = record["simulator_truth"]
         self.assertGreaterEqual(truth["proof_of_life_shortest_high_s"], 50e-6)
-        self.assertGreaterEqual(truth["proof_of_life_shortest_low_s"], 100e-6)
+        self.assertGreaterEqual(truth["proof_of_life_shortest_low_s"], 150e-6)
         self.assert_ready(record)
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: with no key pressed after it comes up, the firmware image stays in standby: no proof-of-life edges, every load commanded off, every indicator and the buzzer off; a press and release of the power key runs the switch-on sequence in order

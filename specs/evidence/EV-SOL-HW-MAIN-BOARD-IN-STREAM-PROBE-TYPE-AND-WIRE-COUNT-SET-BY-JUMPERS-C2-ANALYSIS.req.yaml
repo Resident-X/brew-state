@@ -1,0 +1,27 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C2-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-24T23:03:06.303163Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/circuit-proof.md
+    - hardware/sunbeam-em7000/main-board/circuit-proof/E_pt_combinations.py
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  The calculation is circuit-proof/E_pt_combinations.py with its committed log; circuit-proof.md states the result.
+
+  - Circuit, read from the board: FORCE+ and REFIN- with ISENSOR are separate nets on U620 and U621. The reference is 4.22 kohm for a PT1000, and 4.22 kohm in parallel with 470 ohm, 422.9 ohm, for a PT100.
+  - 2 elements x 5 wirings x 24 cap states = 240 combinations, of which 10 are the right setting for their probe. None takes a converter pin outside its ratings, and none gives a reading more than 2.5 degC wrong that neither the reading nor the fault test exposes. 0 to 205 degC is worked. The others that read within 2.5 degC are counted and named.
+  - 142 lead faults, broken, shorted or touching 5 V: 0 fail. 20 of them show only in the fault test, which is why the software has to run it.
+  - 5 V touch: the voltages at REFIN- and ISENSOR are given with and without the largest leakage, and the FORCE- switch current with the note that the maker gives no limit for it.
+  - The result holds only while the software runs the fault test and rejects a reading outside -10 to 220 degC. The proof says so and points to controller-io.md.
+  - Supply, carried to the rail budget and the derating record: 7.6 mA a converter with a PT100, 8.4 mA with the probe shorted, 4.3 mA with a PT1000.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C2
+    type: satisfies

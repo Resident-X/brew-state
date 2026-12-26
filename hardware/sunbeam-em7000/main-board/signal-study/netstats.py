@@ -57,6 +57,10 @@ class Neighbours:
         return self.cells.get((layer, int(x // self.CELL), int(y // self.CELL)), ())
 
 
+# the pads that feed the converters' clock and data nets, behind the 68 ohm resistors
+SERIES_FED = ("R655.2", "R656.2")
+
+
 def tree_stats(board: Board, planes: Planes, net: str, solver: stackup.Solver) -> dict:
     tree = Tree(board, net)
     nodes, lines = tree.reduced()
@@ -93,9 +97,9 @@ def tree_stats(board: Board, planes: Planes, net: str, solver: stackup.Solver) -
                 alive.discard(live[0])
                 changed = True
     stub = sum(lines[k]["length"] for k in range(len(lines)) if k not in alive)
-    # path from the driver (the controller's pad when there is one) to every other pad
+    # path from the driver (the controller's pad when there is one, a series resistor's far pad on the nets behind it) to every other pad
     pads = [(i, p) for i, n in enumerate(nodes) for p in n["pads"]]
-    driver = next(((i, p) for i, p in pads if p["ref"].startswith("U401")), pads[0] if pads else None)
+    driver = next(((i, p) for i, p in pads if p["ref"].startswith("U401") or f"{p['ref']}.{p['number']}" in SERIES_FED), pads[0] if pads else None)
     paths = {}
     if driver:
         from heapq import heappush, heappop

@@ -6779,7 +6779,7 @@
 				)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "220"
 			(at 91.44 257.81 90)
 			(effects
 				(font
@@ -6814,7 +6814,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22775"
+		(property "LCSC" "C22962"
 			(at 91.44 257.81 0)
 			(hide yes)
 			(effects
@@ -6823,7 +6823,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1000T5E"
+		(property "MPN" "0603WAF2200T5E"
 			(at 91.44 257.81 0)
 			(hide yes)
 			(effects
@@ -7715,7 +7715,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "d60d535d-5cc0-4e16-8906-cf2c6f8b9675")
 		(property "Reference" "R542"
 			(at 306.832 50.8 90)
@@ -8641,7 +8641,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "42ff1a0c-5db6-47ee-986c-bce2340fdb23")
 		(property "Reference" "R543"
 			(at 306.832 152.4 90)
@@ -9567,7 +9567,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "23335004-2191-4623-85aa-01a41ef152db")
 		(property "Reference" "R544"
 			(at 306.832 254 90)

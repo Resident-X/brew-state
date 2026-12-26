@@ -1248,6 +1248,30 @@
       {
         "netclass": "Mains_Entry",
         "pattern": "/Mains entry and load feed/NEUTRAL_IN"
+      },
+      {
+        "netclass": "Fast",
+        "pattern": "/In-stream temperature converters/RTD_SCK"
+      },
+      {
+        "netclass": "Fast",
+        "pattern": "/In-stream temperature converters/RTD_MOSI"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "/In-stream temperature converters/PT1_REFN"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "/In-stream temperature converters/PT1_REFX"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "/In-stream temperature converters/PT2_REFN"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "/In-stream temperature converters/PT2_REFX"
       }
     ]
   },

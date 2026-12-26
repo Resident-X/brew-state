@@ -39,7 +39,7 @@ I_ALL_LOADS_RMS = 11.01             # division record, Voltage, frequency and to
 GAIN_I = 32                         # chosen: +/-37.5 mV (SBASA56 9.2.2.2)
 GAIN_V = 1
 
-VARISTOR_CLAMP = 775.0              # constraints record, Mains entry: 14D471K max clamping voltage 775 V at 50 A
+VARISTOR_CLAMP = 983.0              # A_surge.py: RV101 (TMOV14RP300E) with a 2 kV surge on the 358 V crest of the mains
 R_MAX_WORKING_V = 200.0             # FRC2512, Fosan FJ-JS-3001-V3.0 p.4: 2512 max working voltage 200 V
 R_MAX_OVERLOAD_V = 400.0            # same table, max overload voltage 400 V (5 s test at 2.5 x rated, p.6)
 R_RATED_W_70C = 1.0                 # same table, 1 W at 70 degC ambient

@@ -15,7 +15,7 @@ Node                                   Voltage
 ----                                   -------
 +5v                                          0
 pol_out                                    3.3
-pol_in                                 3.23529
+pol_in                                 3.26733
 pol_inv                                      0
 pol_buf                                      0
 pol_node_a                          -5.763e-33
@@ -26,7 +26,7 @@ pol_gate_b                        -1.57827e-39
 pol_coil_lo                         -9.806e-29
 pol_clamp_1                        8.78647e-23
 pol_clamp_2                        8.78647e-23
-vpol#branch                       -6.47059e-05
+vpol#branch                       -3.26733e-05
 vsup#branch                       -1.75729e-30
 
 

@@ -1,0 +1,436 @@
+== 1. every combination of one channel: 2 elements x 5 wirings x 24 cap states, 0 to 205 degC, leakage 0 and +/-14 nA
+reading thresholds -10 and 220 degC; a reading is wrong when it is more than 2.5 degC out; the readings are at 0, 25, 60, 93, 130, 160, 205 degC
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | -247 low low low low low low       | D6
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 on  | J623 on  | another setting that reads right | 2 27 62 95 132 162 207             | worst error 1.80 degC
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | -247 low low low low low low       | D6
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 on  | J623 on  | RIGHT SETTING                    | 2 27 62 95 132 162 207             | worst error 1.80 degC
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 2 27 62 95 132 162 207             | worst error 1.79 degC
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low -247 low low low low       | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | low -247 low low low low low       | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | -184 -178 -169 -161 -152 -145 -135 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 on  | J623 on  | another setting that reads right | 2 27 62 95 132 162 207             | worst error 1.80 degC
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | low -247 low low low low low       | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | -184 -178 -169 -161 -152 -145 -135 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 on  | J623 on  | RIGHT SETTING                    | 2 27 62 95 132 162 207             | worst error 1.80 degC
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | low -247 low low low low low       | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 off | J623 on  | shown by the fault test only     | 2 27 62 95 132 162 207             | D5+D6+D7
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 2 27 62 95 132 162 207             | worst error 1.79 degC
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 off | J623 off | shown on every reading           | low low low low -247 low low       | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | -239 -238 -237 -236 -235 -234 -232 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low low -247 low low       | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | -239 -238 -237 -236 -235 -234 -232 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low -247 low low low low low       | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 off | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | 410 468 549 627 716 790 904        | D7
+PT100  | 3-wire, single on 4  | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | 411 469 550 628 717 791 905        | D7
+PT100  | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | 410 468 549 627 716 790 904        | D7
+PT100  | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | 411 469 550 628 717 791 905        | D7
+PT100  | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 off | J623 on  | RIGHT SETTING                    | -0 25 60 93 130 160 205            | worst error 0.01 degC
+PT100  | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 1 26 61 94 131 161 206             | worst error 1.30 degC
+PT100  | 3-wire, single on 4  | J621 off | J624 off | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 2-3 | J622 off | J623 on  | shown on every reading           | -223 -221 -217 -214 -211 -208 -204 | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 4  | J621 off | J624 2-3 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 3-wire, single on 3  | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | 410 468 549 627 716 790 904        | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | 411 469 550 628 717 791 905        | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | 410 468 549 627 716 790 904        | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | 411 469 550 628 717 791 905        | D7
+PT100  | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | -247 -247 -247 -247 -247 -247 -247 | D6
+PT100  | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 off | J623 on  | RIGHT SETTING                    | -0 25 60 93 130 160 205            | worst error 0.01 degC
+PT100  | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | -247 -247 -247 -247 -247 -247 -247 | D6
+PT100  | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 1 26 61 94 131 161 206             | worst error 1.30 degC
+PT100  | 3-wire, single on 3  | J621 off | J624 off | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT100  | 3-wire, single on 3  | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | -186 -182 -175 -169 -162 -157 -148 | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 2-3 | J622 off | J623 on  | shown on every reading           | -223 -221 -217 -214 -211 -208 -204 | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT100  | 3-wire, single on 3  | J621 off | J624 2-3 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 on  | J624 off | J622 off | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.01 degC
+PT100  | 4-wire               | J621 on  | J624 off | J622 off | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.44 degC
+PT100  | 4-wire               | J621 on  | J624 off | J622 on  | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.44 degC
+PT100  | 4-wire               | J621 on  | J624 off | J622 on  | J623 on  | another setting that reads right | 1 26 61 94 131 161 206             | worst error 0.88 degC
+PT100  | 4-wire               | J621 on  | J624 1-2 | J622 off | J623 off | RIGHT SETTING                    | 0 25 60 93 130 160 205             | worst error 0.01 degC
+PT100  | 4-wire               | J621 on  | J624 1-2 | J622 off | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.44 degC
+PT100  | 4-wire               | J621 on  | J624 1-2 | J622 on  | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.44 degC
+PT100  | 4-wire               | J621 on  | J624 1-2 | J622 on  | J623 on  | another setting that reads right | 1 26 61 94 131 161 206             | worst error 0.88 degC
+PT100  | 4-wire               | J621 on  | J624 2-3 | J622 off | J623 off | another setting that reads right | -0 25 60 93 130 160 205            | worst error 0.01 degC
+PT100  | 4-wire               | J621 on  | J624 2-3 | J622 off | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.43 degC
+PT100  | 4-wire               | J621 on  | J624 2-3 | J622 on  | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.43 degC
+PT100  | 4-wire               | J621 on  | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 1 26 61 94 131 161 206             | worst error 0.87 degC
+PT100  | 4-wire               | J621 off | J624 off | J622 off | J623 off | shown on every reading           | -223 -221 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | -223 -221 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | -223 -221 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 2-3 | J622 off | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT100  | 4-wire               | J621 off | J624 2-3 | J622 on  | J623 on  | shown on every reading           | -223 -220 -217 -214 -211 -208 -204 | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | -247 low low low low low low       | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | -247 low low low low low low       | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low -247       | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 on  | J624 2-3 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 off | J623 off | shown on every reading           | -247 low low low low low -247      | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 off | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.41 degC
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | -247 low low low low low -247      | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 1-2 | J622 on  | J623 on  | RIGHT SETTING                    | 0 25 60 93 130 160 205             | worst error 0.41 degC
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low -247 low low low low       | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 1 and 4 | J621 off | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.32 degC
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | 436 511 620 724 844 945 full       | D6+D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | 436 511 620 724 844 945 full       | D6+D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 on  | J623 off | shown by the fault test only     | low low low low low low low        | D5+D6
+PT1000 | 2-wire, pins 2 and 3 | J621 on  | J624 2-3 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 off | J623 off | shown on every reading           | low low low -247 low -247 low      | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | -166 -158 -146 -136 -124 -115 -101 | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 off | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.41 degC
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low -247 low -247 low      | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | -166 -158 -146 -136 -124 -115 -101 | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 1-2 | J622 on  | J623 on  | RIGHT SETTING                    | 0 25 60 93 130 160 205             | worst error 0.41 degC
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low -247 low low low       | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 off | J623 on  | shown by the fault test only     | 0 25 60 93 130 160 205             | D5+D6+D7
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 2-wire, pins 2 and 3 | J621 off | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.32 degC
+PT1000 | 3-wire, single on 4  | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 on  | J624 2-3 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 4  | J621 off | J624 off | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 4  | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 4  | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 4  | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 4  | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 off | J624 2-3 | J622 off | J623 on  | RIGHT SETTING                    | 0 25 60 93 130 160 205             | worst error 0.14 degC
+PT1000 | 3-wire, single on 4  | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 4  | J621 off | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.27 degC
+PT1000 | 3-wire, single on 3  | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 off | J623 off | shown by the fault test only     | low low low low low low low        | D5+D6
+PT1000 | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 on  | J623 off | shown by the fault test only     | low low low low low low low        | D5+D6
+PT1000 | 3-wire, single on 3  | J621 on  | J624 2-3 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 off | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 off | J622 off | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 off | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 off | J622 on  | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 1-2 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 1-2 | J622 off | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 1-2 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 1-2 | J622 on  | J623 on  | shown on every reading           | 281 336 413 488 573 643 750        | D7
+PT1000 | 3-wire, single on 3  | J621 off | J624 2-3 | J622 off | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 3  | J621 off | J624 2-3 | J622 off | J623 on  | RIGHT SETTING                    | 0 25 60 93 130 160 205             | worst error 0.14 degC
+PT1000 | 3-wire, single on 3  | J621 off | J624 2-3 | J622 on  | J623 off | shown on every reading           | low low low low low low low        | D6
+PT1000 | 3-wire, single on 3  | J621 off | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.27 degC
+PT1000 | 4-wire               | J621 on  | J624 off | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 off | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 off | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 off | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 1-2 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 1-2 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 1-2 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 1-2 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 2-3 | J622 off | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 2-3 | J622 off | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 2-3 | J622 on  | J623 off | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 on  | J624 2-3 | J622 on  | J623 on  | shown on every reading           | full full full full full full full | D7
+PT1000 | 4-wire               | J621 off | J624 off | J622 off | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.23 degC
+PT1000 | 4-wire               | J621 off | J624 off | J622 off | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.27 degC
+PT1000 | 4-wire               | J621 off | J624 off | J622 on  | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.27 degC
+PT1000 | 4-wire               | J621 off | J624 off | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.31 degC
+PT1000 | 4-wire               | J621 off | J624 1-2 | J622 off | J623 off | RIGHT SETTING                    | 0 25 60 93 130 160 205             | worst error 0.23 degC
+PT1000 | 4-wire               | J621 off | J624 1-2 | J622 off | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.27 degC
+PT1000 | 4-wire               | J621 off | J624 1-2 | J622 on  | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.27 degC
+PT1000 | 4-wire               | J621 off | J624 1-2 | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.31 degC
+PT1000 | 4-wire               | J621 off | J624 2-3 | J622 off | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.14 degC
+PT1000 | 4-wire               | J621 off | J624 2-3 | J622 off | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.18 degC
+PT1000 | 4-wire               | J621 off | J624 2-3 | J622 on  | J623 off | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.18 degC
+PT1000 | 4-wire               | J621 off | J624 2-3 | J622 on  | J623 on  | another setting that reads right | 0 25 60 93 130 160 205             | worst error 0.23 degC
+TOTAL 240 combinations: 191 shown on every reading; 34 another setting that reads right; 10 RIGHT SETTING; 5 shown by the fault test only
+  the same with no leakage: 194 shown on every reading; 36 another setting that reads right; 10 RIGHT SETTING
+highest voltages, VBIAS at its 2.06 V maximum: BIAS, REFIN- and ISENSOR 2.06 V (rated to VDD + 0.3 V); FORCE+, FORCE2, FORCE-, RTDIN+ and RTDIN- 2.20 V (rated to +/-50 V; an input left on its 10 Mohm resistor sits up to 0.14 V over the bias at the largest leakage); lowest pin 0.00 V
+highest bias current 3.15 mA (the maker allows up to 5.75 mA)
+
+== 2. the ten right settings: error of the circuit, degC (0.3 ohm leads, leakage +/-14 nA, switches 5 to 200 ohm), and the accuracy of the parts
+PT100  2-wire, pins 1 and 4 J624 1-2, J622 on , J623 on  | 0 degC: +1.69 to +1.70; 93 degC: +1.74 to +1.75; 160 degC: +1.77 to +1.79; 205 degC: +1.80 to +1.81
+PT100  2-wire, pins 2 and 3 J624 1-2, J622 on , J623 on  | 0 degC: +1.69 to +1.70; 93 degC: +1.74 to +1.75; 160 degC: +1.77 to +1.79; 205 degC: +1.80 to +1.81
+PT100  3-wire, single on 4  J624 2-3, J622 off, J623 on  | 0 degC: -0.00 to +0.00; 93 degC: -0.01 to -0.00; 160 degC: -0.01 to -0.00; 205 degC: -0.01 to -0.00
+PT100  3-wire, single on 3  J624 2-3, J622 off, J623 on  | 0 degC: -0.00 to +0.00; 93 degC: -0.01 to -0.00; 160 degC: -0.01 to -0.00; 205 degC: -0.01 to -0.00
+PT100  4-wire               J624 1-2, J622 off, J623 off | 0 degC: +0.00 to +0.01; 93 degC: +0.00 to +0.01; 160 degC: +0.00 to +0.01; 205 degC: +0.00 to +0.02
+PT1000 2-wire, pins 1 and 4 J624 1-2, J622 on , J623 on  | 0 degC: +0.27 to +0.29; 93 degC: +0.31 to +0.35; 160 degC: +0.34 to +0.39; 205 degC: +0.36 to +0.42
+PT1000 2-wire, pins 2 and 3 J624 1-2, J622 on , J623 on  | 0 degC: +0.27 to +0.29; 93 degC: +0.31 to +0.35; 160 degC: +0.34 to +0.39; 205 degC: +0.36 to +0.42
+PT1000 3-wire, single on 4  J624 2-3, J622 off, J623 on  | 0 degC: +0.07 to +0.09; 93 degC: +0.09 to +0.12; 160 degC: +0.09 to +0.13; 205 degC: +0.10 to +0.14
+PT1000 3-wire, single on 3  J624 2-3, J622 off, J623 on  | 0 degC: +0.07 to +0.09; 93 degC: +0.09 to +0.12; 160 degC: +0.09 to +0.13; 205 degC: +0.10 to +0.14
+PT1000 4-wire               J624 1-2, J622 off, J623 off | 0 degC: +0.10 to +0.12; 93 degC: +0.14 to +0.17; 160 degC: +0.16 to +0.21; 205 degC: +0.18 to +0.24
+parts: R640 and R643 0.1 % and 10 ppm/K over 45 K, converter offset 3 LSB, full scale 1 LSB, non-linearity 1 LSB, cap contact 20 mohm in R643:
+  PT100    0 degC: tolerance 0.26, drift 0.12, offset 0.10, scale and linearity 0.04, contact 0.01; sum 0.52 degC; ratio to the reference 0.236; one code 0.033 degC
+  PT100   93 degC: tolerance 0.36, drift 0.16, offset 0.10, scale and linearity 0.04, contact 0.01; sum 0.68 degC; ratio to the reference 0.321; one code 0.034 degC
+  PT100  205 degC: tolerance 0.48, drift 0.22, offset 0.11, scale and linearity 0.05, contact 0.02; sum 0.88 degC; ratio to the reference 0.420; one code 0.035 degC
+  PT1000   0 degC: tolerance 0.26, drift 0.12, offset 0.10, scale and linearity 0.04, contact 0.00; sum 0.51 degC; ratio to the reference 0.237; one code 0.033 degC
+  PT1000  93 degC: tolerance 0.36, drift 0.16, offset 0.10, scale and linearity 0.04, contact 0.00; sum 0.66 degC; ratio to the reference 0.322; one code 0.034 degC
+  PT1000 205 degC: tolerance 0.48, drift 0.22, offset 0.11, scale and linearity 0.05, contact 0.00; sum 0.86 degC; ratio to the reference 0.421; one code 0.035 degC
+
+== 3. broken, shorted and touched leads on the ten right settings, 0 to 205 degC
+time: after the fault, until the reading passes a threshold, with C640 at 100 nF, worst temperature; D2 stops conversions at once; 'fault test' waits for the next one
+PT100  | 2-wire, pins 1 and 4 | lead on pin 1 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 2-wire, pins 1 and 4 | lead on pin 4 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 2-wire, pins 1 and 4 | leads on pins 1 and 4 shorted | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 1 and 4 | header pins 1 and 2 shorted  | reads right     | 2 27 62 95 132 162 207             |           | 
+PT100  | 2-wire, pins 1 and 4 | header pins 2 and 3 shorted  | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 1 and 4 | header pins 3 and 4 shorted  | reads right     | 2 27 62 95 132 162 207             |           | 
+PT100  | 2-wire, pins 1 and 4 | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 1 and 4 | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 1 and 4 | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 1 and 4 | pin 2 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 1 and 4 | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 1 and 4 | pin 3 touches ground         | fault test only | 2 27 62 95 132 162 207             | D3+D4     | 
+PT100  | 2-wire, pins 1 and 4 | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 1 and 4 | pin 4 touches ground         | fault test only | 2 27 62 95 132 162 207             | D3+D4     | 
+PT100  | 2-wire, pins 2 and 3 | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 2-wire, pins 2 and 3 | lead on pin 3 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 2-wire, pins 2 and 3 | leads on pins 2 and 3 shorted | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 2 and 3 | header pins 1 and 2 shorted  | reads right     | 2 27 62 95 132 162 207             |           | 
+PT100  | 2-wire, pins 2 and 3 | header pins 3 and 4 shorted  | reads right     | 2 27 62 95 132 162 207             |           | 
+PT100  | 2-wire, pins 2 and 3 | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 2 and 3 | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 2 and 3 | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 2 and 3 | pin 2 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 2-wire, pins 2 and 3 | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 2 and 3 | pin 3 touches ground         | fault test only | 2 27 62 95 132 162 207             | D3+D4     | 
+PT100  | 2-wire, pins 2 and 3 | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 2-wire, pins 2 and 3 | pin 4 touches ground         | fault test only | 2 27 62 95 132 162 207             | D3+D4     | 
+PT100  | 3-wire, single on 4  | lead on pin 1 broken         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 4  | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | 102 ms
+PT100  | 3-wire, single on 4  | lead on pin 4 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 3-wire, single on 4  | leads on pins 1 and 2 shorted | reads right     | 1 26 61 94 131 161 206             |           | 
+PT100  | 3-wire, single on 4  | leads on pins 2 and 4 shorted | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 4  | header pins 2 and 3 shorted  | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 4  | header pins 3 and 4 shorted  | reads right     | -0 25 60 93 130 160 205            |           | 
+PT100  | 3-wire, single on 4  | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 4  | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 3-wire, single on 4  | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 4  | pin 2 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 4  | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 4  | pin 3 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT100  | 3-wire, single on 4  | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 4  | pin 4 touches ground         | fault test only | -0 25 60 93 130 160 205            | D3+D4     | 
+PT100  | 3-wire, single on 3  | lead on pin 1 broken         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 3  | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | 102 ms
+PT100  | 3-wire, single on 3  | lead on pin 3 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 3-wire, single on 3  | leads on pins 1 and 2 shorted | reads right     | 1 26 61 94 131 161 206             |           | 
+PT100  | 3-wire, single on 3  | leads on pins 2 and 3 shorted | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 3  | header pins 3 and 4 shorted  | reads right     | -0 25 60 93 130 160 205            |           | 
+PT100  | 3-wire, single on 3  | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 3  | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 3-wire, single on 3  | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 3  | pin 2 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 3-wire, single on 3  | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 3  | pin 3 touches ground         | fault test only | -0 25 60 93 130 160 205            | D3+D4     | 
+PT100  | 3-wire, single on 3  | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 3-wire, single on 3  | pin 4 touches ground         | fault test only | -0 25 60 93 130 160 205            | D3+D4     | 
+PT100  | 4-wire               | lead on pin 1 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT100  | 4-wire               | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | 216 ms
+PT100  | 4-wire               | lead on pin 3 broken         | every reading   | low low low low low low low        | D6        | 146 ms
+PT100  | 4-wire               | lead on pin 4 broken         | every reading   | -184 -178 -170 -162 -153 -146 -135 | D6        | under 1 ms
+PT100  | 4-wire               | leads on pins 1 and 2 shorted | reads right     | 0 25 60 93 130 160 205             |           | 
+PT100  | 4-wire               | leads on pins 2 and 3 shorted | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 4-wire               | leads on pins 3 and 4 shorted | reads right     | 0 25 60 93 130 160 205             |           | 
+PT100  | 4-wire               | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 4-wire               | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT100  | 4-wire               | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 4-wire               | pin 2 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT100  | 4-wire               | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 4-wire               | pin 3 touches ground         | fault test only | 1 26 61 94 131 161 206             | D3+D4     | 
+PT100  | 4-wire               | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT100  | 4-wire               | pin 4 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 2-wire, pins 1 and 4 | lead on pin 1 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 2-wire, pins 1 and 4 | lead on pin 4 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 2-wire, pins 1 and 4 | leads on pins 1 and 4 shorted | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 1 and 4 | header pins 1 and 2 shorted  | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 2-wire, pins 1 and 4 | header pins 2 and 3 shorted  | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 1 and 4 | header pins 3 and 4 shorted  | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 2-wire, pins 1 and 4 | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 1 and 4 | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 1 and 4 | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 1 and 4 | pin 2 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 1 and 4 | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 1 and 4 | pin 3 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 2-wire, pins 1 and 4 | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 1 and 4 | pin 4 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 2-wire, pins 2 and 3 | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 2-wire, pins 2 and 3 | lead on pin 3 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 2-wire, pins 2 and 3 | leads on pins 2 and 3 shorted | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 2 and 3 | header pins 1 and 2 shorted  | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 2-wire, pins 2 and 3 | header pins 3 and 4 shorted  | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 2-wire, pins 2 and 3 | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 2 and 3 | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 2 and 3 | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 2 and 3 | pin 2 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 2-wire, pins 2 and 3 | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 2 and 3 | pin 3 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 2-wire, pins 2 and 3 | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 2-wire, pins 2 and 3 | pin 4 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 3-wire, single on 4  | lead on pin 1 broken         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 4  | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | 113 ms
+PT1000 | 3-wire, single on 4  | lead on pin 4 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 3-wire, single on 4  | leads on pins 1 and 2 shorted | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 3-wire, single on 4  | leads on pins 2 and 4 shorted | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 4  | header pins 2 and 3 shorted  | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 4  | header pins 3 and 4 shorted  | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 3-wire, single on 4  | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 4  | pin 1 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 4  | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 4  | pin 2 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 4  | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 4  | pin 3 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 3-wire, single on 4  | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 4  | pin 4 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 3-wire, single on 3  | lead on pin 1 broken         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 3  | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | 113 ms
+PT1000 | 3-wire, single on 3  | lead on pin 3 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 3-wire, single on 3  | leads on pins 1 and 2 shorted | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 3-wire, single on 3  | leads on pins 2 and 3 shorted | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 3  | header pins 3 and 4 shorted  | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 3-wire, single on 3  | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 3  | pin 1 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 3  | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 3  | pin 2 touches ground         | every reading   | low low low low low low low        | D6        | under 1 ms
+PT1000 | 3-wire, single on 3  | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 3  | pin 3 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 3-wire, single on 3  | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 3-wire, single on 3  | pin 4 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 4-wire               | lead on pin 1 broken         | every reading   | full full full full full full full | D7        | under 1 ms
+PT1000 | 4-wire               | lead on pin 2 broken         | every reading   | full full full full full full full | D7        | 240 ms
+PT1000 | 4-wire               | lead on pin 3 broken         | every reading   | low low low low low low low        | D6        | 157 ms
+PT1000 | 4-wire               | lead on pin 4 broken         | every reading   | -166 -158 -147 -137 -125 -116 -102 | D6        | under 1 ms
+PT1000 | 4-wire               | leads on pins 1 and 2 shorted | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 4-wire               | leads on pins 2 and 3 shorted | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 4-wire               | leads on pins 3 and 4 shorted | reads right     | 0 25 60 93 130 160 205             |           | 
+PT1000 | 4-wire               | pin 1 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 4-wire               | pin 1 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 4-wire               | pin 2 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 4-wire               | pin 2 touches ground         | every reading   | -247 -247 -247 -247 -247 -247 -247 | D6        | under 1 ms
+PT1000 | 4-wire               | pin 3 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 4-wire               | pin 3 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+PT1000 | 4-wire               | pin 4 touches 5 V            | every reading   | - - - - - - -                      | D2        | at once
+PT1000 | 4-wire               | pin 4 touches ground         | fault test only | 0 25 60 93 130 160 205             | D3+D4     | 
+TOTAL 142 faults: 102 every reading; 20 reads right; 20 fault test only
+slowest to show on a reading: 240 ms with C640 at 100 nF, 304 ms at 126.5 nF (+10 %, +15 % over temperature), plus one conversion of 21 ms
+
+== 4. 5 V on a probe wire
+REFIN- and ISENSOR: FORCE+ is a pin of its own behind a switch that opens above VDD + 0.1 V, so they rise to VBIAS, 2.06 V at most (solved: 2.00 V at VBIAS 2.00 V)
+  with the maker's 350 uA of protection leakage all through the reference: PT100 setting 2.06 V + 350 uA x 422.9 ohm = 2.21 V
+  with the maker's 350 uA of protection leakage all through the reference: PT1000 setting 2.06 V + 350 uA x 4220.0 ohm = 3.54 V
+  limit VDD + 0.3 V = 3.60 V at a rail of 3.3 V: margin +0.06 V
+  limit VDD + 0.3 V = 3.50 V at a rail of 3.2 V: margin -0.04 V
+FORCE-: 5.25 V through a PT100 at 0 degC into the closed switch: 35 mA with a 50 ohm switch (solved 35 mA), 48 mA with 10 ohm, 52 mA with none; the maker gives no limit
+
+== 5. waiting times (maker: 10.5 time constants plus 1 ms after the bias comes on; 5 time constants before each step of the manual fault test)
+  PT100  at 205 degC, C640 100 nF  : time constant 13 us with FORCE- closed, 18 us with it open; bias wait 1.13 ms; manual step wait 0.09 ms; automatic test (100 us) allowed
+  PT100  at 205 degC, C640 126.5 nF: time constant 16 us with FORCE- closed, 22 us with it open; bias wait 1.17 ms; manual step wait 0.11 ms; automatic test (100 us) allowed
+  PT1000 at 205 degC, C640 100 nF  : time constant 125 us with FORCE- closed, 178 us with it open; bias wait 2.32 ms; manual step wait 0.89 ms; automatic test (100 us) NOT allowed: use the manual timing
+  PT1000 at 205 degC, C640 126.5 nF: time constant 159 us with FORCE- closed, 225 us with it open; bias wait 2.66 ms; manual step wait 1.12 ms; automatic test (100 us) NOT allowed: use the manual timing
+  why: with FORCE- open a healthy PT1000 at 205 degC brings RTDIN- over 0.85 x VBIAS only after 117 us (100 nF) to 148 us (126.5 nF), so the automatic test's 100 us reports a fault that is not there
+
+== 6. currents and heat at VBIAS 2.06 V, switches at 0 ohm (the most current)
+  PT100 : 0 degC 3.73 mA, probe 1.39 mW; 93 degC 3.50 mA, probe 1.66 mW; 205 degC 3.27 mA, probe 1.90 mW; probe shorted 4.55 mA
+  PT1000: 0 degC 0.39 mA, probe 0.15 mW; 93 degC 0.37 mA, probe 0.18 mW; 205 degC 0.34 mA, probe 0.21 mW; probe shorted 0.48 mA
+  R640 at most 1.0 mW and R643 at most 9.0 mW (all of VBIAS across them) against 100 mW at 70 degC; the 10 Mohm resistors 0.4 uW, with 5.25 V on a lead 2.8 uW
+  converter from +3V3, PT100: 3.5 mA supply + 0.4 mA logic + 3.73 mA bias = 7.6 mA; probe shorted 8.4 mA
+  converter from +3V3, PT1000: 3.5 mA supply + 0.4 mA logic + 0.39 mA bias = 4.3 mA; probe shorted 4.4 mA
+
+SUMMARY: 0 failing []

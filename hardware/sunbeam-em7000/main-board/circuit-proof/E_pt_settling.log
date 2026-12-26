@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: in-stream probe 1 front end: reference resistor r640 and input filter c640 with the probe's cable, settling after the bias is enabled
+Circuit: in-stream probe 1 front end: settling after the bias is enabled, and the inputs' settling when the fault test opens force-
 
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
@@ -14,21 +14,30 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 pt1_bias                                     0
-pt1_forcep                                   0
+pt1_refn                                     0
+pt1_refx                                     0
 pt1_rtdinp                                   0
 pt1_rtdinn                                   0
+pt1_forcep                                   0
 pt1_rtd_top                                  0
 pt1_rtd_bot                                  0
 pt1_forcen                                   0
-pt1_err                               0.587756
+ctl                                          1
+vb                                           0
+pt1_err                                      0
+pt1_k                                 0.444962
+pt1_n85                                      0
+b85#branch                                   0
 berr#branch                                  0
-vfn#branch                                   0
-vbias#branch                                 0
+vk#branch                                    0
+vb#branch                                    0
+vctl#branch                                  0
 
 
-No. of Data Rows : 20017
-vfinal              =  5.87801e-01
-t_settle            =  1.17789e-04
+No. of Data Rows : 8030
+ratio_final         =  4.44962e-01
+t_settle            =  1.40644e-03
+t_open_n85          =  1.30492e-04 targ=  5.13149e-03 trig=  5.00100e-03
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
@@ -39,18 +48,27 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 pt1_bias                                     0
-pt1_forcep                                   0
+pt1_refn                                     0
+pt1_refx                                     0
 pt1_rtdinp                                   0
 pt1_rtdinn                                   0
+pt1_forcep                                   0
 pt1_rtd_top                                  0
 pt1_rtd_bot                                  0
 pt1_forcen                                   0
-pt1_err                               0.587756
+ctl                                          1
+vb                                           0
+pt1_err                                      0
+pt1_k                                 0.444962
+pt1_n85                                      0
+b85#branch                                   0
 berr#branch                                  0
-vfn#branch                                   0
-vbias#branch                                 0
+vk#branch                                    0
+vb#branch                                    0
+vctl#branch                                  0
 
 
-No. of Data Rows : 20017
-t_settle_c110       =  1.28520e-04
+No. of Data Rows : 8030
+t_settle_max        =  1.77637e-03
+t_open_n85_max      =  1.65190e-04 targ=  5.16619e-03 trig=  5.00100e-03
 Note: Simulation executed from .control section 

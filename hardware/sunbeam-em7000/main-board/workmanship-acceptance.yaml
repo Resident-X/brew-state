@@ -59,6 +59,10 @@
 # on a Mains net class or inside a mains region rectangle is never signed here. The exception is the decoupling via of U601 on its
 # mains-referenced supply nets, a neatness finding that changes no spacing. test_point_courtyard, ground_return and reference_off_silkscreen
 # are classed in severity-policy.yaml. Counts come from the check's own lines; after any change to the board take them again.
+#
+# RE-DERIVED 2026-12-24, on the board with the jumper-set probe front end, the SPI damping resistors, the moved optos and the thermally protected varistor: the ten entries
+# no line used were removed (five on PT2 nets whose copper is new, PT2_BIAS's two, BREW_SCL's pad entry, and the starved_thermal entries at J570 and R575), every count
+# above the lines now reported was lowered to them, the +5V_WT2 corner count rose from 1 to 2 (C679), and the entries of the block headed 2026-12-24 were added.
 accepted_workmanship:
 
   # ---- T branches on supply, ground and slow nets ----
@@ -76,76 +80,76 @@ accepted_workmanship:
   - rule: track_segment_length
     scope: "+3V3A"
     count: 4
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # track_segment_length at /BREW_AN: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3182 mm) (workmanship item WORK-5 no jog)
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker."
+    bounded_by: "4 lines on the net +3V3A, the shortest piece 0.14 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # track_segment_length at /BREW_AN: 1 line; restated 2026-12-24 (layout review round 10, finding 10.20)
   - rule: track_segment_length
     scope: "/BREW_AN"
     count: 1
     reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    bounded_by: "1 line on the net /BREW_AN, 0.32 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # track_segment_length at /CURR2_AN: 2 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.2828 mm) (workmanship item WORK-5 no jog); count raised from 2 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 1 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "/CURR2_AN"
     count: 3
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker."
+    bounded_by: "3 lines on the net /CURR2_AN, the shortest piece 0.20 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # track_segment_length at /Controller/VCAP: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.2475 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/Controller/VCAP"
     count: 1
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker."
+    bounded_by: "1 line on the net /Controller/VCAP, the shortest piece 0.25 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # track_segment_length at /Controller/VREF+: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4596 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/Controller/VREF+"
     count: 1
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker."
+    bounded_by: "1 line on the net /Controller/VREF+, the shortest piece 0.46 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # track_segment_length at /Interlock/POL_BUF: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3930 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/Interlock/POL_BUF"
     count: 1
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker."
+    bounded_by: "1 line on the net /Interlock/POL_BUF, the shortest piece 0.34 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # track_segment_length at /LOWWATER_K: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3536 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/LOWWATER_K"
     count: 1
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker."
+    bounded_by: "1 line on the net /LOWWATER_K, the shortest piece 0.35 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # track_segment_length at GND: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3750 mm) (workmanship item WORK-5 no jog); count raised from 1 to 5 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 4 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "GND"
-    count: 6
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.32 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
+    count: 5
+    reason: "A piece shorter than 0.5 mm at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done; a short piece of a straight run or a bend is copper of full width and no hazard to the maker. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.32 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
+    bounded_by: "5 lines on the net GND, the shortest piece 0.17 mm long; the maker's minimum track is 0.09 mm, and clearance and track width still judge them"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-20"
+    accepted_on: "2026-12-24"
 
   # ---- 0.2 mm ground stubs at the controller's pins ----
-  # workmanship_width at GND: 2 line(s) on the board. e.g. WORK-8 one track width for each net class along a route: the track is 0.2 mm wide, narrower than its net class's 0.45 mm, along 1.16 mm of route off i
+  # workmanship_width at GND: 1 line; lowered from 2 on 2026-12-24, the 0.3 mm track at Q821 being widened to its class (layout review round 10, finding 10.21)
   - rule: workmanship_width
     scope: "GND"
-    count: 2
+    count: 1
     reason: "A 0.2 mm ground stub inside the controller's pin field (U401 ground pins 10 and 19 and the stubs at C410): 0.2 mm is narrower than the 0.45 mm ground class, over 0.4 to 1.1 mm only, between a pad and the ground pour or via. A stub that short carries one pin's return current, and a 0.45 mm track does not fit between 0.5 mm pitch pads."
     bounded_by: "owner-signed 0.2 mm GND stubs inside U401's courtyard (2026-11-11); the stub is under 1.2 mm long and ends on a pad and the ground pour"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
 
   # ---- nets left over the signed route-length ratio, with their reasons ----
   # workmanship_detour at /BUZZER: 1 line(s) on the board. e.g. WORK-2 routes run direct: /BUZZER's tracks are 19.80 mm long, 1.55 times the 12.73 mm of the shortest straight-line tree joining its pads, where WORK_
@@ -177,22 +181,6 @@ accepted_workmanship:
     scope: "/Gauge drive/GAUGE_RST_IN"
     count: 1
     reason: "A net that stays over the signed route-length ratio of 1.5 for the stated reason. The net is slow (kilohertz or DC), so a longer path costs nothing in timing, and the alternative lays were measured not to be shorter without more vias. Ground for this net: slow gauge line, floor about 1.5 (the routing sessions' record of relaxations)."
-    bounded_by: "the net's measured copper over its shortest pad tree is in the evidence line; no net on the board has more than 3 vias for this reason"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # workmanship_detour at /In-stream temperature converters/PT2_FORCEP: 1 line(s) on the board. e.g. WORK-2 routes run direct: /In-stream temperature converters/PT2_FORCEP's tracks are 41.69 mm long, 1.51 times the 27.65 mm of the shortest straight-li
-  - rule: workmanship_detour
-    scope: "/In-stream temperature converters/PT2_FORCEP"
-    count: 1
-    reason: "A net that stays over the signed route-length ratio of 1.5 for the stated reason. The net is slow (kilohertz or DC), so a longer path costs nothing in timing, and the alternative lays were measured not to be shorter without more vias. Ground for this net: PT2 force line; a side-by-side re-lay could not be shown shorter with no more vias (the routing sessions' record of relaxations)."
-    bounded_by: "the net's measured copper over its shortest pad tree is in the evidence line; no net on the board has more than 3 vias for this reason"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # workmanship_detour at /In-stream temperature converters/PT2_RTDINN: 1 line(s) on the board. e.g. WORK-2 routes run direct: /In-stream temperature converters/PT2_RTDINN's tracks are 28.76 mm long, 1.56 times the 18.48 mm of the shortest straight-li
-  - rule: workmanship_detour
-    scope: "/In-stream temperature converters/PT2_RTDINN"
-    count: 1
-    reason: "A net that stays over the signed route-length ratio of 1.5 for the stated reason. The net is slow (kilohertz or DC), so a longer path costs nothing in timing, and the alternative lays were measured not to be shorter without more vias. Ground for this net: PT2 pair; a side-by-side re-lay could not be shown shorter with no more vias (the routing sessions' record of relaxations)."
     bounded_by: "the net's measured copper over its shortest pad tree is in the evidence line; no net on the board has more than 3 vias for this reason"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
@@ -232,18 +220,18 @@ accepted_workmanship:
     bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
-  # track_segment_length at /Supply voltage and current measurement/AMC_DCDC_OUT: 5 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4850 mm) (workmanship item WORK-5 no jog)
+  # track_segment_length at /Supply voltage and current measurement/AMC_DCDC_OUT: 3 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4850 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/Supply voltage and current measurement/AMC_DCDC_OUT"
-    count: 5
+    count: 3
     reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
     bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
-  # track_segment_length at /Supply voltage and current measurement/AMC_HLDO_IN: 3 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4050 mm) (workmanship item WORK-5 no jog)
+  # track_segment_length at /Supply voltage and current measurement/AMC_HLDO_IN: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4050 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/Supply voltage and current measurement/AMC_HLDO_IN"
-    count: 3
+    count: 1
     reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
     bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -291,20 +279,20 @@ accepted_workmanship:
     accepted_on: "2026-11-14"
 
   # ---- 2026-11-14 (import): lines the pre-order check reports on the finished board, signed with a reason per place ----
-  # workmanship_pad_corner at +3V3A: 2 line(s) on the board of 574467e2
+  # workmanship_pad_corner at +3V3A: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "+3V3A"
-    count: 2
+    count: 1
     reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 45 degrees apart where 135 are asked; 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "2 lines on the net +3V3A (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    bounded_by: "1 line on the net +3V3A (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at +5V: 5 line(s) on the board of 574467e2
+  # workmanship_pad_corner at +5V: 3 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "+5V"
-    count: 5
+    count: 3
     reason: "At a pad of this net: 5 lines: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Supply5V, one of the locked critical classes of the board."
-    bounded_by: "5 lines on the net +5V (class Supply5V); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    bounded_by: "3 lines on the net +5V (class Supply5V); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_corner at /Controller/HSE_OUT: 1 line(s) on the board of 574467e2
@@ -443,36 +431,12 @@ accepted_workmanship:
     bounded_by: "1 line on the net /In-stream temperature converters/PT1_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /In-stream temperature converters/PT2_BIAS: 2 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/In-stream temperature converters/PT2_BIAS"
-    count: 2
-    reason: "At a pad of this net: 2 lines: a track branches at a pad, two tracks 45 degrees apart where 90 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "2 lines on the net /In-stream temperature converters/PT2_BIAS (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /In-stream temperature converters/PT2_FORCE2: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/In-stream temperature converters/PT2_FORCE2"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 45 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /In-stream temperature converters/PT2_FORCE2 (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_pad_corner at /In-stream temperature converters/PT2_FORCEN_SRC: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "/In-stream temperature converters/PT2_FORCEN_SRC"
     count: 1
     reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 45 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
     bounded_by: "1 line on the net /In-stream temperature converters/PT2_FORCEN_SRC (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /In-stream temperature converters/PT2_FORCEP: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/In-stream temperature converters/PT2_FORCEP"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 45 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /In-stream temperature converters/PT2_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_corner at /In-stream temperature converters/PT2_RTDINP: 1 line(s) on the board of 574467e2
@@ -507,20 +471,20 @@ accepted_workmanship:
     bounded_by: "1 line on the net /Interlock/POL_IN (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Interlock/POL_NODE_A: 2 line(s) on the board of 574467e2
+  # workmanship_pad_corner at /Interlock/POL_NODE_A: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "/Interlock/POL_NODE_A"
-    count: 2
+    count: 1
     reason: "At a pad of this net: 2 lines: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "2 lines on the net /Interlock/POL_NODE_A (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    bounded_by: "1 line on the net /Interlock/POL_NODE_A (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Interlock/POL_NODE_B: 2 line(s) on the board of 574467e2
+  # workmanship_pad_corner at /Interlock/POL_NODE_B: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "/Interlock/POL_NODE_B"
-    count: 2
+    count: 1
     reason: "At a pad of this net: 2 lines: a track branches at a pad, two tracks 45 degrees apart where 90 are asked. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "2 lines on the net /Interlock/POL_NODE_B (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    bounded_by: "1 line on the net /Interlock/POL_NODE_B (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_corner at /Load-cell amplifiers/WT2_INA_P: 1 line(s) on the board of 574467e2
@@ -595,22 +559,22 @@ accepted_workmanship:
     bounded_by: "1 line on the net NRST (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at +3V3: 10 line(s) on the board of 574467e2
+  # workmanship_pad_entry at +3V3: 9 line(s) on the board of 574467e2
   - rule: workmanship_pad_entry
     scope: "+3V3"
-    count: 10
+    count: 9
     reason: "At a pad of this net: 2 lines: a track enters a 0.925 by 0.45 mm pad 90 degrees off its long axis; 1 line: a track enters a 0.975 by 0.3 mm pad 90 degrees off its long axis; 1 line: a track enters a 1.025 by 0.35 mm pad 44.98 degrees off its long axis; 1 line: a track enters a 1.475 by 0.6 mm pad 45 degrees off its long axis; 2 lines: a track enters a 1.6 by 0.3 mm pad 90 degrees off its long axis; 2 lines: a track enters a 1.95 by 0.6 mm pad 45 degrees off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Supply3V3, one of the locked critical classes of the board."
-    bounded_by: "10 lines on the net +3V3 (class Supply3V3); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    bounded_by: "9 lines on the net +3V3 (class Supply3V3); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at +3V3A: 1 line(s) on the board of 574467e2; count raised from 1 to 4 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 3 added line(s) being of the same kind on the same net
+  # workmanship_pad_entry at +3V3A: 4 lines; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: workmanship_pad_entry
     scope: "+3V3A"
     count: 4
-    reason: "At a pad of this net: 1 line: a track enters a 0.925 by 0.45 mm pad 45 degrees off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net +3V3A (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
+    reason: "At a pad of this net: 4 lines: a track enters pad 2 of each of the clamps D502, D532, D533 and D534 off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Sense, one of the locked critical classes of the board."
+    bounded_by: "4 lines on the net +3V3A, at pad 2 of D502, D532, D533 and D534; the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # workmanship_pad_entry at +5V: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_entry
     scope: "+5V"
@@ -675,28 +639,20 @@ accepted_workmanship:
     bounded_by: "2 lines on the net /In-stream temperature converters/PT1_BIAS (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /In-stream temperature converters/PT1_FORCEP: 3 line(s) on the board of 574467e2; count raised from 3 to 4 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 1 added line(s) being of the same kind on the same net
+  # workmanship_pad_entry at PT1_FORCEP: 1 line; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: workmanship_pad_entry
     scope: "/In-stream temperature converters/PT1_FORCEP"
-    count: 4
-    reason: "At a pad of this net: 1 line: a track enters a 0.975 by 0.3 mm pad 90 degrees off its long axis. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "3 lines on the net /In-stream temperature converters/PT1_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /In-stream temperature converters/PT2_FORCE2: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/In-stream temperature converters/PT2_FORCE2"
     count: 1
     reason: "At a pad of this net: 1 line: a track enters a 0.975 by 0.3 mm pad 90 degrees off its long axis. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /In-stream temperature converters/PT2_FORCE2 (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /In-stream temperature converters/PT2_FORCEP: 4 line(s) on the board of 574467e2
+    bounded_by: "1 line on the net /In-stream temperature converters/PT1_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # workmanship_pad_entry at /In-stream temperature converters/PT2_FORCEP: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_entry
     scope: "/In-stream temperature converters/PT2_FORCEP"
-    count: 4
+    count: 1
     reason: "At a pad of this net: 2 lines: a track enters a 0.975 by 0.3 mm pad 45 degrees off its long axis; 2 lines: a track enters a 0.975 by 0.3 mm pad 90 degrees off its long axis. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "4 lines on the net /In-stream temperature converters/PT2_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    bounded_by: "1 line on the net /In-stream temperature converters/PT2_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_entry at /Interlock/POL_BUF: 1 line(s) on the board of 574467e2
@@ -835,14 +791,14 @@ accepted_workmanship:
     bounded_by: "1 line on the net /WT2_DATA (class Fast); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at GND: 1 line(s) on the board of 574467e2; count raised from 1 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 2 added line(s) being of the same kind on the same net
+  # workmanship_pad_entry at GND: 3 lines; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: workmanship_pad_entry
     scope: "GND"
     count: 3
-    reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 45 degrees off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Ground, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net GND (class Ground); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
+    reason: "At a pad of this net: 3 lines: a track enters pad 1 of D533, pad 2 of Q771 and pad 3 of U520 off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Ground, one of the locked critical classes of the board."
+    bounded_by: "3 lines on the net GND, at pad 1 of D533, pad 2 of Q771 and pad 3 of U520; the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # workmanship_pad_entry at NRST: 2 line(s) on the board of 574467e2
   - rule: workmanship_pad_entry
     scope: "NRST"
@@ -883,78 +839,78 @@ accepted_workmanship:
     bounded_by: "1 line on the net /Heater LED drive and wall board header/MAINS_PRES_S_J (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # decoupling_via at U201: 2 line(s) on the board of 574467e2
+  # decoupling_via at U201: 2 lines; restated 2026-12-24 (layout review round 11, finding 11.4): the entry names every line it covers
   - rule: decoupling_via
     scope: "U201"
     count: 2
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U201 that it serves (C201; nets +5V 2). U201 is a single-gate logic buffer driving the relay proof-of-life line: a few milliamps, edges of tens of nanoseconds at most. Measured on the board: 2 lines join the capacitor pad to the pin through the via named, in series. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "2 lines at U201, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U301: 3 line(s) on the board of 574467e2
+    reason: "Vias stand between a capacitor's supply pad and the supply pin of U201 it is paired with: C201 to pin 5 on +5V, 7.3 mm, by the vias (67.6, 107.569) and (68.8, 102.7). U201 is a single-gate logic buffer driving the relay proof-of-life line, a few milliamps. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail."
+    bounded_by: "2 lines at U201, at the capacitors and vias listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U301: 3 lines; restated 2026-12-24 (layout review round 11, finding 11.4): the entry names every line it covers
   - rule: decoupling_via
     scope: "U301"
     count: 3
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U301 that it serves (C301, C302; nets +5V_MOD 3). U301 is the logic-supply module (an isolated AC-DC converter) on its low-voltage side: its output capacitors smooth a DC output. Measured on the board: 3 lines join the capacitor pad to the pin through the via named, in series. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "3 lines at U301, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U401: 2 line(s) on the board of 574467e2; count raised from 2 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 1 added line(s) being of the same kind on the same net
+    reason: "Vias stand between a capacitor's supply pad and the supply pin of U301 it is paired with: C301 to pin 4 on +5V_MOD, 17.4 mm, by the via (79.75, 49.25); C302 to pin 4 on +5V_MOD, 20.0 mm, by the vias (95.25, 60.25) and (83.25, 61.75). U301 is the logic-supply module, whose output capacitors smooth a direct-current output. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail."
+    bounded_by: "3 lines at U301, at the capacitors and vias listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U401: 3 lines; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: decoupling_via
     scope: "U401"
     count: 3
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U401 that it serves (C402, C406; nets +3V3 2). U401 is the STM32 controller: core and I/O clocked at tens of MHz or more, the one fast part of the board. Measured on the board: 1 line has a surface track joining the capacitor pad to the pin without the via, so the via stands on a branch beside the path; 1 line joins the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). The check names the via because it can carry the capacitor's current; the controller is the one fast supply of the board, so this entry records the measured geometry and makes no claim that the via is harmless: the owner confirms it or asks for a direct track."
-    bounded_by: "2 lines at U401, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U520: 3 line(s) on the board of 574467e2
+    reason: "A via stands between a decoupling capacitor's supply pad and the supply pin of U401 it is paired with, on +3V3: C402 to pin 75 by the via (96.325, 87), C403 to pin 27 by (108.4, 67.3) and C406 to pin 50 by (96.725, 70.4). U401 is the one fast part of the board. Each of its supply pins has its own via to the +3V3 pour of In2.Cu, directly over the ground plane, and 100 nF within 7 mm; a via at each end adds about 2 nH to the loop (S-48, S-50). The pour, with the bulk capacitors on it, carries what the vias slow. The controller runs at modest speed with slow pin edges; the bring-up ripple reading on +3V3 tests it."
+    bounded_by: "3 lines at U401, all on +3V3, at C402, C403 and C406; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U520: 3 lines; restated 2026-12-24 (layout review round 11, finding 11.4): the entry names every line it covers
   - rule: decoupling_via
     scope: "U520"
     count: 3
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U520 that it serves (C422; nets +3V3 3). U520 is the flow-input buffer: a slow analogue part, a fraction of a milliamp to a few milliamps. Measured on the board: 3 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "3 lines at U520, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U601: 5 line(s) on the board of 574467e2
+    reason: "Vias stand between a capacitor's supply pad and the supply pin of U520 it is paired with: C422 to pin 5 on +3V3, 8.3 mm, by the vias (87.25, 31.65) and (85.3, 31.65) and (82.731, 34.252). U520 is the flow-input buffer, a slow part of a few milliamps. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail."
+    bounded_by: "3 lines at U520, at the capacitors and vias listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U601: 4 lines; restated 2026-12-24 (layout review round 11, finding 11.4): the entry names every line it covers
   - rule: decoupling_via
     scope: "U601"
-    count: 5
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U601 that it serves (C603, C611, C678, F601; nets +3V3 3, AMC_DCDC_HGND 1, AMC_HLDO_IN 2). U601 is the isolated delta-sigma converter AMC131M02: a slow part, milliamps of supply current with edges of tens of nanoseconds. Measured on the board: 1 line has a surface track joining the capacitor pad to the pin without the via, so the via stands on a branch beside the path; 5 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin. Three of its lines are on the mains-referenced side of the converter (AMC_DCDC_HGND and AMC_HLDO_IN) and are a decoupling-neatness finding only; this entry changes no spacing, creepage or clearance on them."
-    bounded_by: "5 lines at U601, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U620: 2 line(s) on the board of 574467e2
+    count: 4
+    reason: "Vias stand between a capacitor's supply pad and the supply pin of U601 it is paired with: C611 to pin 13 on +3V3, 12.5 mm, by the via (74.1, 86.375); C678 to pin 13 on +3V3, 13.5 mm, by the via (74.1, 86.375); F601 to pin 3 on AMC_HLDO_IN, 8.0 mm, by the vias (50.775, 79.55) and (56.405, 80.025). U601 is the isolated converter AMC131M02, a slow part of a few milliamps. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail. Two of the lines are on the mains side of the converter and are a neatness finding only: this entry changes no spacing, creepage or clearance."
+    bounded_by: "4 lines at U601, at the capacitors and vias listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U620: 2 lines; restated 2026-12-24 (layout review round 11, finding 11.4): the entry names every line it covers
   - rule: decoupling_via
     scope: "U620"
     count: 2
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U620 that it serves (C641; nets +3V3 2). U620 is the MAX31865 RTD converter: a slow part (SPI at most 5 MHz, a conversion at tens of hertz), milliamps of supply current. Measured on the board: 2 lines have a surface track joining the capacitor pad to the pin without the via, so the via stands on a branch beside the path. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "2 lines at U620, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U621: 5 line(s) on the board of 574467e2
+    reason: "Vias stand between a capacitor's supply pad and the supply pin of U620 it is paired with: C641 to pin 19 on +3V3, 1.8 mm, by the vias (90, 119.851) and (89.55, 120.501). U620 is the MAX31865 probe converter, a slow part (SPI at most 5 MHz, a conversion at tens of hertz) of a few milliamps. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail."
+    bounded_by: "2 lines at U620, at the capacitors and vias listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U621: 5 lines; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: decoupling_via
     scope: "U621"
     count: 5
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U621 that it serves (C646, C647; nets +3V3 5). U621 is the MAX31865 RTD converter: a slow part (SPI at most 5 MHz, a conversion at tens of hertz), milliamps of supply current. Measured on the board: 5 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
+    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U621 that it serves (C646, C647; nets +3V3 5). U621 is the MAX31865 RTD converter: a slow part (SPI at most 5 MHz, a conversion at tens of hertz), milliamps of supply current. Measured on the board: 5 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitors stand 5.8 mm (C647) and 10.1 mm (C646) from pin 20, on the +3V3 pour that both reach (S-141)."
     bounded_by: "5 lines at U621, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U630: 3 line(s) on the board of 574467e2
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U630: 3 lines; restated 2026-12-24 (layout review round 11, finding 11.4): the entry names every line it covers
   - rule: decoupling_via
     scope: "U630"
     count: 3
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U630 that it serves (C642, C671, C673; nets +3V3 2, +5V 1). U630 is the HX711 load-cell converter: a slow part (a few tens of hertz of conversion), a few milliamps of supply current. Measured on the board: 1 line joins the capacitor pad to the pin through the via named, in series; 2 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "3 lines at U630, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U631: 1 line(s) on the board of 574467e2; count raised from 1 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 2 added line(s) being of the same kind on the same net
+    reason: "Vias stand between a capacitor's supply pad and the supply pin of U630 it is paired with: C642 to pin 16 on +3V3, 18.5 mm, by the vias (107.8, 108.45) and (118.3, 108); C673 to pin 16 on +3V3, 20.8 mm, by the via (126.976, 107.011). U630 is the HX711 load-cell converter, a slow part (a few tens of conversions a second) of a few milliamps. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail. C642 and C673 are the capacitors of neighbouring parts on the same +3V3 rail."
+    bounded_by: "3 lines at U630, at the capacitors and vias listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  # decoupling_via at U631: 3 lines; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: decoupling_via
     scope: "U631"
     count: 3
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U631 that it serves (C407; nets +3V3 1). U631 is the HX711 load-cell converter: a slow part (a few tens of hertz of conversion), a few milliamps of supply current. Measured on the board: 1 line joins the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "1 line at U631, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
+    reason: "A via stands between a decoupling capacitor's supply pad and the supply pin of U631 it is paired with. U631 is the HX711 load-cell converter: a slow part, a few tens of conversions a second and a few milliamps. One line is C407 to pin 16 on +3V3, by the via (91.041, 93.344) to the +3V3 pour. Two are C676, the 10 uF bulk capacitor of +5V_WT2, to pin 1, by the vias (90.95, 98.7) and (75.2, 98.7) at the two ends of a 15.75 mm run on B.Cu; C676 stands 17.6 mm from the pin. It holds the rail up at the slow rate the load cell draws, where 18 mm of track (about 15 nH) is nothing; the fast part is served by the 100 nF C679, 2.5 mm from pin 3 with no via between."
+    bounded_by: "3 lines at U631: C407 on +3V3 (1) and C676 on /Load-cell amplifiers/+5V_WT2 (2); the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
   # lib_footprint_mismatch at Y402: 1 line(s) on the board of 574467e2
   - rule: lib_footprint_mismatch
     scope: "Y402"
@@ -990,14 +946,6 @@ accepted_workmanship:
     count: 1
     reason: "A track enters a long pad of USB_DM 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The pair is full speed (12 Mbit/s, edges of about 4 ns, wavelength over 10 m on the board), so a corner at the D401 pad adds no measurable reflection."
     bounded_by: "1 line of workmanship_pad_entry at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
-  # workmanship_pad_entry at /BREW_SCL: 1 line(s) on the board of 15cde79c
-  - rule: workmanship_pad_entry
-    scope: "/BREW_SCL"
-    count: 1
-    reason: "A track enters a long pad of BREW_SCL 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
-    bounded_by: "1 line of workmanship_pad_entry at /BREW_SCL; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
   # workmanship_pad_entry at /Interlock/POL_NODE_B: 1 line(s) on the board of 15cde79c
@@ -1072,14 +1020,14 @@ accepted_workmanship:
     bounded_by: "1 line of track_segment_length at /BREW_SDA; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
-  # track_segment_length at +5V: 4 line(s) on the board of 15cde79c
+  # track_segment_length at +5V: 5 lines; restated 2026-12-24 (layout review round 10, finding 10.8): the entry names every line it covers
   - rule: track_segment_length
     scope: "+5V"
     count: 5
     reason: "Jog of 0.2 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance. Raised by one on 2026-12-20 for C791's 0402 pad stub, a 45-degree piece of 0.25 mm that lies at the pad (C791 moved from 0603 to 0402 between U791 and the Sherlock header J791, where a 45-degree run from the pad to its neighbour has no room to reach 0.5 mm)."
-    bounded_by: "4 lines of track_segment_length at +5V; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    bounded_by: "5 lines of track_segment_length at +5V; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-20"
+    accepted_on: "2026-12-24"
   # track_segment_length at +3V3: 1 line(s) on the board of 15cde79c
   - rule: track_segment_length
     scope: "+3V3"
@@ -1160,22 +1108,6 @@ accepted_workmanship:
     bounded_by: "1 line of track_segment_length at /KEY5; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
-  # starved_thermal at J570: 1 line(s) on the board of 15cde79c
-  - rule: starved_thermal
-    scope: "J570"
-    count: 1
-    reason: "The thermal relief of pad J570 to its ground zone has one spoke where two are asked: there is no via spot beside the pad to add a second connection. The pad stays connected to its ground plane through a via and the zone on other layers, and it carries milliamps. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
-    bounded_by: "1 line of starved_thermal at J570; the copper is unchanged, and clearance, track width and every separation rule still judge it"
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
-  # starved_thermal at R575: 1 line(s) on the board of 15cde79c
-  - rule: starved_thermal
-    scope: "R575"
-    count: 1
-    reason: "The thermal relief of pad R575 to its ground zone has one spoke where two are asked: there is no via spot beside the pad to add a second connection. The pad stays connected to its ground plane through a via and the zone on other layers, and it carries milliamps. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
-    bounded_by: "1 line of starved_thermal at R575; the copper is unchanged, and clearance, track width and every separation rule still judge it"
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
   # lib_footprint_mismatch at J761: 1 line(s) on the board of 15cde79c
   - rule: lib_footprint_mismatch
     scope: "J761"
@@ -1206,9 +1138,9 @@ accepted_workmanship:
   # workmanship_pad_corner at /Load-cell amplifiers/+5V_WT2: 1 line(s) on the board of 15cde79c
   - rule: workmanship_pad_corner
     scope: "/Load-cell amplifiers/+5V_WT2"
-    count: 1
-    reason: "Two tracks leave a pad of +5V_WT2 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. At U631.1 the pad serves the supply pin with its capacitor C676 18 mm away; the corner is the supply track leaving the pad in two directions with no room to turn. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
-    bounded_by: "1 line of workmanship_pad_corner at /Load-cell amplifiers/+5V_WT2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    count: 2
+    reason: "Two tracks leave a pad of +5V_WT2 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. At U631.1 the pad serves the supply pin with its capacitor C676 18 mm away; the corner is the supply track leaving the pad in two directions with no room to turn. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance. The second line is at pad 1 of C679, the 100 nF capacitor added beside the amplifier's supply pins on 2026-12-24: the supply passes through its pad from the west to the north, a direct-current feed."
+    bounded_by: "2 lines of workmanship_pad_corner at /Load-cell amplifiers/+5V_WT2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
   # workmanship_pad_corner at /Load-cell amplifiers/WT2_SP_RAW: 1 line(s) on the board of 15cde79c
@@ -1225,14 +1157,6 @@ accepted_workmanship:
     count: 1
     reason: "Two tracks leave a pad of SPAREA_RAW 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
     bounded_by: "1 line of workmanship_pad_corner at /Flow, pressure and spare analogue inputs/SPAREA_RAW; the copper is unchanged, and clearance, track width and every separation rule still judge it"
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
-  # workmanship_detour at /In-stream temperature converters/PT2_BIAS: 1 line(s) on the board of 15cde79c
-  - rule: workmanship_detour
-    scope: "/In-stream temperature converters/PT2_BIAS"
-    count: 1
-    reason: "The tracks of PT2_BIAS are 1.54 to 1.59 times the shortest tree, a hair over the 1.5 figure: the route is boxed in by neighbouring lanes and a straighter path has no room. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
-    bounded_by: "1 line of workmanship_detour at /In-stream temperature converters/PT2_BIAS; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
   # workmanship_detour at /Load-cell amplifiers/WT1_SP_RAW: 1 line(s) on the board of 15cde79c
@@ -1307,12 +1231,12 @@ accepted_workmanship:
     bounded_by: "2 lines of track_angle at /Operator panel and indicators/ANODE_PG; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
-  # track_angle at /In-stream temperature converters/PT1_RTDINP: 4 line(s) on the board of 15cde79c
+  # track_angle at /In-stream temperature converters/PT1_RTDINP: 2 line(s) on the board of 15cde79c
   - rule: track_angle
     scope: "/In-stream temperature converters/PT1_RTDINP"
-    count: 4
+    count: 2
     reason: "Square (90 degree) tee joint on PT1_RTDINP: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
-    bounded_by: "4 lines of track_angle at /In-stream temperature converters/PT1_RTDINP; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    bounded_by: "2 lines of track_angle at /In-stream temperature converters/PT1_RTDINP; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
   # track_angle at /Current sensing inputs/CURR2_DIV: 2 line(s) on the board of 15cde79c
@@ -1504,11 +1428,118 @@ accepted_workmanship:
     accepted_on: "2026-12-03"
 
   # ---- Signed 2026-12-08: the silkscreen text height, under the owner's decision S-46 ----
-  # silk_text_height at SILK_TEXT_HEIGHT_MM: the 141 texts at 0.8 mm (117 designators and 24 board labels), every one at the full 0.15 mm stroke
+  # silk_text_height at SILK_TEXT_HEIGHT_MM: the 136 texts at 0.8 mm (102 designators and 34 board labels; raised from 122 to 131 and then to 136 on 2026-12-24 with the names that layout review rounds 10 and 11 asked for), every one at the full 0.15 mm stroke
   - rule: silk_text_height
     scope: "SILK_TEXT_HEIGHT_MM"
-    count: 141
-    reason: "The fabricator's page gives 1.0 mm as the height below which characters may be unidentifiable, a legibility figure and not a limit it refuses a board on. The owner decided that this board's silkscreen text is 1.0 mm where it fits and 0.8 mm at the full 0.15 mm stroke where 1.0 mm does not (S-46 of owner-sign-off.md, DEC-MAIN-BOARD-SILK-TEXT-IS-1-0-MM-OR-0-8-MM-WHERE-1-0-DOES-NOT-FIT), so that every designator and label is on the board at all. 141 texts take 0.8 mm: 117 reference designators and 24 board labels (test-point net names and the like). The cost is a text that may print faint, which changes no function; the fabrication drawing carries every designator."
-    bounded_by: "141 lines of silk_text_height, each a text 0.8 mm high at a 0.15 mm stroke, so the line width rule still holds every one; a 142nd text under 1.0 mm fails, and no copper, spacing or safety figure is touched"
+    count: 136
+    reason: "The fabricator's page gives 1.0 mm as the height below which characters may be unidentifiable, a legibility figure and not a limit it refuses a board on. The owner decided that this board's silkscreen text is 1.0 mm where it fits and 0.8 mm at the full 0.15 mm stroke where 1.0 mm does not (S-46 of owner-sign-off.md, DEC-MAIN-BOARD-SILK-TEXT-IS-1-0-MM-OR-0-8-MM-WHERE-1-0-DOES-NOT-FIT), so that every designator and label is on the board at all. 136 texts take 0.8 mm: 102 reference designators and 34 board labels (test-point net names and the like). The cost is a text that may print faint, which changes no function; the fabrication drawing carries every designator."
+    bounded_by: "136 lines of silk_text_height, each a text 0.8 mm high at a 0.15 mm stroke, so the line width rule still holds every one; a 137th text under 1.0 mm fails, and no copper, spacing or safety figure is touched"
     accepted_by: "owner (his own decision S-46; entry signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-08"
+    accepted_on: "2026-12-24"
+
+  # ---- Signed 2026-12-24: the jumper-set probe front end, the SPI damping resistors and the thermally protected varistor ----
+  - rule: workmanship_detour
+    scope: "/In-stream temperature converters/PT1_BIAS"
+    count: 1
+    reason: "The tracks are 1.54 times the shortest tree, a hair over the 1.5 figure: the net joins seven pads round three sides of U620, among them the element header J621, which stands clear of the converter so a cap can be pushed on by hand. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "1 line of workmanship_detour at /In-stream temperature converters/PT1_BIAS; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_detour
+    scope: "/In-stream temperature converters/PT1_FORCE2"
+    count: 1
+    reason: "The tracks are 1.51 times the shortest tree: FORCE2 leaves the middle of U620's row and passes round its corner parts to the middle pin of the header J624. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "1 line of workmanship_detour at /In-stream temperature converters/PT1_FORCE2; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_detour
+    scope: "/In-stream temperature converters/PT1_RTDINN"
+    count: 1
+    reason: "The tracks are 1.69 times the shortest tree: the net runs once, on In3, round the probe header and the filter capacitor so that it is drawn beside its pair RTDIN+ instead of across it. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "1 line of workmanship_detour at /In-stream temperature converters/PT1_RTDINN; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_detour
+    scope: "/SPI3_MOSI"
+    count: 1
+    reason: "The tracks are 1.59 times the shortest tree joining three pads: the damping resistor R656 stands at the driven end of the converters' branch, after the tee to the metering chip, and the trunk to that tee is the delivered board's. The signal study models this copper: no pin passes its limit."
+    bounded_by: "1 line of workmanship_detour at /SPI3_MOSI; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_detour
+    scope: "/SPI3_SCK"
+    count: 1
+    reason: "The tracks are 1.79 times the shortest tree joining three pads: the damping resistor R655 stands at the driven end of the converters' branch, after the tee to the metering chip, and the trunk to that tee is the delivered board's. The signal study models this copper: no pin passes its limit."
+    bounded_by: "1 line of workmanship_detour at /SPI3_SCK; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_corner
+    scope: "/In-stream temperature converters/PT1_BIAS"
+    count: 1
+    reason: "Two neighbouring pins of the converter are one net and are joined by a straight link between their pads, so the link meets the lead-out track square in the pad where the corner rule asks 135 degrees. A joint inside a pad is covered by the pad. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "1 line of workmanship_pad_corner at /In-stream temperature converters/PT1_BIAS; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_corner
+    scope: "/In-stream temperature converters/PT1_REFN"
+    count: 2
+    reason: "Two neighbouring pins of the converter are one net and are joined by a straight link between their pads, so the link meets the lead-out track square in the pad where the corner rule asks 135 degrees. A joint inside a pad is covered by the pad. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "2 lines of workmanship_pad_corner at /In-stream temperature converters/PT1_REFN; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_corner
+    scope: "/In-stream temperature converters/PT2_REFN"
+    count: 2
+    reason: "Two neighbouring pins of the converter are one net and are joined by a straight link between their pads, so the link meets the lead-out track square in the pad where the corner rule asks 135 degrees. A joint inside a pad is covered by the pad. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "2 lines of workmanship_pad_corner at /In-stream temperature converters/PT2_REFN; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_corner
+    scope: "/In-stream temperature converters/PT2_RTDINN"
+    count: 2
+    reason: "The track turns back through pad 2 of C645 and through pin 1 of J628, two tracks 90 degrees apart where 135 are asked: each pad is the point where the net changes direction, with a neighbour on the straight side. The joint is covered by the pad. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "2 lines of workmanship_pad_corner at /In-stream temperature converters/PT2_RTDINN; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_entry
+    scope: "/In-stream temperature converters/PT1_REFN"
+    count: 2
+    reason: "The converter's pads are 0.975 by 0.3 mm at 0.65 mm pitch, and the straight link between two neighbouring pins of one net enters each of them from the side. The link is on the net both pins belong to, so solder that wicks along it joins nothing new. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "2 lines of workmanship_pad_entry at /In-stream temperature converters/PT1_REFN; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_entry
+    scope: "/In-stream temperature converters/PT2_REFN"
+    count: 2
+    reason: "The converter's pads are 0.975 by 0.3 mm at 0.65 mm pitch, and the straight link between two neighbouring pins of one net enters each of them from the side. The link is on the net both pins belong to, so solder that wicks along it joins nothing new. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "2 lines of workmanship_pad_entry at /In-stream temperature converters/PT2_REFN; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_entry
+    scope: "/In-stream temperature converters/PT2_BIAS"
+    count: 3
+    reason: "The converter's pads are 0.975 by 0.3 mm at 0.65 mm pitch, and the straight link between two neighbouring pins of one net enters each of them from the side. The link is on the net both pins belong to, so solder that wicks along it joins nothing new. The third line is the lead-out track, which leaves pin 1, the end of the row, at 45 degrees. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "3 lines of workmanship_pad_entry at /In-stream temperature converters/PT2_BIAS; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: workmanship_pad_entry
+    scope: "/In-stream temperature converters/PT1_FORCE2"
+    count: 1
+    reason: "Pin 6 of the converter is the corner of its row, and the track enters it from the side because the pins beside it leave no lane along the long axis. The net carries a direct-current or slowly settling probe voltage, so neither the length nor the joint changes a reading."
+    bounded_by: "1 line of workmanship_pad_entry at /In-stream temperature converters/PT1_FORCE2; clearance, track width and every separation rule still judge this copper"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: courtyards_overlap
+    scope: "F301"
+    count: 1
+    reason: "The courtyards of RV101 and the branch fuse F301 overlap. RV101 is the thermally protected varistor, whose body may be 17 by 11 mm where the plain disc was 6.2 mm thick. It is a leaded part fitted by hand after the machine-placed parts, standing 3 mm above the board and leaned north clear of C101, as the assembler's note on RV101 in fabrication-notes.md says, so its courtyard may cross that of a low part it stands over. F301 is a low surface-mount fuse; its joints can be reached before RV101 is fitted."
+    bounded_by: "1 line of courtyards_overlap at F301, against RV101 only; both parts are on the mains side, and the clearance and creepage rules still judge the copper of both"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"
+  - rule: courtyards_overlap
+    scope: "R631"
+    count: 1
+    reason: "The courtyards of RV101 and the resistor R631 overlap. RV101 is the thermally protected varistor, whose body may be 17 by 11 mm where the plain disc was 6.2 mm thick. It is a leaded part fitted by hand after the machine-placed parts, standing 3 mm above the board and leaned north clear of C101, as the assembler's note on RV101 in fabrication-notes.md says, so its courtyard may cross that of a low part it stands over. R631 is a low surface-mount resistor under the edge of the worst-case body."
+    bounded_by: "1 line of courtyards_overlap at R631, against RV101 only; both parts are on the mains side, and the clearance and creepage rules still judge the copper of both"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-24"

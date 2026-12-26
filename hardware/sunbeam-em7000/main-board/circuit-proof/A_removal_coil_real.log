@@ -24,8 +24,8 @@ pol_mid                              0.0448063
 pol_node_b                         5.16611e-07
 pol_gate_b                                5.25
 pol_coil_lo                          0.0901071
-pol_clamp_1                           0.250059
-pol_clamp_2                            0.25006
+pol_clamp_1                            0.25006
+pol_clamp_2                           0.250059
 ka                                        5.25
 kb                                   0.0901071
 lcoil#branch                         0.0924712

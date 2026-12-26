@@ -118,20 +118,35 @@
 == thermistor front end: temperature error of the front end alone
   beta implied by R_NTC(85 degC) = 10 kOhm and R25 = 100 kOhm: 4098 K
   beta implied by R_NTC(90 degC) = 10 kOhm and R25 = 100 kOhm: 3836 K
+  leakage taken: clamp 0.48 uA (twice the BAS70W-04 curve at 70 degC), TVS 0.10 uA, pad 0.25 uA: 0.83 uA
  1 % 100 ppm/K divider (C25804)
-   beta  3000 K : worst front-end error (degC) at 25/60/88/100/150 degC =  3.07  1.87  1.61  1.58  1.71
-   beta  3838 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.41  1.26  1.09  1.09  1.32
-   beta  3950 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.34  1.20  1.05  1.05  1.29
-   beta  4097 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.25  1.13  0.99  1.00  1.26
-   beta  4500 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.05  0.97  0.86  0.88  1.21
+   beta  3000 K : worst front-end error (degC) at 25/60/88/100/150 degC =  1.35  1.01  0.98  0.99  1.16
+   beta  3838 K : worst front-end error (degC) at 25/60/88/100/150 degC =  1.06  0.72  0.70  0.72  0.90
+   beta  3950 K : worst front-end error (degC) at 25/60/88/100/150 degC =  1.03  0.69  0.68  0.70  0.88
+   beta  4097 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.99  0.66  0.65  0.67  0.85
+   beta  4500 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.90  0.58  0.58  0.60  0.80
  0.1 % 25 ppm/K divider (C95204)
-   beta  3000 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.71  1.42  1.07  1.00  0.96
-   beta  3838 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.12  0.90  0.67  0.64  0.73
-   beta  3950 K : worst front-end error (degC) at 25/60/88/100/150 degC =  2.06  0.86  0.63  0.61  0.72
-   beta  4097 K : worst front-end error (degC) at 25/60/88/100/150 degC =  1.99  0.80  0.59  0.57  0.71
-   beta  4500 K : worst front-end error (degC) at 25/60/88/100/150 degC =  1.81  0.67  0.50  0.50  0.71
+   beta  3000 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.99  0.55  0.44  0.42  0.42
+   beta  3838 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.77  0.36  0.28  0.28  0.32
+   beta  3950 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.75  0.34  0.27  0.26  0.32
+   beta  4097 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.72  0.32  0.25  0.25  0.31
+   beta  4500 K : worst front-end error (degC) at 25/60/88/100/150 degC =  0.66  0.27  0.22  0.22  0.31
   ADC offset and gain error are typical only in Table 78 / Table 176 (rev V: EO +-10 LSB, EG +-15 LSB); not a bound, so not in the sum:
    25 LSB typ = 1.26 mV = 0.050 degC at 88 degC, beta 3950 K
+  a broken sensor wire: the node rises to +3V3A less the leakage through R501 and R502 (11 kOhm), and the firmware takes a reading under -10 degC as a broken wire
+   BAS70W-04-CJ at 70 degC, maker's typical curve:                      0.24 uA, reads   -39 degC or colder (beta 3838 to 4300 K)
+  CHECK broken wire reads under -10 degC at 70 degC, maker's typical curve ok
+   BAS70W-04-CJ at 70 degC, twice the curve:                            0.48 uA, reads   -34 degC or colder (beta 3838 to 4300 K)
+  CHECK broken wire reads under -10 degC at 70 degC, twice the curve   ok
+   BAS70W-04-CJ at 70 degC, the 25 degC maximum scaled by the curve:    1.86 uA, reads   -20 degC or colder (beta 3838 to 4300 K)
+   BAS70W-04-CJ at 85 degC, maker's typical curve:                      0.64 uA, reads   -32 degC or colder (beta 3838 to 4300 K)
+  CHECK broken wire reads under -10 degC at 85 degC, maker's typical curve ok
+   BAS70W-04-CJ at 85 degC, twice the curve:                            1.28 uA, reads   -25 degC or colder (beta 3838 to 4300 K)
+  CHECK broken wire reads under -10 degC at 85 degC, twice the curve   ok
+   BAS70W-04-CJ at 85 degC, the 25 degC maximum scaled by the curve:    4.93 uA, reads    -7 degC or colder (beta 3838 to 4300 K)
+   BAT54SW      at 85 degC, maker's typical curve:                     26.00 uA, reads    25 degC or colder (beta 3838 to 4300 K)
+   BAT54SW      at 85 degC, twice the curve:                           52.00 uA, reads    44 degC or colder (beta 3838 to 4300 K)
+   BAT54SW      at 85 degC, the 25 degC maximum scaled by the curve:  115.56 uA, reads    75 degC or colder (beta 3838 to 4300 K)
   This row does not close: beta and the element tolerance are pending in the records; the ADC accuracy is typical only.
 
 == flow input level (U520 input; PB10, FT_f, sees U520's output)
@@ -163,6 +178,19 @@
   CHECK low-level noise margin at VDD 3.3 V                            ok
   VDD 3.6 V: sensor pulls low (0.4 V) through Rs: controller pin sees 0.550 V; VIL(max) 0.3 VDD = 1.080 V; margin 0.530 V vs noise margin 0.1 VDD = 0.360 V
   CHECK low-level noise margin at VDD 3.6 V                            ok
+
+== display port J522: R527 in the controller's send line, R528 in its receive line (3.3 V serial, PB6 and PB7)
+  send lead shorted to ground, 3.4 V rail, R527 at 216.8 Ohm, the pin's own resistance taken as none: 15.7 mA against the pin's 20 mA, 53 mW in R527 against 100 mW
+  CHECK display send lead shorted to ground: pin under 20 mA           ok
+  CHECK display send lead shorted to ground: R527 inside 100 mW        ok
+  3.2 V rail: controller sends low at 0.40 V at most, with 1.3 mA from the pull-up it stands beside; at the display, 1 uA of input leakage through R527 adds 0.2 mV: 0.40 V against 0.8 V (TTL) and 0.96 V (0.3 VDD); high at least 2.80 V against 2.0 V (TTL) and 2.24 V (0.7 VDD)
+  3.2 V rail: display sends low (0.4 V) through R528 against its 2.2 k pull-up: pin at 0.53 V against 0.96 V (0.3 VDD), margin 0.43 V
+  CHECK display receive low level at 3.2 V                             ok
+  3.4 V rail: controller sends low at 0.40 V at most, with 1.4 mA from the pull-up it stands beside; at the display, 1 uA of input leakage through R527 adds 0.2 mV: 0.40 V against 0.8 V (TTL) and 1.02 V (0.3 VDD); high at least 3.00 V against 2.0 V (TTL) and 2.38 V (0.7 VDD)
+  3.4 V rail: display sends low (0.4 V) through R528 against its 2.2 k pull-up: pin at 0.54 V against 1.02 V (0.3 VDD), margin 0.48 V
+  CHECK display receive low level at 3.4 V                             ok
+  edge at the display with 400 pF of lead: time constant 89 ns, settled to 1 % in 0.41 us against the 8.7 us bit of 115200 baud
+  CHECK display edge settles inside a tenth of a 115200 baud bit       ok
 
 == short-safe 3.3 V feeds: Bourns MF-NSMF012-2 (Rev. V 07/17)
   sensor 3.0 mA vs hold current at 70 degC 80 mA: 27x ; drop across the PTC at R1max 8.5 Ohm = 25.5 mV

@@ -30,7 +30,7 @@ vpol#branch                                  0
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 160145
-tdelay_rise         =  7.03423e-06 targ=  1.70392e-05 trig=  1.00050e-05
-tdelay_fall         =  3.69915e-08 targ=  4.00420e-05 trig=  4.00050e-05
+No. of Data Rows : 160131
+tdelay_rise         =  1.88956e-05 targ=  2.89006e-05 trig=  1.00050e-05
+tdelay_fall         =  2.23440e-05 targ=  6.23490e-05 trig=  4.00050e-05
 Note: Simulation executed from .control section 

@@ -63,7 +63,7 @@ imax = imax_for(tha_reg)
 print("  PD max %.3f W; PD = (5.125-%.3f)*I + 5.125*IGND(I), IGND from the maker's maxima (25 mA at 500 mA) -> largest 3.3 V load %.3f A" % (pmax, vout_min, imax))
 for th in (42, 49, 52, 56, 70, 110):
     print("    theta_JA %3d: %.3f A" % (th, imax_for(th)))
-print("  at the 0.293 A of stated 3.3 V loads: GND pin %.1f mA, PD %.3f W, junction %.1f degC" % (ignd(0.293) * 1e3, pd(0.293), TA + tha_reg * pd(0.293)))
+print("  at the 0.301 A of stated 3.3 V loads: GND pin %.1f mA, PD %.3f W, junction %.1f degC" % (ignd(0.301) * 1e3, pd(0.301), TA + tha_reg * pd(0.301)))
 
 # ---- controller: DS12110 Table 119, maximum IDD (mA) at Tj 25/85/105/125, fCPU, power scale, peripherals
 T119 = {

@@ -11,10 +11,10 @@ import netstats
 import stackup
 from board_model import Board
 
-KEY_NETS = ["SPI3_SCK", "AMC_SCLK", "SPI3_MOSI", "AMC_DIN", "SPI3_MISO", "AMC_DOUT_PIN", "AMC_CLKIN", "AMC_CLK_OUT", "USB_DP", "USB_DM",
+KEY_NETS = ["SPI3_SCK", "RTD_SCK", "AMC_SCLK", "SPI3_MOSI", "RTD_MOSI", "AMC_DIN", "SPI3_MISO", "AMC_DOUT_PIN", "AMC_CLKIN", "AMC_CLK_OUT", "USB_DP", "USB_DM",
             "HSE_IN", "HSE_OUT", "LSE_IN", "LSE_OUT"]
 # the signals section 6 of the study names, with the net each is read on and the pad a probe reaches when no test point sits on it
-ACCESS = ["SPI3_SCK", "SPI3_MOSI", "AMC_SCLK", "AMC_DIN", "SPI3_MISO", "AMC_CLKIN", "USB_DP", "USB_DM", "HSE_IN", "LSE_IN", "NTC_COF", "NTC_STM",
+ACCESS = ["SPI3_SCK", "SPI3_MOSI", "RTD_SCK", "RTD_MOSI", "AMC_SCLK", "AMC_DIN", "SPI3_MISO", "AMC_CLKIN", "USB_DP", "USB_DM", "HSE_IN", "LSE_IN", "NTC_COF", "NTC_STM",
           "NTC_WAND", "STMP_AN", "BREW_AN", "SPARE_AN2", "CURR1_AN", "CURR2_AN", "VREF+", "PT1_RTDINP", "PT2_RTDINP", "WT1_INA_P", "WT2_INA_P", "AMC_AIN1P",
           "+3V3", "+3V3A", "+5V"]
 
@@ -57,7 +57,7 @@ def results(board: Board, figures: Dict[str, float], info: dict) -> str:
             group = "pad" if part.startswith("R") else "amc" if part == "U601" else "max"
             ring[(group, int(clamp), rout, tr)] = max(ring[(group, int(clamp), rout, tr)], v)
     rows = []
-    groups = (("max", "MAX31865 pins (U620, U621)"), ("amc", "AMC pins (U601 behind R610/R611)"), ("pad", "Pads R610.1, R611.1 (before the 33 ohm)"))
+    groups = (("max", "MAX31865 pins (U620, U621 behind R655/R656)"), ("amc", "AMC pins (U601 behind R610/R611)"), ("pad", "Pads R610.1, R611.1 (before the 33 ohm)"))
     for group, label in groups:
         for clamp in (0, 1):
             row = [label, "no clamp" if clamp == 0 else "clamp diodes"]
@@ -67,17 +67,19 @@ def results(board: Board, figures: Dict[str, float], info: dict) -> str:
             rows.append(row)
     out += ["", "## Section 2: worst overshoot or undershoot in volts, over both signals, three heights and every receiver or pad of its group",
             "", md_table(["Receiver", "Clamp", "15 ohm 1 ns", "15 ohm 2.5 ns", "15 ohm 5 ns", "15 ohm 10 ns", "50 ohm 1 ns", "50 ohm 2.5 ns", "50 ohm 5 ns", "50 ohm 10 ns"], rows)]
-    rows = []
-    for label, node in (("MAX31865 pin U620 (.12 SCK, .11 MOSI)", r"U620\.\d+"), ("MAX31865 pin U621 (.12 SCK, .11 MOSI)", r"U621\.\d+"),
-                        ("AMC pin U601 (.18 SCLK, .20 DIN)", r"U601\.\d+"), ("Pads R610.1, R611.1", r"R61[01]\.1")):
-        row = [label]
-        for signal in ("sck", "mosi"):
-            for clamp in (0, 1):
-                base = rf"^{signal}\.h[\d.]+\.ibis\.clamp{clamp}\.{node}\."
-                row.append(f"{worst(figures, base, 'overshoot_v'):.3f} / {worst(figures, base, 'undershoot_v'):.3f}")
-        rows.append(row)
-    out += ["", "## Section 2: the maker's IBIS driver corner at GPIO speed Low (ibis-low-speed.yaml), worst overshoot / undershoot in volts over the three heights",
-            "", md_table(["Node", "SCK no clamp", "SCK clamp diodes", "MOSI no clamp", "MOSI clamp diodes"], rows)]
+    for corner, title in (("ibis", "the maker's IBIS driver corner at GPIO speed Low (ibis-low-speed.yaml)"),
+                          ("fastest", "the maker's IBIS driver corner at the fastest GPIO speed (ibis-fastest-speed.yaml)")):
+        rows = []
+        for label, node in (("MAX31865 pin U620 (.12 SCK, .11 MOSI)", r"U620\.\d+"), ("MAX31865 pin U621 (.12 SCK, .11 MOSI)", r"U621\.\d+"),
+                            ("AMC pin U601 (.18 SCLK, .20 DIN)", r"U601\.\d+"), ("Pads R610.1, R611.1", r"R61[01]\.1")):
+            row = [label]
+            for signal in ("sck", "mosi"):
+                for clamp in (0, 1):
+                    base = rf"^{signal}\.h[\d.]+\.{corner}\.clamp{clamp}\.{node}\."
+                    row.append(f"{worst(figures, base, 'overshoot_v'):.3f} / {worst(figures, base, 'undershoot_v'):.3f}")
+            rows.append(row)
+        out += ["", f"## Section 2: {title}, worst overshoot / undershoot in volts over the three heights",
+                "", md_table(["Node", "SCK no clamp", "SCK clamp diodes", "MOSI no clamp", "MOSI clamp diodes"], rows)]
     re_cross = max((v for k, v in figures.items() if k.endswith(".recross") and k.split(".")[0] in ("sck", "mosi", "miso")), default=0)
     out += ["", f"Largest number of threshold re-crossings in any run (both signals, every corner, every receiver): {re_cross:g}."]
     rows = []

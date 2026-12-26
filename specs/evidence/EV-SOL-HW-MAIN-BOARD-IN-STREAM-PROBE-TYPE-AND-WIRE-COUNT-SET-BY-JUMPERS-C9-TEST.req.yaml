@@ -1,0 +1,18 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C9-TEST
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C9
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-24T23:03:07.228404Z"
+artifact:
+  kind: external
+  references:
+    - firmware/emulation/tests/test_chain_figures.py::test_no_chain_figure_the_protective_chain_rests_on_is_loosened_by_the_firmware_or_the_plant
+    - firmware/emulation/tests/test_switch_on_thread.py::test_only_pulses_of_the_interlocks_phases_hold_the_contact,test_each_proof_of_life_phase_from_the_press_to_ready_is_long_enough
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C9
+    type: satisfies

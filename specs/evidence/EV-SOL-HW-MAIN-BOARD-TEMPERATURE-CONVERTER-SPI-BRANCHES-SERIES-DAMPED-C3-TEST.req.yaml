@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED-C3-TEST
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-24T18:01:33.798868Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_signal_study_ibis_corner.py::test_the_record_of_the_studys_claims_quotes_the_figures_the_study_gives_now
+  artifact_version: b65db44105781897b83d3fcd96a45a83ac60be3a
+attested_by: crun-fb90299f8af5f7ae
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C3
+    type: satisfies

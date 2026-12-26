@@ -549,8 +549,8 @@ class TheMainBoardsSilkAcceptanceHoldsOnlyItsOwnTexts(unittest.TestCase):
         with open(os.path.join(folder, board_check.WORKMANSHIP_ACCEPTANCE_NAME), encoding="utf-8") as handle:
             record = YAML.safe_load(handle)
         entries = [e for e in record["accepted_workmanship"] if e["rule"] in ("silk_text_height", "silk_line_width")]
-        self.assertEqual([(e["rule"], e["scope"], e["count"]) for e in entries], [("silk_text_height", "SILK_TEXT_HEIGHT_MM", 141)])
-        self.assertEqual([v.rule for v in found], ["silk_text_height"] * 141, "no thin stroke, and 141 short texts")
+        self.assertEqual([(e["rule"], e["scope"], e["count"]) for e in entries], [("silk_text_height", "SILK_TEXT_HEIGHT_MM", 136)])
+        self.assertEqual([v.rule for v in found], ["silk_text_height"] * 136, "no thin stroke, and 136 short texts")
         heights = [v for v in found if " is 0.8 mm high, under the 1 mm minimum" not in v.message]
         self.assertEqual(heights, [], "every text the entry accepts is 0.8 mm high")
 

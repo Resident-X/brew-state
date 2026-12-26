@@ -38,7 +38,7 @@
 # crystals and oscillators, thermistors, the switch, jumpers and links, test points, and the
 # mains-rated, safety-listed parts (the X2 capacitors, relay contacts and tabs).
 # The owner (a hobbyist project) accepted on 2026-10-29 ("agree, proceed") that for these the
-# maker's rating is the limit: each of the nine classes after the Table 1 classes below takes
+# maker's rating is the limit: each of the ten classes after the Table 1 classes below takes
 # the share 1 on voltage, power and temperature, adds no margin of its own, and says so in its
 # source lines. Where the maker states the rating the figure is the maker's, from the datasheet
 # the parts specification and the sheets cite; where the maker states none the part is held to
@@ -186,6 +186,24 @@ classes:
     temperature:
       share: 1
       source: PD-ED-1201 Table 1 has no row for test points, so the maker's rated operating temperature is the limit; the owner accepted that on 2026-10-29
+  # The transient clamps of the 5 V lines and of the probe and scale headers. The figure a clamp is sold on is its stand-off, the
+  # voltage its maker rates it to hold without end while it draws only its leakage, so the working voltage may reach that figure.
+  # Entered on 2026-12-24 for nineteen positions, D401, D402, D630 to D633, D791 to D798 and D822 to D826: 5.25 to 6 V stand-offs on
+  # lines of 5.25 V at most. D796 (ANODE_GAUGE) and D822 to D826 (KEY1 to KEY5) were added the same day by finding 9.26 of the
+  # schematic review: their lines reach 5.25 V, 95 % of the 5.5 V stand-off, through R807 and through an unlit panel indicator, which
+  # the check does not see, since it carries no voltage through the switch Q822 or through the panel, which is off the board.
+  # The semiconductor share of 0.75 had passed them only while the check read every voltage 3.6 V low,
+  # through the 0 ohm links R642 and R647 that joined a converter's FORCE2 pin to ground, which this board no longer has.
+  - class: transient clamp
+    voltage:
+      share: 1
+      source: PD-ED-1201 Table 1 has no row for transient clamps, so the maker's stand-off voltage, which the part holds without end, is the limit; accepted for D401 and D402 in clause (u) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER, for D791 to D798 in sign-off entry S-103, and for D630 to D633 (S-125) and D822 to D826 (S-135) on the owner's behalf on 2026-12-24 on the standing instruction of 2026-11-07
+    power:
+      share: 1
+      source: PD-ED-1201 Table 1 has no row for transient clamps, so the maker's rated pulse power and current is the limit
+    temperature:
+      share: 1
+      source: PD-ED-1201 Table 1 has no row for transient clamps, so the maker's rated operating temperature is the limit
   - class: mains-rated safety part
     voltage:
       share: 1

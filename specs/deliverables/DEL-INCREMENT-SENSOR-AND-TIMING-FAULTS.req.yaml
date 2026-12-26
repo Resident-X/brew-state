@@ -5,9 +5,11 @@ title: A sensor that has stopped responding, a reading its state contradicts and
 status: active
 priority: should
 level: task
-version: 2
+version: 3
 text: |-
   The sensing thread. A reading that fails to change when the plant model requires it to is a fault, judged against commanded activity rather than elapsed time alone, and a stuck sensor and an unresponsive load are reported as indistinguishable where they are. Each reading is checked against what the machine's state and related readings make possible, so a heated mass that does not warm while driven, or a pressure a linked reading rules out, is a detected sensing fault that takes the machine to the safe state for what the faulty reading guards. A persistent overrun of the control period is treated as a fault, and state shared between concurrent activities is never observed part-updated.
+
+  A broken, shorted or noise-corrupted lead is the third kind of sensing fault: its reading is one the machine could never produce, and it is rejected, which closes REQ-MEASUREMENT-001.C3. Bounds alone do not do that in the controller's image today. It scales every converter count along a straight line from 0 to 200 degC, inside the declared bounds of -10 to 250 degC, so no temperature lead, broken or shorted, can read outside them. The switch-on sequence pulses a heater on a temperature that is valid and below its trip point, without asking whether it lies inside the declared bounds, and reads the mains current by its status alone. The main board does its part: with the clamps it carries, a broken thermistor lead reads -32 degC or colder once the reading follows the thermistor's curve. DEL-HW-BRING-UP.C32 wants the constants read from the fitted thermistors in that conversion before either heater is driven, so the conversion is built here with its constants as declared parameters, and until this increment is done no build of the image has one.
 
   A sensing channel that is fitted but not enabled has no effect on the machine's behaviour until it is enabled, and enabling it brings it under the plausibility and liveness checks built here, which completes REQ-EXTENSIBILITY-001.C6 as the first increment advanced it.
 
@@ -32,4 +34,6 @@ links:
   - target: DEL-INCREMENT-RESTART-HANDLED
     type: depends-on
   - target: REQ-EXTENSIBILITY-001.C6
+    type: targets
+  - target: REQ-MEASUREMENT-001.C3
     type: targets

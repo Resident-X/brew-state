@@ -341,7 +341,7 @@ class TheRealBoards(unittest.TestCase):
     def test_every_jumper_line_of_the_main_board_declares_the_header_it_is_named_for(self):
         # SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C3: The committed parts specification and catalogue extract of each controller board write both parts lists without refusal, the main board's full list carrying each shorting jumper line of its record as a designator on the row of the jumper's catalogue number and its surface-mount list carrying none, the pre-order check's parts rule passes each board's committed records, and the ordering records test passes over both. Out of scope: the placement sets of the real boards, which need the position export and the assembler's fetched footprints and are written at the order; placing the order; and the assembler's own acceptance of the files.
         jumpers = [p for p in self.record("main-board") if p["reference"].endswith("_JUMPER")]
-        self.assertEqual(len(jumpers), 11)
+        self.assertEqual(len(jumpers), 15)
         for position in jumpers:
             with self.subTest(reference=position["reference"]):
                 self.assertEqual(position.get("jumper_on"), position["reference"][:-len("_JUMPER")])

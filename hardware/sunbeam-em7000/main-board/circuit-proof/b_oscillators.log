@@ -6,9 +6,9 @@ HSE
   limit Gmcritmax = 1.5 mA/V, ratio limit/gm_crit = 2.54, pass=True
   largest (C0+CL) the MCU can start at ESRmax: 43.1 pF -> CL may rise to 36.1 pF
   CL at the high corner (21.37 pF) gives gm_crit 0.651 mA/V
-LSE (Y402, C416 and C417 are not fitted: no function of the machine uses the 32.768 kHz clock and the start-up margin below cannot be shown; the figures are for a crystal fitted by hand)
+LSE (Y402, C416 and C417 fitted; the crystal's sheet gives C0 as typical only, so bring-up reads the start-up)
   node strays: pin 5 pF + board 2.7 pF = 7.7 pF on LSE_IN, 5 + 2.1 = 7.1 pF on LSE_OUT
-  C1=C2 needed for CL=12.5 pF: C = 2 CL - mean stray = 17.6 pF; 4.7 pF gave CL 6.05 pF; 18 pF gives 12.70 pF
+  C1=C2 needed for CL=12.5 pF: C = 2 CL - mean stray = 17.6 pF; 18 pF gives 12.70 pF
   CL with 18 pF: nominal 12.70 pF; at -5 % with the low board strays 11.75 pF; at +5 % with the high 13.57 pF
   gm_crit at C0 typ 1.0 pF, CL 12.5 pF, ESR 70 kohm = 2.163 uA/V
   LSEDRV 00 low          Gmcritmax 0.50 uA/V: ok=False ; largest (C0+CL) 6.49 pF -> C0 may be up to -6.01 pF at CL 12.5

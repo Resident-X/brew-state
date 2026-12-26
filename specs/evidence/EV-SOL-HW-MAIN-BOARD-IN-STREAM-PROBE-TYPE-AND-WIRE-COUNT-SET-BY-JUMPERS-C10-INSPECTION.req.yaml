@@ -1,0 +1,19 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C10-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C10
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T23:03:07.320814Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/layout-plan.md
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: "Board file main-board.kicad_pcb, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759. \n\n- In4 ground plane: no cut-out left from the older layout, and its edge beside the pump opto-triacs is at x 64.9. In2: ground copper now fills x 112.5 to 126, y 43.5 to 86.3.\n- Planned ground vias: 36 of 37 are in, each listed with its place and its distance to mains copper. The least is 11.6 mm, against 10.0 asked, and none stands in the strip under the opto-triacs. The 37th, at (2.4, 120.0), is left out because the ground copper is drawn back there under the screw at H1, so it would join nothing (owner-sign-off.md S-159).\n- R575: its ground pad has its own track to a via at (109.12, 60.2), beside the spoke of the pour."
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C10
+    type: satisfies

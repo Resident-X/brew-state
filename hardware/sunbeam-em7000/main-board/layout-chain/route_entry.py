@@ -55,6 +55,8 @@ def R(x0, y0, x1, y1):
 # the held_at_reinforced 10.0 to LINE1 round it (the band's edge through F101.2's centre stood 4.38 from the tip, 9.79 round it)
 TRUNK = [(45.573, 87.573), (33.193, 99.953), (30.081, 96.841), (42.461, 84.461)]
 TRUNK_BAR = R(22.7, 98.68, 32.86, 100.48)
+# the widened band, F101.2 to K201.14: stops short of the SL_LINK slot tip so LINE to LINE1 round it keeps its as-drawn length
+LINE_BAND_F = [(42.461, 84.461), (44.46, 84.461), (45.76, 85.761), (45.76, 92.0), (41.62, 96.14), (37.006, 96.14), (32.666, 100.48), (23.2, 100.48), (22.7, 99.98), (22.7, 99.18), (23.2, 98.68), (28.242, 98.68)]
 
 
 # ---------------------------------------------------------------------------------------------------------------- zones
@@ -64,30 +66,33 @@ ZONES = [
     # strip (K201 pad bottoms, y 105.52); 3.0 from LINE (pad bottom 100.48) and from LINE_IN (band bottom 100.4)
     ("LINE1", (F, B), [R(2.96, 103.5, 22.7, 108.7), R(22.7, 103.5, 32.86, 105.5)]),
     # LINE_IN: band over J102 (and TP101), lane to F101.1
-    ("LINE_IN", (F, B), [[(14.2, 86.3), (18.4, 86.3), (18.4, 100.4), (2.96, 100.4), (2.96, 96.8), (14.2, 96.8)]]),
+    ("LINE_IN", (F, B), {F: [[(14.2, 86.1), (15.9, 84.4), (26.0, 84.4), (27.0, 85.4), (27.0, 95.0), (26.0, 96.0), (19.4, 96.0), (18.4, 97.0), (18.4, 99.9), (17.9, 100.4),
+                                (3.56, 100.4), (2.96, 99.8), (2.96, 97.4), (3.56, 96.8), (13.2, 96.8), (14.2, 95.8)]],
+                         B: [[(14.2, 86.1), (15.9, 84.4), (19.55, 84.4), (20.35, 85.2), (20.35, 95.4), (19.75, 96.0), (19.0, 96.0), (18.4, 96.6), (18.4, 99.9), (17.9, 100.4),
+                                (3.56, 100.4), (2.96, 99.8), (2.96, 97.4), (3.56, 96.8), (13.2, 96.8), (14.2, 95.8)]]}),
     # LINE trunk: one 45-degree band 4.4 wide from F101.2 (centreline (44.3, 86.3) to (31.92, 98.68)) down to the K201 pin 14 bar
     # (flush with the pad boxes); F and B in parallel, the B copy drawn in LINE_B below (one B zone: the south riser meets the bar)
-    ("LINE", (F,), [TRUNK, TRUNK_BAR]),
+    ("LINE", (F,), [LINE_BAND_F]),
     # NEUTRAL_IN: J103 block (takes TP105, TP107), neck to R105.1
-    ("NEUTRAL_IN", (F, B), [[(7.0, 86.6), (11.5, 86.6), (11.5, 94.0), (2.96, 94.0), (2.96, 88.7), (7.0, 88.7)]]),
+    ("NEUTRAL_IN", (F, B), {F: [[(7.0, 87.1), (7.5, 86.6), (7.9, 86.6), (7.9, 85.6), (11.05, 85.6), (11.05, 86.6), (11.2, 86.6), (11.5, 86.9), (11.5, 93.5), (11.0, 94.0),
+                                   (3.46, 94.0), (2.96, 93.5), (2.96, 89.2), (3.46, 88.7), (6.5, 88.7), (7.0, 88.2)]],
+                            B: [[(7.0, 86.6), (11.5, 86.6), (11.5, 94.0), (2.96, 94.0), (2.96, 88.7), (7.0, 88.7)]]}),
 ]
 
 # NEUTRAL land: F (J110 band with NT601.1, stem to R105.4) and B (J110 band with TP106, TP108)
 ZONES += [
     ("NEUTRAL", (F,), [R(1.5, 78.2, 8.9, 80.3), R(1.5, 80.3, 6.17, 84.3)]),
-    ("NEUTRAL", (B,), [R(1.5, 78.2, 13.3, 81.2), R(12.2, 81.2, 13.3, 82.6)]),
+    ("NEUTRAL", (B,), [[(2.3, 62.6), (4.8, 62.6), (7.3, 60.1), (8.7, 60.1), (9.3, 60.7), (9.3, 68.5), (7.05, 70.75), (7.05, 77.2), (8.05, 78.2), (12.8, 78.2), (13.3, 78.7),
+                        (13.3, 82.6), (12.2, 82.6), (12.2, 81.2), (2.3, 81.2), (1.5, 80.4), (1.5, 63.4)]]),
 ]
 
 # LINE north spine, B.Cu only: cross-bar under the R101..R104 row's north edge with the north spine through the through-hole
 # taps, the south riser to K201.14, the west spur to the R101.1/R103.1 via, the east spurs to the R601.1/R630.1 vias
 LINE_B = [
-    R(16.0, 62.3, 18.0, 73.4),      # north spine: RV101.1 C101.1 stand in it
-    R(9.7, 71.4, 25.0, 73.4),       # cross-bar
-    R(23.0, 71.4, 25.0, 99.5),      # south riser (under the fuse body, joins the K201.14 funnel)
-    R(18.0, 68.2, 28.1, 69.2),      # SUPPLY: lane to the via (28.1, 68.7) in the F patch that feeds R630.1 and R601.1
-    R(12.1, 58.4, 13.1, 71.4),      # F301: the via (12.6, 59.1) of F301.1's F patch (ENTRY LINE F 11) down to the cross-bar
-    TRUNK, TRUNK_BAR,               # the trunk's B copy and the K201 pin 14 bar: in this zone, as the riser overlaps the bar (two
-                                    # overlapping zones of one priority are a zones_intersect line)
+    # F301's strip, the feed to RV101.1 and C101.1, the riser and the band to K201.14, drawn as one outline
+    [(12.1, 58.4), (13.1, 58.4), (13.1, 61.3), (14.1, 62.3), (17.5, 62.3), (18.0, 62.8), (18.0, 65.5), (20.7, 68.2), (28.3, 68.2), (28.8, 68.7), (28.8, 88.7), (30.3, 90.2),
+     (36.722, 90.2), (42.461, 84.461), (44.46, 84.461), (45.76, 85.761), (45.76, 92.0), (41.62, 96.14), (37.006, 96.14), (32.666, 100.48), (23.2, 100.48), (22.7, 99.98),
+     (22.7, 98.68), (23.0, 98.38), (23.0, 74.8), (22.0, 73.8), (14.4, 73.8), (14.0, 73.4), (10.2, 73.4), (9.7, 72.9), (9.7, 71.9), (10.2, 71.4), (12.1, 71.4)],
 ]
 ZONES += [("LINE", (B,), LINE_B)]
 
@@ -239,7 +244,7 @@ def build(board, pour=True):
     apply_fp.sync_footprint(board)
     for i, (key, layers, polys) in enumerate(ZONES):
         for layer in layers:
-            add_zone(board, key, layer, polys, "ENTRY %s %s %d" % (key, "F" if layer == F else "B", i))
+            add_zone(board, key, layer, polys[layer] if isinstance(polys, dict) else polys, "ENTRY %s %s %d" % (key, "F" if layer == F else "B", i))
     for key, x, y in VIAS:
         add_via(board, key, x, y)
     for key, layer, w, pts in TRACKS:

@@ -1,0 +1,20 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C11-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C11
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T23:03:07.41874Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/layout-plan.md
+    - hardware/sunbeam-em7000/main-board/owner-sign-off.md
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: "Board file main-board.kicad_pcb, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759. \n\n- 100 nF at each load-cell amplifier's 5 V pin: C674 at (109.2, 113.4) and C679 at (95.063, 101.45).\n- D527 to the lid's screw boss: 0.82 mm clear of a boss of 3.85 mm radius, 1.07 mm of one of 3.6 mm. C642 clears D527 by 0.03 mm and R527 by 0.04 mm, courtyard to courtyard, and no courtyard of a moved part meets another's.\n- Controller pin 11 has its own supply via at (108.9, 78.4). No via and no front pour lies under Y402.\n- Front ground test point: TP207 at (69.5, 113.5), printed GND. Rows BOARD-23 and TEST-2 of the layout plan and sign-off entry S-123 record the departure, and layout round 12 judged both rows with them.\n- +3V3A_FB: 0.400 mm from the board's edge (0.4 asked) and 0.308 mm from R772's pads (0.3 asked)."
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C11
+    type: satisfies

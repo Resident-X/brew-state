@@ -313,7 +313,7 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         self.assertEqual("owner statement", by_id["panel-buzzer"]["provenance"]["grade"])
         self.assertEqual("owner statement", by_id["steam-wand-temperature-sensor"]["provenance"]["grade"])
         self.assertEqual("schematic", by_id["mains-zero-cross-detection"]["provenance"]["grade"])
-        self.assertEqual("DEC-IN-STREAM-PROBES-ANTICIPATED",
+        self.assertEqual("DEC-IN-STREAM-PROBES-PT100-JUMPER-SELECTED",
                          by_id["brew-outlet-and-steam-outlet-temperature-probes"]["provenance"]["decision"])
 
     def test_a_pending_cell_of_the_real_table_names_active_work_and_renders_the_mark(self):

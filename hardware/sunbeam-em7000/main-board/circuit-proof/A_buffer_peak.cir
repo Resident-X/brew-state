@@ -14,6 +14,7 @@ alter C203 = 105.6n
 alter C205 = 105.6n
 alter C202 = 417n
 alter C204 = 417n
+alter CR202 = 12.65n
 run
 meas tran ipeak MIN i(Vsup) FROM=0.99m TO=1.2m
 .endc

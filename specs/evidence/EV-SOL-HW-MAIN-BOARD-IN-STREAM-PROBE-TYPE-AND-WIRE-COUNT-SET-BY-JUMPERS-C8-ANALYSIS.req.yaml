@@ -1,0 +1,33 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C8-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C8
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-24T23:03:07.135793Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/circuit-proof.md
+    - hardware/sunbeam-em7000/main-board/circuit-proof/b_supply_protection.py
+    - hardware/sunbeam-em7000/main-board/circuit-proof/C_front_ends.py
+    - hardware/sunbeam-em7000/main-board/circuit-proof/A_results.py
+    - hardware/sunbeam-em7000/main-board/circuit-proof/b_inrush_thermistor.py
+    - hardware/sunbeam-em7000/main-board/circuit-proof/b_branch_fuse.py
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  One worked fault for each changed part, in circuit-proof.md and the committed logs.
+
+  - R542 to R544 left out: no path is left from a probe plug in J523, J524 or J525 to the 3.3 V rail, which stays under 4.0 V.
+  - D502, D504, D506: a broken thermistor wire with the clamp at 85 degC reads -32 degC or colder on the maker's typical curve and -25 degC at twice the curve, both under the firmware's -10 degC. Scaling the 25 degC maximum by the curve gives -7 degC, which is disclosed beside them. A lead at 5.25 V leaves the controller pin at 3.83 V, a fitted figure, against 4.0 V.
+  - R202: with pins 63 and 64 bridged in reset the relay coil carries 0.0 mA; without it 91.4 mA. The interlock still releases inside 100 ms with the capacitor at 12.65 nF.
+  - R402: a probe that drives the reference pin to 5.5 V could pass only 6.9 mA with the rail at 4.0 V, and the board's own loads draw more than 10 mA, so the rail stays under 4.0 V.
+  - R527: a shorted display lead draws 15.7 mA against the pin's 20 mA and puts 53 mW in the 100 mW part. The logic levels are met.
+  - RT301: a short inside the module is 265 A at the crest against F301's 1000 A. In its heat F301 reaches 76 degC against 125, and RV101 83 degC against 85.
+  - RV101: its own cut-off opens in about 800 s at 0.125 A and about 30 s at 5 A, typical figures, with the currents the maker gives nothing for named. A 2 kV surge on the crest reaches 983 V at the entry and 559 V at the opto-triacs, against 600 V. After the cut-off opens nothing shows it, and the bring-up provision says when to replace the part.
+  - C302: 260 degC reflow limit covers the assembler's peak, and its rated ripple is 48 mA against the 48 mA bring-up holds it to, with nothing over.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C8
+    type: satisfies

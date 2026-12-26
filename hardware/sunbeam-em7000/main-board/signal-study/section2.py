@@ -1,7 +1,8 @@
 """Section 2 driver: the SPI3 bus's three signals at three dielectric heights, and the figures the waveforms give.
 
 The controller-driven signals are run over the swept edge and source resistance, and again at the driver corner the maker's
-IBIS model gives for GPIO speed Low (ibis-low-speed.yaml), in decks of their own.
+IBIS model gives for GPIO speed Low (ibis-low-speed.yaml) and for its fastest speed (ibis-fastest-speed.yaml), in decks of
+their own.
 """
 
 from __future__ import annotations
@@ -24,17 +25,20 @@ AMC_ROUT = (100.0, 330.0, 660.0)   # ohm: DOUT's output impedance up to the 1 mA
 MAX_ROUT = (50.0, 250.0)           # ohm: the MAX31865's SDO, to the 1.6 mA VOH limit
 
 
-IBIS_RECORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibis-low-speed.yaml")
+HERE = os.path.dirname(os.path.abspath(__file__))
+# the maker's driver corners, by the name their figures and decks carry: speed Low, which the firmware sets, and the fastest speed
+IBIS_RECORDS = {"ibis": "ibis-low-speed.yaml", "fastest": "ibis-fastest-speed.yaml"}
 
 
-def ibis_corner() -> dict:
-    """The driver corner read from the maker's IBIS model: edge, source resistance and each signal's package pin."""
-    with open(IBIS_RECORD, encoding="utf-8") as handle:
-        record = yaml.safe_load(handle)
-    return {**record["driver_corner"], "package_pins": record["package_pins"]}
+def ibis_corner(name: str = "ibis") -> dict:
+    """A driver corner read from the maker's IBIS model: edge, source resistance and each signal's package pin."""
+    def record(file):
+        with open(os.path.join(HERE, file), encoding="utf-8") as handle:
+            return yaml.safe_load(handle)
+    return {**record(IBIS_RECORDS[name])["driver_corner"], "package_pins": record(IBIS_RECORDS["ibis"])["package_pins"]}
 
 
-def ibis_copies(rx: List[Tuple[str, str, str]], pads: List[Tuple[str, str]], signal: str, corner: dict) -> List[dict]:
+def ibis_copies(rx: List[Tuple[str, str, str]], pads: List[Tuple[str, str]], signal: str, corner: dict, name: str = "ibis") -> List[dict]:
     """The IBIS driver corner without and with clamp diodes: the swept network, driven through the package pin."""
     pin = corner["package_pins"][signal]
     copies = []
@@ -42,7 +46,7 @@ def ibis_copies(rx: List[Tuple[str, str, str]], pads: List[Tuple[str, str]], sig
         caps = {"drv": L.CTRL_PIN_C}
         for port, label, _ in rx:
             caps[port] = L.PIN_C
-        copies.append({"key": ("ibis", clamp), "driver": "drv", "rout": corner["rout_ohm"], "tr_ns": corner["edge_ns"], "clamp": clamp, "caps": caps,
+        copies.append({"key": (name, clamp), "driver": "drv", "rout": corner["rout_ohm"], "tr_ns": corner["edge_ns"], "clamp": clamp, "caps": caps,
                        "package": (pin["r_ohm"], pin["l_nh"] * 1e-9), "measure": [(port, label) for port, label, _ in rx] + pads})
     return copies
 
@@ -66,29 +70,31 @@ def decks_for(board: Board, solver: stackup.Solver, h: float) -> List[dict]:
         if not net:
             raise SystemExit(f"net {short} is not on the board")
         return net
-    sck, amc_sclk = n("SPI3_SCK"), n("AMC_SCLK")
-    mosi, amc_din = n("SPI3_MOSI"), n("AMC_DIN")
+    sck, amc_sclk, rtd_sck = n("SPI3_SCK"), n("AMC_SCLK"), n("RTD_SCK")
+    mosi, amc_din, rtd_mosi = n("SPI3_MOSI"), n("AMC_DIN"), n("RTD_MOSI")
     miso, amc_dout = n("SPI3_MISO"), n("AMC_DOUT_PIN")
     r = lambda ref: float(board.parts[ref]["value"].replace("k", "e3").split()[0])
     out = []
     out.append({
-        "name": f"sck_h{h:.2f}", "signal": "sck", "h": h, "nets": [sck, amc_sclk],
-        "ports": {"U401.78": (sck, "drv"), "U620.12": (sck, "u620"), "U621.12": (sck, "u621"), "R610.1": (sck, "r610a"), "R610.2": (amc_sclk, "r610b"), "U601.18": (amc_sclk, "u601")},
-        "series": [("r610a", "r610b", r("R610"))],
+        "name": f"sck_h{h:.2f}", "signal": "sck", "h": h, "nets": [sck, amc_sclk, rtd_sck],
+        "ports": {"U401.78": (sck, "drv"), "R655.1": (sck, "r655a"), "R655.2": (rtd_sck, "r655b"), "U620.12": (rtd_sck, "u620"), "U621.12": (rtd_sck, "u621"), "R610.1": (sck, "r610a"), "R610.2": (amc_sclk, "r610b"), "U601.18": (amc_sclk, "u601")},
+        "series": [("r610a", "r610b", r("R610")), ("r655a", "r655b", r("R655"))],
         "copies": forward_copies([("u620", "U620.12", "max"), ("u621", "U621.12", "max"), ("u601", "U601.18", "amc")], [("r610a", "R610.1")]),
     })
     out.append({
-        "name": f"mosi_h{h:.2f}", "signal": "mosi", "h": h, "nets": [mosi, amc_din],
-        "ports": {"U401.80": (mosi, "drv"), "U620.11": (mosi, "u620"), "U621.11": (mosi, "u621"), "R611.1": (mosi, "r611a"), "R611.2": (amc_din, "r611b"), "U601.20": (amc_din, "u601")},
-        "series": [("r611a", "r611b", r("R611"))],
+        "name": f"mosi_h{h:.2f}", "signal": "mosi", "h": h, "nets": [mosi, amc_din, rtd_mosi],
+        "ports": {"U401.80": (mosi, "drv"), "R656.1": (mosi, "r656a"), "R656.2": (rtd_mosi, "r656b"), "U620.11": (rtd_mosi, "u620"), "U621.11": (rtd_mosi, "u621"), "R611.1": (mosi, "r611a"), "R611.2": (amc_din, "r611b"), "U601.20": (amc_din, "u601")},
+        "series": [("r611a", "r611b", r("R611")), ("r656a", "r656b", r("R656"))],
         "copies": forward_copies([("u620", "U620.11", "max"), ("u621", "U621.11", "max"), ("u601", "U601.20", "amc")], [("r611a", "R611.1")]),
     })
-    corner = ibis_corner()
-    for swept, rx, pads in (
+    swept_decks = (
         (out[0], [("u620", "U620.12", "max"), ("u621", "U621.12", "max"), ("u601", "U601.18", "amc")], [("r610a", "R610.1")]),
         (out[1], [("u620", "U620.11", "max"), ("u621", "U621.11", "max"), ("u601", "U601.20", "amc")], [("r611a", "R611.1")]),
-    ):
-        out.append({**swept, "name": f"ibis_{swept['name']}", "copies": ibis_copies(rx, pads, swept["signal"], corner)})
+    )
+    for name in IBIS_RECORDS:
+        corner = ibis_corner(name)
+        for swept, rx, pads in swept_decks:
+            out.append({**swept, "name": f"{name}_{swept['name']}", "copies": ibis_copies(rx, pads, swept["signal"], corner, name)})
     copies = []
     for source, label, routs in (("amc", "AMC", AMC_ROUT), ("u620", "U620", MAX_ROUT), ("u621", "U621", MAX_ROUT)):
         for rout in routs:
@@ -97,7 +103,7 @@ def decks_for(board: Board, solver: stackup.Solver, h: float) -> List[dict]:
     out.append({
         "name": f"miso_h{h:.2f}", "signal": "miso", "h": h, "nets": [miso, amc_dout],
         "ports": {"U401.79": (miso, "rx"), "U620.14": (miso, "u620"), "U621.14": (miso, "u621"), "R613.2": (miso, "r613b"), "R613.1": (amc_dout, "r613a"), "U601.12": (amc_dout, "amc")},
-        "series": [("amc", "amc", 0.0)] if False else [("r613a", "r613b", r("R613"))],
+        "series": [("r613a", "r613b", r("R613"))],
         "copies": copies,
     })
     return out
@@ -105,25 +111,28 @@ def decks_for(board: Board, solver: stackup.Solver, h: float) -> List[dict]:
 
 def run_deck(spec: dict, board: Board, solver: stackup.Solver, ngspice: str, outdir: str) -> Dict[str, float]:
     deck_name = spec["name"] + ".cir"
-    text, order, sub = L.build_deck(f"{spec['name']} {spec['signal']}", spec["name"] + ".dat", board, solver, spec["h"], spec["nets"], spec["ports"], spec["series"], spec["copies"])
+    text, order, sub, dats = L.build_deck(f"{spec['name']} {spec['signal']}", spec["name"], board, solver, spec["h"], spec["nets"], spec["ports"], spec["series"], spec["copies"])
     # the AMC pin of the MISO deck joins its net to the resistor's first pad: the driver port is the pad itself
     with open(os.path.join(outdir, deck_name), "w", encoding="utf-8") as handle:
         handle.write(text)
-    log, dat = L.run_ngspice(ngspice, deck_name, outdir)
-    waves = L.read_wrdata(dat, len(order))
-    os.remove(dat)
+    L.run_ngspice(ngspice, deck_name, outdir)
+    waves = []
+    for dat in (os.path.join(outdir, name) for name in dats):
+        waves += L.read_wrdata(dat, len(order) // len(dats))
+        os.remove(dat)
     figures: Dict[str, float] = {}
     h = spec["h"]
     for (key, label), (t, v) in zip(order, waves):
         if spec["signal"] in ("sck", "mosi"):
-            if key[0] == "ibis":
-                corner_name, clamp = "ibis", key[1]
+            if key[0] in IBIS_RECORDS:
+                corner_name, clamp = key
+                tr = ibis_corner(corner_name)["edge_ns"]
             else:
                 tr, rout, clamp = key
                 corner_name = f"tr{tr:g}.r{rout:g}"
             kind = "amc" if label.startswith("U601") else "max"
             vih, vil = (x * L.VDD for x in THRESH[kind])
-            m = L.edge_metrics(t, v, vih, vil, ibis_corner()["edge_ns"] if corner_name == "ibis" else tr)
+            m = L.edge_metrics(t, v, vih, vil, tr)
             if label.startswith("R"):          # a series part's pad is no receiver: only its overshoot and undershoot are figures
                 m = {name: m[name] for name in ("overshoot_v", "undershoot_v")}
             base = f"{spec['signal']}.h{h:.2f}.{corner_name}.clamp{clamp}.{label}"

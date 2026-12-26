@@ -1,0 +1,26 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C6-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C6
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-24T23:03:06.949946Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/circuit-proof.md
+    - hardware/sunbeam-em7000/main-board/circuit-proof/A_copper_melt.py
+    - hardware/sunbeam-em7000/main-board/circuit-proof/A_copper_melt.out
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  Board file main-board.kicad_pcb, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759. The calculation is circuit-proof/A_copper_melt.py with its committed output: 0 checks failing.
+
+  - Varistor feed, against the 500 A2s at which F101 melts. Lowest melting energy of each path, with the least copper allowed: LINE_IN 761 A2s on one face, 3042 on both; LINE from F101 to RV101 1563; NEUTRAL from RV101 to J110 887 on the back alone, 1405 with both faces; NEUTRAL_IN to J103 919. The least margin with a single face is 761 / 500 = 1.52, and with the current shared as the board carries it 919 / 500 = 1.84. The fuse's maker gives no clearing figure, so the margin is over melting alone.
+  - HOTVALVE: 0.6 mm wide on all 7 tracks. It starts to melt at 3.68 A2s with the least copper, against 0.14 A2s for the fitted 0.5 A link (26 times), 0.42 for another maker's 0.5 A link (8.8 times) and 1.325 for a 0.4 A one (2.8 times).
+  - HOTVALVE lies under the neutral pour over 4.59 mm2, against 5 allowed. The pour is one piece, 1.22 mm at its narrowest.
+  - The mains pours rebuild from the layout scripts exactly. The widths and spacings asked for were measured on the finished file, and each pair under a signed exception is named in owner-sign-off.md S-119.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C6
+    type: satisfies

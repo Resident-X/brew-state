@@ -2123,7 +2123,7 @@
 				)
 			)
 		)
-		(property "Value" "14D471K"
+		(property "Value" "TMOV14RP300E"
 			(at 207.645 50.8 90)
 			(effects
 				(font
@@ -2158,7 +2158,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8852"
+		(property "LCSC" "C1527424"
 			(at 210.82 50.8 0)
 			(hide yes)
 			(effects
@@ -2167,7 +2167,7 @@
 				)
 			)
 		)
-		(property "MPN" "14D471K"
+		(property "MPN" "TMOV14RP300E"
 			(at 210.82 50.8 0)
 			(hide yes)
 			(effects
@@ -2176,7 +2176,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Ruilon"
+		(property "Manufacturer" "Littelfuse"
 			(at 210.82 50.8 0)
 			(hide yes)
 			(effects
@@ -2185,7 +2185,7 @@
 				)
 			)
 		)
-		(property "Rating" "300 VAC max, 470 V class 14 mm disc, 423-517 V at 1 mA, 775 V clamp at 50 A"
+		(property "Rating" "300 VAC max, thermally protected 14 mm disc, body 17 x 11 mm at most"
 			(at 210.82 50.8 0)
 			(hide yes)
 			(effects

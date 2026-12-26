@@ -18,6 +18,7 @@ alter C203 = 105.6n
 alter C205 = 105.6n
 alter C202 = 417n
 alter C204 = 417n
+alter CR202 = 12.65n
 run
 meas tran tR06 WHEN v(POL_GATE_A)=0.6 FALL=1
 meas tran tR05 WHEN v(POL_GATE_A)=0.5 FALL=1

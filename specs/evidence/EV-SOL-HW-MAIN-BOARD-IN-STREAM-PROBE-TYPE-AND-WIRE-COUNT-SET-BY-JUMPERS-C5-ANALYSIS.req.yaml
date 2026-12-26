@@ -1,0 +1,26 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C5-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C5
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-24T23:03:06.769276Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/surface-paths.md
+    - hardware/tools/surface_paths.py
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  Board file main-board.kicad_pcb, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759. Method and grid are in surface-paths.md: the board's faces, edges and slots and every face of every body on a 0.1 mm grid, gaps in air under 1 mm bridged, leads, feet, pads and pours taken as metal, each part at the worst of its maker's sizes and stand-off and 0.2 mm out of place both ways along both axes.
+
+  - Least path at the limits, against 5.06 mm: U602 6.00 mm (7.36 nominal), U711 6.15 mm, U701 6.52 mm, K731's coil pin A2 6.52 mm. Every listed path is above 5.06 mm.
+  - The same method with U602 and U701 at their old places gives 2.59 mm, against the about 2.6 mm asked.
+  - No ground pour stands in the cleared areas on front, back or, in the smaller area, any layer. U602 pin 3 is grounded by a track to its own via. The pads of U602, U701 and U711 are rectangles.
+  - The separation basis states the owner's 5.06 mm of 2026-12-23 in its header and barrier texts, that it is under the 10.0 mm signed and the 6.4 mm floor, that no independent element bounds a breakdown there, and each pair of nets that relies on it with its distance; a test holds those lists to surface-paths.md.
+  - The search shows the shortest path it finds. It does not prove that no combination of placements gives a shorter one, and the record says so. The figures are calculated; no built board has been measured.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C5
+    type: satisfies

@@ -1,0 +1,28 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C12-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C12
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T23:03:07.525598Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/parts-specification.yaml
+    - hardware/sunbeam-em7000/main-board/catalogue-extract.yaml
+    - docs/sunbeam-em7000/controller-io-bom.csv
+    - hardware/sunbeam-em7000/main-board/fabrication-notes.md
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  The board file, the schematic, parts-specification.yaml, catalogue-extract.yaml and the parts list were compared on every value, number and fitted mark the criterion lists. They agree.
+
+  - The probe front end of both channels, with R642 and R647 gone and a cap for each of the eight places of the first setting; C674 and C679 fitted; R542 to R544 not fitted, R540 and R541 fitted; D502, D504, D506 BAS70W-04; R202 10 nF, drawn as a capacitor; R402 and R527 220 ohm; RV101 TMOV14RP300E, with TMOV14RP320E its only alternate; C302 RST47UF25V036; F731 0.5 A slow-blow; RT301, Y402, C416 and C417 fitted; JP303 open and not fitted. T701, T711, D791 to D798 and D822 to D826 are unchanged.
+  - No note tells the assembler or the owner to fit a wire at JP303. Its part-number and Rating fields still describe one, the exception SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4 names.
+  - RV101: holes not moved, body record and outline at the maker's maximum, and its top 25 mm above the board against the height allowed there. fabrication-notes.md carries its fitting note, and asks for the joints at pins 4, 5 and 6 of U701 and U711 to be inspected.
+  - The placement overrides hold a row for each part named and none for D502, D504 and D506. Every row was compared with its part's place on the finished board.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C12
+    type: satisfies

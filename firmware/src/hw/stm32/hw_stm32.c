@@ -269,7 +269,7 @@ static const port_pin_t buzzer_pin = { GPIOB, GPIO_PIN_2 };     /* BUZZER */
  * core's system timer.
  */
 #define PROOF_OF_LIFE_HIGH_US 50u
-#define PROOF_OF_LIFE_LOW_US 100u
+#define PROOF_OF_LIFE_LOW_US 150u
 #define KEY_SETTLE_US 100u
 
 static bool proof_of_life_high;

@@ -1,0 +1,18 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C5-TEST
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-24T23:03:06.858743Z"
+artifact:
+  kind: external
+  references:
+    - hardware/tools/tests/test_surface_paths.py::test_two_bodies_out_of_place_toward_each_other_close_the_gap,test_a_gap_the_placement_error_leaves_at_1_mm_stays_open,test_a_lead_at_its_longest_counts_at_the_limits_only,test_the_makers_least_stand_off_is_tried,test_the_path_across_a_parts_own_body_runs_from_lead_to_lead,test_arguments_out_of_range_and_a_missing_compiler_are_refused
+    - hardware/tools/tests/test_main_board_surface_paths_record.py::test_the_barrier_texts_list_every_pair_that_relies_on_an_acceptance_with_its_distance,test_a_pair_left_out_changed_or_kept_too_long_is_seen
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C5
+    type: satisfies

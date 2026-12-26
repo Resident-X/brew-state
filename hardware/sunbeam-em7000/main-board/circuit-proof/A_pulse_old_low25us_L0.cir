@@ -1,4 +1,4 @@
-Interlock pulse phases: low phase 25 us, rest of the 12 ms period the other level, leakage case L0, values old
+Interlock pulse phases: low phase 25 us, rest of the 12 ms period the other level, leakage case L0, values old, rail 4.75 V
 .include A_interlock.cir
 .include A_models.inc
 Vsup +5V GND 4.75
@@ -16,6 +16,7 @@ alter C203 = 4.4547n
 alter C205 = 4.4547n
 alter C202 = 94.8n
 alter C204 = 94.8n
+alter CR202 = 12.65n
 run
 meas tran gminA MIN v(POL_GATE_A) FROM=0.137000000 TO=0.141999000
 meas tran vpeakA MAX v(POL_GATE_A) FROM=0.141999000 TO=0.142500000

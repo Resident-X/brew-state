@@ -22,10 +22,10 @@ print("\n== Relay contact against the series current (Hongfa HF115F-I 2020 Rev. 
 for lab, I in (("steady, both elements+pumps+valves", 10.96), ("with valve inrush", 11.03), ("fuse overload band 1.5 x 10 A", 15.0)):
     print("%-38s %.2f A : 16 A @250 VAC (VDE 16 A @85 C, the same figure) x%.2f" % (lab, I, 16 / I))
 print("voltage 440 VAC / 358 V peak = %.2f ; 440/253 = %.2f ; switching power 4000 VA / (253 x 15 = %.0f VA) = %.2f ; / (253 x 10.96 = %.0f) = %.2f" % (440/358, 440/253, 253*15, 4000/(253*15), 253*10.96, 4000/(253*10.96)))
-print("\n== Varistor 14D471K (Ruilon 14D series A3, 2023-10-27)")
+print("\n== Varistor RV101, TMOV14RP300E (Littelfuse TMOV and iTMOV series; surge figures in A_surge.py)")
 print("stays off: lowest varistor voltage 423 V vs 358 V peak = %.2f ; max allowable 300 VAC vs 253 = %.2f ; 385 VDC vs 358 V peak = %.2f" % (423/358, 300/253, 385/358))
-print("clamp 775 V at 50 A (8/20 us) vs the 2.5 kV category-II surge (separation basis): %.2f x lower; 1725/4500 = %.2f ohm source impedance at which the 4500 A is met" % (2500/775, (2500-775)/4500))
-print("open interlock contact: 1000 VAC between open contacts = %.0f V peak vs 775 V clamp = %.2f" % (1000*math.sqrt(2), 1000*math.sqrt(2)/775))
+print("clamp 983 V at most vs the 2.5 kV category-II surge (separation basis): %.2f x lower; (2500 - 983)/6000 = %.2f ohm source impedance at which its 6000 A single-pulse rating is met" % (2500/983, (2500-983)/6000))
+print("open interlock contact: 1000 VAC between open contacts = %.0f V peak vs 983 V clamp = %.2f" % (1000*math.sqrt(2), 1000*math.sqrt(2)/983))
 print("\n== X2 capacitor discharge (KNSCHA MPX104K31C3KN15600: 0.1 uF +-10 %, 310 VAC rated; PSMA/How2Power article: below 34 V peak within 1 s after plug removal)")
 Cmax = 0.1e-6 * 1.10
 Rtol = 1.01 + 0.006   # 1 % + 100 ppm/C x 60 K

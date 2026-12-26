@@ -101,7 +101,7 @@ processes:
     below_recommended:
       - setting: min_via_annular_width
         figure_mm: 0.15
-        forced_by: "the ordinary via of 0.6 mm diameter over a 0.3 mm drill, annular width (0.6 - 0.3) / 2 = 0.15 mm, that every net class but the Mains classes uses, 466 vias on the board of 2026-11-15 (the 0.3 mm drill is what a via in a soldered land may be)"
+        forced_by: "the ordinary via of 0.6 mm diameter over a 0.3 mm drill, annular width (0.6 - 0.3) / 2 = 0.15 mm, that every net class but the Mains classes uses, 564 vias on the board of 2026-12-24 (the 0.3 mm drill is what a via in a soldered land may be)"
         item: MFG-3
   - copper_layers: 6
     outer_copper_oz: 1
@@ -159,7 +159,7 @@ processes:
     below_recommended:
       - setting: min_via_annular_width
         figure_mm: 0.15
-        forced_by: "the ordinary via of 0.6 mm diameter over a 0.3 mm drill, annular width (0.6 - 0.3) / 2 = 0.15 mm, that every net class but the Mains classes uses, 466 vias on the board of 2026-11-15 (the 0.3 mm drill is what a via in a soldered land may be)"
+        forced_by: "the ordinary via of 0.6 mm diameter over a 0.3 mm drill, annular width (0.6 - 0.3) / 2 = 0.15 mm, that every net class but the Mains classes uses, 564 vias on the board of 2026-12-24 (the 0.3 mm drill is what a via in a soldered land may be)"
         item: MFG-3
 assembly_tooling_holes:
   # The assembler's published tooling-hole specification, held to docs/board-manufacturer-jlcpcb.md, Tooling holes for Economic

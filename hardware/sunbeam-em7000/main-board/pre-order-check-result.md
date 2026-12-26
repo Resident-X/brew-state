@@ -145,3 +145,19 @@ Every accepted and warning line is the one of the earlier run, matched on rule, 
 The independent review's finding S1 (back-side test point TP835 0.265 mm from J821's ground pad 9) is fixed by moving TP835, its stub end and its `KEY5` back-silk label 0.30 mm west (`sherlock-header-record.md`, *The moves*). The same command was run on the changed board, with kicad-cli 10.0.7, on 2026-12-20, the commit that adds this section.
 
 `DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 336 warnings` and `RESULT | PASS | all 1 designs passed`, every ACCEPTED and WARNING count the same as the owner-fitted run above and no VIOLATION.
+
+## Run of 2026-12-24, the board with the probe jumpers and the damping resistors
+
+The board that carries the in-stream probe jumpers, the damping resistors R655 and R656 and the corrections made with them (`in-stream-probe-change-record.md`), `main-board.kicad_pcb` sha256 `9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759`. The same command was run on commit `91f5abb5` with kicad-cli 10.0.7, and again on `25f36759` as part of `task check:round`, which passed. Both runs gave the same result.
+
+`DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 360 warnings` and `RESULT | PASS | all 1 designs passed`, with no VIOLATION.
+
+| Line | 2026-12-20 | this board |
+|---|---|---|
+| ACCEPTED spacing_exception, derating_exception, workmanship_acceptance | 61, 13, 423 | 61, 13, 420 |
+| WARNING designator_astray, ground_return, reference_off_silkscreen, silk_edge_clearance, silk_overlap, test_point_courtyard, track_width | 80, 24, 129, 13, 25, 64, 1 | 73, 28, 156, 13, 26, 64, 0 |
+| VIOLATION | none | none |
+
+The warning counts are the ones signed in `severity-policy.yaml`. The AGED line of the manufacturer limits record (read 2026-11-05) is reported and not failed; those limits are read again before the board is ordered.
+
+The placement and critical routing history of the board passes as well, in plain and in routed mode (`python3 hardware/tools/board_history.py --all`, 6 runs, 6 passed).

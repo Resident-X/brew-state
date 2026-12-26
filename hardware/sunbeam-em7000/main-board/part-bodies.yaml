@@ -15,9 +15,10 @@
 # Footprints the committed board uses that this table has no maker reading for: J101 to J103 and
 # J106 to J110 (Tab_TE_63849-1, the earlier reading was for the Bozhong BTC-3 tab), owned by
 # DEL-HW-MAIN-BOARD-DESIGNED.C20. The audit names those parts as missing until a reading is added.
-# K201 (Relay_HF115F-I_1HS3A), F101 (Fuse_SETfuse_SCT520PT_Axial_P28.0mm) and RV101
-# (RV_Disc_14D471K_P7.5mm) carry the maker's body dimensions, read 2026-11-19 from the maker
-# documents the parts specification cites; a rectangle uses the maker's maximum tolerance.
+# K201 (Relay_HF115F-I_1HS3A) and F101 (Fuse_SETfuse_SCT520PT_Axial_P28.0mm) carry the maker's body
+# dimensions, read 2026-11-19 from the maker documents the parts specification cites, and RV101
+# (RV_Disc_14D471K_P7.5mm, the footprint's name; the part is the Littelfuse TMOV14RP300E) the maker's
+# largest body, read 2026-12-23; a rectangle uses the maker's maximum tolerance.
 footprints:
   main-board:Molex_Sherlock_35362-0950_1x09_P2.00mm_Vertical:
     kind: stock/other
@@ -49,6 +50,21 @@ footprints:
       pins 1.0 dia'
     rects:
     - {name: body, x0: -3.4, y0: -3.2, x1: 49.0, y1: 24.0, height_mm: 24.0}
+    surface:
+      source: 'Mean Well IRM-20-SPEC 2025-11-21 p.3, case 219A: 52.4 by 27.2 by 24, tolerance +/-0.5, no stand-off drawn'
+      dimensions:
+        g:
+        - -0.25
+        - 0
+        - 0.25
+      stand_off: 0
+      bodies:
+      - name: body
+        x0: -3.4 - g
+        y0: -3.2 - g
+        x1: 49.0 + g
+        y1: 24.0 + g
+        height: 24.0
   Package_QFP:LQFP-100_14x14mm_P0.5mm:
     kind: stock/other
     hand_fitted: false
@@ -86,6 +102,116 @@ footprints:
       max tolerance'
     rects:
     - {name: body, x0: -2.55, y0: -3.25, x1: 2.55, y1: 3.25, height_mm: 3.5}
+    surface:
+      source: 'Lite-On LTV-814 series sheet BNS-OD-C131/A4 p.5, LTV-814S: 4.6 +/-0.5 by 6.5 +/-0.5, 3.5 +/-0.5 high, 0.35 +/-0.25 stand-off, leads 1.2 +/-0.1 wide and
+        0.26 thick at 2.54 +/-0.25, 10.16 +/-0.3 over the feet, feet 1.0 +/-0.25, 7.62 over the bends; the height the leads leave the body at, 1.57 above its underside,
+        is scaled from the drawing'
+      dimensions:
+        h:
+        - 0.1
+        - 0.35
+        - 0.6
+        H:
+        - 3.0
+        - 3.5
+        - 4.0
+        L:
+        - 4.1
+        - 4.6
+        - 5.1
+        W:
+        - 6.0
+        - 6.5
+        - 7.0
+        b:
+        - 1.1
+        - 1.2
+        - 1.3
+        e:
+        - 2.29
+        - 2.54
+        - 2.79
+        T:
+        - 9.86
+        - 10.16
+        - 10.46
+        F:
+        - 0.75
+        - 1.0
+        - 1.25
+      stand_off: h
+      bodies:
+      - name: body
+        x0: -L/2
+        y0: -W/2
+        x1: L/2
+        y1: W/2
+        height: H - 0.35
+      leads:
+      - pad: '1'
+        width: b
+        thickness: 0.26
+        line:
+        - - e/2
+          - -(W/2)
+          - h + 1.57
+        - - e/2
+          - -(3.68)
+          - h + 1.57
+        - - e/2
+          - -(T/2 - F + 0.13)
+          - 0.13
+        - - e/2
+          - -(T/2)
+          - 0.13
+      - pad: '2'
+        width: b
+        thickness: 0.26
+        line:
+        - - -e/2
+          - -(W/2)
+          - h + 1.57
+        - - -e/2
+          - -(3.68)
+          - h + 1.57
+        - - -e/2
+          - -(T/2 - F + 0.13)
+          - 0.13
+        - - -e/2
+          - -(T/2)
+          - 0.13
+      - pad: '3'
+        width: b
+        thickness: 0.26
+        line:
+        - - -e/2
+          - (W/2)
+          - h + 1.57
+        - - -e/2
+          - (3.68)
+          - h + 1.57
+        - - -e/2
+          - (T/2 - F + 0.13)
+          - 0.13
+        - - -e/2
+          - (T/2)
+          - 0.13
+      - pad: '4'
+        width: b
+        thickness: 0.26
+        line:
+        - - e/2
+          - (W/2)
+          - h + 1.57
+        - - e/2
+          - (3.68)
+          - h + 1.57
+        - - e/2
+          - (T/2 - F + 0.13)
+          - 0.13
+        - - e/2
+          - (T/2)
+          - 0.13
   main-board:MOC3052SVM_SMD-6:
     kind: optotriac
     hand_fitted: false
@@ -94,6 +220,198 @@ footprints:
       the pin row, E 6.10-6.60 across, A max 4.80'
     rects:
     - {name: body, x0: -4.445, y0: -3.3, x1: 4.445, y1: 3.3, height_mm: 4.8}
+    surface:
+      source: 'onsemi MOC3052M/D, case 646BY issue A (98AON13450G), datasheet p.11, the dimension table: A1 0.38 least, its nominal 0.98 being A3 2.49 less the body
+        below the leads, A2 3.40 less A4 1.89, its most 1.27 being A 4.80 less A2 3.53; A2, D, E, E1, E2 8.13 (the leg''s outer face above, its inner face at the foot),
+        c; the lead''s shoulder b3 with its barb b2, b4 1.778 for the middle leads, the foot b, and P the 0.25 position tolerance of the leads'
+      dimensions:
+        A1:
+        - 0.38
+        - 0.98
+        - 1.27
+        A2:
+        - 3.28
+        - 3.4
+        - 3.53
+        D:
+        - 8.13
+        - 8.51
+        - 8.89
+        E:
+        - 6.1
+        - 6.35
+        - 6.6
+        E1:
+        - 8.43
+        - 9.17
+        - 9.9
+        c:
+        - 0.2
+        - 0.25
+        - 0.3
+        b:
+        - 0.41
+        - 0.46
+        - 0.51
+        b2:
+        - 0.25
+        - 0.28
+        - 0.36
+        b3:
+        - 1.02
+        - 1.4
+        - 1.78
+        P:
+        - 0
+        - 0
+        - 0.25
+      stand_off: A1
+      bodies:
+      - name: body
+        x0: -D/2
+        y0: -E/2
+        x1: D/2
+        y1: E/2
+        height: A2
+      leads:
+      - pad: '1'
+        width: b3 + b2 + P
+        thickness: c
+        line:
+        - - 2.54
+          - -(E/2)
+          - A1 + A2 - 1.89
+        - - 2.54
+          - -(4.065 - c/2)
+          - A1 + A2 - 1.89
+        - - 2.54
+          - -(4.065 + c/2)
+          - c/2
+      - pad: '1'
+        width: b + P
+        thickness: c
+        line:
+        - - 2.54
+          - -(4.065 + c/2)
+          - c/2
+        - - 2.54
+          - -(E1/2)
+          - c/2
+      - pad: '2'
+        width: 1.778 + P
+        thickness: c
+        line:
+        - - 0
+          - -(E/2)
+          - A1 + A2 - 1.89
+        - - 0
+          - -(4.065 - c/2)
+          - A1 + A2 - 1.89
+        - - 0
+          - -(4.065 + c/2)
+          - c/2
+      - pad: '2'
+        width: b + P
+        thickness: c
+        line:
+        - - 0
+          - -(4.065 + c/2)
+          - c/2
+        - - 0
+          - -(E1/2)
+          - c/2
+      - pad: '3'
+        width: b3 + b2 + P
+        thickness: c
+        line:
+        - - -2.54
+          - -(E/2)
+          - A1 + A2 - 1.89
+        - - -2.54
+          - -(4.065 - c/2)
+          - A1 + A2 - 1.89
+        - - -2.54
+          - -(4.065 + c/2)
+          - c/2
+      - pad: '3'
+        width: b + P
+        thickness: c
+        line:
+        - - -2.54
+          - -(4.065 + c/2)
+          - c/2
+        - - -2.54
+          - -(E1/2)
+          - c/2
+      - pad: '4'
+        width: b3 + b2 + P
+        thickness: c
+        line:
+        - - -2.54
+          - (E/2)
+          - A1 + A2 - 1.89
+        - - -2.54
+          - (4.065 - c/2)
+          - A1 + A2 - 1.89
+        - - -2.54
+          - (4.065 + c/2)
+          - c/2
+      - pad: '4'
+        width: b + P
+        thickness: c
+        line:
+        - - -2.54
+          - (4.065 + c/2)
+          - c/2
+        - - -2.54
+          - (E1/2)
+          - c/2
+      - pad: '5'
+        width: 1.778 + P
+        thickness: c
+        line:
+        - - 0
+          - (E/2)
+          - A1 + A2 - 1.89
+        - - 0
+          - (4.065 - c/2)
+          - A1 + A2 - 1.89
+        - - 0
+          - (4.065 + c/2)
+          - c/2
+      - pad: '5'
+        width: b + P
+        thickness: c
+        line:
+        - - 0
+          - (4.065 + c/2)
+          - c/2
+        - - 0
+          - (E1/2)
+          - c/2
+      - pad: '6'
+        width: b3 + b2 + P
+        thickness: c
+        line:
+        - - 2.54
+          - (E/2)
+          - A1 + A2 - 1.89
+        - - 2.54
+          - (4.065 - c/2)
+          - A1 + A2 - 1.89
+        - - 2.54
+          - (4.065 + c/2)
+          - c/2
+      - pad: '6'
+        width: b + P
+        thickness: c
+        line:
+        - - 2.54
+          - (4.065 + c/2)
+          - c/2
+        - - 2.54
+          - (E1/2)
+          - c/2
   main-board:REED_PADS_P20.00mm:
     kind: stock/other
     hand_fitted: true
@@ -107,18 +425,43 @@ footprints:
       layout'
     rects:
     - {name: body, x0: -1.4, y0: -1.25, x1: 16.2, y1: 8.85, height_mm: 12.7}
+    surface:
+      source: 'Hongfa HF32FA-G data sheet p.78, outline dimensions: 17.6 by 10.1 by 12.7, 0.4 stand-off, and its remark 1 for figures with no tolerance, +/-0.2 to 1
+        mm and +/-0.4 over 5 mm'
+      dimensions:
+        g:
+        - -0.2
+        - 0
+        - 0.2
+        s:
+        - 0.2
+        - 0.4
+        - 0.6
+      stand_off: s
+      bodies:
+      - name: body
+        x0: -1.4 - g
+        y0: -1.25 - g
+        x1: 16.2 + g
+        y1: 8.85 + g
+        height: 12.7
   main-board:RV_Disc_14D471K_P7.5mm:
     kind: varistor
     hand_fitted: true
-    height_mm: 20.0
-    source: 'Ruilon 14D series metal oxide varistor data sheet Version A3, revised 2023-10-27
-      (datasheet.lcsc.com 305ba13b482fd415d345c9b9446eb189.pdf) p.4: D(max) 17.0, H(max) 20.0,
-      D1 7.5 +/-1.0, T(max) 6.2 for the 430-560 V models (Table 2); the disc stands on its two leads,
-      which leave it on its two faces, 7.5 apart along it and 3.0 across it (the footprint''s staggered
-      pair, pad 2 at 7.5, 3.0 from pad 1), so the disc is 17.0 wide and 6.2 thick, centred on the
-      midpoint of the pair'
+    height_mm: 25.0
+    source: 'Littelfuse TMOV14RP300E (C1527424), thermally protected 14 mm varistor, TMOV and iTMOV varistor
+      series data sheet, revised 04/13/16, p.6, device dimensions, 14 mm size: 17.0 across the disc (D), 11.0 thick
+      (E, 300 to 460 V parts) and 22.0 tall (A), each the maker''s maximum. Drawn here centred on the midpoint
+      of the pair of pads (7.5 apart along the disc and 3.0 across it). The footprint keeps the name of the disc it was first drawn for; its holes have not moved. The
+      height is above the board and not above the body''s own base: the 22 mm body stands 3 mm off the board, as
+      its fitting note asks (fabrication-notes.md, the note for RV101), so its top is 25 mm above the board. That
+      is 2.9 mm under the 27.9 mm the division record allows in the interior
+      (docs/sunbeam-em7000/controller-board-division.md, the height rows); the 23.3 mm limit holds only within
+      about 2 mm of a wall, and the body''s nearest side stands at x 3.25, which is 2.25 mm inside the board''s
+      own edge at x 1.0, so it does not apply. In the fitted board the body is leaned about 2.5 mm north, off
+      C101 and over F301, which these rectangles do not show.'
     rects:
-    - {name: disc, x0: -4.75, y0: -1.6, x1: 12.25, y1: 4.6, height_mm: 20.0}
+    - {name: body, x0: -4.75, y0: -1.5, x1: 12.25, y1: 9.5, height_mm: 25.0}
   main-board:Relay_HF115F-I_1HS3A:
     kind: relay
     hand_fitted: true
@@ -129,6 +472,25 @@ footprints:
       rectangle uses the maximum tolerance on each dimension, centred on the nominal body'
     rects:
     - {name: body, x0: -2.75, y0: -2.72, x1: 26.55, y1: 10.28, height_mm: 16.0}
+    surface:
+      source: 'Hongfa HF115F-I data sheet p.202, outline dimensions: 29 +/-0.3 by 12.7 +/-0.3 by 15.7 +/-0.3, 0.3 +/-0.2 stand-off'
+      dimensions:
+        g:
+        - -0.15
+        - 0
+        - 0.15
+        s:
+        - 0.1
+        - 0.3
+        - 0.5
+      stand_off: s
+      bodies:
+      - name: body
+        x0: -2.6 - g
+        y0: -2.57 - g
+        x1: 26.4 + g
+        y1: 10.13 + g
+        height: 15.7
   main-board:TO-252-2_TabPin2_Triac:
     kind: triac
     hand_fitted: false
@@ -137,3 +499,379 @@ footprints:
       tab-end rectangle placed from lead-foot outer edge'
     rects:
     - {name: body, x0: -6.14, y0: -3.365, x1: 3.86, y1: 3.365, height_mm: 2.38}
+  main-board:AMC131M02_SOIC-20W_DFM0020A:
+    kind: isolated converter
+    hand_fitted: false
+    height_mm: 3.55
+    source: 'TI AMC131M02 (SBASA56, September 2023), package outline DFM0020A 4225640/A p.84: body 7.4 to 7.6 by 12.73 to 12.93 with 0.15 of mould flash a side at the
+      most, stand-off 0.10 to 0.30, 9.97 to 10.63 over the leads, feet 0.65 to 0.95, leads 0.31 to 0.51 wide and 0.1 to 0.33 thick; the height the leads leave the body
+      at, 1.6 above its underside, is scaled from the drawing'
+    rects:
+    - name: body
+      x0: -3.8
+      y0: -6.615
+      x1: 3.8
+      y1: 6.615
+      height_mm: 3.55
+    surface:
+      source: 'TI AMC131M02 (SBASA56, September 2023), package outline DFM0020A 4225640/A p.84: body 7.4 to 7.6 by 12.73 to 12.93 with 0.15 of mould flash a side at
+        the most, stand-off 0.10 to 0.30, 9.97 to 10.63 over the leads, feet 0.65 to 0.95, leads 0.31 to 0.51 wide and 0.1 to 0.33 thick; the height the leads leave
+        the body at, 1.6 above its underside, is scaled from the drawing'
+      dimensions:
+        A1:
+        - 0.1
+        - 0.2
+        - 0.3
+        E:
+        - 7.4
+        - 7.5
+        - 7.6
+        D:
+        - 12.73
+        - 12.83
+        - 13.23
+        HE:
+        - 9.97
+        - 10.3
+        - 10.63
+        L:
+        - 0.65
+        - 0.8
+        - 0.95
+        b:
+        - 0.31
+        - 0.41
+        - 0.51
+        c:
+        - 0.1
+        - 0.2
+        - 0.33
+      stand_off: A1
+      bodies:
+      - name: body
+        x0: -E/2
+        y0: -D/2
+        x1: E/2
+        y1: D/2
+        height: 3.18
+      leads:
+      - pad: '1'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - -5.715
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -5.715
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -5.715
+          - c/2
+        - - -(HE/2)
+          - -5.715
+          - c/2
+      - pad: '2'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - -4.445
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -4.445
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -4.445
+          - c/2
+        - - -(HE/2)
+          - -4.445
+          - c/2
+      - pad: '3'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - -3.175
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -3.175
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -3.175
+          - c/2
+        - - -(HE/2)
+          - -3.175
+          - c/2
+      - pad: '4'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - -1.905
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -1.905
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -1.905
+          - c/2
+        - - -(HE/2)
+          - -1.905
+          - c/2
+      - pad: '5'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - -0.635
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -0.635
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - -0.635
+          - c/2
+        - - -(HE/2)
+          - -0.635
+          - c/2
+      - pad: '6'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - 0.635
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 0.635
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 0.635
+          - c/2
+        - - -(HE/2)
+          - 0.635
+          - c/2
+      - pad: '7'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - 1.905
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 1.905
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 1.905
+          - c/2
+        - - -(HE/2)
+          - 1.905
+          - c/2
+      - pad: '8'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - 3.175
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 3.175
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 3.175
+          - c/2
+        - - -(HE/2)
+          - 3.175
+          - c/2
+      - pad: '9'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - 4.445
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 4.445
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 4.445
+          - c/2
+        - - -(HE/2)
+          - 4.445
+          - c/2
+      - pad: '10'
+        width: b
+        thickness: c
+        line:
+        - - -(E/2)
+          - 5.715
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 5.715
+          - A1 + 1.6
+        - - -(HE/2 - L + c/2)
+          - 5.715
+          - c/2
+        - - -(HE/2)
+          - 5.715
+          - c/2
+      - pad: '11'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - 5.715
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 5.715
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 5.715
+          - c/2
+        - - (HE/2)
+          - 5.715
+          - c/2
+      - pad: '12'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - 4.445
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 4.445
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 4.445
+          - c/2
+        - - (HE/2)
+          - 4.445
+          - c/2
+      - pad: '13'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - 3.175
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 3.175
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 3.175
+          - c/2
+        - - (HE/2)
+          - 3.175
+          - c/2
+      - pad: '14'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - 1.905
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 1.905
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 1.905
+          - c/2
+        - - (HE/2)
+          - 1.905
+          - c/2
+      - pad: '15'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - 0.635
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 0.635
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - 0.635
+          - c/2
+        - - (HE/2)
+          - 0.635
+          - c/2
+      - pad: '16'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - -0.635
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -0.635
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -0.635
+          - c/2
+        - - (HE/2)
+          - -0.635
+          - c/2
+      - pad: '17'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - -1.905
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -1.905
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -1.905
+          - c/2
+        - - (HE/2)
+          - -1.905
+          - c/2
+      - pad: '18'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - -3.175
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -3.175
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -3.175
+          - c/2
+        - - (HE/2)
+          - -3.175
+          - c/2
+      - pad: '19'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - -4.445
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -4.445
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -4.445
+          - c/2
+        - - (HE/2)
+          - -4.445
+          - c/2
+      - pad: '20'
+        width: b
+        thickness: c
+        line:
+        - - (E/2)
+          - -5.715
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -5.715
+          - A1 + 1.6
+        - - (HE/2 - L + c/2)
+          - -5.715
+          - c/2
+        - - (HE/2)
+          - -5.715
+          - c/2

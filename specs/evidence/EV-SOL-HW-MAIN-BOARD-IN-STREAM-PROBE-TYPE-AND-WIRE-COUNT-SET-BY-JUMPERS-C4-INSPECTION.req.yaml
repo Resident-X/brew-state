@@ -1,0 +1,27 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C4-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T23:03:06.581907Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/layout-plan.md
+    - hardware/sunbeam-em7000/main-board/circuit-verdicts.md
+    - docs/sunbeam-em7000/controller-board-division.md
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  The live records and nodes were searched for each value, part, net and distance this item changes, and the hits judged one by one. The search was run by the build, by the reviews and once more over the scripts, logs, simulation decks and drawings of the board's folder. Because a search for old values cannot find every old statement, the layout plan, the bring-up provision, the open items and the other live records were then read sentence by sentence and measured against the board file on 2026-12-25; what they still said of an earlier board is corrected.
+
+  - DEC-IN-STREAM-PROBES-ANTICIPATED is retired, and nothing live cites it as current. The nodes, records, templates and generated documents the criterion lists give the finished board's facts. A statement that is a dated entry or the owner's own words keeps its text, with a dated note beside it.
+  - Generated documents equal their regenerated output (the component document check).
+  - The owner's decisions of 2026-12-23 and 2026-12-24 are entered as his, with their dates, in the separation basis and in owner-sign-off.md.
+  - What stays: wrong words that change no part, net, copper or worked figure, in files whose edit would reopen the closed reviews. They are JP303's part-number and Rating fields, two texts of spec-tools/build_spec.py, two controller pins in spec-tools/build_bring_up.py (the provision itself is right), and comments in layout-chain/route_north.py (F731's link, pin 5's distances at U701 and U711) and signal-study/analysis.py (C416 and C417). SOL-MAIN-BOARD-UNFITTED-LINK-FIELDS-AND-SPECIFICATION-GENERATOR-TEXTS-CORRECTED-WITH-THE-NEXT-DESIGN-CHANGE holds each by name.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C4
+    type: satisfies

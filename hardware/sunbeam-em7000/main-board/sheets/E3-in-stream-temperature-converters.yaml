@@ -1,17 +1,17 @@
 sheet: In-stream temperature converters
-function: Two RTD-to-digital converters on the shared SPI3 bus read two PT1000 probes, one in the brew water and one in the steam, each on its own four-way header that takes a 2-, 3- or 4-wire probe.
+function: Two RTD-to-digital converters on the shared SPI3 bus read two platinum probes, one in the brew water and one in the steam, each on its own four-way header; push-on caps set each channel to a PT100 or a PT1000 and to a 2-, 3- or 4-wire probe.
 parts:
 - ref: C640
   lib_id: Device:C
-  value: 10n
+  value: 100n
   rating: X7R 50V 10% 0603
   footprint: Capacitor_SMD:C_0603_1608Metric
-  mpn: CL10B103KB8NNNC
-  maker: Samsung Electro-Mechanics
-  lcsc: C1589
-  class: extended
+  mpn: CC0603KRX7R9BB104
+  maker: YAGEO
+  lcsc: C14663
+  class: basic
   hand: false
-  function: input filter across RTDIN+/RTDIN-, 10 nF for a 1 kohm RTD (MAX31865 Typical Application Circuits)
+  function: 'input filter across RTDIN+/RTDIN-, 100 nF for both element types (the converter maker''s typical circuit gives 100 nF for a PT100 and 10 nF for a PT1000; with a PT1000 the software uses the manual fault timing, docs/sunbeam-em7000/controller-io.md)'
   mains: false
   sim_exclude: false
 - ref: C641
@@ -42,15 +42,15 @@ parts:
   sim_exclude: false
 - ref: C645
   lib_id: Device:C
-  value: 10n
+  value: 100n
   rating: X7R 50V 10% 0603
   footprint: Capacitor_SMD:C_0603_1608Metric
-  mpn: CL10B103KB8NNNC
-  maker: Samsung Electro-Mechanics
-  lcsc: C1589
-  class: extended
+  mpn: CC0603KRX7R9BB104
+  maker: YAGEO
+  lcsc: C14663
+  class: basic
   hand: false
-  function: input filter across RTDIN+/RTDIN-, 10 nF for a 1 kohm RTD (MAX31865 Typical Application Circuits)
+  function: 'input filter across RTDIN+/RTDIN-, 100 nF for both element types (the converter maker''s typical circuit gives 100 nF for a PT100 and 10 nF for a PT1000; with a PT1000 the software uses the manual fault timing, docs/sunbeam-em7000/controller-io.md)'
   mains: false
   sim_exclude: false
 - ref: C646
@@ -89,7 +89,7 @@ parts:
   lcsc: C5258885
   class: extended
   hand: true
-  function: 'probe 1 header: 1 FORCE+, 2 RTDIN+, 3 RTDIN-, 4 FORCE-; a 4-wire probe uses all four, a 3-wire probe three, a 2-wire probe two'
+  function: 'probe 1 header: 1 FORCE+, 2 RTDIN+, 3 RTDIN-, 4 FORCE-. 2-wire probe on pins 1 and 4; 3-wire with the joined pair on 1 and 2 and the single wire on 4; 4-wire with one pair on 1 and 2 and the other on 3 and 4 (settings table in fabrication-notes.md)'
   mains: false
   sim_exclude: true
 - ref: J622
@@ -102,7 +102,7 @@ parts:
   lcsc: C492401
   class: extended
   hand: true
-  function: '2-wire probe only: ties FORCE+ to RTDIN+; fitted for a 2-wire probe, open for 3-wire and 4-wire'
+  function: 'wire-count header: ties FORCE+ to RTDIN+; cap on for a 2-wire probe, off for 3-wire and 4-wire'
   mains: false
   sim_exclude: true
 - ref: J623
@@ -115,7 +115,33 @@ parts:
   lcsc: C492401
   class: extended
   hand: true
-  function: '2-wire and 3-wire probes: ties FORCE- to RTDIN-; fitted for a 2-wire or 3-wire probe, open for 4-wire'
+  function: 'wire-count header: ties FORCE- to RTDIN-; cap on for a 2-wire or 3-wire probe, off for 4-wire'
+  mains: false
+  sim_exclude: true
+- ref: J621
+  lib_id: Connector_Generic:Conn_01x02
+  value: 'PT1_ELEM'
+  rating: '1x2 2.54 mm header with jumper cap'
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+  mpn: 'PZ254V-11-02P + 2.54 Short Circuit Cap Closed'
+  maker: XFCN + BOOMELE
+  lcsc: C492401
+  class: extended
+  hand: true
+  function: 'element header of channel 1: cap on for a PT100 (puts R643 in parallel with R640), off for a PT1000. Change it with the power off: its pins are bare metal on the 3.6 V side of the converter'
+  mains: false
+  sim_exclude: true
+- ref: J624
+  lib_id: Connector_Generic:Conn_01x03
+  value: 'PT1_F2_SEL'
+  rating: '1x3 2.54 mm header with jumper cap'
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+  mpn: 'PZ254V-11-03P + 2.54 Short Circuit Cap Closed'
+  maker: XFCN + BOOMELE
+  lcsc: C2937625
+  class: extended
+  hand: true
+  function: 'FORCE2 header of channel 1: 1 ground, 2 FORCE2, 3 FORCE+. Cap on pins 1 and 2 for a 2-wire or 4-wire probe, on pins 2 and 3 for a 3-wire probe'
   mains: false
   sim_exclude: true
 - ref: J625
@@ -128,7 +154,7 @@ parts:
   lcsc: C5258885
   class: extended
   hand: true
-  function: 'probe 2 header: 1 FORCE+, 2 RTDIN+, 3 RTDIN-, 4 FORCE-; a 4-wire probe uses all four, a 3-wire probe three, a 2-wire probe two'
+  function: 'probe 2 header: 1 FORCE+, 2 RTDIN+, 3 RTDIN-, 4 FORCE-. 2-wire probe on pins 1 and 4; 3-wire with the joined pair on 1 and 2 and the single wire on 4; 4-wire with one pair on 1 and 2 and the other on 3 and 4 (settings table in fabrication-notes.md)'
   mains: false
   sim_exclude: true
 - ref: J627
@@ -141,7 +167,7 @@ parts:
   lcsc: C492401
   class: extended
   hand: true
-  function: '2-wire probe only: ties FORCE+ to RTDIN+; fitted for a 2-wire probe, open for 3-wire and 4-wire'
+  function: 'wire-count header: ties FORCE+ to RTDIN+; cap on for a 2-wire probe, off for 3-wire and 4-wire'
   mains: false
   sim_exclude: true
 - ref: J628
@@ -154,20 +180,46 @@ parts:
   lcsc: C492401
   class: extended
   hand: true
-  function: '2-wire and 3-wire probes: ties FORCE- to RTDIN-; fitted for a 2-wire or 3-wire probe, open for 4-wire'
+  function: 'wire-count header: ties FORCE- to RTDIN-; cap on for a 2-wire or 3-wire probe, off for 4-wire'
+  mains: false
+  sim_exclude: true
+- ref: J626
+  lib_id: Connector_Generic:Conn_01x02
+  value: 'PT2_ELEM'
+  rating: '1x2 2.54 mm header with jumper cap'
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+  mpn: 'PZ254V-11-02P + 2.54 Short Circuit Cap Closed'
+  maker: XFCN + BOOMELE
+  lcsc: C492401
+  class: extended
+  hand: true
+  function: 'element header of channel 2: cap on for a PT100 (puts R648 in parallel with R645), off for a PT1000. Change it with the power off: its pins are bare metal on the 3.6 V side of the converter'
+  mains: false
+  sim_exclude: true
+- ref: J629
+  lib_id: Connector_Generic:Conn_01x03
+  value: 'PT2_F2_SEL'
+  rating: '1x3 2.54 mm header with jumper cap'
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+  mpn: 'PZ254V-11-03P + 2.54 Short Circuit Cap Closed'
+  maker: XFCN + BOOMELE
+  lcsc: C2937625
+  class: extended
+  hand: true
+  function: 'FORCE2 header of channel 2: 1 ground, 2 FORCE2, 3 FORCE+. Cap on pins 1 and 2 for a 2-wire or 4-wire probe, on pins 2 and 3 for a 3-wire probe'
   mains: false
   sim_exclude: true
 - ref: R640
   lib_id: Device:R
-  value: 4.02k
-  rating: 0.1% 25ppm 0603 100mW thin film
+  value: 4.22k
+  rating: 0.1% 10ppm 0603 100mW thin film
   footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: ERA3AEB4021V
-  maker: Panasonic
-  lcsc: C491130
+  mpn: RT0603BRB074K22L
+  maker: YAGEO
+  lcsc: C860418
   class: extended
   hand: false
-  function: 'reference resistor of converter 1: four times the PT1000''s 1000 ohm at 0 degC (MAX31865 Rev 3, Detailed Description: a PT1000 uses a 4 kohm reference)'
+  function: 'reference resistor of converter 1, from the bias to REFIN- and ISENSOR: 4.22 kohm alone for a PT1000, 422.9 ohm with R643 in parallel for a PT100'
   mains: false
   sim_exclude: false
 - ref: R641
@@ -183,44 +235,30 @@ parts:
   function: holds the converter's chip select high while the controller is in reset, so its SDO stays high-impedance on the shared MISO line
   mains: false
   sim_exclude: false
-- ref: R642
-  lib_id: Device:R
-  value: '0'
-  rating: 0603 0 ohm link
-  footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: 0603WAF0000T5E
-  maker: UNI-ROYAL
-  lcsc: C21189
-  class: basic
-  hand: false
-  function: 'FORCE2 to GND for a 2-wire or 4-wire probe (MAX31865 Pin Description: FORCE2 to ground in 2-wire and 4-wire); fitted as built'
-  mains: false
-  sim_exclude: false
 - ref: R643
   lib_id: Device:R
-  value: '0'
-  rating: 0603 0 ohm link
+  value: '470'
+  rating: 0.1% 10ppm 0603 100mW thin film
   footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: 0603WAF0000T5E
-  maker: UNI-ROYAL
-  lcsc: C21189
-  class: basic
-  hand: false
-  function: 'FORCE2 to FORCE+ for a 3-wire probe: fit this link and remove the one to GND; not fitted as built'
-  mains: false
-  sim_exclude: false
-  dnp: true
-- ref: R645
-  lib_id: Device:R
-  value: 4.02k
-  rating: 0.1% 25ppm 0603 100mW thin film
-  footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: ERA3AEB4021V
-  maker: Panasonic
-  lcsc: C491130
+  mpn: RT0603BRB07470RL
+  maker: YAGEO
+  lcsc: C860404
   class: extended
   hand: false
-  function: 'reference resistor of converter 2: four times the PT1000''s 1000 ohm at 0 degC (MAX31865 Rev 3, Detailed Description: a PT1000 uses a 4 kohm reference)'
+  function: 'puts 470 ohm in parallel with R640 when the cap is on J621, which sets converter 1 for a PT100; it lands on REFIN- and ISENSOR (converter pins 3 and 4) and never on FORCE+ (pin 5), whose switch resistance would enter the reference'
+  mains: false
+  sim_exclude: false
+- ref: R645
+  lib_id: Device:R
+  value: 4.22k
+  rating: 0.1% 10ppm 0603 100mW thin film
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: RT0603BRB074K22L
+  maker: YAGEO
+  lcsc: C860418
+  class: extended
+  hand: false
+  function: 'reference resistor of converter 2, from the bias to REFIN- and ISENSOR: 4.22 kohm alone for a PT1000, 422.9 ohm with R648 in parallel for a PT100'
   mains: false
   sim_exclude: false
 - ref: R646
@@ -236,33 +274,19 @@ parts:
   function: holds the converter's chip select high while the controller is in reset, so its SDO stays high-impedance on the shared MISO line
   mains: false
   sim_exclude: false
-- ref: R647
-  lib_id: Device:R
-  value: '0'
-  rating: 0603 0 ohm link
-  footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: 0603WAF0000T5E
-  maker: UNI-ROYAL
-  lcsc: C21189
-  class: basic
-  hand: false
-  function: 'FORCE2 to GND for a 2-wire or 4-wire probe (MAX31865 Pin Description: FORCE2 to ground in 2-wire and 4-wire); fitted as built'
-  mains: false
-  sim_exclude: false
 - ref: R648
   lib_id: Device:R
-  value: '0'
-  rating: 0603 0 ohm link
+  value: '470'
+  rating: 0.1% 10ppm 0603 100mW thin film
   footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: 0603WAF0000T5E
-  maker: UNI-ROYAL
-  lcsc: C21189
-  class: basic
+  mpn: RT0603BRB07470RL
+  maker: YAGEO
+  lcsc: C860404
+  class: extended
   hand: false
-  function: 'FORCE2 to FORCE+ for a 3-wire probe: fit this link and remove the one to GND; not fitted as built'
+  function: 'puts 470 ohm in parallel with R645 when the cap is on J626, which sets converter 2 for a PT100; it lands on REFIN- and ISENSOR (converter pins 3 and 4) and never on FORCE+ (pin 5), whose switch resistance would enter the reference'
   mains: false
   sim_exclude: false
-  dnp: true
 - ref: TP620
   lib_id: Connector:TestPoint
   value: TP_PT1_BIAS
@@ -352,7 +376,7 @@ parts:
   class: basic
   hand: false
   function: isolating link in converter 1's FORCE- output (the stock symbol types that pin power_out, so the net is a rail to the bring-up method); its source side PT1_FORCEN_SRC carries U620 pin 9 and a test point only; the
-    0 ohm adds under 0.05 ohm to a probe of 1000 ohm
+    0 ohm is outside the measured resistance, because RTDIN- joins the probe side of the link
   mains: false
   sim_exclude: false
   dnp: false
@@ -380,7 +404,7 @@ parts:
   class: basic
   hand: false
   function: isolating link in converter 2's FORCE- output (the stock symbol types that pin power_out, so the net is a rail to the bring-up method); its source side PT2_FORCEN_SRC carries U621 pin 9 and a test point only; the
-    0 ohm adds under 0.05 ohm to a probe of 1000 ohm
+    0 ohm is outside the measured resistance, because RTDIN- joins the probe side of the link
   mains: false
   sim_exclude: false
   dnp: false
@@ -423,6 +447,84 @@ parts:
   function: 'broken-lead detection of converter 2: 10 Mohm from RTDIN+ to BIAS, so a broken or disconnected RTDIN+ lead gives a full-scale resistance reading instead of an undefined one (MAX31865 Rev 3, Detecting RTDIN+ Cable Faults)'
   mains: false
   sim_exclude: false
+- ref: R651
+  lib_id: Device:R
+  value: 10Meg
+  rating: 1% 100ppm/K 0603 100mW
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: '0603WAF1005T5E'
+  maker: UNI-ROYAL
+  lcsc: C7250
+  class: basic
+  hand: false
+  function: 'fault detection of converter 1: 10 Mohm from RTDIN- to BIAS, so an open RTDIN- lead or a wrong cap setting reads out of range instead of a value that looks real'
+  mains: false
+  sim_exclude: false
+- ref: R652
+  lib_id: Device:R
+  value: 10Meg
+  rating: 1% 100ppm/K 0603 100mW
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: '0603WAF1005T5E'
+  maker: UNI-ROYAL
+  lcsc: C7250
+  class: basic
+  hand: false
+  function: 'fault detection of converter 1: 10 Mohm from FORCE2 to ground, so FORCE2 is never left floating with no cap on J624'
+  mains: false
+  sim_exclude: false
+- ref: R653
+  lib_id: Device:R
+  value: 10Meg
+  rating: 1% 100ppm/K 0603 100mW
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: '0603WAF1005T5E'
+  maker: UNI-ROYAL
+  lcsc: C7250
+  class: basic
+  hand: false
+  function: 'fault detection of converter 2: 10 Mohm from RTDIN- to BIAS, so an open RTDIN- lead or a wrong cap setting reads out of range instead of a value that looks real'
+  mains: false
+  sim_exclude: false
+- ref: R654
+  lib_id: Device:R
+  value: 10Meg
+  rating: 1% 100ppm/K 0603 100mW
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: '0603WAF1005T5E'
+  maker: UNI-ROYAL
+  lcsc: C7250
+  class: basic
+  hand: false
+  function: 'fault detection of converter 2: 10 Mohm from FORCE2 to ground, so FORCE2 is never left floating with no cap on J629'
+  mains: false
+  sim_exclude: false
+- ref: R655
+  lib_id: Device:R
+  value: '68'
+  rating: '1% 100mW 75V 0603'
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: '0603WAF680JT5E'
+  maker: UNI-ROYAL
+  lcsc: C27592
+  class: extended
+  hand: false
+  function: 'series damping of the SCK branch to the two converters (SPI3_SCK to RTD_SCK): holds the overshoot at U620 and U621 inside the maker''s limit with the controller at its fastest edge (signal-study.md, SPI3)'
+  mains: false
+  sim_exclude: false
+- ref: R656
+  lib_id: Device:R
+  value: '68'
+  rating: '1% 100mW 75V 0603'
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: '0603WAF680JT5E'
+  maker: UNI-ROYAL
+  lcsc: C27592
+  class: extended
+  hand: false
+  function: 'series damping of the MOSI branch to the two converters (SPI3_MOSI to RTD_MOSI): holds the overshoot at U620 and U621 inside the maker''s limit with the controller at its fastest edge (signal-study.md, SPI3)'
+  mains: false
+  sim_exclude: false
 nets:
   PT1_BIAS:
     scope: local
@@ -432,16 +534,27 @@ nets:
     - R640.1
     - TP620.1
     - R649.2
-  PT1_FORCEP:
+    - J621.1
+    - R651.2
+  PT1_REFN:
     scope: local
     pins:
     - U620.3
     - U620.4
-    - U620.5
     - R640.2
+    - R643.1
+  PT1_REFX:
+    scope: local
+    pins:
+    - J621.2
+    - R643.2
+  PT1_FORCEP:
+    scope: local
+    pins:
+    - U620.5
     - J620.1
     - J622.1
-    - R643.2
+    - J624.3
   PT1_RTDINP:
     scope: local
     pins:
@@ -458,6 +571,7 @@ nets:
     - C640.2
     - J620.3
     - J623.1
+    - R651.1
   PT1_FORCEN:
     scope: local
     pins:
@@ -468,8 +582,8 @@ nets:
     scope: local
     pins:
     - U620.6
-    - R642.1
-    - R643.1
+    - J624.2
+    - R652.1
   PT1_CS:
     scope: global
     pins:
@@ -483,16 +597,27 @@ nets:
     - R645.1
     - TP622.1
     - R650.2
-  PT2_FORCEP:
+    - J626.1
+    - R653.2
+  PT2_REFN:
     scope: local
     pins:
     - U621.3
     - U621.4
-    - U621.5
     - R645.2
+    - R648.1
+  PT2_REFX:
+    scope: local
+    pins:
+    - J626.2
+    - R648.2
+  PT2_FORCEP:
+    scope: local
+    pins:
+    - U621.5
     - J625.1
     - J627.1
-    - R648.2
+    - J629.3
   PT2_RTDINP:
     scope: local
     pins:
@@ -509,6 +634,7 @@ nets:
     - C645.2
     - J625.3
     - J628.1
+    - R653.1
   PT2_FORCEN:
     scope: local
     pins:
@@ -519,8 +645,8 @@ nets:
     scope: local
     pins:
     - U621.6
-    - R647.1
-    - R648.1
+    - J629.2
+    - R654.1
   PT2_CS:
     scope: global
     pins:
@@ -554,23 +680,35 @@ nets:
     - U621.21
     - C646.2
     - C647.2
-    - R642.2
-    - R647.2
+    - J624.1
+    - R652.2
+    - J629.1
+    - R654.2
   SPI3_SCK:
     scope: global
     pins:
-    - U620.12
-    - U621.12
+    - R655.1
   SPI3_MOSI:
     scope: global
     pins:
-    - U620.11
-    - U621.11
+    - R656.1
   SPI3_MISO:
     scope: global
     pins:
     - U620.14
     - U621.14
+  RTD_MOSI:
+    scope: local
+    pins:
+    - R656.2
+    - U620.11
+    - U621.11
+  RTD_SCK:
+    scope: local
+    pins:
+    - R655.2
+    - U620.12
+    - U621.12
   PT1_FORCEN_SRC:
     scope: local
     pins:
@@ -595,17 +733,15 @@ no_connect:
 custom_symbols: []
 custom_footprints: []
 power_flags: []
-notes: 'Drawing: two identical blocks one above the other, probe 1 on top. In each block: the probe header on the right, the converter in the middle, the SPI lines entering from the left (SPI3_SCK, SPI3_MOSI, SPI3_MISO global
-  labels shared by both blocks, its own chip-select label). The reference resistor sits above the converter between BIAS/REFIN+ and REFIN-/ISENSOR/FORCE+; the filter capacitor sits across RTDIN+ and RTDIN- beside the header;
-  the configuration parts sit between the converter and the probe header with a legend table: 4-wire = R642 fitted (FORCE2 to GND), R643 not fitted, J622 and J623 open; 3-wire = R642 removed, R643 fitted (FORCE2 to FORCE+),
-  the FORCE-/RTDIN- link (J623) fitted, the FORCE+/RTDIN+ link (J622) open; 2-wire = R642 fitted, R643 not fitted, both links J622 and J623 fitted. (Probe 2: R647, R648, J627, J628.) R643 and R648 carry the field dnp: true.
+notes: 'Drawing: two identical blocks one above the other, probe 1 on top. In each block: the probe header on the right, the converter in the middle, the SPI lines entering from the left (SPI3_SCK, SPI3_MOSI, SPI3_MISO global labels shared by both blocks, its own chip-select label). SPI3_SCK and SPI3_MOSI each pass through one 68 ohm resistor (R655, R656) before they reach the two converters, on the nets RTD_SCK and RTD_MOSI.
 
-  Header pin use (PT1_H and PT2_H, first pin at the lower end as the division draws them): 1 = FORCE+ (RTD top drive lead), 2 = RTDIN+ (top sense lead), 3 = RTDIN- (bottom sense lead), 4 = FORCE- (bottom drive lead). The pin
-  order is not stated in the records; it is drawn here and logged as an open item.
+  The reference resistor sits between BIAS/REFIN+ and REFIN-/ISENSOR. REFIN- and ISENSOR (converter pins 3 and 4) are a net of their own, PT1_REFN and PT2_REFN, apart from FORCE+ (pin 5): the maker rates FORCE+ to plus or minus 50 V but REFIN- and ISENSOR only to the supply plus 0.3 V, so a voltage touching a probe wire must not reach them. The filter capacitor sits across RTDIN+ and RTDIN- beside the header.
 
-  Both converters share SCK, MOSI and MISO with the supply-measurement converter on the sheet "Supply voltage and current measurement": mode 1 (clock idle low, data latched on the falling edge), at most 5 MHz (MAX31865 SCLK
-  limit); each chip select has its own 100 kohm pull-up so no slave drives MISO while the controller is in reset.
+  Cap settings (channel 2 in brackets). Element: J621 (J626) on for a PT100, off for a PT1000. 2-wire: J624 (J629) on pins 1 and 2, J622 (J627) on, J623 (J628) on. 3-wire: J624 (J629) on pins 2 and 3, J622 (J627) off, J623 (J628) on, and the converter''s 3-wire bit set. 4-wire: J624 (J629) on pins 1 and 2, J622 (J627) and J623 (J628) off. As delivered both channels are set for a 2-wire PT100, four caps on each. The settings table with the probe wiring is in fabrication-notes.md.
+
+  Header pin use (PT1_H and PT2_H, first pin at the lower end as the division draws them): 1 = FORCE+ (RTD top drive lead), 2 = RTDIN+ (top sense lead), 3 = RTDIN- (bottom sense lead), 4 = FORCE- (bottom drive lead). The pin order is not stated in the records; it is drawn here and logged as an open item.
+
+  Both converters share SCK, MOSI and MISO with the supply-measurement converter on the sheet "Supply voltage and current measurement": mode 1 (clock idle low, data latched on the falling edge), at most 5 MHz (MAX31865 SCLK limit); each chip select has its own 100 kohm pull-up so no slave drives MISO while the controller is in reset.
 
   The net names *_FORCEN: MAX31865''s FORCE- pin is typed power_out in the stock symbol because it is switched to GND2 inside the part; it is the probe''s current return, not a rail.
-
-  '
+'

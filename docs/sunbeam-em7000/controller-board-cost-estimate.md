@@ -235,11 +235,13 @@ Fabrication 35.19 + assembly 26.98 + parts the manufacturer places 33.55 = **95.
 |---|---|---|---|---|---|
 | Entry fuse clip, Littelfuse 01110501Z, 10 A 250 V (two a fuse, one fuse fitted) | C151075 | 2 | 4 | 0.1676 | 0.67 |
 | 10 A entry fuse, 5 × 20 mm, SCF520PF10A250V (two bought, one spare; the slow-blow type is **unconfirmed** in the catalogue entry, which gives 10 A, 250 V DC and 1.5 kA interrupting capacity and does not name the time-delay type; the maker's sheet shows the SCF520 series is fast-acting, so this part is not the decision's slow-blow fuse and is replaced when one is chosen, `controller-board-design-constraints.md` § Mains entry: fuse, surge clamp and suppression judged) | C22447845 | 2 | 2 | 0.1621 | 0.32 |
-| Varistor 14D471K, 14 mm, 470 V class, 84.6 J in the catalogue entry (the maker's sheet gives 148 J, `controller-board-design-constraints.md` § Mains entry: fuse, surge clamp and suppression judged) | C8852 | 1 | 3 | 0.1477 | 0.44 |
+| Varistor 14D471K, 14 mm, 470 V class, 84.6 J in the catalogue entry (as priced; the part fitted since 2026-12-23 is the thermally protected TMOV14RP300E, below) | C8852 | 1 | 3 | 0.1477 | 0.44 |
 | X2 capacitor 0.1 µF, 275 V, KNSCHA MPX104K31C3KN15600 | C489079 | 1 | 3 | 0.0383 | 0.11 |
 | **Mains-entry parts on the main board** | | | | | **1.54** |
 
 0.67 + 0.32 + 0.44 + 0.11 = **1.54 USD**, inside the main board's 21.55 USD of hand-fitted parts (§ Parts). The retained loom's connectors and the mains leads are not priced: the loom is the machine's own.
+
+**The varistor fitted is another part.** On 2026-12-23 the 14D471K priced above gave way to the thermally protected Littelfuse TMOV14RP300E (C1527424), whose price is in the main board's `catalogue-extract.yaml` and is not carried into this estimate's sums. It takes the same two holes and is fitted by hand as the first was (`controller-board-design-constraints.md` § Mains entry: fuse, surge clamp and suppression judged).
 
 **Where the entry parts stand on the board.** The division record draws the entry fuse holder (24 × 9 mm) and the varistor on the main board at tabs 2 and 3 (`controller-board-division.md` § The fuses and § The mains-side blocks). The fuse holder, the clips and the varistor are the parts priced above, hand-fitted, and the fuse's line side joins the pad of tab 2 on an inner layer of the board already priced (`controller-board-division.md` A32; four layers there, six now, § Amendment: the main board is now six layers), so no layer is added. Drawing them changes no figure of this estimate (§ Weighed against the declared spend, *The entry parts' place did not change it*).
 

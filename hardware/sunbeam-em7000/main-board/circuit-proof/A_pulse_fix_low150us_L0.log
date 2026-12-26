@@ -1,0 +1,36 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: interlock pulse phases: low phase 150 us, rest of the 12 ms period the other level, leakage case l0, values fix, rail 4.69 v
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
++5v                                       4.69
+pol_out                                      0
+pol_in                                       0
+pol_inv                                 4.6859
+pol_buf                             2.5795e-07
+pol_node_a                        1.62091e-110
+pol_gate_a                       -2.87078e-120
+pol_mid                                  2.345
+pol_node_b                        1.62066e-110
+pol_gate_b                       -2.87034e-120
+pol_coil_lo                               4.69
+pol_clamp_1                            4.69035
+pol_clamp_2                            4.69035
+vpol#branch                                  0
+vsup#branch                       -4.68684e-05
+
+
+No. of Data Rows : 100674
+gmina               =  1.95740e+00 at=  1.41998e-01
+vpeaka              =  3.09008e+00 at=  1.42222e-01
+Note: Simulation executed from .control section 

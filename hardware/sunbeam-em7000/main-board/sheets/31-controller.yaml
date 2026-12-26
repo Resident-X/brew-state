@@ -199,7 +199,7 @@ parts:
 - ref: TP401
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -212,7 +212,7 @@ parts:
 - ref: TP402
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -225,7 +225,7 @@ parts:
 - ref: TP403
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -284,10 +284,9 @@ parts:
   lcsc: C32346
   class: basic
   hand: false
-  function: 'LSE crystal, not fitted (do not populate): no function of the machine uses the 32.768 kHz clock and the proof record cannot show its start-up margin (C0 maximum not stated); the position stays for a hand-fitted crystal with C416 and C417 and LSEDRV = 11'
+  function: 'LSE crystal, fitted: no function of the machine relies on the 32.768 kHz clock. It needs 2.16 of the 2.7 uA/V the controller gives at its highest drive setting, so the software sets LSEDRV = 11 to use it'
   mains: false
   sim_exclude: false
-  dnp: true
 - ref: C416
   lib_id: Device:C
   value: 18 pF
@@ -298,10 +297,9 @@ parts:
   lcsc: C1647
   class: basic
   hand: false
-  function: LSE load capacitor on LSE_IN, not fitted (do not populate) with Y402; 18 pF gives CL 12.5 pF for a hand-fitted crystal with the controller pin's 5 pF and the routed board's 2.2 pF per node
+  function: 'LSE load capacitor on LSE_IN; 18 pF gives CL 12.5 pF with the controller pin''s 5 pF and the routed board''s 2.2 pF per node'
   mains: false
   sim_exclude: false
-  dnp: true
 - ref: C417
   lib_id: Device:C
   value: 18 pF
@@ -312,10 +310,9 @@ parts:
   lcsc: C1647
   class: basic
   hand: false
-  function: LSE load capacitor on LSE_OUT, not fitted (do not populate) with Y402; 18 pF gives CL 12.5 pF for a hand-fitted crystal with the controller pin's 5 pF and the routed board's 2.2 pF per node
+  function: 'LSE load capacitor on LSE_OUT; 18 pF gives CL 12.5 pF with the controller pin''s 5 pF and the routed board''s 2.2 pF per node'
   mains: false
   sim_exclude: false
-  dnp: true
 - ref: SW401
   lib_id: Switch:SW_Push
   value: RESET
@@ -371,7 +368,7 @@ parts:
 - ref: TP404
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -423,7 +420,7 @@ parts:
 - ref: TP405
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -435,15 +432,15 @@ parts:
   sim_exclude: false
 - ref: R402
   lib_id: Device:R
-  value: 1k
+  value: '220'
   rating: 1 % 0603 100 mW
   footprint: Resistor_SMD:R_0603_1608Metric
-  mpn: 0603WAF1001T5E
+  mpn: 0603WAF2200T5E
   maker: UNI-ROYAL
-  lcsc: C21190
+  lcsc: C22962
   class: basic
   hand: false
-  function: 'series resistance in the debug header''s VTref path: limits what a probe that sources power on VTref can push into +3V3'
+  function: 'series resistance in the debug header''s VTref path: limits what a probe that sources power on VTref can push into +3V3 (about 9.5 mA from a pin driven to 5.5 V) and leaves a probe that draws 1.1 mA a 3.06 V reference'
   mains: false
   sim_exclude: false
 - ref: JP402
@@ -462,7 +459,7 @@ parts:
 - ref: TP406
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -475,7 +472,7 @@ parts:
 - ref: TP407
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -488,7 +485,7 @@ parts:
 - ref: TP408
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -501,7 +498,7 @@ parts:
 - ref: TP409
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -514,7 +511,7 @@ parts:
 - ref: TP410
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -553,7 +550,7 @@ parts:
 - ref: TP411
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -566,7 +563,7 @@ parts:
 - ref: TP412
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -631,7 +628,7 @@ parts:
 - ref: TP413
   lib_id: Connector:TestPoint
   value: TP
-  rating: pad 1.5 mm
+  rating: pad 1.0 mm
   footprint: main-board:TestPoint_Pad_D1.0mm_Tight
   mpn: '-'
   maker: '-'
@@ -1104,7 +1101,7 @@ notes: 'Signal flow left to right: supply (left) -> U401 -> signals (right, glob
   U401: draw all 100 pins; pins listed under no_connect carry a no-connect flag. Supply pins: five VDD (11, 27, 50, 75, 100) each with its own 100 nF placed at the pin, five VSS (10, 26, 49, 74, 99), VSSA
   (19) to GND, VDDA (21) on +3V3A, VREF+ (20) on VREF+, VBAT (6) on +3V3, VCAP (48 and 73) joined on net VCAP with one 2.2 uF at each pin.
 
-  Crystals: Y401 with C414 and C415 close to PH0/PH1; Y402 with C416 and C417 close to PC14/PC15, all three drawn and marked do-not-populate (no function uses the LSE; the positions take a hand-fitted crystal with 18 pF load capacitors and LSEDRV = 11). Probe point TP406 is on HSE_IN, a probe point on the crystal''s own node: no pin is used for a buffered
+  Crystals: Y401 with C414 and C415 close to PH0/PH1; Y402 with C416 and C417 close to PC14/PC15, all three fitted (no function relies on the LSE; the software sets LSEDRV = 11 to use it). Probe point TP406 is on HSE_IN, a probe point on the crystal''s own node: no pin is used for a buffered
   clock (PA8 is MCO1 and is the steam pump gate; PC9 is MCO2, unconnected and available for one, which TP406 does not need today), so the clock is observed at TP406 with a 10 Mohm 10 pF-class probe and the loading noted in the bring-up record.
 
   Reset: SW401 and C418 from NRST to GND; no external pull-up (the part has one, 30 to 50 kohm, inside the 10 kohm to 1 Mohm the supervisor''s sheet asks of its RESET pull-up); J401.10 on NRST. U402 (TLV803S supervisor) on +3V3 with C422 at its VDD pin: its open-drain RESET (pin 2) is on NRST, wire-ORed with the button, the probe and the controller''s own reset, and holds the controller in reset while +3V3 is under 2.87 to 2.99 V and for 120 to 280 ms after it recovers (arithmetic in circuit-proof.md, Reset supervisor).

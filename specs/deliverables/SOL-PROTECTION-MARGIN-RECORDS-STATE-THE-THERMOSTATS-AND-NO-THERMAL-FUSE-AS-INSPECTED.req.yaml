@@ -1,0 +1,27 @@
+id: SOL-PROTECTION-MARGIN-RECORDS-STATE-THE-THERMOSTATS-AND-NO-THERMAL-FUSE-AS-INSPECTED
+type: deliverable
+category: solution
+title: The protection margin record and the trip point declaration state the thermostats as inspected and no thermal fuse
+status: active
+version: 1
+text: |
+  Why this exists. The inspection of 2026-12-01 found that both heater thermostats reset themselves and that no thermal fuse is fitted in either heater assembly, and the machine record says so (docs/sunbeam-em7000/reference-machine.md, the thermal fuse row). Three texts still say otherwise. The declaration of the coffee trip point (firmware/params/control.declaration, CONTROL_PROTECTION_TRIP_C) says whether the thermostat resets itself is not established and that a thermal fuse beside it has no rating recorded. The script that writes the protection margin record (firmware/emulation/tools/run_protection_margin.py) prints the same two statements, so docs/protection-margin.md carries them.
+
+  What it does. Corrects the declaration's text and the script's text to what the inspection found, and writes the protection margin record, and any other record that states the declaration's fingerprint, again with its own tool.
+
+  Settled before build.
+
+  - No figure changes: the declared trip point, its tolerance and the margin stay as they are, because the thermostat is still the earliest documented opening.
+  - What stays unread stays stated: the temperature at which a fitted thermostat opens has not been measured on this machine.
+  - A text correction to a declaration changes its fingerprint, so every record that prints it is written again in the same change.
+
+  Out of scope: measuring a thermostat, and any change to the margin or to the protection fitted.
+rationale: |
+  The margin record is what a reader checks the thermal design against, and it names a protective device the machine does not have. It is separate from the board change that found it because it touches firmware parameters and generated records that no board criterion reads, and writing them again belongs with their own checks.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-MACHINE-CONFIGURATION-001.C2
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

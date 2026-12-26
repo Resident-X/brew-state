@@ -1,6 +1,6 @@
 """Round-1 schematic review fixes on the logic supply and the wall-board inputs: +5V over-voltage (finding 1.1), regulator output
 capacitor bias (1.6), 3.3 V supervisor (1.13), mains-presence input network (1.2, 1.4, 1.9), USB discharge residue (owner level 4),
-the pump triac clamps D701 and D711 (owner decision of 2026-11-14) and the unfitted module inrush thermistor (owner decision b).
+the pump triac clamps D701 and D711 (owner decision of 2026-11-14) and the entry varistor clamp they stand behind (A_surge.py).
 
 Sources (each read 2026-10-29; maxima unless the line says typical):
   IRM-20     Mean Well IRM-20 series specification IRM-20-SPEC 2025-11-21 (https://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF): 5 V 4 A,
@@ -77,7 +77,7 @@ print("    cable-power inrush: nominal 2 x 22 = 44 uF at 0 V bias; at +20 %% %.1
 print("(3) reset supervisor TLV803S on +3V3")
 vit_lo, vit_typ, vit_hi, vhys = 2.87, 2.93, 2.99, 0.040
 rail_min = 3.200
-loads = [("HX711 DVDD (Avia pin table)", 2.6), ("oscillator Y601 and MAX31865 in the E records", 2.97), ("AMC131M02 DVDD (SBASA56 6.4)", 3.0)]
+loads = [("HX711 DVDD (Avia pin table)", 2.6), ("oscillator Y601 in the E records", 2.97), ("AMC131M02 DVDD (SBASA56 6.4)", 3.0), ("MAX31865 VDD and DVDD (19-6478 Rev 3 p.2)", 3.0)]
 print("    threshold %.2f to %.2f V falling (%.2f typical, +%.0f mV hysteresis typical: release %.2f typical); regulator output at least %.3f V: margin %.2f V (no spurious reset)"
       % (vit_lo, vit_hi, vit_typ, vhys * 1e3, vit_typ + vhys, rail_min, rail_min - vit_hi))
 for name, vmin in loads:
@@ -115,14 +115,14 @@ print("    clamp: level 4 15 kV air and 8 kV contact in the features (Table 1 pr
 print("    residue at PA11 and PA12: the clamp's own table gives %.0f V at 5 A, against the controller's 6 V DC limit (4 V with VDD absent): %.0f V over; the controller sheet states no pulse withstand, so the residue is not bounded by it" % (17, 17 - 6))
 print("    8 kV contact through 330 ohm is 24 A: DS4260 2.1 gives 31.2 V with pin 5 open, about 23.0 V with D402 on the VBUS node (b_usb_power.py (e)); the 8/20 us table figure does not cover 24 A at 1 ns")
 
-# ---- (6) unfitted options on the mains side ------------------------------------------------------
-print("(6) pump triac clamps (D701, D711: Littelfuse SMCJ400CA across each triac, MT2 to NEUTRAL) and module inrush thermistor RT301, not fitted")
+# ---- (6) clamps on the mains side ------------------------------------------------------
+print("(6) pump triac clamps (D701, D711: Littelfuse SMCJ400CA across each triac, MT2 to NEUTRAL)")
 import math
 v_rms = 253.0
 v_pk = v_rms * 2 ** 0.5
 vr, vbr_lo, vbr_hi, vc, i_vc, hot = 400.0, 447.0, 494.0, 648.0, 2.3, 1.06   # SMCJ400CA: stand-off, breakdown at 1 mA, clamp at 2.3 A, +6 % at 85 degC (0.1 %/degC typical)
 vdrm_triac, vdrm_opto = 800.0, 600.0   # T835-800B, and MOC3052SVM on the same MT2 node through 400 ohm
-i_kick, i_surge = 0.045, 0.45          # holding current taken as 45 mA cold; surge current through the coil's capacitance
+i_kick, i_surge = 0.045, 0.50          # holding current taken as 45 mA cold; surge current through the coil's stray capacitance (A_surge.py)
 v_kick = (vbr_hi + (vc - vbr_hi) * i_kick / i_vc) * hot
 v_surge = (vbr_hi + (vc - vbr_hi) * i_surge / i_vc) * hot
 print("    idle: the %.0f V crest of the supply is %.3f of the %.0f V stand-off and %.2f times under the %.0f V minimum breakdown; the clamp conducts from %.0f V rms and leaks 1 uA at most at the stand-off"
@@ -135,10 +135,6 @@ e_coffee, e_steam, e_bound = 0.5 * 1.5 * 0.035 ** 2, 0.5 * 3.7 * 0.035 ** 2, 0.5
 print("    dissipation, the kick energy 50 times a second: %.2f W (coffee, 1.5 H at 35 mA), %.2f W (steam, 3.7 H), %.2f W at the bound (8.5 H at 45 mA, %.1f mJ); the coil inductance, iron loss and series diode are unmeasured"
       % (e_coffee * 50, e_steam * 50, e_bound * 50, e_bound * 1e3))
 print("    entry varistor alone, a mains surge at the pump parts before the clamp: the triac's VDRM is %.0f V and the opto-triac driver's (U701, U711) is %.0f V, on the same MT2 node through 400 ohm" % (vdrm_triac, vdrm_opto))
-for lab, lo, hi in (("1 kV, clamp 800 to 805 V", 800, 805), ("2 kV, clamp 867 to 887 V", 867, 887)):
+for lab, lo, hi in (("1 kV, RV101 at 812 V alone to 881 V on the mains crest (A_surge.py)", 812, 881), ("2 kV, RV101 at 954 to 983 V", 954, 983)):
     print("    %s: triac 800 V over by %d to %d V; opto-triac 600 V over by %d to %d V" % (lab, max(lo - 800, 0), max(hi - 800, 0), lo - 600, hi - 600))
-r_src = 230 * 2 ** 0.5 / 40.0
-print("    thermistor NTC10D-9: module 40 A typical at 230 Vac implies %.1f ohm; at %.0f V crest %.1f A bare, %.1f A with 10 ohm added (-%.0f %%)"
-      % (r_src, v_pk, v_pk / r_src, v_pk / (r_src + 10), 100 * (1 - (r_src) / (r_src + 10))))
-print("    steady state: 0.46 ohm residual at 0.4 A (typical, 230 Vac) is %.2f V and %.2f W; the sheet's 2 A maximum steady current is 5x the module's 0.4 A; its 150 uF limit at 240 V against the module's input capacitance, which the module sheet does not state" % (0.46 * 0.4, 0.46 * 0.4 ** 2))
-print("    link position: 1206 0 ohm chip rated 2 A with 10 A overload (UNI-ROYAL sheet, duration not stated) against 40 A typical inrush: a wire link is drawn instead")
+print("    the module's inrush thermistor RT301 is worked in b_inrush_thermistor.py")

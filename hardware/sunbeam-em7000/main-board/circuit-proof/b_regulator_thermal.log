@@ -9,7 +9,7 @@ Regulator thermal (TA 70, junction limit 125, theta_JA = 56 degC/W, the maker's 
     theta_JA  56: 0.450 A
     theta_JA  70: 0.360 A
     theta_JA 110: 0.228 A
-  at the 0.293 A of stated 3.3 V loads: GND pin 14.9 mA, PD 0.640 W, junction 105.9 degC
+  at the 0.301 A of stated 3.3 V loads: GND pin 15.3 mA, PD 0.658 W, junction 106.8 degC
 Controller junction temperature at TA 70 degC, VDD 3.400 V, theta_JA 45.0 (maximum IDD, interpolated between the table's Tj columns)
   configuration                IDD mA    TJ degC   TJmax     result
   480 MHz VOS0, periph disabled n/a       diverges  105       FAILS

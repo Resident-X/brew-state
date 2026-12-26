@@ -62,7 +62,7 @@ DEFAULT_STEP = 90.0
 DEFAULT_TOLERANCE = 0.01
 
 #: The keys a body table entry may carry.
-ENTRY_KEYS = {"kind", "height_mm", "hand_fitted", "source", "rects", "access_zones", "from"}
+ENTRY_KEYS = {"kind", "height_mm", "hand_fitted", "source", "rects", "access_zones", "from", "surface"}
 RECT_KEYS = {"name", "x0", "y0", "x1", "y1", "height_mm"}
 
 
@@ -196,6 +196,8 @@ def read_table(path: str) -> Dict[str, Entry]:
             raise CannotRun(f"{what} has a `hand_fitted` that is {json.dumps(item['hand_fitted'])}, not true or false")
         if "kind" in item and not isinstance(item["kind"], str):
             raise CannotRun(f"{what} has a `kind` that is {json.dumps(item['kind'])}, not a string")
+        if "surface" in item and not isinstance(item["surface"], dict):
+            raise CannotRun(f"{what} has a `surface` that is not a mapping, the form surface_paths.py reads it in")
         if "access_zones" in item and item["access_zones"] is not None and not isinstance(item["access_zones"], list):
             raise CannotRun(f"{what}.access_zones is not a list of rectangles")
         rects = [] if courtyard else read_rects(item["rects"], f"{what}.rects")

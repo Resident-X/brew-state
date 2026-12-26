@@ -9985,7 +9985,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "af2d1cc9-99bd-409c-b339-058822a1ce14")
 		(property "Reference" "Y402"
 			(at 406.4 285.75 0)
@@ -10080,7 +10080,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "45534d34-9e1e-4ee5-a149-cd871a95d02d")
 		(property "Reference" "C416"
 			(at 394.335 299.72 0)
@@ -10177,7 +10177,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "c87e239d-dd13-4cc1-899f-29c829ecb2bc")
 		(property "Reference" "C417"
 			(at 419.735 299.72 0)
@@ -10284,7 +10284,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "220"
 			(at 393.7 129.54 90)
 			(effects
 				(font
@@ -10319,7 +10319,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21190"
+		(property "LCSC" "C22962"
 			(at 393.7 129.54 0)
 			(hide yes)
 			(effects
@@ -10328,7 +10328,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1001T5E"
+		(property "MPN" "0603WAF2200T5E"
 			(at 393.7 129.54 0)
 			(hide yes)
 			(effects

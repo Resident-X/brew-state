@@ -66,3 +66,18 @@ The tightest pair of these three relay pins is not one of the 16 lines: K201 A2 
 ## Amendment of 2026-12-02
 
 The table above measures commit `1f9f8357` and, as its last caveat says, is repeated when the copper near these pins changes. The mains side was re-laid on 2026-12-02 and the relays K731 and K741 moved east: K741 now stands with its coil pins at A1 (66.09, 11.35) on `+5V` and A2 (66.09, 3.75), and K731 with A1 (63.14, 46.75) on `+5V` and A2 (63.14, 39.15), where both stood at x 60.7 (`layout-plan.md` MAINS-3 and MAINS-4 give the strips and the slot legs). Rows 1 to 4, 9 to 11 and 13 to 15, which are the K741 and K731 pairs, describe the earlier positions and are not repeated here pair by pair: the board of 2026-12-02 no longer gives the check any line of this kind (the full pre-order check of that day reports no `mounting_hole` line), and the check's own geometry reports no mains-to-low-voltage pair under 3.0 mm straight or under 10.0 mm by path round the slots, every layer pair, and no copper inside the barrier strips or within 1.5 mm of a slot wall. On the K741 side the shortest paths between the relay's own pins on the final board are `HOTVALVE` pin 13 to coil pin A1 13.170 mm and `VALVE_COM` pin 14 to coil pin A2 13.040 mm. Rows 5 to 8, 12 and 16 (K201 A2) and the thin margin of 0.414 mm at C601 pad 2 are K201's and the supply-measurement copper's and were not re-measured; the check's figures above are the evidence that none has fallen under 10.0 mm.
+
+## Amendment of 2026-12-24
+
+U701 now stands 1.1 mm further south and the mains pads 4, 5 and 6 of U701 and U711 are narrowed along their row, so the pairs between those pads and the coil pins of K731 and K741 are measured again on the changed board, by the first and third methods above, which agree on every figure. The coil pins stand where the amendment of 2026-12-02 puts them.
+
+| Coil pin (net) | Mains pad | Mains net | Hole edge, straight (mm) | Pad edge, straight (mm) | Path round slots (mm) | Margin (mm) |
+|---|---|---|---|---|---|---|
+| K741 A1 (+5V) | pad 6 of U711 | PUMP_S_TRIAC_G | 12.403 | 11.903 | 20.942 | +10.942 |
+| K741 A1 (+5V) | pad 5 of U711 | unconnected (NC) | 10.993 | 10.493 | 18.467 | +8.467 |
+| K741 A1 (+5V) | pad 4 of U711 | PUMP_S_OPTO_MT | 10.016 | 9.516 | 15.927 | +5.927 |
+| K731 A2 (VALVE_2W_COIL_K) | pad 6 of U701 | PUMP_C_TRIAC_G | 7.480 | 6.980 | 57.425 | +47.425 |
+| K731 A2 (VALVE_2W_COIL_K) | pad 5 of U701 | unconnected (NC) | 8.894 | 8.394 | 54.900 | +44.900 |
+| K731 A2 (VALVE_2W_COIL_K) | pad 4 of U701 | PUMP_C_OPTO_MT | 10.712 | 10.212 | 52.349 | +42.349 |
+
+Every pair keeps the 3.0 mm straight clearance and the 10.0 mm path. These are distances over the board alone. The body of U701 stands less than 1 mm off the board, so it bridges the slot beside it, and a path that runs over that body from pin 6 to coil pin A2 of K731 is shorter: 6.52 mm by calculation at the makers' limits. That path is held to 5.06 mm, the figure the owner accepted on 2026-12-23 for the paths a part's body bridges at U602, U701, U711 and K731; `separation-basis.yaml` states it in its header and in the barrier texts.

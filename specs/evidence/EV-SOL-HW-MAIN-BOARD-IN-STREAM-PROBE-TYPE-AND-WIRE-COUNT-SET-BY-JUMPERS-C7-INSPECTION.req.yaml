@@ -1,0 +1,27 @@
+id: EV-SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS-C7-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C7
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T23:03:07.043454Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/silkscreen.yaml
+    - hardware/sunbeam-em7000/main-board/fabrication-notes.md
+  artifact_version: c4879e06ad9699ef0c0f90f078e4df20c6454a6d
+attested_by: crun-9fef66f641f33542
+text: |-
+  Board file main-board.kicad_pcb, sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759. Read back from the file's texts and the rendered views.
+
+  - LINE IN stands beside J102 and NEUTRAL IN beside J103, each nearest its own tab and over neither. silkscreen.yaml holds both positions, and rebuilding the print leaves them in place.
+  - J402, J502, J503, J521, J523, J622, J761 and JP761 each carry a name, on the front where it fits and otherwise on the back beside the pins. J624 and J629 read F+, F2, GND in the order of their nets as seen from the back.
+  - J821 is printed CON2. F731's holder is printed T500mA 250V, and T400mA is gone.
+  - Every test point, connector and jumper name printed before is still there or has its function name in its place, except the six beside the mains measurement chip whose pads are not on the board.
+  - The count of texts under 1.0 mm equals its signed figure, and the print passes the board's stroke and clearance rules.
+links:
+  - target: SOL-HW-MAIN-BOARD-IN-STREAM-PROBE-TYPE-AND-WIRE-COUNT-SET-BY-JUMPERS.C7
+    type: satisfies

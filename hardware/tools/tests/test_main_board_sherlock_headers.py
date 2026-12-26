@@ -268,8 +268,8 @@ def pad_net_problems(recorded, tree):
 
 
 def recorded_locked(body):
-    """The locked-copper table: (critical nets, {uuid: (kind, net, digest)}, changed uuids, added uuids)."""
-    nets, items, changed, added = set(), {}, set(), set()
+    """The locked-copper table: (critical nets, {uuid: (kind, net, digest)}, changed uuids, added uuids, removed uuids)."""
+    nets, items, changed, added, removed = set(), {}, set(), set(), set()
     for line in body.splitlines():
         fields = line.split("\t")
         if fields[0] == "CLASS":
@@ -280,7 +280,9 @@ def recorded_locked(body):
             changed.add(fields[1])
         elif fields[0] == "ADDED":
             added.add(fields[1])
-    return nets, items, changed, added
+        elif fields[0] == "REMOVED":
+            removed.add(fields[1])
+    return nets, items, changed, added, removed
 
 
 def digest(item):
@@ -289,16 +291,20 @@ def digest(item):
 
 def locked_copper_comparison(table, tree):
     """The board's critical-class copper against the table, read with the locked-copper check's own reader:
-    (problems, changed uuids, added uuids). A problem is a recorded item missing, moved to another net or unlocked, or
-    an item on a critical net not locked."""
-    nets, items, _, _ = table
+    (problems, changed uuids, added uuids). A problem is a recorded item missing that the table does not name as removed,
+    one it names as removed that is still there, one moved to another net or unlocked, or an item on a critical net not
+    locked."""
+    nets, items, _, _, removed = table
     current = {item["uuid"]: item for item in locked_copper.copper(tree, LAYOUT) if item["net"] in nets}
     problems, changed = [], set()
     for uuid, (kind, net, was) in sorted(items.items()):
         item = current.get(uuid)
         if item is None or item["kind"] != kind:
-            problems.append(f"MISSING {kind} {uuid} on {net}")
+            if uuid not in removed:
+                problems.append(f"MISSING {kind} {uuid} on {net}")
             continue
+        if uuid in removed:
+            problems.append(f"STILL THERE {kind} {uuid} on {net}, which the table names as removed")
         if item["net"] != net:
             problems.append(f"MOVED {kind} {uuid} from {net} to {item['net']}")
         if digest(item) != was:
@@ -597,9 +603,10 @@ class SherlockHeaders(unittest.TestCase):
     def test_the_locked_critical_copper_compared_with_the_board_before_names_every_changed_item_and_none_is_unlocked_or_missing(self):
         # SOL-HW-MAIN-BOARD-NINE-WAY-HARNESS-HEADERS-MATE-THE-SHERLOCK-PLUGS.C3: With both headers replaced, no part's courtyard overlaps either header's courtyard, and no part but the board's test points is placed on the back side; no back-side test point on a net other than ground stands within 0.5 mm, copper edge to copper edge, of a ground pad of either header, the joint the owner solders by hand. A recorded comparison of each pad's net on the board before and after the change, and of the schematic's exported netlist before and after, shows that no pin of any part changed net. Each gauge clamp D791 to D798 and key clamp D822 to D826 stands at its connector on the front side, on its pin's line with no via or other branch between the pin and the clamp, as the layout check CONN-1 requires and findings M41 and M44 place them. A recorded comparison of the board's locked critical copper before and after names every changed item and shows none unlocked or missing. Each retained plug, housing 35507-0900 mated on its header with its latch lever over the bump face, clears every neighbouring part and the mated plug of every neighbouring header, J761's at J791 and J523's at J821 included, by figures read from the maker's housing drawing, and the check and its figures are recorded in the leaf's record. Every check and record that pins the main board file's content is regenerated in the same change and passes. The main board passes its pre-order check, design rule check included, on the changed design. Out of scope: parts the change does not move.
         table = recorded_locked(text("sherlock-header-locked-copper.tsv"))
-        nets, items, changed, added = table
+        nets, items, changed, added, removed = table
         self.assertEqual((len(items), len(nets)), (1753, 130))
-        self.assertEqual((len(changed), len(added)), (25, 1))
+        self.assertEqual((len(changed), len(added), len(removed)), (48, 288, 257))
+        self.assertLessEqual(removed, set(items))
         problems, now_changed, now_added = locked_copper_comparison(table, self.tree)
         self.assertEqual(problems, [])
         self.assertEqual(now_changed, changed)
@@ -608,6 +615,9 @@ class SherlockHeaders(unittest.TestCase):
         # comparison does not name
         segments = [n for n in sexpr.children(self.tree, "segment") if str(sexpr.child(n, "uuid")[1]) in items
                     and str(sexpr.child(n, "uuid")[1]) not in changed]
+        # a removal the table does not name is found, and so is one it names that did not happen
+        unnamed = (nets, items, changed, added, removed - {min(removed)})
+        self.assertEqual([p.split()[0] for p in locked_copper_comparison(unnamed, self.tree)[0]], ["MISSING"])
         target = str(sexpr.child(segments[0], "uuid")[1])
         unlocked = copy.deepcopy(self.tree)
         node = next(n for n in sexpr.children(unlocked, "segment") if str(sexpr.child(n, "uuid")[1]) == target)
@@ -616,6 +626,8 @@ class SherlockHeaders(unittest.TestCase):
         deleted = copy.deepcopy(self.tree)
         deleted.remove(next(n for n in sexpr.children(deleted, "segment") if str(sexpr.child(n, "uuid")[1]) == target))
         self.assertTrue(any(p.startswith("MISSING") and target in p for p in locked_copper_comparison(table, deleted)[0]))
+        untrue = (nets, items, changed, added, removed | {target})
+        self.assertTrue(any(p.startswith("STILL THERE") and target in p for p in locked_copper_comparison(untrue, self.tree)[0]))
         moved = copy.deepcopy(self.tree)
         node = next(n for n in sexpr.children(moved, "segment") if str(sexpr.child(n, "uuid")[1]) == target)
         sexpr.child(node, "end")[1] = str(float(sexpr.child(node, "end")[1]) + 0.05)

@@ -1,0 +1,27 @@
+id: EV-SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-24T18:01:33.476334Z"
+artifact:
+  kind: external
+  references:
+    - hardware/sunbeam-em7000/main-board/in-stream-probe-change-record.md
+    - hardware/sunbeam-em7000/main-board/pre-order-check-result.md
+    - hardware/sunbeam-em7000/main-board/layout-review.md
+  artifact_version: b65db44105781897b83d3fcd96a45a83ac60be3a
+attested_by: crun-fb90299f8af5f7ae
+text: |-
+  Check of the finished board, main-board.kicad_pcb sha256 9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759, clause by clause.
+
+  - Parts and value: R655 joins SPI3_SCK to RTD_SCK and R656 joins SPI3_MOSI to RTD_MOSI, each 68 ohm, C27592, on an 0603 footprint that takes a 0 ohm link, and neither is marked do-not-populate.
+  - Place: each stands in the branch U620 and U621 share, just after the via where the run to R610 and R611 leaves, at (98.6, 88.85) and (99.6, 90.15), so the mains measurement chip's path does not pass through it. SPI3_MISO has no added part.
+  - Net class: RTD_SCK and RTD_MOSI are in the Fast class of the project file.
+  - Records: the converter sheet's record, the schematic specification, the parts specification and the catalogue extract list both parts, and DEL-HW-BRING-UP.C21 says they are already fitted.
+  - Checks on that file: the pre-order check passes with no violation and every warning count equal to its signed figure (pre-order-check-result.md), the two lines with long routes are accepted in workmanship-acceptance.yaml with their measured ratios, and the placement, routing and review history checks pass.
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C1
+    type: satisfies
