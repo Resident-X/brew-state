@@ -911,7 +911,7 @@ The folder the reviewers read held 1296 files (contents list sha256 `2fdb0cae252
 | Claim | Verifiers' class | Class now | Reason, by the definitions of section 5 |
 |---|---|---|---|
 | block-A F7, a failed channel of the interlock is not seen | safety | note | One failed channel leaves the other opening the relay, so it alone makes no unsafe state. A second fault is bounded as M22 is: each heater's own thermostat and switch |
-| fit F5, the steam and wand plugs can be swapped | safety | bodge | A label made by hand on the front cures it; the names are on the back, and the provision has the swap checked before the first heat-up |
+| fit F5, the steam and wand plugs can be swapped | safety | bodge | A label made by hand on the front cures it; the names are on the back, and the provision has the swap checked before the first heat-up. A swap that is not caught is still bounded by the steam block's own self-resetting 200 °C thermostat in series with its element, as M22 is; the owner was shown that bound |
 | pinout F7, F301's land has no end fillet | respin | bodge | The assembler inspects the joints and the owner can add solder by hand. A joint that opens leaves the board dead with every load off |
 | block-A F3 and fit F1, RV101 is thicker than its outline and lies over F301 | respin | bodge | It is fitted by hand, last, 3 mm above the board and leaning over F301, and its top stays under the lid |
 | block-B F3, a wrong wire-count cap adds a lead's resistance with no fault | respin | note | 0.5 to 0.8 °C on a PT100 with 0.2 ohm leads, inside the 2.5 °C the reading is held to; a cap is moved by hand |
@@ -975,7 +975,7 @@ Only the operator panel's plug moves away from the cut-away, by about 11 mm, and
 | F101 carries about 10.5 A with every load on | power-mains F15; block-A F2; cross F2 | S-8, S-121: a bound set by firmware, not a permitted duty |
 | The 5 V budget, the resettable fuses in warm air, U302's junction, the `+5V_MOD` track | power-mains F17, F18, F19; block-C F7; cross F7, F8 | `circuit-proof.md` supply rows; `open-items.md`, the clock rows; the track in `owner-sign-off.md`, layout round 11 |
 | The panel's anode feed has no fuse | power-mains F11 | `open-items.md`, the sensor supply feeds row |
-| Look-alike headers, and names or cap settings printed on the back | pinout F5, F6; block-B F5, F12; fit F6, F12 | S-140. J522 is the display unit's serial port and not a sensor header (`bring-up/C.yaml`); its shared pinout is a note |
+| Look-alike headers, and names or cap settings printed on the back | pinout F5, F6; block-B F5, F12; fit F6, F12 | S-140. J522 is the display unit's serial port (`bring-up/C.yaml`), so the `BREW P` printed for it on the back is misleading; a note |
 | CON2 stands a half turn from the original | pinout F16; block-C F5 | The fit F7 row above |
 | Lead reach, J520's pin 1, the mains tabs, the lid's bosses, larger mounting holes | fit F8, F9, F10, F11, F17 | The reach table above; `connector-pinouts.md` for J520; S-32 for the holes. J522's body stands 4.0 mm from the centre of H2 against a lid post of 3.6 to 3.85 mm radius: the provision now has the lid offered up before J522 is used |
 | Solder tails over the raised floor | fit F3 | S-118, M28: trimmed by the owner |
