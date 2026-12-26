@@ -8,10 +8,11 @@
 # turned by the part's change of rotation, added to its new position; the row's rotation turned by the same change). The residual stated in
 # a row's reason is unchanged by that. The ordering step re-runs `production_files.py placement` against the assembler's footprints and
 # is what confirms them; a part new to the board that its pads fit no assembler footprint of needs a row of its own there.
-# The ordering step ran on 2026-12-03 (written, 331 surface-mount rows, no refusal) and 28 rows were added for the new gate strings, fuses, 1206 capacitors and SOD-882 diodes; the three fuse holders F701, F711 and F731 have no row because the assembler's footprint data does not exist: they are appended by hand to the placement file at order time, see ordering-record.md.
+# The ordering step ran on 2026-12-03 (written, 331 surface-mount rows, no refusal) and 28 rows were added for the new gate strings, fuses, 1206 capacitors and SOD-882 diodes; the three fuse holders F701, F711 and F731 had none then and were appended by hand.
 # Compared row by row with the board of 2026-12-24, using the ordering step's own fit against the assembler's footprints (read again that day for the new parts): U602 and D527 follow the
 # parts' moves, R202, RT301, RV101, U701 and U711 are new, D502, D504 and D506 have none because BAS70W-04 fits, and every other row lands its part within the
 # residual its reason states. The rows of the ESD clamps D791 to D798 and D822 to D826 were moved 0.20 and 0.25 mm that day to the parts' present places, which the re-laid harness headers had changed.
+# The rows of the fuse holders F701, F711 and F731 were added on 2026-12-26, so that the tool writes them: the assembler publishes no footprint for their number, so nothing but the order's preview can confirm them.
 overrides:
 - reference: C202
   x: 52.8
@@ -298,16 +299,31 @@ overrides:
   y: -69.222
   rotation: 90
   reason: 'Pad numbers match (2 pads, C17313) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.3 mm) leaves the farthest pad 0.284 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point.'
+- reference: F701
+  x: 26.2
+  y: -31.1
+  rotation: 0
+  reason: 'Fuse holder Schurter 3-132-873 (C20110600), a through-hole part with two pins 22.5 mm apart: the assembler''s service holds no footprint for the number (asked 2026-12-03 and 2026-12-26), so nothing can be fitted. The row is the middle of the board''s two holes at the part''s own turn, on the assumption that the assembler''s origin is the middle of the two pins; its place is checked in the order''s preview. The holder is the same either way round and has no polarity.'
 - reference: F702
   x: 24.435
   y: -4
   rotation: 180
   reason: 'Pad numbers match (2 pads, C55318205) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.3 mm) leaves the farthest pad 0.295 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point. The part is symmetric about its origin, so rotation and origin are not in doubt; the board''s pads are 4.91 mm apart and the assembler''s 5.50 mm, a stand-off of 0.295 mm at each pad, which the fuse''s end caps take up. Doubt: the pad length, not kept in the assembler''s record, against that stand-off.'
+- reference: F711
+  x: 26.2
+  y: -20.5
+  rotation: 0
+  reason: 'Fuse holder Schurter 3-132-873 (C20110600), a through-hole part with two pins 22.5 mm apart: the assembler''s service holds no footprint for the number (asked 2026-12-03 and 2026-12-26), so nothing can be fitted. The row is the middle of the board''s two holes at the part''s own turn, on the assumption that the assembler''s origin is the middle of the two pins; its place is checked in the order''s preview. The holder is the same either way round and has no polarity.'
 - reference: F712
   x: 24.435
   y: -10
   rotation: 180
   reason: 'Pad numbers match (2 pads, C55318205) but a pad stands off the assembler''s footprint: the tool''s own best fit (smallest tolerance that lands, 0.3 mm) leaves the farthest pad 0.295 mm from the board''s pad, past the 0.1 mm default. The assembler''s own footprint is used at that rotation and shift; origin at the fitted point. The part is symmetric about its origin, so rotation and origin are not in doubt; the board''s pads are 4.91 mm apart and the assembler''s 5.50 mm, a stand-off of 0.295 mm at each pad, which the fuse''s end caps take up. Doubt: the pad length, not kept in the assembler''s record, against that stand-off.'
+- reference: F731
+  x: 26.2
+  y: -41.2
+  rotation: 180
+  reason: 'Fuse holder Schurter 3-132-873 (C20110600), a through-hole part with two pins 22.5 mm apart: the assembler''s service holds no footprint for the number (asked 2026-12-03 and 2026-12-26), so nothing can be fitted. The row is the middle of the board''s two holes at the part''s own turn, on the assumption that the assembler''s origin is the middle of the two pins; its place is checked in the order''s preview. The holder is the same either way round and has no polarity.'
 - reference: K201
   x: 27.78
   y: -112.18

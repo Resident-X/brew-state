@@ -24,7 +24,7 @@ Where two of JLCPCB's own pages disagree, both are recorded, and the entry says 
 
 ## Pages read
 
-All read on 2026-10-13 from a browser session with no JLCPCB account signed in and no destination country chosen. The PCB capabilities page (and, for the layer counts assembled, the PCB assembly capabilities page) was read again on 2026-11-05, in full, for the figures a six-layer board of 1.6 mm is held to; each row whose Read column carries that date was confirmed on that page, and the rows it added are the three that follow *Smallest board* in § Layers, thickness, copper and board size. The assembly price page was read again on 2026-10-24, and the parts library's search service on that day (§ Parts library classes and their fees, *Minimum quantity charged per part, any class*).
+All read on 2026-10-13 from a browser session with no JLCPCB account signed in and no destination country chosen. The PCB capabilities page (and, for the layer counts assembled, the PCB assembly capabilities page) was read again on 2026-11-05, in full, for the figures a six-layer board of 1.6 mm is held to; each row whose Read column carries that date was confirmed on that page, and the rows it added are the three that follow *Smallest board* in § Layers, thickness, copper and board size. On 2026-12-26 it was read again for the limits the boards are held to (track and spacing, drill, via, annular ring, hole spacing, hole to track, copper to edge), and the tooling-hole page for its four; none had changed, and those rows carry that date. The assembly price page was read again on 2026-10-24, and the parts library's search service on that day (§ Parts library classes and their fees, *Minimum quantity charged per part, any class*).
 
 | Page | Address | The page's own "Last updated" date |
 |---|---|---|
@@ -33,7 +33,7 @@ All read on 2026-10-13 from a browser session with no JLCPCB account signed in a
 | PCB Assembly Cost: What Does the Price Include? | https://jlcpcb.com/help/article/pcb-assembly-price | 2026-10-22 |
 | PCB Assembly FAQs | https://jlcpcb.com/help/article/pcb-assembly-faqs | 2026-09-09 |
 | PCB Assembly FAQ (Part 2) | https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2 | 2026-09-09 |
-| How to add tooling holes for PCB assembly order (read 2026-11-29) | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order | none stated |
+| How to add tooling holes for PCB assembly order (read 2026-12-26) | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order | none stated |
 | PCBA Parts Sourcing Instruction | https://jlcpcb.com/help/article/pcba-parts-sourcing-instruction | 2026-09-09 |
 | In what cases will there be charged extra? | https://jlcpcb.com/help/article/in-what-cases-will-there-be-charged-extra | 2026-09-09 |
 | How to Prepare Gerber Files Before Placing Orders? | https://jlcpcb.com/help/article/gerber-files-preparation | 2026-09-09 |
@@ -58,8 +58,8 @@ Each is a minimum the manufacturer will make unless the entry says otherwise. A 
 
 | Limit | Value | Condition | Grade | Source | Read |
 |---|---|---|---|---|---|
-| Minimum track width and spacing | 0.10 mm / 0.10 mm (4 / 4 mil) | 1- and 2-layer boards, 1 oz finished copper | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Min. track width and spacing (1 oz)" | 2026-10-13 |
-| Minimum track width and spacing | 0.09 mm / 0.09 mm (3.5 / 3.5 mil); 3 mil accepted in BGA fan-outs. A board with track or spacing of 3.0–3.5 mil carries an extra charge of 20 % of the order amount at 4–8 layers and 30 % at 10 layers and over (§ Price bands and the fabrication order, *Extra charge for fine track or spacing*) | Multilayer boards, 1 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Min. track width and spacing (1 oz)"; the charge from https://jlcpcb.com/help/article/in-what-cases-will-there-be-charged-extra, item 14 | 2026-11-05 |
+| Minimum track width and spacing | 0.10 mm / 0.10 mm (4 / 4 mil) | 1- and 2-layer boards, 1 oz finished copper | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Min. track width and spacing (1 oz)" | 2026-12-26 |
+| Minimum track width and spacing | 0.09 mm / 0.09 mm (3.5 / 3.5 mil); 3 mil accepted in BGA fan-outs. A board with track or spacing of 3.0–3.5 mil carries an extra charge of 20 % of the order amount at 4–8 layers and 30 % at 10 layers and over (§ Price bands and the fabrication order, *Extra charge for fine track or spacing*) | Multilayer boards, 1 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Min. track width and spacing (1 oz)"; the charge from https://jlcpcb.com/help/article/in-what-cases-will-there-be-charged-extra, item 14, read 2026-11-05 | 2026-12-26 |
 | Minimum track width and spacing | 0.16 mm / 0.16 mm (6.5 / 6.5 mil) | 2-layer boards, 2 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Min. track width and spacing (2 oz)" | 2026-10-13 |
 | Minimum track width and spacing | 0.15 mm / 0.15 mm (6 / 6 mil) | Multilayer boards, 2 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Min. track width and spacing (2 oz)" | 2026-10-13 |
 | Minimum track width and spacing | 0.20 mm / 0.20 mm at 2.5 oz; 0.25 mm / 0.25 mm at 3.5 oz; 0.30 mm / 0.30 mm at 4.5 oz | 2-layer boards, at the copper weight named | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, the 2.5 oz, 3.5 oz and 4.5 oz rows | 2026-10-13 |
@@ -73,13 +73,13 @@ Each is a minimum the manufacturer will make unless the entry says otherwise. A 
 
 | Limit | Value | Condition | Grade | Source | Read |
 |---|---|---|---|---|---|
-| Drill diameter range | 0.15–6.3 mm | 2-layer and multilayer boards; holes of 6.3 mm and over are routed from a smaller drill | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Drill Diameter" | 2026-11-05 |
+| Drill diameter range | 0.15–6.3 mm | 2-layer and multilayer boards; holes of 6.3 mm and over are routed from a smaller drill | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Drill Diameter" | 2026-12-26 |
 | Drill diameter range | 0.3–6.3 mm | 1-layer boards | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Drill Diameter" | 2026-10-13 |
 | Drill diameter, smallest offered | 0.10 mm, at an extra cost. **The extra cost is unmeasured**: the table of small-hole charges (§ Price bands and the fabrication order, *Extra charge for small vias*) prices holes of 0.15 mm and over only. It is read at the quote, https://cart.jlcpcb.com/quote, with the board's options and the matching via option chosen | 2-layer and multilayer boards no thicker than 1 mm, ENIG or OSP finish only | published unverified, read at source (the size, and that it costs more); unmeasured (the extra cost) | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Drill Diameter" | 2026-10-13 |
 | Finished hole size tolerance | +0.13 / −0.08 mm | Plated through-holes | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Hole size Tolerance" | 2026-10-13 |
 | Recommended smallest plated hole | 0.5 mm | Plated through-holes, so that soldermask or tin does not stick in the hole | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Hole size Tolerance", description | 2026-10-13 |
-| Minimum via hole / via diameter | 0.15 mm / 0.25 mm | 2-layer and multilayer boards | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter" | 2026-11-05 |
-| Minimum via hole / via diameter, smallest offered | 0.10 mm / 0.20 mm | Boards no thicker than 1 mm, ENIG or OSP finish only | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter" | 2026-11-05 |
+| Minimum via hole / via diameter | 0.15 mm / 0.25 mm | 2-layer and multilayer boards | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter" | 2026-12-26 |
+| Minimum via hole / via diameter, smallest offered | 0.10 mm / 0.20 mm | Boards no thicker than 1 mm, ENIG or OSP finish only | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter" | 2026-12-26 |
 | Via diameter over via hole | At least 0.10 mm larger, 0.15 mm preferred | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter", note ① | 2026-10-13 |
 | Preferred minimum via hole | 0.20 mm | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter", note ② | 2026-10-13 |
 | Via sizes that cost more | A 0.10 or 0.15 mm hole at any diameter; a 0.20 or 0.25 mm hole with a diameter under 0.45 mm. What each costs is § Price bands and the fabrication order, *Extra charge for small vias* | Any board; the matching via option must be chosen when ordering | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Via hole size/diameter", note ③ | 2026-10-13 |
@@ -87,8 +87,8 @@ Each is a minimum the manufacturer will make unless the entry says otherwise. A 
 | Minimum plated slot width | 0.5 mm (2-layer); 0.35 mm (multilayer); length at least twice the width. Slots past a slot-path density carry a routing fee (§ Price bands and the fabrication order, *Extra charge for routing slots*) | Slot drawn with a pad | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Plated Slots Width" | 2026-10-13 |
 | Minimum non-plated slot width | 1.0 mm. Slots past a slot-path density carry a routing fee (§ Price bands and the fabrication order, *Extra charge for routing slots*) | Outline drawn on the mechanical or outline layer | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Min. Non-Plated Slots" | 2026-10-13 |
 | Rectangular holes or slots without rounded corners | Not made | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Rectangular Holes / Slots" | 2026-10-13 |
-| PTH annular ring | 0.25 mm recommended, 0.18 mm absolute minimum | 2-layer boards, 1 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH annular ring" | 2026-10-13 |
-| PTH annular ring | 0.20 mm recommended, 0.15 mm absolute minimum | Multilayer boards, 1 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH annular ring" | 2026-11-05 |
+| PTH annular ring | 0.25 mm recommended, 0.18 mm absolute minimum | 2-layer boards, 1 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH annular ring" | 2026-12-26 |
+| PTH annular ring | 0.20 mm recommended, 0.15 mm absolute minimum | Multilayer boards, 1 oz | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH annular ring" | 2026-12-26 |
 | PTH annular ring | 0.254 mm or more | 2 oz, any layer count | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH annular ring" | 2026-10-13 |
 | NPTH pad annular ring | 0.45 mm or more recommended | Pads around non-plated holes | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "NPTH pad annular ring" | 2026-10-13 |
 
@@ -97,13 +97,13 @@ Each is a minimum the manufacturer will make unless the entry says otherwise. A 
 | Limit | Value | Condition | Grade | Source | Read |
 |---|---|---|---|---|---|
 | Via hole to via hole | 0.20 mm | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Via Hole-to-Hole Spacing" | 2026-10-13 |
-| Pad hole to pad hole | 0.45 mm | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Pad Hole-to-Hole Spacing" | 2026-11-05 |
+| Pad hole to pad hole | 0.45 mm | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Drilling*, "Pad Hole-to-Hole Spacing" | 2026-12-26 |
 | Via hole to track | 0.20 mm | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Via hole to Track" | 2026-10-13 |
-| Plated hole to track | 0.28 mm minimum, 0.35 mm recommended | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH to Track" | 2026-11-05 |
+| Plated hole to track | 0.28 mm minimum, 0.35 mm recommended | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "PTH to Track" | 2026-12-26 |
 | Non-plated hole to track | 0.20 mm | Any board | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "NPTH to Track" | 2026-10-13 |
 | Via hole to copper, inner layers | 0.20 mm | Multilayer boards | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Inner layer via hole to copper clearance" | 2026-10-13 |
 | Plated pad hole to copper, inner layers | 0.30 mm | Multilayer boards | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Traces*, "Inner layer PTH pad hole to copper clearance" | 2026-10-13 |
-| Copper to a routed board edge or routed slot | 0.20 mm | Board outline routed | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Outline*, "Routed" | 2026-11-05 |
+| Copper to a routed board edge or routed slot | 0.20 mm | Board outline routed | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Outline*, "Routed" | 2026-12-26 |
 | Copper to a V-cut edge | 0.40 mm | Panel separated by V-cut | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Outline*, "V-Cut" | 2026-10-13 |
 | Traces and components to board edge, recommended | More than 0.3 mm | Boards assembled under Economic assembly, which are panelised and separated after assembly with about 0.2 mm routing tolerance | published unverified, read at source | https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2, item 14 | 2026-10-13 |
 | Board outline tolerance | ±0.2 mm regular, ±0.1 mm high precision (routed); ±0.4 mm (V-cut) | As named | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-capabilities, *Outline* | 2026-10-13 |
@@ -217,10 +217,10 @@ The assembler's tooling-hole page (https://jlcpcb.com/help/article/how-to-add-to
 
 | Limit | Value | Condition | Grade | Source | Read |
 |---|---|---|---|---|---|
-| Tooling hole diameter | 1.152 mm (45.4 mil), round, non-plated | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 2 | 2026-11-29 |
-| Tooling hole solder-mask expansion | 0.148 mm | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 2 | 2026-11-29 |
-| Tooling holes per board, fewest | 2 | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 1: "Two or three tooling holes should be added", in opposite corners and as far apart as practical | 2026-11-29 |
-| Tooling holes per board, most | 3 | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 1 | 2026-11-29 |
+| Tooling hole diameter | 1.152 mm (45.4 mil), round, non-plated | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 2 | 2026-12-26 |
+| Tooling hole solder-mask expansion | 0.148 mm | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 2 | 2026-12-26 |
+| Tooling holes per board, fewest | 2 | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 1: "Two or three tooling holes should be added", in opposite corners and as far apart as practical | 2026-12-26 |
+| Tooling holes per board, most | 3 | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 1 | 2026-12-26 |
 
 ## Assembly charges
 

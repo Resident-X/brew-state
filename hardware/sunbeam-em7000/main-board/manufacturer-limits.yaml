@@ -41,8 +41,8 @@
 #
 # The board's project file must state each minimum named below, at least as strict as its figure,
 # and its board rules record must declare fabrication.outer_copper_oz: 1.
-read_on: 2026-11-05
-source: docs/board-manufacturer-jlcpcb.md, read from https://jlcpcb.com/capabilities/pcb-capabilities (Traces, Drilling, Outline and PCB Specifications tables) on 2026-10-13 and again on 2026-11-05
+read_on: 2026-12-26
+source: docs/board-manufacturer-jlcpcb.md, read from https://jlcpcb.com/capabilities/pcb-capabilities (Traces, Drilling, Outline and PCB Specifications tables) on 2026-10-13, 2026-11-05 and 2026-12-26 (every figure below read on the page again, none changed)
 max_age_days: 30
 processes:
   - copper_layers: 4
@@ -164,7 +164,7 @@ processes:
 assembly_tooling_holes:
   # The assembler's published tooling-hole specification, held to docs/board-manufacturer-jlcpcb.md, Tooling holes for Economic
   # assembly. It binds a board whose board rules record declares the economic assembly service; its age is max_age_days above.
-  read_on: 2026-11-29
+  read_on: 2026-12-26
   source: https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order
   diameter_mm:
     mm: 1.152
