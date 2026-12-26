@@ -4,7 +4,7 @@ Sunbeam EM7000 controller boards, pinned commit `4e8d3a38`. Record under SOL-HW-
 
 **Annotated 2026-12-20 (the Sherlock headers).** Rows below that name J791 and J821 as the JST B9B-PH-K-S header (LCSC C157968), their PH footprint or a PH housing record the part reviewed in their round. Since 2026-12-20 both are the Molex Sherlock header 35362-0950 (2 A, 125 V; bought and fitted by the owner with no catalogue number on either position, since the catalogue entry read, LCSC C563771, showed stock 0 and the maker's status not recommended for new designs on 2026-12-20), the family the retained panel and gauge plugs latch onto, on a footprint of the board's own library drilled 0.80 mm; every pin keeps its net, C791 is the 0402 part C307331 of the same 100 nF X7R 50 V rating, and the moves are in `sherlock-header-record.md`. No round below was run on that change: it is a design change for the order's re-review of changes since the independently reviewed commit (SOL-HW-CONTROLLER-BOARDS-ORDERED.C11).
 
-**Annotated 2026-12-24 (the in-stream probe change).** The main board was changed after the commit this review read. What changed, and which sheets, parts and copper the order's re-review looks at again, is in `in-stream-probe-change-record.md`. No finding below was judged again on the changed board.
+**Annotated 2026-12-24 (the in-stream probe change).** The main board was changed after the commit this review read. What changed, and which sheets, parts and copper the order's re-review looks at again, is in `in-stream-probe-change-record.md`. That re-review ran on 2026-12-27 and is section 10; it also covers the Sherlock headers of the note above. The findings below keep the wording of their own round.
 
 ## Summary
 
@@ -60,7 +60,7 @@ Sunbeam EM7000 controller boards, pinned commit `4e8d3a38`. Record under SOL-HW-
 | Criterion this record satisfies | SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C11 (with C2 for the commits, C12 for blocking) |
 | Board | main board, `hardware/sunbeam-em7000/main-board` |
 | **Pinned commit** | `4e8d3a38373ef48afd13018bd61d7dafdd8549fa` (`4e8d3a38`) |
-| **Last commit any re-review covered** | **`cdb3629e`** (full: `cdb3629e670305b9ae1ae444641d25d3cfdd0208`), by the re-review of 2026-12-03 under SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C7 (section 9) |
+| **Last commit any re-review covered** | **`bdace108`**, by the re-review of 2026-12-27 under SOL-HW-CONTROLLER-BOARDS-ORDERED.C11 (section 10), covering every design change since `cdb3629e`, which the re-review of 2026-12-03 covered (section 9) |
 | Graph at the time of the review | HEAD `9c9495e7` of branch `req/SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER/independent-review` (used only to export the requirement, persona and journey text for the function brief; the design is the pinned tree) |
 | Work folder holding every file named below | `/Users/david/independent-review-2026-11-29/` (subfolders `inputs/`, `prep-notes/`, `sessions/`, `score/`, `records/`; the pinned tree is `src/`) |
 | Review dates (UTC) | export and briefs 2026-11-29; calibration runs 1 to 4 2026-11-29 to 2026-11-30; the real review's reviewer sessions finished between 2026-11-30 16:41 and 17:00; verification, severity and records check 2026-11-30 to 2026-12-01 |
@@ -873,6 +873,125 @@ Every blocker and bodge or risk finding of this board named by the fix solution 
 | corrected (disposition text made stale by the fix) | M20 and the Summary (the conformal coat is a supporting measure and no longer called optional), M92 (the link is removed, not replaced by a push-on jumper), and the blocker rows' "blocks until" sentences |
 | re-measured, not fixed | N51 3.02 and 3.10 mm, N20 10.1 mm (pad moved; the nearest pair is 2.85 mm), D65 2.65 mm, D42 16.99 mm, D91 10.22 and 5.79 mm; each row above states the figures |
 | reopened | none |
+
+## 10 Re-review of the changes since `cdb3629e` (SOL-HW-CONTROLLER-BOARDS-ORDERED.C11)
+
+Written 2026-12-27. This section names the re-review the order asks for, the commit it covered, what it found and how each finding is answered. It does not replace sections 1 to 9.
+
+**Commit covered: `bdace108`.** The main board's design is the one finished at `22e628e1`, from which the order files were made (`main-board.kicad_pcb` sha256 `9c8bd7985b2501d3e07a213cb3bad7b9b88f0b98b6594683de9fa923b456c759`); no design file changed between the two. **The heater wall board needed no pass:** none of its KiCad files has changed since `cdb3629e`.
+
+**What had changed on this board.** The Sherlock headers of 2026-12-20 (J791, J821, C791 and the clamps moved with them, `sherlock-header-record.md`) and the board change of 2026-12-24 (`in-stream-probe-change-record.md`): the probe jumpers and their converters, the damped SPI branches, the safety relay drive, the logic supply, the crystal, the sensor inputs, the mains copper, the optocoupler surroundings and the print.
+
+**Method.** The calibrated briefs of section 5, word for word (`common.md`, `passes-v4.md`, hashes there): each reviewer is told the board contains errors, is a fork of one base session, has read-only tools, and gets none of the design's decision, acceptance or review records.
+
+**Differences from the calibrated method, stated.** (1) The reviewers ran on Opus 5.6 at high effort, not Sonnet 5.5; the calibration of section 8 was not repeated for it. (2) The block passes were merged into three (A: sheets 101, 102, 30, 31; B: 50, 52, E3, E4; C: 700, 710, 730, 740, E2). Sheets 57, 720, 750 and E1, which the change did not redraw, were read by the pinout, spacing, production and cross-block passes and not as blocks. (3) The function brief was amended for the probe types, the load cells and the look-alike plugs (`brief-amendments.diff`, sha256 `14b00d6a879f3861e5c0dae2637d65cc77fc75a171bd4deaf263fb33ef2b57e5`). (4) Two supplied datasheets were wrong: the AMC131M02 file held only a material statement, and the IRM-20 sheet was the 2022 issue that states 3 kVAC where the current one (2025-11-21) states 4.2 kVAC. The findings that rest on them are answered from the right sheets. (5) The verifiers ran in three sessions, each a fork of the base session, on Opus 5.6 at medium effort, and each took several claims, where the calibrated method gives one claim to one fresh Sonnet session. As in section 9, a claim on a topic already signed was recorded as known and not verified.
+
+**Passes, cost and counts.** One base session and nine passes cost US$50.00 and the verifiers US$9.21, US$59.21 in all. Classes are the reviewers' own, before triage.
+
+| Pass | Session | US$ | Findings | Safety | Respin | Bodge | Bring-up | Note |
+|---|---|---|---|---|---|---|---|---|
+| base | c4cd2001 | 1.20 | | | | | | |
+| mb-power-mains | a6a05580 | 6.29 | 21 | 12 | 1 | 2 | 2 | 4 |
+| mb-spacing | 90a56e09 | 7.44 | 10 | 3 | 5 | 0 | 0 | 2 |
+| mb-pinout | 8615bc6e | 7.06 | 16 | 3 | 4 | 4 | 1 | 4 |
+| mb-block-A | 51f175dc | 5.11 | 20 | 6 | 1 | 2 | 4 | 7 |
+| mb-block-B | ab34f9cc | 3.61 | 14 | 0 | 3 | 4 | 4 | 3 |
+| mb-block-C | d5827b5f | 4.53 | 16 | 2 | 2 | 2 | 6 | 4 |
+| mb-production | b656aad5 | 4.43 | 17 | 2 | 0 | 9 | 2 | 4 |
+| mb-fit | 6cde31da | 5.16 | 17 | 2 | 3 | 3 | 4 | 5 |
+| mb-cross | 8d2cbf67 | 5.16 | 14 | 4 | 0 | 3 | 4 | 3 |
+| **All** | | **50.00** | **145** | **34** | **19** | **29** | **27** | **36** |
+
+The folder the reviewers read held 1296 files (contents list sha256 `2fdb0cae252b57a924c8a7d3c9ac814572139d20cedac56368f33eafbd0a1534`).
+
+**Verification.** 24 safety and respin claims with no signed acceptance of their own topic behind them, or whose answer was doubted, went to the verifiers with `verifier-v2.md`, without the reviewers' reasoning. Two were not confirmed (power-mains F3, spacing F1). Three could not be told from the folder (production F8 and F9, which the assembler's preview settles, and cross F3, for which the verifier had not found the wall board's files). Nineteen were confirmed as facts: power-mains F10 and F20; pinout F7, F8, F10 and F15; block-A F3, F6 and F7; block-B F2, F3 and F4; block-C F1 and F2; fit F1, F2, F5 and F7; cross F4. The verifiers had the supplied files and not the records, so power-mains F10 and fit F2 were confirmed on inputs the records correct. The answers below stand with the verifiers' figures in them.
+
+**Claims the verifiers left in the safety or respin class, and the class each has now.** Only the owner lowers a claim from those classes (C13, step 5 of how a finding got here).
+
+| Claim | Verifiers' class | Class now | Reason, by the definitions of section 5 |
+|---|---|---|---|
+| block-A F7, a failed channel of the interlock is not seen | safety | note | One failed channel leaves the other opening the relay, so it alone makes no unsafe state. A second fault is bounded as M22 is: each heater's own thermostat and switch |
+| fit F5, the steam and wand plugs can be swapped | safety | bodge | A label made by hand on the front cures it; the names are on the back, and the provision has the swap checked before the first heat-up. A swap that is not caught is still bounded by the steam block's own self-resetting 200 °C thermostat in series with its element, as M22 is; the owner was shown that bound |
+| pinout F7, F301's land has no end fillet | respin | bodge | The assembler inspects the joints and the owner can add solder by hand. A joint that opens leaves the board dead with every load off |
+| block-A F3 and fit F1, RV101 is thicker than its outline and lies over F301 | respin | bodge | It is fitted by hand, last, 3 mm above the board and leaning over F301, and its top stays under the lid |
+| block-B F3, a wrong wire-count cap adds a lead's resistance with no fault | respin | note | 0.5 to 0.8 °C on a PT100 with 0.2 ohm leads, inside the 2.5 °C the reading is held to; a cap is moved by hand |
+
+**Lowered by the owner, 2026-12-27.** Shown the five points with what has to go wrong for each, what happens then and the reason for the lower class, and asked whether he accepted all five at the lower ratings in his name, the owner answered: "These all seem fine". On the caps he added that the assembler fits them. That holds for the board as delivered, set for a 2-wire PT100 on both channels; the point stays for a cap moved later for another probe. Each claim stands at the class in the third column.
+
+**Result: no finding needs a board change, and none blocks the order.** Every safety and respin claim is answered below.
+
+| Claim | Raised by | Answer |
+|---|---|---|
+| F101, F301 and the branch cartridges break less than the 6 kA prospective current on their IEC-side approvals | power-mains F1, F2, F13; pinout F3; block-A F1, F13; block-C F16; cross F1 | Accepted by the owner: DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER clause (m), and S-9 for F101 |
+| U701, U711, U602, U601, K731 and K741 are specified below the 10 mm creepage basis | power-mains F4, F5, F9; spacing F6, F7; pinout F2; block-C F3 | Accepted by the owner at the distances the bodies leave, since a body that bridges a slot cancels it: 5.06 mm at least at U602, U701, U711, K731 and K741, and about 7.6 mm at U601 (decisions of 2026-12-23 and 2026-12-24, in the head of `separation-basis.yaml`) |
+| The 1.2 mm slots and the spacings hold at pollution degree 2 only; the enclosure can be damp | power-mains F6, F7; spacing F8; block-A F14 | Pollution degree 2 is the declared basis, on the conditions `separation-basis.yaml` lists; U301 in damp air is M29 |
+| The USB shield's parts to ground are not safety parts | power-mains F3 | They do not stand across the mains barrier: every path from mains to the shield crosses a barrier of the signed separation basis first (`circuit-proof.md`, the USB row on mains-referenced nets). C419 sees 247 V at most from a discharge, on a 1 kV part |
+| U301 is credited with 4.2 kVAC against 3 kVAC | power-mains F10; pinout F14 | False: the supplied sheet was out of date; the current one states 4.2 kVAC |
+| The pump and valve switches and fuses are on the neutral side | power-mains F14 | The board as found switches the neutral side of every load, and the harness is kept (`connector-pinouts.md`, Mains terminals). K201 stands in the live feed of all of them, so the interlock cuts the live side (`controller-board-division.md`, the interlock relay's row) |
+| The pump clamps' 648 V exceeds the opto-triacs' 600 V | power-mains F16 | M66, closed by analysis |
+| Neutral copper is 0.5 mm from the left board edge | power-mains F20 | True. It is under solder mask and meets the board's edge rule, but the enclosure's left wall is open there and a green-and-yellow earth conductor passes in the mains bundle. `fabrication-notes.md` and the provision now have that conductor tied clear of the edge before power. Nothing the user can touch is there |
+| D711 stands 2.20 mm from the coffee pump's opto node | spacing F1 | False: 2.60 mm measured on the committed board |
+| 2.26 mm at F301 to R631, 2.265 mm at the neutral pour, 2.00 mm under T701 and T711, 1.80 mm across R101 to R104 | spacing F2 to F5 | Accepted in the signed separation basis |
+| The pads of F301, F702 and F712 are not the fuse maker's land | pinout F7, F8 | True. F301's pads end where a nominal 10.5 mm body does, so it has no fillet at its ends, and the longest body stands 0.25 mm past each pad. It is held by 2.0 mm of pad under each cap and by side fillets on a pad wider than the body. F702 and F712 keep a 0.135 mm toe at their longest against the maker's 0.95 mm nominal, and carry gate current only. The assembler inspects F301's joints (`fabrication-notes.md`); a failed joint leaves the board dead or a pump off |
+| RV101's outline is a thinner part's, and its body lies over F301 and R631 | pinout F10; block-A F3; fit F1 | Fitted last by hand, 3 mm up and leaning over F301, by an order note. Its top is 25 mm above the board where the lid leaves 27.9 mm |
+| The fuse holders are 10.1 and 10.6 mm apart against 10.8 mm | pinout F15; fit F4 | The 10.8 mm is for holders with covers. These are open and take no cover at this spacing (`open-items.md`) |
+| The relay interlock accepts any edge train from a timer pin | block-A F5; cross F5 | Accepted by the owner on 2026-12-01 (S1_F4, section 7, and the toggling-timer row of `circuit-proof.md`) |
+| One edge closes the relay for some tens of milliseconds | block-A F6 | True, and by design of a charge pump: the gate decays inside the removal time the interlock rows of `circuit-proof.md` prove. No load runs from it, because each load also needs its own switch on |
+| The two interlock channels have no read-back | block-A F7 | True. M22 bounds a contact that stays closed, and the firmware's start-up weld check (REQ-SAFETY-CHAIN-001.C9) finds it at the next switch-on. One failed channel of the two stays hidden, as the stuck and shorted columns of `circuit-proof.md`'s interlock table state part by part |
+| Nothing senses LINE1 after the relay | cross F4 | M22, closed by analysis |
+| The heater mains-presence inputs have no source | cross F3 | M9, closed by the owner |
+| The converters' data-ready outputs are not connected | block-B F2 | M12: the two inputs are optional and the results are read over SPI |
+| A wrong wire-count cap gives a plausible wrong temperature | block-B F3 | Worked for all 240 cap and probe states (`circuit-proof.md`, E3.1a): none is wrong by more than 2.5 °C and hidden, while firmware runs the fault test and rejects readings outside -10 to 220 °C, and with caps that make good contact (a poor contact is taken in below). The verifier's figures for wrong caps, 0.5 to 0.8 °C on a PT100 with 0.2 ohm leads, are inside that |
+| The probe lines carry no discharge protection | block-B F4 | S-126 with S-133: since the board change a probe lead that touches 5 V reaches only pins rated for 50 V, but for the one corner S-133 signs, where a leakage current lifts two others 0.04 V over their maximum. The converter's own protection is the only discharge protection, as M53 accepts |
+| The valve relays' pick-up has little left when hot | block-C F1 | S-67, M37 |
+| The panel key lines have a clamp and no series resistor | block-C F2 | Clamps D822 to D826; the reason for no resistor is in `circuit-proof.md` |
+| The rotations of U601 and U602 cannot be proven from the files | production F8, F9 | Checked against the assembler's own footprints on 2026-12-26; read again in the order preview (`ordering-record.md`) |
+| The steam and wand sensor headers are alike and not named on the front | fit F5 | The front has no room; the names are on the back (S-140). No bring-up step caught a swap, so one is added, below |
+| CON2 is turned round from the original | fit F7 | Rotation is free and pin order is fixed (BOARD-24). Header, bumps and pin 1 turn together, so every wire keeps its signal, and the plug makes a half turn. The gauge plug is the same 9-way type and now faces the same way. A swap would put the 5 V gauge supply across the buzzer. Both headers are named on the front, and the provision now has the two plugs checked before power |
+| The knob header is beyond its harness | fit F2 | False, see the next table |
+
+**Harness reach.** The review could not see the original board's own distances, so the question was settled by comparing the two. Distances are in plan from the centre of the cable cut-away to the plug, old board against new, read from the photograph of the original board (about 3 mm either way) and from the board file.
+
+| Plug | Old, mm | New, mm |
+|---|---|---|
+| Operator panel, CON2 to J821 | 15 | 26 |
+| Gauges, SP2 to J791 | 7 | 6 |
+| Knob switches, J861 | 53 | 45 |
+| Flow meter, J520 | 53 | 43 |
+| Coffee thermistor, J501 | 62 | 38 |
+| Steam and wand thermistors, J502 and J503 | 63 to 70 | 34 and 25 |
+
+The machine record's 40 mm for the shortest wires, the knob's, on which fit F2 rests, is given as the reach into the cavity (`connector-pinouts.md`). The old board contradicts it: the knob plug was mated 53 mm in from the centre of the cut-away, so its leads reach that far.
+
+Only the operator panel's plug moves away from the cut-away, by about 11 mm, and the owner states that its leads have slack for it (2026-12-27). The mains tabs move at most 8.2 mm along the edge, inside the 10 mm of slack the owner gave. Cable ties are cut and refitted.
+
+**Taken into the records from this review.** (1) The three thermistor plugs are alike, J502 and J503 stand 8 mm apart, and no bring-up step would have shown a swap. The provision now warms each sensor in turn and checks that its own reading moves, and has the panel and gauge plugs checked against the printed names, the earth conductor tied clear of the left edge, and the lid offered up beside J522. (2) The contact resistance of the element caps J621 and J626 was in no record: 5 ohm of it reads a PT100 about 2.7 °C low at room temperature and 3.4 °C low near 93 °C, with no fault. The provision's probe step now has the cap pushed off and on again and the two readings compared. (3) Notes on three schematic sheets contradict the circuit: sheet 710 describes 3 V valve relays behind 22 ohm R733 and R743 (raised first as mb-block-710-F1 in section 9.1), sheet E2 puts `MAINS_PRES_S` on PD7 with no parts, and sheet E4 calls the load-cell amplifiers' own oscillator and 10 samples a second unused, which are what the board uses. The circuit is right, and all of them are in SOL-MAIN-BOARD-UNFITTED-LINK-FIELDS-AND-SPECIFICATION-GENERATOR-TEXTS-CORRECTED-WITH-THE-NEXT-DESIGN-CHANGE.
+
+**The bodge, bring-up and note claims (92), each by its number.** None changes the board.
+
+| Claims | Raised by | Answer |
+|---|---|---|
+| The parts list holds empty fuse holders and unplaced shorting caps | power-mains F12; pinout F1, F4; block-C F4; production F1, F2; cross F9 | The owner fits the cartridges; the caps have order notes (`ordering-record.md`, `fabrication-notes.md`) |
+| F101 carries about 10.5 A with every load on | power-mains F15; block-A F2; cross F2 | S-8, S-121: a bound set by firmware, not a permitted duty |
+| The 5 V budget, the resettable fuses in warm air, U302's junction, the `+5V_MOD` track | power-mains F17, F18, F19; block-C F7; cross F7, F8 | `circuit-proof.md` supply rows; `open-items.md`, the clock rows; the track in `owner-sign-off.md`, layout round 11 |
+| The panel's anode feed has no fuse | power-mains F11 | `open-items.md`, the sensor supply feeds row |
+| Look-alike headers, and names or cap settings printed on the back | pinout F5, F6; block-B F5, F12; fit F6, F12 | S-140. J522 is the display unit's serial port (`bring-up/C.yaml`), so the `BREW P` printed for it on the back is misleading; a note |
+| CON2 stands a half turn from the original | pinout F16; block-C F5 | The fit F7 row above |
+| Lead reach, J520's pin 1, the mains tabs, the lid's bosses, larger mounting holes | fit F8, F9, F10, F11, F17 | The reach table above; `connector-pinouts.md` for J520; S-32 for the holes. J522's body stands 4.0 mm from the centre of H2 against a lid post of 3.6 to 3.85 mm radius: the provision now has the lid offered up before J522 is used |
+| Solder tails over the raised floor | fit F3 | S-118, M28: trimmed by the owner |
+| Placement rotations that the files alone cannot prove | production F4 to F7, F10 to F14 | Checked against the assembler's footprints on 2026-12-26; read again in the preview |
+| R202 is a capacitor; J102's footprint name; the job file's blank fields; F571's paste opening | block-A F19; production F3, F15, F16, F17 | Row M9 of `open-items.md` for R202; S-99 for F571; the other two are text the maker does not build from |
+| The key pins' sink current, the buzzer's pin, R828 with a shorted buzzer | block-C F6, F8, F13; cross F11 | `circuit-proof.md`, the key sink row; `open-items.md`, the buzzer row; `circuit-verdicts.md`, R828 |
+| The clamps' level against the opto-triacs, triac latching, zero-crossing delay, no snubber on the valves, relay pick-up | block-C F9 to F12; cross F6 | M66; the heavy-firing and M22 rows of the provision; M105; S-67 |
+| The gate and zero-crossing tracks close to NEUTRAL, and no layout rule for mains-to-mains creepage | spacing F9, F10 | Signed net-pair rows; the pre-order check measures those pairs itself |
+| Capacitors far from the parts they serve | block-A F16, F17; block-B F1 | S-63, S-78 |
+| RV101's pad stagger | block-A F4 | M3 |
+| U203's peak current, the 32 kHz drive setting, the boot jumper, the VBUS clamp, no VBUS sense, TP406, one resistor of a string shorted | block-A F8 to F12, F18, F20 | `open-items.md` (LSEDRV, JP401 and M4 rows); `circuit-proof.md` (interlock and discharge rows); S-87 |
+| Sensor inputs: the 3.3 V reference under a 5 V transducer, no capacitor at the supply pins, the flow pull-up, mains pickup on the thermistors, C640 with a PT1000 | block-B F7, F9, F10, F11, F14; cross F10 | `error-budget.md` for the reference; `circuit-proof.md` for the pull-up, the filters and E3.2; the capacitor is a note |
+| The element caps' contact resistance | block-B F8 | New: taken in, below |
+| Notes on sheets that contradict the circuit | power-mains F21; pinout F13; block-B F6; block-C F14, F15; cross F14 | New: taken in, below |
+| Data-ready outputs, U620's land variant, the 50 mA fuses' UL range, two wrong datasheets, bootloader pins | power-mains F8; pinout F9, F11, F12; block-A F15; cross F12, F13 | M12; notes without effect on the board; difference (4) above; the bootloader rows of `open-items.md` |
+| Test points on the back, three soldered fuses, headers 0.7 and 1.0 mm apart, J401 without a key, J521's pin-1 digit | block-B F13; fit F13 to F16 | Notes. The board is probed on the bench; S-8 for F101 |
 
 ## Findings
 
