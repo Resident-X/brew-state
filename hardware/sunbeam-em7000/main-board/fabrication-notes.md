@@ -203,7 +203,7 @@ The tank reed element is a glass-bodied switch that stands on the back of the bo
 
 When the tabs and their leads are fitted by hand, support the board under the tab column near (7.0, 94.45) mm, midway between the tabs J103 (7.0, 90.2) and J102 (7.0, 98.7), with an insulating rest post, so that pushing a lead onto a tab does not flex the board at the notch beside the column.
 
-**Tie the mains bundle clear of this edge, before any power.** Neutral copper runs 0.5 mm inside the board's left edge from y 63.5 to 80.4 mm on the back, under the solder mask only, and the enclosure's left wall is open there. The machine's bundle carries a green-and-yellow earth conductor past this edge. Refit the cable ties so that the conductor and every lead lie at least 10 mm from the edge and the underside, or sleeve the conductor where it passes.
+**Tie the earth conductor clear of this edge, before any power.** The machine's mains bundle carries a green-and-yellow conductor past the board's left edge, where the enclosure's wall is open. Neutral copper runs 0.5 mm inside that edge under the solder mask only: on the front from y 73.8 to 83.3 mm, on the back from y 63.4 to 80.4 mm and on one inner layer from y 61.7 to 80.4 mm. Refit the cable ties so that this conductor stays at least 10 mm from the edge and from both faces, or sleeve it where it passes. The insulated leads cross the edge only to reach their tabs, over the front; let none lie under the board.
 
 ### Surge varistor RV101, for the assembler
 
