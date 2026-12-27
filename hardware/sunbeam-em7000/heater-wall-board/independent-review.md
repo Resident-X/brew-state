@@ -39,6 +39,7 @@ Sunbeam EM7000 controller boards, pinned commit `4e8d3a38`. Record under SOL-HW-
 | Board | heater wall board, `hardware/sunbeam-em7000/heater-wall-board` |
 | **Pinned commit** | `4e8d3a38373ef48afd13018bd61d7dafdd8549fa` (`4e8d3a38`) |
 | **Last commit any re-review covered** | **`cdb3629e`** (full: `cdb3629e670305b9ae1ae444641d25d3cfdd0208`), by the re-review of 2026-12-03 under SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C7 (section 9) |
+| Design changes since that commit | none: no KiCad file of this board differs between `cdb3629e` and `bdace108` (`git diff`, 2026-12-27), so the order's re-review (SOL-HW-CONTROLLER-BOARDS-ORDERED.C11) ran on the main board alone (section 10 of its record). The printed case, the circuit proof's margin script and the written records have changed; none of them is in the order files |
 | Graph at the time of the review | HEAD `9c9495e7` of branch `req/SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER/independent-review` (used only to export the requirement, persona and journey text for the function brief; the design is the pinned tree) |
 | Work folder holding every file named below | `/Users/david/independent-review-2026-11-29/` (subfolders `inputs/`, `prep-notes/`, `sessions/`, `score/`, `records/`; the pinned tree is `src/`) |
 | Review dates (UTC) | export and briefs 2026-11-29; calibration runs 1 to 4 2026-11-29 to 2026-11-30; the real review's reviewer sessions finished between 2026-11-30 16:41 and 17:00; verification, severity and records check 2026-11-30 to 2026-12-01 |
